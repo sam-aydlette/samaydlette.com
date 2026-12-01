@@ -24,7 +24,7 @@ NOW = "2026-11-04T12:00:00+00:00"
 GOOD = {"kev": "kev.json", "epss": "epss.csv", "grype": "grype.json", "dependabot": "dependabot.json",
         "previous-vdr": "previous-vdr.json", "checkov": "checkov.sarif", "tfsec": "tfsec.json",
         "inspector": "inspector.json", "access-analyzer": "access-analyzer.json",
-        "security-hub": "security-hub.json"}
+        "security-hub": "security-hub.json", "guardduty": "guardduty.json"}
 
 
 def _load():
@@ -86,6 +86,8 @@ def test_all_good_inputs_pass(tmp_path):
     ("access-analyzer", "absent.json", "missing"),
     ("security-hub", "security-hub-no-nist.json", "the NIST SP 800-53 r5 standard is not enabled"),
     ("security-hub", "absent.json", "missing"),
+    ("guardduty", "guardduty-disabled.json", "the detector is DISABLED, not ENABLED"),
+    ("guardduty", "absent.json", "missing"),
 ])
 def test_t52_each_failed_input_fails_the_gate_for_its_reason(tmp_path, feed, bad, reason):
     rc, summary, err = run(tmp_path, **{feed: bad})
@@ -171,7 +173,7 @@ def test_the_fetch_scripts_never_write_a_stand_in():
 def test_only_the_aws_fetch_script_calls_aws_and_it_fetches_exactly_the_aws_feeds():
     cfg = json.loads(CONFIG.read_text())["feeds"]
     aws_feeds = {name for name, f in cfg.items() if f["platform"] == "aws"}
-    assert aws_feeds == {"inspector", "access-analyzer", "security-hub"}
+    assert aws_feeds == {"inspector", "access-analyzer", "security-hub", "guardduty"}
     assert "aws " not in (REPO / "scripts" / "fetch-detection-feeds.sh").read_text()
     fetched = set(re.findall(r"^rm -f (.*)$", (REPO / "scripts" / "fetch-aws-feeds.sh").read_text(), re.M)[0].split())
     assert fetched == {f"{name}-findings.json*" for name in aws_feeds}
@@ -260,4 +262,19 @@ def test_a_good_inspector_and_analyzer_feed_count_their_findings():
 ])
 def test_an_empty_security_hub_result_counts_only_while_the_nist_standard_runs(tmp_path, change, reason):
     r = _load().check_security_hub(_aws_doc(tmp_path, "s.json", "security-hub.json", **change))
+    assert reason in r["problem"]
+
+
+def test_a_good_guardduty_feed_counts_its_findings():
+    assert _load().check_guardduty(FIX / "guardduty.json")["count"] == 2
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"detector": None}, "the detector is absent, not ENABLED"),
+    ({"detector__Features": [{"Name": "CLOUD_TRAIL", "Status": "DISABLED"}]}, "not reading CloudTrail"),
+    ({"detector__Features": []}, "not reading CloudTrail"),
+    ({"findings": None}, "no findings[]"),
+])
+def test_an_empty_guardduty_result_counts_only_while_the_detector_reads_cloudtrail(tmp_path, change, reason):
+    r = _load().check_guardduty(_aws_doc(tmp_path, "g.json", "guardduty.json", **change))
     assert reason in r["problem"]

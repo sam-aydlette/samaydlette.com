@@ -19,6 +19,10 @@ input it is given:
                   and a findings list
     access-analyzer  IAM Access Analyzer: the account-level analyzer ACTIVE, and a
                   findings list
+    security-hub  AWS Security Hub CSPM: the hub on, the NIST SP 800-53 r5 standard
+                  READY, and a findings list
+    guardduty     Amazon GuardDuty: the detector ENABLED, reading CloudTrail, and a
+                  findings list
 
 An empty findings list from a service that is off, or not scanning, is not
 evidence of no findings; the two AWS checks refuse it. They are the only
@@ -48,7 +52,7 @@ import _gates  # noqa: E402
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "detection-feeds.json"
 FEEDS = ("kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer",
-         "security-hub")
+         "security-hub", "guardduty")
 # The one Security Hub standard the hub must run (infrastructure/security-services.tf).
 NIST_800_53_R5 = "standards/nist-800-53/v/5.0.0"
 # Whether a feed depends on a cloud provider (detection-feeds.json, platform).
@@ -300,6 +304,25 @@ def check_security_hub(path):
     return {**r, "count": len(doc["findings"])}
 
 
+def check_guardduty(path):
+    doc, problem = _load_json(path)
+    r = {"feed": "guardduty", "file": str(path)}
+    if problem:
+        return {**r, "problem": problem}
+    if not isinstance(doc, dict):
+        return {**r, "problem": "not an object"}
+    detector = doc.get("detector") or {}
+    if detector.get("Status") != "ENABLED":
+        return {**r, "problem": f"the detector is {detector.get('Status') or 'absent'}, not ENABLED"}
+    # Root credential use, and most other account-level findings, come from CloudTrail.
+    trail = [f for f in detector.get("Features") or [] if isinstance(f, dict) and f.get("Name") == "CLOUD_TRAIL"]
+    if not trail or trail[0].get("Status") != "ENABLED":
+        return {**r, "problem": "the detector is not reading CloudTrail (feature CLOUD_TRAIL not ENABLED)"}
+    if not isinstance(doc.get("findings"), list):
+        return {**r, "problem": "no findings[]"}
+    return {**r, "count": len(doc["findings"])}
+
+
 def evaluate(args, cfg, now):
     results = []
     if args.kev:
@@ -322,6 +345,8 @@ def evaluate(args, cfg, now):
         results.append(check_access_analyzer(args.access_analyzer))
     if args.security_hub:
         results.append(check_security_hub(args.security_hub))
+    if args.guardduty:
+        results.append(check_guardduty(args.guardduty))
     return results
 
 
@@ -337,6 +362,7 @@ def main(argv=None):
     ap.add_argument("--inspector", help="Amazon Inspector status, coverage and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--access-analyzer", help="IAM Access Analyzer analyzer and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--security-hub", help="AWS Security Hub hub, standards and failed findings (scripts/fetch-aws-feeds.sh)")
+    ap.add_argument("--guardduty", help="Amazon GuardDuty detector and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--config", default=None, help="detection feed requirements (default: the governed file)")
     ap.add_argument("--output", default="detection.json")
     ap.add_argument("--now", default=None, help="ISO time to evaluate at (tests)")

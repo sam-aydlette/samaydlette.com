@@ -13,7 +13,7 @@
 # Environment:
 #   AWS_REGION          where IAM Access Analyzer's analyzer and Inspector run
 #   ANALYZER_NAME       the external-access analyzer (infrastructure/security-services.tf)
-#   (Security Hub runs in AWS_REGION too.)
+#   (Security Hub and GuardDuty run in AWS_REGION too.)
 #
 # Each feed is wrapped with the service's own status, so the gate can refuse an
 # empty findings list from a service that is off or not covering the Lambdas.
@@ -26,7 +26,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=_fetch-common.sh
 source "$here/_fetch-common.sh"
 
-rm -f inspector-findings.json* access-analyzer-findings.json* security-hub-findings.json*
+rm -f inspector-findings.json* access-analyzer-findings.json* security-hub-findings.json* guardduty-findings.json*
 
 # Amazon Inspector (Lambda standard scanning): the account's scan status, what it
 # covers, and every finding not closed.
@@ -82,5 +82,36 @@ if aws securityhub describe-hub --region "$region" --output json > sh-hub.json 2
 else
   fail security-hub-findings.json "Security Hub API: $(tr '\n' ' ' < aws.stderr)"
 fi
-rm -f sh-hub.json sh-standards.json sh-list.json aws.stderr
+rm -f sh-hub.json sh-standards.json sh-list.json
+
+# Amazon GuardDuty: the account's detector, and every finding it holds, archived
+# ones included (as above). GetFindings takes at most 50 IDs per call.
+guardduty_findings() {  # guardduty_findings DETECTOR: every finding, as one array in gd-list.json
+  local ids n=0 chunks=()
+  # Read from a file, not a process substitution, so a jq failure fails the fetch.
+  jq -r '.FindingIds as $f | range(0; $f | length; 50) as $i | $f[$i:$i + 50] | join(" ")' \
+    gd-ids.json > gd-chunks.txt || return 1
+  while read -r ids; do
+    n=$((n + 1))
+    # shellcheck disable=SC2086  # the IDs are split into arguments on purpose
+    aws guardduty get-findings --region "$region" --detector-id "$1" --finding-ids $ids \
+      --output json > "gd-chunk-$n.json" 2>> aws.stderr || return 1
+    chunks+=("gd-chunk-$n.json")
+  done < gd-chunks.txt
+  # /dev/null first, so no findings at all is an empty array, not a read of stdin.
+  jq -n '[inputs | .Findings[]]' /dev/null "${chunks[@]}" > gd-list.json
+}
+detector=$(aws guardduty list-detectors --region "$region" --query 'DetectorIds[0]' --output text 2> aws.stderr)
+if [ -n "$detector" ] && [ "$detector" != None ] \
+    && aws guardduty get-detector --region "$region" --detector-id "$detector" --output json > gd-detector.json 2>> aws.stderr \
+    && aws guardduty list-findings --region "$region" --detector-id "$detector" --output json > gd-ids.json 2>> aws.stderr \
+    && guardduty_findings "$detector" \
+    && jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --slurpfile d gd-detector.json --slurpfile f gd-list.json \
+         '{fetched_at: $at, detector: ($d[0] // null), findings: ($f[0] // null)}' > guardduty-findings.json; then
+  echo "GuardDuty: $(jq '.findings | length' guardduty-findings.json) finding(s)."
+else
+  { [ -n "$detector" ] && [ "$detector" != None ]; } || echo "no GuardDuty detector in $region" >> aws.stderr
+  fail guardduty-findings.json "GuardDuty API: $(tr '\n' ' ' < aws.stderr)"
+fi
+rm -f gd-detector.json gd-ids.json gd-chunks.txt gd-list.json gd-chunk-*.json aws.stderr
 exit 0

@@ -60,6 +60,8 @@ SOURCES = {
     "dependabot": "GitHub Dependabot (software composition analysis)",
     "inspector": "Amazon Inspector (scan of the deployed Lambda functions)",
     "access-analyzer": "IAM Access Analyzer (external access to account resources)",
+    "security-hub": "AWS Security Hub CSPM (NIST SP 800-53 r5 control checks)",
+    "guardduty": "Amazon GuardDuty (threat detection from CloudTrail, DNS and network activity)",
     "opa": "OPA policy evaluation of the deployed configuration",
 }
 

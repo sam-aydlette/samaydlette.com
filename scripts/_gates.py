@@ -97,6 +97,7 @@ CHECKS = {
     "detection.inspector": "G7",
     "detection.access-analyzer": "G7",
     "detection.security-hub": "G7",
+    "detection.guardduty": "G7",
     "opa.plan": PIPELINE,
     "policy.annotations": PIPELINE,
     "policy.wasm-safe": PIPELINE,

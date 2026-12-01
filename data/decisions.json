@@ -1478,6 +1478,37 @@
         "original_risk_rating": "medium",
         "risk_adjustment": false
       }
+    },
+    {
+      "id": "DEC-050",
+      "title": "GuardDuty: root user console sign-in on 2026-11-23",
+      "disposition": "accepted",
+      "status": "in-force",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-11-23, from about 14:31 to 15:28 UTC, to add a hardware MFA device to the root user, which the operator's CLI user is not permitted to do. The calls GuardDuty saw (DescribeRegions, GetMFADevice) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time: each one is a new GuardDuty finding, grouped by type and day, that fails the vulnerability gate until a record like this one accepts it. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "controls": [
+        "ac-2",
+        "ac-6",
+        "au-6",
+        "ia-2"
+      ],
+      "applies_to": {
+        "check_ids": [],
+        "vuln_ids": [
+          "guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-23"
+        ],
+        "resources": [
+          "aws-account::root"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
+      "decided_on": "2026-12-01",
+      "review_by": "2027-12-01",
+      "original_detection_date": "2026-11-23",
+      "source": {
+        "detector": "Amazon GuardDuty (threat detection)",
+        "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
     }
   ]
 }
