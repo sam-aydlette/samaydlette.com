@@ -693,6 +693,23 @@ data "aws_iam_policy_document" "security_services_management" {
     ]
     resources = ["arn:aws:guardduty:${var.aws_region}:${data.aws_caller_identity.current.account_id}:detector/*"]
   }
+  # Read the findings the deploy's detection gate (G7) and VDR build take in,
+  # as the nightly role does (evidence-nightly.tf): Security Hub's control
+  # findings, scoped to the hub; GuardDuty's findings, which name no resource
+  # type in the service authorization reference and so cannot be scoped.
+  # Read only: neither can change, suppress or archive a finding.
+  statement {
+    sid       = "ReadSecurityHubFindings"
+    effect    = "Allow"
+    actions   = ["securityhub:GetFindings"]
+    resources = ["arn:aws:securityhub:${var.aws_region}:${data.aws_caller_identity.current.account_id}:hub/default"]
+  }
+  statement {
+    sid       = "ReadGuardDutyFindings"
+    effect    = "Allow"
+    actions   = ["guardduty:ListFindings", "guardduty:GetFindings"]
+    resources = ["*"]
+  }
   statement {
     # Each service creates its own AWS-managed role the first time it is turned on.
     sid       = "ServiceLinkedRolesForTheseServicesOnly"
