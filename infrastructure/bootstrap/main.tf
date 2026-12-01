@@ -736,11 +736,20 @@ resource "aws_iam_service_linked_role" "config" {
   aws_service_name = "config.amazonaws.com"
 }
 
-resource "aws_iam_role_policy" "security_services_management" {
+# A customer-managed policy, not an inline one: a role's inline policies share
+# one 10,240-byte limit, and the deploy role's had reached it (2026-12-01). A
+# managed policy has its own 6,144-byte limit. Same document, same grant.
+resource "aws_iam_policy" "security_services_management" {
   # checkov:skip=CKV_AWS_356:Account-level Inspector, Config and GuardDuty create/list calls cannot be resource-scoped; no delete, stop or disable action. Documented exception.
-  name   = "security-services-management"
-  role   = aws_iam_role.deploy.id
-  policy = data.aws_iam_policy_document.security_services_management.json
+  name        = "${local.domain_dashed}-deploy-security-services"
+  description = "Deploy role: turn on and read the AWS security services and their findings; never turn one off."
+  policy      = data.aws_iam_policy_document.security_services_management.json
+  tags        = merge(local.bootstrap_tags, local.bootstrap_cls.identity_secrets_internal, { Name = "${local.domain_dashed}-deploy-security-services" })
+}
+
+resource "aws_iam_role_policy_attachment" "security_services_management" {
+  role       = aws_iam_role.deploy.name
+  policy_arn = aws_iam_policy.security_services_management.arn
 }
 
 output "github_actions_role_arn" {
