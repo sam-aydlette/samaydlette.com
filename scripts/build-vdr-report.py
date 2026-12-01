@@ -202,9 +202,9 @@ def classify_finding(tool_id):
 # Scanner sources whose findings are vulnerabilities (governed by the register)
 # rather than configuration findings (governed by .checkov.yaml + the maps
 # above). Mirrors vuln-gate.py's VULN_SOURCES. Access Analyzer findings are
-# exposures, not CVEs, but like a DAST alert they have no check ID to suppress,
-# so each is decided by a record naming its tracking_id.
-VULN_SOURCES = {"grype", "zap", "dependabot", "inspector", "access-analyzer"}
+# exposures, and GuardDuty findings threats, not CVEs, but like a DAST alert they
+# have no check ID to suppress, so each is decided by a record naming its tracking_id.
+VULN_SOURCES = {"grype", "zap", "dependabot", "inspector", "access-analyzer", "guardduty"}
 
 # The disposition vocabulary (REQ-DSP-3), the dispositions that pass the
 # vulnerability gate, and those that close a finding for the deadline gate are

@@ -17,12 +17,14 @@ Feeds:
   --inspector        Amazon Inspector (Lambda standard scanning), as fetched
   --access-analyzer  IAM Access Analyzer (external access), as fetched
   --security-hub     AWS Security Hub CSPM failed controls (NIST SP 800-53 r5), as fetched
+  --guardduty        Amazon GuardDuty threat findings, as fetched
 
 Each published field has the AWS account ID masked (scripts/_redact.py). The
 `source` of each finding is the name the decision register and the gates know it
 by (VULN_SOURCES in build-vdr-report.py and vuln-gate.py).
 
-Usage: aws-findings-adapter.py [--inspector F] [--access-analyzer F] [--security-hub F] --output F
+Usage: aws-findings-adapter.py [--inspector F] [--access-analyzer F] [--security-hub F] [--guardduty F]
+                               --output F
 """
 
 import argparse
@@ -175,10 +177,74 @@ def ingest_security_hub(path):
     return findings
 
 
-def build(inspector=None, access_analyzer=None, security_hub=None):
+def _guardduty_severity(score):
+    """GuardDuty's numeric severity onto the labels: 9 and up critical, 7 high,
+    4 medium, below that low (the bands GuardDuty documents)."""
+    try:
+        score = float(score)
+    except (TypeError, ValueError):
+        return "MEDIUM"
+    return "CRITICAL" if score >= 9 else "HIGH" if score >= 7 else "MEDIUM" if score >= 4 else "LOW"
+
+
+_SEVERITY_ORDER = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+
+
+def _guardduty_resource(f):
+    """The resource a GuardDuty finding is about, account ID masked. Root
+    credential use is about the account's root user; anything else is named by
+    its resource type."""
+    res = f.get("Resource") or {}
+    key = res.get("AccessKeyDetails") or {}
+    if key.get("UserType") == "Root":
+        return _redact.redact_text(f"arn:aws:iam::{key.get('PrincipalId') or ''}:root")
+    if key.get("UserName"):
+        return f"iam-user:{key['UserName']}"
+    return str(res.get("ResourceType") or "unknown")
+
+
+def ingest_guardduty(path):
+    """Amazon GuardDuty threat findings, grouped by finding type and the day the
+    activity was last seen: one finding per incident, so one sign-in that made
+    many root API calls is one finding, decided once. A record decides it by
+    naming its tracking_id; the next day's activity is a new finding, decided
+    anew. GuardDuty's own description is not published (it names the source IP
+    address); the titles name only the API called. Archived findings are kept:
+    the decision lives in the register, never in an archive rule."""
+    groups = {}
+    for f in _aws_feed(path, "findings"):
+        ftype = str(f.get("Type") or "unknown")
+        svc = f.get("Service") or {}
+        last = str(svc.get("EventLastSeen") or f.get("UpdatedAt") or "")
+        groups.setdefault((ftype, last[:10]), []).append(f)
+    findings = []
+    for (ftype, day), members in sorted(groups.items()):
+        svc = [m.get("Service") or {} for m in members]
+        first = min(str(s.get("EventFirstSeen") or "") for s in svc) or None
+        last = max(str(s.get("EventLastSeen") or "") for s in svc) or None
+        events = sum(int(s.get("Count") or 0) for s in svc)
+        titles = sorted({str(m.get("Title") or "") for m in members} - {""})
+        sev = max((_guardduty_severity(m.get("Severity")) for m in members), key=_SEVERITY_ORDER.index)
+        slug = re.sub(r"[^A-Za-z0-9.-]+", "-", ftype).strip("-")
+        findings.append({
+            "source": "guardduty",
+            "tool_id": ftype,
+            "tracking_id": f"guardduty-{slug}-{day or 'undated'}",
+            "title": f"{ftype} on {day or 'an unknown day'}",
+            "description": _redact.redact_text(
+                f"{events} event(s) in {len(members)} GuardDuty finding(s), {first} to {last}: "
+                + " ".join(titles)),
+            "severity": sev,
+            "resource": _guardduty_resource(members[0]),
+            "detected_at": first,
+        })
+    return findings
+
+
+def build(inspector=None, access_analyzer=None, security_hub=None, guardduty=None):
     """One normalized findings document from the AWS feeds given."""
     findings = (ingest_inspector(inspector) + ingest_access_analyzer(access_analyzer)
-                + ingest_security_hub(security_hub))
+                + ingest_security_hub(security_hub) + ingest_guardduty(guardduty))
     return {"schema_version": SCHEMA_VERSION, "platform": "aws",
             "adapter": "scripts/aws-findings-adapter.py", "findings": findings}
 
@@ -188,9 +254,10 @@ def main(argv=None):
     ap.add_argument("--inspector", help="Amazon Inspector status, coverage and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--access-analyzer", help="IAM Access Analyzer analyzer and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--security-hub", help="AWS Security Hub hub, standards and failed findings (scripts/fetch-aws-feeds.sh)")
+    ap.add_argument("--guardduty", help="Amazon GuardDuty detector and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--output", required=True, help="the normalized findings document to write")
     args = ap.parse_args(argv)
-    doc = build(args.inspector, args.access_analyzer, args.security_hub)
+    doc = build(args.inspector, args.access_analyzer, args.security_hub, args.guardduty)
     Path(args.output).write_text(json.dumps(doc, indent=2) + "\n")
     print(f"AWS adapter: {len(doc['findings'])} normalized finding(s) -> {args.output}")
     return 0

@@ -16,7 +16,7 @@
     "feeds": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer", "security-hub"],
+      "required": ["kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer", "security-hub", "guardduty"],
       "patternProperties": {
         "^[a-z-]+$": {
           "type": "object",

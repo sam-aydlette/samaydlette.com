@@ -1,0 +1,80 @@
+{
+  "fetched_at": "2026-11-04T11:00:00Z",
+  "detector": {
+    "Status": "ENABLED",
+    "FindingPublishingFrequency": "SIX_HOURS",
+    "ServiceRole": "arn:aws:iam::000000000000:role/aws-service-role/guardduty.amazonaws.com/AWSServiceRoleForAmazonGuardDuty",
+    "Features": [
+      {
+        "Name": "CLOUD_TRAIL",
+        "Status": "ENABLED"
+      },
+      {
+        "Name": "DNS_LOGS",
+        "Status": "ENABLED"
+      },
+      {
+        "Name": "FLOW_LOGS",
+        "Status": "ENABLED"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "Id": "a1",
+      "Arn": "arn:aws:guardduty:us-east-2:000000000000:detector/d0/finding/a1",
+      "Type": "Policy:IAMUser/RootCredentialUsage",
+      "Severity": 2.0,
+      "Region": "us-east-1",
+      "SchemaVersion": "2.0",
+      "CreatedAt": "2026-11-03T14:31:18.000Z",
+      "UpdatedAt": "2026-11-03T15:25:58.000Z",
+      "Title": "The API DescribeRegions was invoked using root credentials.",
+      "Description": "The API DescribeRegions was invoked using root credentials from IP address 192.0.2.10.",
+      "Resource": {
+        "ResourceType": "AccessKey",
+        "AccessKeyDetails": {
+          "AccessKeyId": "ASIAEXAMPLE",
+          "PrincipalId": "000000000000",
+          "UserName": "Root",
+          "UserType": "Root"
+        }
+      },
+      "Service": {
+        "Archived": false,
+        "Count": 69,
+        "EventFirstSeen": "2026-11-03T14:31:18.000Z",
+        "EventLastSeen": "2026-11-03T15:25:58.000Z",
+        "ServiceName": "guardduty"
+      }
+    },
+    {
+      "Id": "a2",
+      "Arn": "arn:aws:guardduty:us-east-2:000000000000:detector/d0/finding/a2",
+      "Type": "Policy:IAMUser/RootCredentialUsage",
+      "Severity": 2.0,
+      "Region": "us-east-1",
+      "SchemaVersion": "2.0",
+      "CreatedAt": "2026-11-03T14:59:35.000Z",
+      "UpdatedAt": "2026-11-03T15:28:36.000Z",
+      "Title": "The API GetMFADevice was invoked using root credentials.",
+      "Description": "The API GetMFADevice was invoked using root credentials from IP address 192.0.2.10.",
+      "Resource": {
+        "ResourceType": "AccessKey",
+        "AccessKeyDetails": {
+          "AccessKeyId": "ASIAEXAMPLE",
+          "PrincipalId": "000000000000",
+          "UserName": "Root",
+          "UserType": "Root"
+        }
+      },
+      "Service": {
+        "Archived": false,
+        "Count": 27,
+        "EventFirstSeen": "2026-11-03T14:59:35.000Z",
+        "EventLastSeen": "2026-11-03T15:28:36.000Z",
+        "ServiceName": "guardduty"
+      }
+    }
+  ]
+}

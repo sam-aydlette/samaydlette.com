@@ -124,3 +124,38 @@ def test_a_security_hub_finding_is_decided_by_the_record_naming_its_control():
     assert vdr.classify_finding(f["tool_id"]) == ("risk-accepted", "DEC-010")
     assert vdr.classify_finding(g["tool_id"]) == ("risk-accepted", "DEC-044")
     assert vdr.classify_finding("NotAControl.1") == (None, None)
+
+
+def test_one_days_guardduty_findings_of_one_type_are_one_finding_without_the_account_or_ip():
+    (f,) = aws.ingest_guardduty(FIX / "guardduty.json")
+    assert f["source"] == "guardduty" and f["tool_id"] == "Policy:IAMUser/RootCredentialUsage"
+    assert f["tracking_id"] == "guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-03"
+    assert f["severity"] == "LOW" and f["detected_at"] == "2026-11-03T14:31:18.000Z"
+    assert f["resource"] == "arn:aws:iam::ACCOUNT:root"
+    assert "96 event(s) in 2 GuardDuty finding(s)" in f["description"]
+    assert "DescribeRegions" in f["description"] and "GetMFADevice" in f["description"]
+    text = json.dumps(f)
+    assert "000000000000" not in text and "192.0.2.10" not in text
+
+
+def test_another_day_or_type_is_a_new_guardduty_finding_and_the_highest_severity_wins(tmp_path):
+    doc = json.loads((FIX / "guardduty.json").read_text())
+    a, b = doc["findings"]
+    later = dict(a, Service=dict(a["Service"], EventLastSeen="2026-11-04T09:00:00.000Z"))
+    other = dict(a, Type="Recon:IAMUser/MaliciousIPCaller")
+    doc["findings"] = [a, dict(b, Severity=7.5, Service=dict(b["Service"], Archived=True)), later, other]
+    p = tmp_path / "g.json"
+    p.write_text(json.dumps(doc))
+    found = {f["tracking_id"]: f["severity"] for f in aws.ingest_guardduty(p)}
+    assert found == {"guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-03": "HIGH",
+                     "guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-04": "LOW",
+                     "guardduty-Recon-IAMUser-MaliciousIPCaller-2026-11-03": "LOW"}
+
+
+def test_an_undecided_guardduty_finding_fails_the_vulnerability_gate_and_a_record_naming_it_passes():
+    (f,) = aws.ingest_guardduty(FIX / "guardduty.json")
+    assert f["source"] in vdr.VULN_SOURCES
+    vulns = gate.vulns_from_vdr({"findings": [f]})
+    assert [v["id"] for v in gate.find_unhandled(vulns, {})] == [f["tracking_id"]]
+    register = {f["tracking_id"]: {"disposition": "accepted", "review_by": "2099-01-01"}}
+    assert gate.find_unhandled(vulns, register) == []
