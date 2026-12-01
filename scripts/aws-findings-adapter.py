@@ -16,12 +16,13 @@ VDR build with --findings; it needs nothing in this file.
 Feeds:
   --inspector        Amazon Inspector (Lambda standard scanning), as fetched
   --access-analyzer  IAM Access Analyzer (external access), as fetched
+  --security-hub     AWS Security Hub CSPM failed controls (NIST SP 800-53 r5), as fetched
 
 Each published field has the AWS account ID masked (scripts/_redact.py). The
 `source` of each finding is the name the decision register and the gates know it
 by (VULN_SOURCES in build-vdr-report.py and vuln-gate.py).
 
-Usage: aws-findings-adapter.py [--inspector F] [--access-analyzer F] --output F
+Usage: aws-findings-adapter.py [--inspector F] [--access-analyzer F] [--security-hub F] --output F
 """
 
 import argparse
@@ -141,9 +142,43 @@ def ingest_access_analyzer(path):
     return findings
 
 
-def build(inspector=None, access_analyzer=None):
+SECURITY_HUB_SEVERITIES = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFORMATIONAL"}
+
+
+def ingest_security_hub(path):
+    """AWS Security Hub CSPM control findings: one failed control on one
+    resource. They are configuration findings, decided as Checkov's are, by a
+    record naming the control ID (S3.7, IAM.19) in applies_to.check_ids, so the
+    tool_id is the control ID. Only FAILED, ACTIVE findings are carried; a
+    suppressed one is kept, since the decision lives in the register."""
+    findings = []
+    for f in _aws_feed(path, "findings"):
+        comp = f.get("Compliance") or {}
+        if comp.get("Status") != "FAILED" or f.get("RecordState", "ACTIVE") != "ACTIVE":
+            continue
+        control = comp.get("SecurityControlId") or str(f.get("GeneratorId") or "security-hub").rsplit("/", 1)[-1]
+        res = (f.get("Resources") or [{}])[0]
+        rid = _redact.redact_text(str(res.get("Id") or ""))
+        name = rid.rsplit("/", 1)[-1] if "/" in rid else rid.rsplit(":", 1)[-1]
+        label = str((f.get("Severity") or {}).get("Label") or "").upper()
+        label = label if label in SECURITY_HUB_SEVERITIES else "MEDIUM"
+        findings.append({
+            "source": "security-hub",
+            "tool_id": control,
+            "tracking_id": f"security-hub-{control}-{name}",
+            "title": f"{control}: {f.get('Title') or 'failed control'} ({name})",
+            "description": _redact.redact_text(str(f.get("Description") or "")),
+            "severity": label,
+            "resource": rid,
+            "detected_at": f.get("FirstObservedAt"),
+        })
+    return findings
+
+
+def build(inspector=None, access_analyzer=None, security_hub=None):
     """One normalized findings document from the AWS feeds given."""
-    findings = ingest_inspector(inspector) + ingest_access_analyzer(access_analyzer)
+    findings = (ingest_inspector(inspector) + ingest_access_analyzer(access_analyzer)
+                + ingest_security_hub(security_hub))
     return {"schema_version": SCHEMA_VERSION, "platform": "aws",
             "adapter": "scripts/aws-findings-adapter.py", "findings": findings}
 
@@ -152,9 +187,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--inspector", help="Amazon Inspector status, coverage and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--access-analyzer", help="IAM Access Analyzer analyzer and findings (scripts/fetch-aws-feeds.sh)")
+    ap.add_argument("--security-hub", help="AWS Security Hub hub, standards and failed findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--output", required=True, help="the normalized findings document to write")
     args = ap.parse_args(argv)
-    doc = build(args.inspector, args.access_analyzer)
+    doc = build(args.inspector, args.access_analyzer, args.security_hub)
     Path(args.output).write_text(json.dumps(doc, indent=2) + "\n")
     print(f"AWS adapter: {len(doc['findings'])} normalized finding(s) -> {args.output}")
     return 0

@@ -47,7 +47,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _gates  # noqa: E402
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "detection-feeds.json"
-FEEDS = ("kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer")
+FEEDS = ("kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer",
+         "security-hub")
+# The one Security Hub standard the hub must run (infrastructure/security-services.tf).
+NIST_800_53_R5 = "standards/nist-800-53/v/5.0.0"
 # Whether a feed depends on a cloud provider (detection-feeds.json, platform).
 PLATFORMS = ("any", "aws")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -274,6 +277,29 @@ def check_access_analyzer(path):
     return {**r, "count": len(doc["findings"])}
 
 
+def check_security_hub(path):
+    doc, problem = _load_json(path)
+    r = {"feed": "security-hub", "file": str(path)}
+    if problem:
+        return {**r, "problem": problem}
+    if not isinstance(doc, dict):
+        return {**r, "problem": "not an object"}
+    if not (doc.get("hub") or {}).get("HubArn"):
+        return {**r, "problem": "Security Hub is not enabled for the account"}
+    standards = doc.get("standards")
+    if not isinstance(standards, list):
+        return {**r, "problem": "no standards[]"}
+    nist = [s for s in standards if isinstance(s, dict) and str(s.get("StandardsArn", "")).endswith(NIST_800_53_R5)]
+    if not nist:
+        return {**r, "problem": "the NIST SP 800-53 r5 standard is not enabled"}
+    status = nist[0].get("StandardsStatus")
+    if status != "READY":
+        return {**r, "problem": f"the NIST SP 800-53 r5 standard is {status or 'in no status'}, not READY"}
+    if not isinstance(doc.get("findings"), list):
+        return {**r, "problem": "no findings[]"}
+    return {**r, "count": len(doc["findings"])}
+
+
 def evaluate(args, cfg, now):
     results = []
     if args.kev:
@@ -294,6 +320,8 @@ def evaluate(args, cfg, now):
         results.append(check_inspector(args.inspector))
     if args.access_analyzer:
         results.append(check_access_analyzer(args.access_analyzer))
+    if args.security_hub:
+        results.append(check_security_hub(args.security_hub))
     return results
 
 
@@ -308,6 +336,7 @@ def main(argv=None):
     ap.add_argument("--tfsec")
     ap.add_argument("--inspector", help="Amazon Inspector status, coverage and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--access-analyzer", help="IAM Access Analyzer analyzer and findings (scripts/fetch-aws-feeds.sh)")
+    ap.add_argument("--security-hub", help="AWS Security Hub hub, standards and failed findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--config", default=None, help="detection feed requirements (default: the governed file)")
     ap.add_argument("--output", default="detection.json")
     ap.add_argument("--now", default=None, help="ISO time to evaluate at (tests)")

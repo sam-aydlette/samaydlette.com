@@ -94,3 +94,33 @@ def test_absent_aws_feeds_give_an_empty_document_not_a_failure(tmp_path):
     out = tmp_path / "aws-findings.json"
     aws.main(["--inspector", str(tmp_path / "none.json"), "--output", str(out)])
     assert vdr.ingest_findings(out) == []
+
+
+def test_a_security_hub_finding_is_one_failed_control_on_one_resource_without_the_account():
+    f, g = aws.ingest_security_hub(FIX / "security-hub.json")
+    assert f["source"] == "security-hub" and f["tool_id"] == "Lambda.3" and f["severity"] == "LOW"
+    assert f["tracking_id"] == "security-hub-Lambda.3-samaydlette-com-silk-reeling"
+    assert f["resource"] == "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling"
+    assert g["tool_id"] == "IAM.19" and g["tracking_id"] == "security-hub-IAM.19-read_only"
+    assert "000000000000" not in json.dumps([f, g])
+
+
+def test_only_failed_active_security_hub_findings_are_carried_and_suppressed_ones_are_kept(tmp_path):
+    doc = json.loads((FIX / "security-hub.json").read_text())
+    base = doc["findings"][0]
+    doc["findings"] = [dict(base, Compliance={"Status": "PASSED", "SecurityControlId": "Lambda.3"}),
+                       dict(base, RecordState="ARCHIVED"),
+                       dict(base, Workflow={"Status": "SUPPRESSED"}),
+                       dict(base, Severity={"Label": "SURPRISING"})]
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(doc))
+    assert [f["severity"] for f in aws.ingest_security_hub(p)] == ["LOW", "MEDIUM"]
+
+
+def test_a_security_hub_finding_is_decided_by_the_record_naming_its_control():
+    # A configuration finding: decided through applies_to.check_ids, as Checkov's are.
+    f, g = aws.ingest_security_hub(FIX / "security-hub.json")
+    assert f["source"] not in vdr.VULN_SOURCES
+    assert vdr.classify_finding(f["tool_id"]) == ("risk-accepted", "DEC-010")
+    assert vdr.classify_finding(g["tool_id"]) == ("risk-accepted", "DEC-044")
+    assert vdr.classify_finding("NotAControl.1") == (None, None)

@@ -123,6 +123,11 @@ POAM_TO_DISPOSITION = {"false-positive": "false-positive", "configuration": "ris
                        "operational-requirement": "operational-requirement", "closed": "remediated"}
 
 
+# A record may be extended after the migration (a later decision widening its
+# scope, e.g. to a Security Hub control on more resources), so these check that
+# nothing migrated was lost or changed: the migrated justification still opens
+# the record, the migrated resources still lead its list, and every migrated
+# check ID still resolves to the same record.
 def test_every_poam_item_landed_in_the_register_with_its_decision():
     items = json.loads((MIG / "poam-items-2026-11-04.json").read_text())["items"]
     by_former = {r["former_id"]: r for r in _decisions.load()["decisions"] if r.get("former_id")}
@@ -132,10 +137,11 @@ def test_every_poam_item_landed_in_the_register_with_its_decision():
         assert r["id"] == "DEC-" + i["id"].split("-")[1], i["id"]
         assert r["disposition"] == POAM_TO_DISPOSITION[i["category"]], i["id"]
         assert r["status"] == ("closed" if i["category"] == "closed" else "in-force"), i["id"]
-        assert r["title"] == i["title"] and r["justification"] == i["description"], i["id"]
+        assert r["title"] == i["title"] and r["justification"].startswith(i["description"]), i["id"]
         for k in ("decided_by", "decided_on", "review_by", "original_detection_date"):
             assert r.get(k) == i.get(k), (i["id"], k)
-        assert r["applies_to"]["resources"] == i.get("asset_identifiers", []), i["id"]
+        migrated_resources = i.get("asset_identifiers", [])
+        assert r["applies_to"]["resources"][:len(migrated_resources)] == migrated_resources, i["id"]
 
 
 def test_the_check_maps_are_the_ones_the_poam_held():
@@ -144,8 +150,8 @@ def test_the_check_maps_are_the_ones_the_poam_held():
     migrated = {r["id"] for r in reg["decisions"] if r.get("former_id")}
     accepted, false_pos = ({c: d for c, d in m.items() if d in migrated} for m in _decisions.check_maps(reg))
     rename = lambda m: {c: "DEC-" + p.split("-")[1] for c, p in m.items()}  # noqa: E731
-    assert accepted == rename(frozen["risk_accepted"])
-    assert false_pos == rename(frozen["false_positive"])
+    assert rename(frozen["risk_accepted"]).items() <= accepted.items()
+    assert rename(frozen["false_positive"]).items() <= false_pos.items()
 
 
 def test_the_only_new_records_are_the_known_eleven():

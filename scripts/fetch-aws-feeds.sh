@@ -13,6 +13,7 @@
 # Environment:
 #   AWS_REGION          where IAM Access Analyzer's analyzer and Inspector run
 #   ANALYZER_NAME       the external-access analyzer (infrastructure/security-services.tf)
+#   (Security Hub runs in AWS_REGION too.)
 #
 # Each feed is wrapped with the service's own status, so the gate can refuse an
 # empty findings list from a service that is off or not covering the Lambdas.
@@ -25,7 +26,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=_fetch-common.sh
 source "$here/_fetch-common.sh"
 
-rm -f inspector-findings.json* access-analyzer-findings.json*
+rm -f inspector-findings.json* access-analyzer-findings.json* security-hub-findings.json*
 
 # Amazon Inspector (Lambda standard scanning): the account's scan status, what it
 # covers, and every finding not closed.
@@ -61,5 +62,25 @@ if aws accessanalyzer get-analyzer --region "$region" --analyzer-name "$analyzer
 else
   fail access-analyzer-findings.json "Access Analyzer API: $(tr '\n' ' ' < aws.stderr)"
 fi
-rm -f analyzer.json analyzer-list.json aws.stderr
+rm -f analyzer.json analyzer-list.json
+
+# AWS Security Hub CSPM (the NIST SP 800-53 r5 standard only): the hub, its
+# enabled standards, and every failed control finding Security Hub itself
+# produced. Findings other services forward to it (Inspector, GuardDuty, Access
+# Analyzer) are left out: each is fetched from its own service. Suppressed
+# findings are fetched with the rest, as above.
+if aws securityhub describe-hub --region "$region" --output json > sh-hub.json 2> aws.stderr \
+    && aws securityhub get-enabled-standards --region "$region" --output json > sh-standards.json 2>> aws.stderr \
+    && aws securityhub get-findings --region "$region" --output json \
+         --filters '{"ProductName":[{"Value":"Security Hub","Comparison":"EQUALS"}],"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}],"ComplianceStatus":[{"Value":"FAILED","Comparison":"EQUALS"}]}' \
+         > sh-list.json 2>> aws.stderr \
+    && jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+         --slurpfile h sh-hub.json --slurpfile s sh-standards.json --slurpfile f sh-list.json \
+         '{fetched_at: $at, hub: ($h[0] // null), standards: ($s[0].StandardsSubscriptions // null),
+           findings: ($f[0].Findings // null)}' > security-hub-findings.json; then
+  echo "Security Hub: $(jq '.findings | length' security-hub-findings.json) failed control finding(s)."
+else
+  fail security-hub-findings.json "Security Hub API: $(tr '\n' ' ' < aws.stderr)"
+fi
+rm -f sh-hub.json sh-standards.json sh-list.json aws.stderr
 exit 0
