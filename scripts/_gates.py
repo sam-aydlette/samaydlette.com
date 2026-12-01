@@ -96,6 +96,7 @@ CHECKS = {
     "detection.tfsec": "G7",
     "detection.inspector": "G7",
     "detection.access-analyzer": "G7",
+    "detection.security-hub": "G7",
     "opa.plan": PIPELINE,
     "policy.annotations": PIPELINE,
     "policy.wasm-safe": PIPELINE,

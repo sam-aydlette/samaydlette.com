@@ -1,0 +1,65 @@
+{
+  "fetched_at": "2026-11-04T11:00:00Z",
+  "hub": {
+    "HubArn": "arn:aws:securityhub:us-east-2:000000000000:hub/default",
+    "AutoEnableControls": true
+  },
+  "standards": [
+    {
+      "StandardsArn": "arn:aws:securityhub:us-east-2::standards/nist-800-53/v/5.0.0",
+      "StandardsStatus": "READY"
+    }
+  ],
+  "findings": [
+    {
+      "Id": "arn:aws:securityhub:us-east-2:000000000000:security-control/Lambda.3/finding/x-Lambda.3",
+      "GeneratorId": "security-control/Lambda.3",
+      "ProductName": "Security Hub",
+      "Title": "Lambda functions should be in a VPC",
+      "Description": "Lambda functions should be in a VPC.",
+      "Severity": {
+        "Label": "LOW"
+      },
+      "Compliance": {
+        "Status": "FAILED",
+        "SecurityControlId": "Lambda.3"
+      },
+      "Resources": [
+        {
+          "Type": "AwsLambdaFunction",
+          "Id": "arn:aws:lambda:us-east-2:000000000000:function:samaydlette-com-silk-reeling"
+        }
+      ],
+      "RecordState": "ACTIVE",
+      "Workflow": {
+        "Status": "NEW"
+      },
+      "FirstObservedAt": "2026-11-21T13:29:00.000Z"
+    },
+    {
+      "Id": "arn:aws:securityhub:us-east-2:000000000000:security-control/IAM.19/finding/x-IAM.19",
+      "GeneratorId": "security-control/IAM.19",
+      "ProductName": "Security Hub",
+      "Title": "MFA should be enabled for all IAM users",
+      "Description": "MFA should be enabled for all IAM users.",
+      "Severity": {
+        "Label": "MEDIUM"
+      },
+      "Compliance": {
+        "Status": "FAILED",
+        "SecurityControlId": "IAM.19"
+      },
+      "Resources": [
+        {
+          "Type": "AwsIamUser",
+          "Id": "arn:aws:iam::000000000000:user/read_only"
+        }
+      ],
+      "RecordState": "ACTIVE",
+      "Workflow": {
+        "Status": "SUPPRESSED"
+      },
+      "FirstObservedAt": "2026-11-21T13:29:00.000Z"
+    }
+  ]
+}

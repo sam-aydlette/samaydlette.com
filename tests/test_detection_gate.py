@@ -23,7 +23,8 @@ NOW = "2026-11-04T12:00:00+00:00"
 
 GOOD = {"kev": "kev.json", "epss": "epss.csv", "grype": "grype.json", "dependabot": "dependabot.json",
         "previous-vdr": "previous-vdr.json", "checkov": "checkov.sarif", "tfsec": "tfsec.json",
-        "inspector": "inspector.json", "access-analyzer": "access-analyzer.json"}
+        "inspector": "inspector.json", "access-analyzer": "access-analyzer.json",
+        "security-hub": "security-hub.json"}
 
 
 def _load():
@@ -83,6 +84,8 @@ def test_all_good_inputs_pass(tmp_path):
     ("inspector", "absent.json", "missing"),
     ("access-analyzer", "access-analyzer-inactive.json", "the analyzer is DISABLED, not ACTIVE"),
     ("access-analyzer", "absent.json", "missing"),
+    ("security-hub", "security-hub-no-nist.json", "the NIST SP 800-53 r5 standard is not enabled"),
+    ("security-hub", "absent.json", "missing"),
 ])
 def test_t52_each_failed_input_fails_the_gate_for_its_reason(tmp_path, feed, bad, reason):
     rc, summary, err = run(tmp_path, **{feed: bad})
@@ -168,7 +171,7 @@ def test_the_fetch_scripts_never_write_a_stand_in():
 def test_only_the_aws_fetch_script_calls_aws_and_it_fetches_exactly_the_aws_feeds():
     cfg = json.loads(CONFIG.read_text())["feeds"]
     aws_feeds = {name for name, f in cfg.items() if f["platform"] == "aws"}
-    assert aws_feeds == {"inspector", "access-analyzer"}
+    assert aws_feeds == {"inspector", "access-analyzer", "security-hub"}
     assert "aws " not in (REPO / "scripts" / "fetch-detection-feeds.sh").read_text()
     fetched = set(re.findall(r"^rm -f (.*)$", (REPO / "scripts" / "fetch-aws-feeds.sh").read_text(), re.M)[0].split())
     assert fetched == {f"{name}-findings.json*" for name in aws_feeds}
@@ -245,3 +248,16 @@ def test_a_good_inspector_and_analyzer_feed_count_their_findings():
     gate = _load()
     assert gate.check_inspector(FIX / "inspector.json")["count"] == 1
     assert gate.check_access_analyzer(FIX / "access-analyzer.json")["count"] == 1
+    assert gate.check_security_hub(FIX / "security-hub.json")["count"] == 2
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"hub": None}, "Security Hub is not enabled for the account"),
+    ({"standards": [{"StandardsArn": "arn:aws:securityhub:us-east-2::standards/nist-800-53/v/5.0.0",
+                     "StandardsStatus": "INCOMPLETE"}]}, "is INCOMPLETE, not READY"),
+    ({"standards": None}, "no standards[]"),
+    ({"findings": None}, "no findings[]"),
+])
+def test_an_empty_security_hub_result_counts_only_while_the_nist_standard_runs(tmp_path, change, reason):
+    r = _load().check_security_hub(_aws_doc(tmp_path, "s.json", "security-hub.json", **change))
+    assert reason in r["problem"]

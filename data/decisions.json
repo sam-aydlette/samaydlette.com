@@ -74,17 +74,22 @@
       "title": "S3 cross-region replication not configured",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Single-region static site. Cross-region replication adds cost without commensurate availability benefit at the declared 21-day RTO.",
+      "justification": "Single-region static site. Cross-region replication adds cost without commensurate availability benefit at the declared 21-day RTO. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.7, reported on all four buckets (website, Terraform state, CloudTrail delivery, access logs): the same single-region posture and recovery objective apply to each.",
       "controls": [
         "cp-9"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV_AWS_144"
+          "CKV_AWS_144",
+          "S3.7"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-s3-bucket::website-prod"
+          "aws-s3-bucket::website-prod",
+          "aws-s3-bucket::samaydlette.com",
+          "aws-s3-bucket::samaydlette-com-tfstate",
+          "aws-s3-bucket::samaydlette-com-cloudtrail",
+          "aws-s3-bucket::samaydlette-com-logs"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -103,18 +108,23 @@
       "title": "S3 event notifications not configured",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope.",
+      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.11, reported on all four buckets: no event-driven workflow consumes any of them.",
       "controls": [
         "au-2"
       ],
       "applies_to": {
         "check_ids": [
           "CKV2_AWS_62",
-          "CKV_AWS_23"
+          "CKV_AWS_23",
+          "S3.11"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-s3-bucket::website-prod"
+          "aws-s3-bucket::website-prod",
+          "aws-s3-bucket::samaydlette.com",
+          "aws-s3-bucket::samaydlette-com-tfstate",
+          "aws-s3-bucket::samaydlette-com-cloudtrail",
+          "aws-s3-bucket::samaydlette-com-logs"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -278,17 +288,21 @@
       "title": "Lambda VPC configuration absent",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway (~$45/month) adds cost without commensurate isolation benefit.",
+      "justification": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway (~$45/month) adds cost without commensurate isolation benefit. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control Lambda.3, reported on all three functions (compliance, evidence watchdog, Silk Reeling). The Silk Reeling function stores no user data on the server side; the user's data stays on their device (operator, 2026-11-24). Its requests are classified internal in transit, and it reaches no private endpoint, so a VPC and NAT add cost without isolation benefit here as well.",
       "controls": [
         "sc-7"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV_AWS_117"
+          "CKV_AWS_117",
+          "Lambda.3"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-lambda::compliance-monitor"
+          "aws-lambda::compliance-monitor",
+          "aws-lambda::samaydlette-com-opa-compliance",
+          "aws-lambda::samaydlette-com-evidence-watchdog",
+          "aws-lambda::samaydlette-com-silk-reeling"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -388,17 +402,21 @@
       "title": "Lambda X-Ray tracing not enabled",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Observability concern, not a security control. Cost-driven exclusion; CloudWatch Logs covers the diagnostic need.",
+      "justification": "Observability concern, not a security control. Cost-driven exclusion; CloudWatch Logs covers the diagnostic need. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control Lambda.7, reported on all three functions: the same observability-not-security reasoning applies to each.",
       "controls": [
         "au-2"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV_AWS_50"
+          "CKV_AWS_50",
+          "Lambda.7"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-lambda::compliance-monitor"
+          "aws-lambda::compliance-monitor",
+          "aws-lambda::samaydlette-com-opa-compliance",
+          "aws-lambda::samaydlette-com-evidence-watchdog",
+          "aws-lambda::samaydlette-com-silk-reeling"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -779,18 +797,20 @@
       "title": "Log-target bucket does not enable S3 server access logging on itself",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Scanners flag the access-log destination bucket (samaydlette-logs) for not having S3 server access logging enabled — Checkov CKV_AWS_18 (inline skip in infrastructure/logging.tf), tfsec AVD-AWS-0089, and Prowler s3_bucket_server_access_logging_enabled all report the same condition. This is a false positive: this bucket is the terminal log sink for the website bucket's access logs; enabling server access logging on it would recurse into itself. AU-2/AU-3 logging is met — the website bucket logs land here, and this is the standard log-target self-logging exception (consistent with POAM-005's closure for the website bucket).",
+      "justification": "Scanners flag the access-log destination bucket (samaydlette-logs) for not having S3 server access logging enabled \u2014 Checkov CKV_AWS_18 (inline skip in infrastructure/logging.tf), tfsec AVD-AWS-0089, and Prowler s3_bucket_server_access_logging_enabled all report the same condition. This is a false positive: this bucket is the terminal log sink for the website bucket's access logs; enabling server access logging on it would recurse into itself. AU-2/AU-3 logging is met \u2014 the website bucket logs land here, and this is the standard log-target self-logging exception (consistent with POAM-005's closure for the website bucket).",
       "controls": [
         "au-2",
         "au-3"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV_AWS_18"
+          "CKV_AWS_18",
+          "S3.9"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-s3-bucket::samaydlette-logs"
+          "aws-s3-bucket::samaydlette-logs",
+          "aws-s3-bucket::samaydlette-com-logs"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -809,7 +829,7 @@
       "title": "Selected internal storage uses AWS-managed at-rest encryption (AES256) rather than a customer CMK",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption — a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and — extended 2026-07-09 — the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative).",
+      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption \u2014 a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and \u2014 extended 2026-07-09 \u2014 the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative). Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub controls S3.17 (the log, state, CloudTrail delivery and website buckets) and CloudTrail.2 (the management trail), the same conditions under their Security Hub names; the website bucket holds only public site content, so a CMK adds no confidentiality there.",
       "controls": [
         "sc-28"
       ],
@@ -817,13 +837,19 @@
         "check_ids": [
           "CKV_AWS_119",
           "CKV_AWS_145",
-          "CKV_AWS_35"
+          "CKV_AWS_35",
+          "S3.17",
+          "CloudTrail.2"
         ],
         "vuln_ids": [],
         "resources": [
           "aws-s3-bucket::samaydlette-logs",
           "aws-s3-bucket::samaydlette-com-tfstate",
-          "aws-dynamodb-table::samaydlette-com-tflock"
+          "aws-dynamodb-table::samaydlette-com-tflock",
+          "aws-s3-bucket::samaydlette-com-logs",
+          "aws-s3-bucket::samaydlette-com-cloudtrail",
+          "aws-cloudtrail::samaydlette-com-management",
+          "aws-s3-bucket::samaydlette.com"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -842,7 +868,7 @@
       "title": "CloudFront geo restriction not enabled",
       "disposition": "false-positive",
       "status": "in-force",
-      "justification": "Checkov CKV_AWS_374 flags the now-managed CloudFront distribution (infrastructure/bootstrap/cloudfront.tf) for not enabling a geo restriction. This is a false positive: the distribution serves a public personal website intended to be reachable from every geography, and no control requires geo-blocking — enabling one would deny legitimate access for no security benefit. SC-7 boundary protection is met via the managed CloudFront and API Gateway interfaces, AWS Shield Standard, and throttling.",
+      "justification": "Checkov CKV_AWS_374 flags the now-managed CloudFront distribution (infrastructure/bootstrap/cloudfront.tf) for not enabling a geo restriction. This is a false positive: the distribution serves a public personal website intended to be reachable from every geography, and no control requires geo-blocking \u2014 enabling one would deny legitimate access for no security benefit. SC-7 boundary protection is met via the managed CloudFront and API Gateway interfaces, AWS Shield Standard, and throttling.",
       "controls": [
         "sc-7"
       ],
@@ -897,7 +923,7 @@
       "title": "CloudTrail trail has no CloudWatch Logs integration or SNS delivery notifications",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "The CloudTrail management trail (SCN-2026-003) delivers to S3 only: Checkov CKV2_AWS_10 / tfsec AVD-AWS-0162 flag the missing CloudWatch Logs integration and CKV_AWS_252 the missing SNS delivery topic, both inline-skipped in infrastructure/cloudtrail.tf. CloudWatch Logs integration duplicates every management event into paid log-group storage to enable real-time metric filters that this single-operator system replaces with the quarterly audit-log review (KSI-MLA-RVL); per-delivery SNS notifications have no consumer. Residual risk: no real-time alerting on control-plane events — accepted at this scale, revisited if the operating model gains a second principal or an incident shows the review cadence was too slow. Compensating: log-file validation on the trail; the delivery bucket is TLS-only, versioned, public-access-blocked, lifecycle-tiered (AU-11).",
+      "justification": "The CloudTrail management trail (SCN-2026-003) delivers to S3 only: Checkov CKV2_AWS_10 / tfsec AVD-AWS-0162 flag the missing CloudWatch Logs integration and CKV_AWS_252 the missing SNS delivery topic, both inline-skipped in infrastructure/cloudtrail.tf. CloudWatch Logs integration duplicates every management event into paid log-group storage to enable real-time metric filters that this single-operator system replaces with the quarterly audit-log review (KSI-MLA-RVL); per-delivery SNS notifications have no consumer. Residual risk: no real-time alerting on control-plane events \u2014 accepted at this scale, revisited if the operating model gains a second principal or an incident shows the review cadence was too slow. Compensating: log-file validation on the trail; the delivery bucket is TLS-only, versioned, public-access-blocked, lifecycle-tiered (AU-11).",
       "controls": [
         "au-6",
         "si-4"
@@ -905,11 +931,13 @@
       "applies_to": {
         "check_ids": [
           "CKV2_AWS_10",
-          "CKV_AWS_252"
+          "CKV_AWS_252",
+          "CloudTrail.5"
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-cloudtrail::management"
+          "aws-cloudtrail::management",
+          "aws-cloudtrail::samaydlette-com-management"
         ]
       },
       "decided_by": "Sam Aydlette",
@@ -956,7 +984,7 @@
       "title": "extract-zip path-traversal advisory (GHSA-jmr9-qjv8-65gv / CVE-2026-56876) in the build-time accessibility scanner",
       "disposition": "remediated",
       "status": "closed",
-      "justification": "Grype reports GHSA-jmr9-qjv8-65gv (CVE-2026-56876, High — unvalidated symlink path traversal on extract) against extract-zip 2.0.1 in sbom-a11y.json. This is a false positive on two independent grounds. (1) Not reachable from any deployed artifact: extract-zip exists only in tools/a11y/ as a transitive dependency of the accessibility scanner (pa11y -> puppeteer -> @puppeteer/browsers -> extract-zip). tools/a11y is build tooling — it runs in CI to produce policy input for the deploy gate and is never packaged or deployed; it is inventoried and SBOM-scanned as a build-time component, not because it ships. The package is absent at every depth from the compliance Lambda (infrastructure/lambda/), the Lambda zip staging set (_pkg), and the Silk Reeling frontend bundle (_silk_src/frontend). (2) No upstream fix exists: the advisory records firstPatchedVersion: null and 2.0.1 is extract-zip's final release, so there is no patched version to move to; @puppeteer/browsers 3.x replaced extract-zip with modern-tar but is reachable only via puppeteer 25.x, outside the ^24.37.5 range pa11y 9.1.1 declares. Remediation is blocked upstream, not deferred by choice. Compensating control: the vulnerable code path is never executed — extract-zip is reached only when @puppeteer/browsers unpacks a downloaded browser archive, and the only install of this tree in CI, the 'Install accessibility scanner' step of the compliance-check job in .github/workflows/deploy-with-opa.yml, sets PUPPETEER_SKIP_DOWNLOAD=1 and runs npm ci --ignore-scripts (the nightly catalogues the tree from its lockfile without installing it), so no browser is fetched and no dependency lifecycle script runs (pa11y renders against the runner's system Chrome). SI-2/RA-5 are met by continuous SCA over this tree every build (Syft sbom-a11y.json + Grype), so a patched release or a change in reachability surfaces automatically. Revisit when pa11y widens its puppeteer range to a release whose @puppeteer/browsers no longer depends on extract-zip, or when a patched extract-zip is published. Dispositioned in data/vuln-dispositions.json, which is the register the vulnerability gate reads and from which build-vdr-report.py carries this poam_ref onto the VDR finding. Closed 2026-11-03 under its own remediation plan: Grype no longer reports the advisory. tools/a11y moved to pa11y 10.0.0 (#444), whose dependency tree no longer contains extract-zip at any depth (tools/a11y/package-lock.json), and the nightly's sbom-a11y Grype scan has reported 0 matches since 2026-10-23. Its data/vuln-dispositions.json entry is removed.",
+      "justification": "Grype reports GHSA-jmr9-qjv8-65gv (CVE-2026-56876, High \u2014 unvalidated symlink path traversal on extract) against extract-zip 2.0.1 in sbom-a11y.json. This is a false positive on two independent grounds. (1) Not reachable from any deployed artifact: extract-zip exists only in tools/a11y/ as a transitive dependency of the accessibility scanner (pa11y -> puppeteer -> @puppeteer/browsers -> extract-zip). tools/a11y is build tooling \u2014 it runs in CI to produce policy input for the deploy gate and is never packaged or deployed; it is inventoried and SBOM-scanned as a build-time component, not because it ships. The package is absent at every depth from the compliance Lambda (infrastructure/lambda/), the Lambda zip staging set (_pkg), and the Silk Reeling frontend bundle (_silk_src/frontend). (2) No upstream fix exists: the advisory records firstPatchedVersion: null and 2.0.1 is extract-zip's final release, so there is no patched version to move to; @puppeteer/browsers 3.x replaced extract-zip with modern-tar but is reachable only via puppeteer 25.x, outside the ^24.37.5 range pa11y 9.1.1 declares. Remediation is blocked upstream, not deferred by choice. Compensating control: the vulnerable code path is never executed \u2014 extract-zip is reached only when @puppeteer/browsers unpacks a downloaded browser archive, and the only install of this tree in CI, the 'Install accessibility scanner' step of the compliance-check job in .github/workflows/deploy-with-opa.yml, sets PUPPETEER_SKIP_DOWNLOAD=1 and runs npm ci --ignore-scripts (the nightly catalogues the tree from its lockfile without installing it), so no browser is fetched and no dependency lifecycle script runs (pa11y renders against the runner's system Chrome). SI-2/RA-5 are met by continuous SCA over this tree every build (Syft sbom-a11y.json + Grype), so a patched release or a change in reachability surfaces automatically. Revisit when pa11y widens its puppeteer range to a release whose @puppeteer/browsers no longer depends on extract-zip, or when a patched extract-zip is published. Dispositioned in data/vuln-dispositions.json, which is the register the vulnerability gate reads and from which build-vdr-report.py carries this poam_ref onto the VDR finding. Closed 2026-11-03 under its own remediation plan: Grype no longer reports the advisory. tools/a11y moved to pa11y 10.0.0 (#444), whose dependency tree no longer contains extract-zip at any depth (tools/a11y/package-lock.json), and the nightly's sbom-a11y Grype scan has reported 0 matches since 2026-10-23. Its data/vuln-dispositions.json entry is removed.",
       "controls": [
         "si-2",
         "ra-5"
@@ -973,7 +1001,7 @@
       "decided_on": "2026-08-24",
       "review_by": "2027-08-24",
       "original_detection_date": "2026-08-13",
-      "remediation_plan": "Blocked upstream — no patched extract-zip release exists. When pa11y widens its puppeteer range to a release whose @puppeteer/browsers no longer depends on extract-zip (or a patched extract-zip ships), upgrade tools/a11y, confirm Grype no longer reports the advisory, and close this item together with its entry in data/vuln-dispositions.json.",
+      "remediation_plan": "Blocked upstream \u2014 no patched extract-zip release exists. When pa11y widens its puppeteer range to a release whose @puppeteer/browsers no longer depends on extract-zip (or a patched extract-zip ships), upgrade tools/a11y, confirm Grype no longer reports the advisory, and close this item together with its entry in data/vuln-dispositions.json.",
       "planned_completion": "2026-11-03",
       "vendor_dependency": true,
       "source": {
@@ -989,7 +1017,7 @@
       "title": "sprintf-js denial-of-service advisory (GHSA-hp3w-g68c-fv3c / CVE-2026-97058) in the runtime Lambda's OPA Wasm host",
       "disposition": "remediated",
       "status": "closed",
-      "justification": "Grype reports GHSA-hp3w-g68c-fv3c (CVE-2026-97058, Medium — denial of service through unbounded precision specifiers) against sprintf-js 1.1.3, a production transitive dependency of the runtime compliance Lambda (infrastructure/lambda: @open-policy-agent/opa-wasm 1.10.0 -> sprintf-js), where it implements the Rego sprintf builtin. The flaw requires an attacker who controls the format string. This is a false positive on reachability: every sprintf call in the deployed policies takes a string literal (or a concat of literals, one call in gate.rego) as its format, none uses a precision specifier, and the policies are compiled into policy.wasm at deploy time behind the reviewed deploy gate; runtime inputs (live AWS configuration) reach sprintf only as arguments, so no input to the running system can supply a precision specifier. No upstream fix exists: the advisory records no patched version and 1.1.3 is the latest sprintf-js release. Compensating controls: scripts/check-wasm-safe.py, run in the test job of .github/workflows/deploy-with-opa.yml on every pull request and push to main (the deploy job needs that job), fails the build if any sprintf call in infrastructure/policy takes as its format anything other than a string literal or a concat whose separator and elements are all string literals, or if any format literal carries a precision specifier; it parses the format argument even when it starts on the line after sprintf(. tests/test_check_wasm_safe.py exercises it against committed known-bad fixtures and the live policy tree, so make check fails too; and continuous SCA (Syft + Grype, every deploy and twice daily via the nightly) surfaces a patched release or a reachability change automatically. Dispositioned in data/vuln-dispositions.json, from which build-vdr-report.py carries this poam_ref onto the VDR finding. The advisory entered the scanner database on 2026-10-06; until this disposition the nightly VDR refresh failed closed and the published VDR aged past its 24-hour window. Closed 2026-11-03 under its own remediation plan: Grype no longer reports the advisory. GitHub withdrew GHSA-hp3w-g68c-fv3c on 2026-10-22 (advisory withdrawn_at), and the nightly's lambda Grype scan has reported 0 matches since 2026-10-23 with sprintf-js 1.1.3 still installed. Its data/vuln-dispositions.json entry is removed; scripts/check-wasm-safe.py keeps the literal-format condition as a guard.",
+      "justification": "Grype reports GHSA-hp3w-g68c-fv3c (CVE-2026-97058, Medium \u2014 denial of service through unbounded precision specifiers) against sprintf-js 1.1.3, a production transitive dependency of the runtime compliance Lambda (infrastructure/lambda: @open-policy-agent/opa-wasm 1.10.0 -> sprintf-js), where it implements the Rego sprintf builtin. The flaw requires an attacker who controls the format string. This is a false positive on reachability: every sprintf call in the deployed policies takes a string literal (or a concat of literals, one call in gate.rego) as its format, none uses a precision specifier, and the policies are compiled into policy.wasm at deploy time behind the reviewed deploy gate; runtime inputs (live AWS configuration) reach sprintf only as arguments, so no input to the running system can supply a precision specifier. No upstream fix exists: the advisory records no patched version and 1.1.3 is the latest sprintf-js release. Compensating controls: scripts/check-wasm-safe.py, run in the test job of .github/workflows/deploy-with-opa.yml on every pull request and push to main (the deploy job needs that job), fails the build if any sprintf call in infrastructure/policy takes as its format anything other than a string literal or a concat whose separator and elements are all string literals, or if any format literal carries a precision specifier; it parses the format argument even when it starts on the line after sprintf(. tests/test_check_wasm_safe.py exercises it against committed known-bad fixtures and the live policy tree, so make check fails too; and continuous SCA (Syft + Grype, every deploy and twice daily via the nightly) surfaces a patched release or a reachability change automatically. Dispositioned in data/vuln-dispositions.json, from which build-vdr-report.py carries this poam_ref onto the VDR finding. The advisory entered the scanner database on 2026-10-06; until this disposition the nightly VDR refresh failed closed and the published VDR aged past its 24-hour window. Closed 2026-11-03 under its own remediation plan: Grype no longer reports the advisory. GitHub withdrew GHSA-hp3w-g68c-fv3c on 2026-10-22 (advisory withdrawn_at), and the nightly's lambda Grype scan has reported 0 matches since 2026-10-23 with sprintf-js 1.1.3 still installed. Its data/vuln-dispositions.json entry is removed; scripts/check-wasm-safe.py keeps the literal-format condition as a guard.",
       "controls": [
         "si-2",
         "ra-5"
@@ -1006,7 +1034,7 @@
       "decided_on": "2026-10-20",
       "review_by": "2027-10-20",
       "original_detection_date": "2026-10-06",
-      "remediation_plan": "Blocked upstream — no patched sprintf-js release exists. When sprintf-js ships a fix (or opa-wasm drops or replaces it), upgrade infrastructure/lambda, confirm Grype no longer reports the advisory, and close this item together with its entry in data/vuln-dispositions.json.",
+      "remediation_plan": "Blocked upstream \u2014 no patched sprintf-js release exists. When sprintf-js ships a fix (or opa-wasm drops or replaces it), upgrade infrastructure/lambda, confirm Grype no longer reports the advisory, and close this item together with its entry in data/vuln-dispositions.json.",
       "planned_completion": "2026-11-03",
       "vendor_dependency": true,
       "source": {
@@ -1168,7 +1196,12 @@
       "disposition": "accepted",
       "status": "in-force",
       "justification": "Intended access, partially mitigated. The deploy, plan and nightly roles are the CI trust root: GitHub Actions signs in to AWS through GitHub's OIDC provider, with no stored keys. Each role's trust policy accepts only tokens for sts.amazonaws.com from this repository, scoped to the prod environment (deploy), the evidence-nightly environment (nightly), or pull requests and main (plan). Since 2026-11-20 each role also accepts only the one workflow file that uses it (job_workflow_ref): deploy-with-opa.yml on main (deploy), evidence-nightly.yml on main (nightly), deploy-with-opa.yml on main or a pull request (plan; on a pull request the file comes from the branch, so its read-only scope is what bounds it). The residual risk is a compromise of GitHub, or of one of those workflow files. It can be reduced, not removed. Reviewed within 90 days.",
-      "controls": ["ac-3", "ac-6", "ia-2", "ia-5"],
+      "controls": [
+        "ac-3",
+        "ac-6",
+        "ia-2",
+        "ia-5"
+      ],
       "applies_to": {
         "check_ids": [],
         "vuln_ids": [
@@ -1176,7 +1209,11 @@
           "access-analyzer-c471f183-d7c4-4d8e-8577-0569f2f2bb1e",
           "access-analyzer-d5125db0-4daf-4b87-af6a-6a2432b98664"
         ],
-        "resources": ["github-actions-deploy-oidc", "github-actions-plan-oidc", "github-actions-evidence-nightly-oidc"]
+        "resources": [
+          "github-actions-deploy-oidc",
+          "github-actions-plan-oidc",
+          "github-actions-evidence-nightly-oidc"
+        ]
       },
       "decided_by": "Sam Aydlette",
       "accepted_by": "role:senior-official",

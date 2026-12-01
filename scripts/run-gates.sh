@@ -97,6 +97,7 @@ case "$cmd" in
       --dependabot dependabot-alerts.json --previous-vdr previous-vdr-report.json \
       --checkov checkov-results.sarif --tfsec tfsec-results.json \
       --inspector inspector-findings.json --access-analyzer access-analyzer-findings.json \
+      --security-hub security-hub-findings.json \
       --output detection.json
     ;;
   vdr)
@@ -104,7 +105,8 @@ case "$cmd" in
     # input any platform's adapter writes (infrastructure/schemas/findings.schema.json).
     # A stack on another platform swaps this line, and fetch-aws-feeds.sh, for its own.
     python3 "$here/aws-findings-adapter.py" --inspector inspector-findings.json \
-      --access-analyzer access-analyzer-findings.json --output aws-findings.json
+      --access-analyzer access-analyzer-findings.json --security-hub security-hub-findings.json \
+      --output aws-findings.json
     python3 "$here/build-vdr-report.py" \
       --checkov checkov-results.sarif \
       --tfsec tfsec-results.json \
