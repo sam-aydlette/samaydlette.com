@@ -79,3 +79,7 @@ Checked against the deploy of `a6e39c1` (run 46950962830) and the live site:
    Demonstrated, 1 Not Applicable) match `trust-center.json`.
 3. `security.txt` serves the LinkedIn profile as its contact.
 4. `make verify-published` passes.
+
+This verification covers this record's own plan. Changes that joined this
+record after 2026-11-09 were each verified in their own pull request. The
+open record for adaptive changes is now SCN-2026-009.
