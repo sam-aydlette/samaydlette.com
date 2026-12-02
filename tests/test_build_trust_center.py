@@ -80,13 +80,30 @@ def inputs(**overrides):
         "sdr": {"ksi_signal_id": SIG, "status_summary": {
             "rules": {"rules": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "awaiting_approval": 0},
             "ksis": {"total": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "short_of_two_methods": ["KSI-B"]}}},
+        "apps": [{"id": "web", "component": "Web", "owner_role": "role:web-owner"}],
+        "classification": {"groups": [{"key": "g-web", "zone": "system", "app": "web"},
+                                      {"key": "g-shared", "zone": "system"},
+                                      {"key": "g-ext", "zone": "external"}]},
+        "ksi_catalog": {"KSI": {"F": {"indicators": [
+            {"id": "KSI-A", "name": "Doing A", "statement": "A is persistently reviewed."},
+            {"id": "KSI-B", "name": "Doing B", "statement": "B is documented."}]}}},
+        "framing": json.loads((REPO / "data" / "trust-center-framing.json").read_text()),
+        "rule_ids": btc.frr_ids(btc._rules.load_rules()[0]),
     }
     inp.update(overrides)
     return inp
 
 
+REAL_KSIS = set(btc.build_ksi_catalog(json.loads((REPO / "infrastructure" / "schemas" / "ksi-catalog.json").read_text())))
+
+
 def build(**overrides):
-    return btc.build(inputs(**overrides), "c0ffee", NOW)
+    inp = inputs(**overrides)
+    # The fixture's KSI catalog is two KSIs; the framing register names real ones.
+    inp.setdefault("ksi_catalog", {})
+    inp["ksi_catalog"] = {"KSI": {**inp["ksi_catalog"].get("KSI", {}), "REAL": {"indicators": [
+        {"id": k, "name": k, "statement": ""} for k in sorted(REAL_KSIS)]}}}
+    return btc.build(inp, "c0ffee", NOW)
 
 
 def kinds(doc):
@@ -469,3 +486,51 @@ def test_the_moderate_view_fails_closed_without_the_inventory(tmp_path):
     import _controls
     with pytest.raises(SystemExit, match="fail-closed"):
         btc.framework_figures(_controls.load(tmp_path / "absent.json"))
+
+
+def test_each_app_lists_the_boundary_groups_that_name_it_and_the_rest_are_shared():
+    apps = build()["apps"]
+    assert apps == [
+        {"id": "web", "component": "Web", "owner_role": "role:web-owner", "services": None, "groups": ["g-web"]},
+        {"id": "shared", "component": "Shared factory", "owner_role": None, "services": None, "groups": ["g-shared"]},
+    ]
+
+
+def test_a_group_naming_an_unknown_app_fails_closed():
+    groups = inputs()["classification"]["groups"] + [{"key": "g-x", "zone": "system", "app": "nope"}]
+    with pytest.raises(SystemExit, match="unknown apps"):
+        build(classification={"groups": groups})
+
+
+def test_an_app_with_no_boundary_group_fails_closed():
+    with pytest.raises(SystemExit, match="has no boundary group"):
+        build(apps=inputs()["apps"] + [{"id": "orphan", "component": "Orphan", "owner_role": None}])
+
+
+def test_the_ksi_catalog_marks_statements_that_ask_for_something_done_persistently():
+    cat = build()["ksi_catalog"]
+    assert cat["KSI-A"] == {"name": "Doing A", "statement": "A is persistently reviewed.", "persistent": True}
+    assert cat["KSI-B"]["persistent"] is False
+
+
+FRAMING = json.loads((REPO / "data" / "trust-center-framing.json").read_text())
+RULE_IDS = btc.frr_ids(btc._rules.load_rules()[0])
+
+
+def test_the_framing_register_is_published_whole():
+    assert build()["framing"]["trends"] == FRAMING["trends"]
+
+
+@pytest.mark.parametrize("mutate, why", [
+    (lambda f: f["frames"]["changed"].update(rules=["CDS-CSO-XXX"]), "unknown rule CDS-CSO-XXX"),
+    (lambda f: f["trends"][1].update(ksis=["KSI-NOT-ONE"]), "unknown KSI KSI-NOT-ONE"),
+    (lambda f: f["trends"][0].update(better="sideways"), "no better direction"),
+    (lambda f: f["trends"][2].pop("why"), "does not say why"),
+    (lambda f: f["seats"]["ao"].update(order=["now", "now", "changed", "believe"]), "seat ao"),
+    (lambda f: f["trends"].append({"id": "made-up", "better": "up", "ksis": []}), "unknown trend made-up"),
+])
+def test_a_framing_register_naming_what_does_not_exist_fails_closed(mutate, why):
+    f = json.loads(json.dumps(FRAMING))
+    mutate(f)
+    with pytest.raises(SystemExit, match=why):
+        btc.build_framing(f, RULE_IDS, REAL_KSIS)

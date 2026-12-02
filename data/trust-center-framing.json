@@ -1,0 +1,33 @@
+{
+  "about": "The only hand-written words on the Trust Center: what CR26 asks, the seat questions, the sayings on the agency-to-finding walk, the rule status definitions, and which KSI each trend shows and which direction is better. None of it states this system's status; every number, status and reason on the page comes from published artifacts. scripts/build-trust-center.py validates this file (every rule and KSI ID must exist in the vendored FedRAMP rules and KSI catalog) and publishes it inside trust-center.json.",
+  "decided_by": "Sam Aydlette",
+  "decided_on": "2026-12-02",
+  "review_by": "2027-06-02",
+  "seats": {
+    "ao": {"label": "Authorizing Official", "question": "Authorizing Official: can my agency use this, and what am I accepting?", "order": ["now", "affected", "changed", "believe"]},
+    "as": {"label": "Assessor", "question": "Assessor: does the evidence hold up when I check it myself?", "order": ["believe", "now", "changed", "affected"]},
+    "pr": {"label": "Provider", "question": "Provider: what do I owe, and when is it due?", "order": ["changed", "now", "affected", "believe"]}
+  },
+  "frames": {
+    "now": {"text": "Every rule’s status, met or not, and how old the evidence behind it is. KSIs (key security indicators) are CR26’s outcome checks; most ask for something done persistently, which only a trend can show.", "rules": []},
+    "changed": {"text": "The trust center is the definitive record: signed, and corrected by appending, never by overwriting.", "rules": ["CDS-CSO-HAD"]},
+    "affected": {"text": "When CISA adds a flaw to its Known Exploited Vulnerabilities (KEV) catalog, each agency asks every provider: are we affected? The answer is a walk from the agency to a finding, and every hop is a link the provider must record.", "rules": ["VDR-TFR-KEV"]},
+    "believe": {"text": "An assessor checks how the reports are produced, then samples what automation can’t judge. Here, the checks are yours to run.", "rules": ["IVV-IAS-VIM", "IVV-IAS-VEF"]}
+  },
+  "hops": ["", "The one join you get for free.", "The agency knows what it bought, not how you built it.", "CR26 requires this hop but gives it nowhere to live.", "This hop decides the answer.", "A finding without an owner has a clock and no one to stop it.", "The rating says how urgent it is."],
+  "statuses": {
+    "Implemented": "A real mechanism ran on real inputs, and evidence exists.",
+    "Not Demonstrated": "One engineer could build it, and hasn’t yet. The build queue.",
+    "Impractical": "Needs something one person can’t supply.",
+    "Not Applicable": "The trigger can’t happen in this system."
+  },
+  "trends": [
+    {"id": "ksis", "title": "KSIs implemented", "ksis": [], "unit": "", "better": "up"},
+    {"id": "rules", "title": "CR26 rules met", "ksis": ["KSI-SVC-EIS"], "unit": "", "better": "up"},
+    {"id": "inventory", "title": "Components in the inventory", "ksis": ["KSI-PIY-GIV"], "unit": "", "better": "none", "caption": "components", "why": "Neither: it should match what actually runs, which reconciliation checks."},
+    {"id": "drift", "title": "Reconciliation invariants held", "ksis": ["KSI-SVC-ACM"], "unit": "", "better": "all"},
+    {"id": "validations", "title": "Policy checks run on every deploy", "ksis": ["KSI-CMT-VTD", "KSI-MLA-EVC"], "unit": "", "better": "up", "caption": "automated checks per deploy"},
+    {"id": "escalation", "title": "Findings a person had to decide", "ksis": ["KSI-CMT-RVP"], "unit": "%", "better": "down", "caption": "not settled by an existing decision"},
+    {"id": "accepted", "title": "Accepted risks carried", "ksis": ["KSI-SCR-MIT"], "unit": "", "better": "down", "caption": "findings with an accepted risk"}
+  ]
+}

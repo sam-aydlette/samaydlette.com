@@ -1,7 +1,7 @@
 {
   "version": 2,
   "system": "samaydlette.com",
-  "about": "The operator-owned meaning of the authorization boundary. The canonical inventory says what exists; this file says where each component belongs, what exists but is not inventoried, which services are leveraged from an existing authorization, and the data-flow table. scripts/build-boundary-graph.py applies it on every deploy to produce the signed /.well-known/boundary-map.json. Rules match inventory component_ids with shell-style globs (fnmatch); the first matching group wins. An inventory component no rule places is reported as unclassified, and the reconciliation gate fails the deploy on it: classify a new resource in the same change that adds it.",
+  "about": "The operator-owned meaning of the authorization boundary. The canonical inventory says what exists; this file says where each component belongs, what exists but is not inventoried, which services are leveraged from an existing authorization, and the data-flow table. scripts/build-boundary-graph.py applies it on every deploy to produce the signed /.well-known/boundary-map.json. Rules match inventory component_ids with shell-style globs (fnmatch); the first matching group wins. An inventory component no rule places is reported as unclassified, and the reconciliation gate fails the deploy on it: classify a new resource in the same change that adds it. A system group may name, in `app`, the app (a data/apps.json id) it serves; system groups that name none are the shared factory.",
   "zones": [
     {"key": "outside", "label": "Outside the boundary (Rules of Thumb #3 and #4)"},
     {"key": "system", "label": "Authorization boundary: Cloud Service Offering, internal components (sp-system)", "boundary": true},
@@ -9,13 +9,13 @@
     {"key": "leveraged", "label": "Leveraged: services inherited from an existing FedRAMP authorization (sp-inherited)"}
   ],
   "groups": [
-    {"key": "website", "zone": "system", "label": "Website serving",
+    {"key": "website", "zone": "system", "app": "website", "label": "Website serving",
      "match": ["aws::cdn_distribution::*", "aws::dns_zone::*", "aws::tls_certificate::*", "aws::object_store::website", "aws::object_store::logs", "aws::kms_key::dnssec_ksk"]},
     {"key": "compliance", "zone": "system", "label": "Runtime KSI emitter (daily)",
      "match": ["aws::event_schedule::opa_compliance", "aws::function::opa_compliance", "aws::log_group::opa_compliance", "aws::iam_role::lambda_opa", "aws::iam_policy::lambda_opa", "aws::message_queue::compliance_dlq", "aws::kms_key::runtime_signing"]},
     {"key": "watchdog", "zone": "system", "label": "Evidence-freshness watchdog and alerting",
      "match": ["aws::*::evidence_watchdog", "aws::metric_alarm::evidence*", "aws::notification_topic::evidence_alerts"]},
-    {"key": "app", "zone": "system", "label": "Application sub-system (Silk Reeling)",
+    {"key": "app", "zone": "system", "app": "silk-reeling", "label": "Application sub-system (Silk Reeling)",
      "match": ["aws::api_gateway::silk_reeling", "aws::identity_provider::silk_reeling", "aws::function::silk_reeling", "aws::iam_role::silk_reeling", "aws::iam_policy::silk_reeling", "aws::log_group::silk_*", "aws::secrets_manager::silk_*", "aws::kms_key::silk_reeling"]},
     {"key": "audit", "zone": "system", "label": "Audit and shared keys",
      "match": ["aws::audit_log_trail::*", "aws::object_store::cloudtrail", "aws::kms_key::at_rest"]},

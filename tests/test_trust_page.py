@@ -167,3 +167,93 @@ def test_links_name_the_file_not_the_directory():
             if m.group(1) not in routed:
                 bad.append(f"{path.relative_to(REPO)}: {m.group(1)}")
     assert not bad, bad[:10]
+
+
+# --- the four questions (2026-12) ------------------------------------------------
+
+def call(tmp_path: Path, expr: str):
+    mod = tmp_path / "trust.mjs"
+    mod.write_text(TRUST_JS.read_text())
+    script = f"import * as t from {json.dumps(str(mod))}; console.log(JSON.stringify({expr}));"
+    out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+HISTORY = {"points": [
+    {"date": "2026-11-01", "rules": {"Implemented": 5, "Not Demonstrated": 10}, "ksis": {"pass": 46}, "escalation_rate": 0.05,
+     "validations": 50, "components": 210, "invariants_held": 12, "invariants": 12},
+    {"date": "2026-11-20", "rules": {"Implemented": 8, "Not Demonstrated": 7}, "ksis": {"Implemented": 8, "Not Demonstrated": 38},
+     "escalation_rate": 0.0, "validations": 52, "components": 220, "invariants_held": 10, "invariants": 10},
+    {"date": "2026-12-02", "rules": {"Implemented": 9, "Not Demonstrated": 6}, "ksis": {"Implemented": 9, "Not Demonstrated": 37},
+     "escalation_rate": 0.013, "validations": 54, "components": 226, "invariants_held": 9, "invariants": 10},
+]}
+
+
+def test_trend_series_come_from_the_history_and_skip_points_without_the_value(tmp_path):
+    s = call(tmp_path, f"t.trendSeries({json.dumps(HISTORY)}, {{points: [{{date: '2026-12-01', risk_accepted: 25}}]}})")
+    assert s["ksis"] == [["2026-11-20", 8], ["2026-12-02", 9]]  # the pass/fail point has no Implemented count
+    assert s["escalation"] == [["2026-11-01", 5], ["2026-11-20", 0], ["2026-12-02", 1.3]]
+    assert s["drift"][-1] == ["2026-12-02", 9, 10]
+    assert s["accepted"] == [["2026-12-01", 25]]
+
+
+@pytest.mark.parametrize("better, pts, since, text", [
+    ("up", [["2026-11-01", 5], ["2026-12-02", 9]], "2026-11-02", "Improving"),
+    ("up", [["2026-11-01", 9], ["2026-12-02", 5]], "2026-11-02", "Worsening"),
+    ("down", [["2026-11-01", 5], ["2026-12-02", 9]], "2026-11-02", "Worsening"),
+    ("down", [["2026-11-01", 9], ["2026-12-02", 9]], "2026-11-02", "No change"),
+    ("up", [["2026-11-01", 9], ["2026-11-20", 5], ["2026-12-02", 9]], "2026-11-25", "Improving"),  # judged from the Since date
+    ("all", [["2026-11-01", 10, 10], ["2026-12-02", 10, 10]], "2026-11-02", "On target"),
+    ("all", [["2026-11-01", 10, 10], ["2026-12-02", 9, 10]], "2026-11-02", "1 failing"),
+    ("none", [["2026-11-01", 1], ["2026-12-02", 9]], "2026-11-02", "No better direction"),
+])
+def test_a_trend_badge_says_whether_it_moved_the_better_way(tmp_path, better, pts, since, text):
+    v = call(tmp_path, f"t.trendVerdict({json.dumps(better)}, {json.dumps(pts)}, {json.dumps(since)})")
+    assert v["text"] == text
+
+
+def test_status_changes_are_diffs_of_consecutive_days_not_vocabulary_changes(tmp_path):
+    changes = call(tmp_path, f"t.statusChanges({json.dumps(HISTORY)})")
+    assert {"date": "2026-12-02", "what": "KSIs", "change": "Implemented 8 → 9, Not Demonstrated 38 → 37"} in changes
+    assert not any(c["what"] == "KSIs" and c["date"] == "2026-11-20" for c in changes)  # pass/fail to statuses is not a change
+    assert [c["date"] for c in changes if c["what"] == "CR26 rules"] == ["2026-11-20", "2026-12-02"]
+
+
+def test_the_page_carries_no_status_text_and_every_slot_trust_js_fills():
+    text = PAGE.read_text()
+    js = TRUST_JS.read_text()
+    import re
+    for slot in set(re.findall(r"slot\('([a-z-]+)'\)", js)):
+        assert f'data-tc="{slot}"' in text, slot
+    for frame in ("now", "changed", "affected", "believe"):
+        assert f'data-frame="{frame}"' in text and f'id="{frame}"' in text
+    # Statuses come from the data; the page itself states none.
+    for claim in ("has no agency sponsor", "has not been assessed", "Not Demonstrated", "Impractical"):
+        assert claim not in text, claim
+
+
+def test_the_cr26_figure_cites_only_rules_that_exist():
+    import re
+    import sys
+    sys.path.insert(0, str(REPO / "scripts"))
+    import _rules
+    rules, _ = _rules.load_rules()
+    known = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if re.fullmatch(r"[A-Z]{3}-[A-Z]{3}-[A-Z]{3}", str(k)):
+                    known.add(k)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(rules)
+    cited = set()
+    for f in (PAGE, REPO / "website" / "assets" / "js" / "cr26-flow.js"):
+        cited |= set(re.findall(r"\b[A-Z]{3}-[A-Z]{3}-[A-Z]{3}\b", f.read_text()))
+    cited -= {"CVE-2099-0142"}
+    assert len(cited) > 20, "the figure's citations were not found"
+    missing = sorted(c for c in cited if c not in known)
+    assert not missing, missing

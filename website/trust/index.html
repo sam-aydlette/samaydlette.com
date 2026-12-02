@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trust Center - Sam Aydlette</title>
-    <meta name="description" content="The Authorizing Official's view of samaydlette.com: whether the evidence is true, what needs a decision, where the system is exposed, how decisions are made, and the record of those made. Generated on every deploy.">
+    <meta name="description" content="How FedRAMP CR26 works, and this system's evidence from the seat of an Authorizing Official, an assessor or the provider: what is true now, what changed, whether you are affected, and why to believe it. Computed from the signed published artifacts.">
     <link rel="stylesheet" href="/assets/css/main.css?v=1790595453206">
     <link rel="stylesheet" href="/assets/css/articles.css?v=1790595453206">
-    <link rel="stylesheet" href="/assets/css/boundary-map.css?v=1790595453206" id="__________cytoscape_stylesheet">
-    <link rel="stylesheet" href="/assets/css/trust.css?v=1790595453206">
+    <link rel="stylesheet" href="/assets/css/trust.css?v=1796300000000">
+    <link rel="stylesheet" href="/assets/css/cr26-flow.css?v=1796300000000">
     <!-- Apply theme immediately to prevent flash -->
     <script src="/assets/js/theme-init.js?v=1790595453206"></script>
     <link rel="alternate" type="application/rss+xml" title="Sam Aydlette RSS Feed" href="/feed.xml">
@@ -47,77 +47,775 @@
             <header class="tc-head">
                 <p class="tc-kicker">Trust Center</p>
                 <h1 class="article-title">samaydlette.com</h1>
-                <p class="tc-lede">This system is built to adhere to the <strong>FedRAMP 20x Class C Certification</strong> requirements at the Moderate impact level. It is a self-attested proof of concept: it is <strong>not FedRAMP Certified</strong>, has no agency sponsor, and has not been assessed by a third party.</p>
-                <p class="tc-lede">The page is written from the seat of an <strong>Authorizing Official</strong>: the person at an agency who would decide whether to rely on a system like this one. You are probably not one, and no agency has been asked to rely on this system; if you are an AO, welcome. Either way, the sections below walk through the questions an AO would ask, in the order they would ask them, so you can judge the answers for yourself.</p>
-                <dl class="tc-facts" data-tc="facts"></dl>
-                <nav class="tc-toc" aria-label="On this page">
-                    <a href="#picture"><span class="tc-toc-n">1</span>Picture</a>
-                    <a href="#decisions"><span class="tc-toc-n">2</span>Decisions</a>
-                    <a href="#boundary"><span class="tc-toc-n">3</span>Exposure</a>
-                    <a href="#policy"><span class="tc-toc-n">4</span>Policy</a>
-                    <a href="#record"><span class="tc-toc-n">5</span>Record</a>
-                    <a href="#posture"><span class="tc-toc-n">6</span>Posture</a>
-                    <a href="#verify"><span class="tc-toc-n">7</span>Verify</a>
-                </nav>
+                <p class="tc-lede">This system is built to adhere to the <strong>FedRAMP 20x Class C Certification</strong> requirements at the Moderate impact level. It is a self-attested proof of concept and <strong>not FedRAMP Certified</strong>. <span data-tc="lede"></span></p>
             </header>
 
             <p class="tc-status" data-tc="status" role="status">Loading the trust center&hellip;</p>
-            <noscript><p class="tc-status">This page renders the signed data at <a href="/.well-known/trust-center.json"><code>/.well-known/trust-center.json</code></a> and <a href="/.well-known/boundary-map.json"><code>/.well-known/boundary-map.json</code></a>, which need JavaScript to display. The JSON documents are the source of truth and can be read directly.</p></noscript>
+            <noscript><p class="tc-status">This page renders the signed data under <a href="/.well-known/trust-center.json"><code>/.well-known/</code></a>, which needs JavaScript to display. The JSON documents are the source of truth and can be read directly.</p></noscript>
 
-            <section id="picture" class="tc-section" aria-labelledby="picture-h">
-                <h2 id="picture-h"><span class="tc-num">1</span> Is this picture true?</h2>
-                <p class="tc-intro">Every check below ran during the deploy that published this page, against the artifacts it published. A check that could not run says so; it is never shown as passing.</p>
-                <ul class="tc-picture" data-tc="picture"></ul>
+            <p class="part-k"><b>Part 1</b> &middot; Context</p>
+            <section class="tc-section tc-cr26" id="cr26" aria-labelledby="cr26-h">
+                <h2 id="cr26-h">How CR26 works</h2>
+                <p class="tc-intro">CR26 is FedRAMP&rsquo;s 2026 rule set: a provider publishes machine-readable reports instead of a document package. Step through the figure to see how it works.</p>
+<div class="cr26fig"><figure>
+  <div class="stage" id="stage" tabindex="0" aria-label="CR26 figure: use the arrow keys to step through">
+    <div class="plate"><svg viewBox="0 0 1720 800" role="img" aria-label="The provider's own facts, plus evidence others publish, are evaluated and every finding lands on a component with stable IDs. Eight CR26 JSON reports publish on their own clocks; exported on Mar 5, each is on time but from a different moment. Every version accumulates in the provider's trust center, the definitive source, which serves the authorizing official and the other necessary parties. Feedback flows back to the provider. A KEV trace follows one agency's question from its portfolio down to a single package and back."><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-ink"/></marker>
+<marker id="ah-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-amb"/></marker>
+</defs><g class="st" data-step="1">
+<text x="24" y="34" class="hd">INPUTS</text>
+<text x="24" y="52" class="sub">your facts + others' evidence</text>
+</g>
+<g class="st" data-step="2">
+<text x="262" y="34" class="hd">EVALUATE &amp; KEY</text>
+<text x="262" y="52" class="sub">every finding lands on a component</text>
+</g>
+<g class="st" data-step="3">
+<text x="640" y="34" class="hd">CR26 JSON REPORTS</text>
+</g>
+<g class="st" data-step="3" data-until="3">
+<text x="640" y="52" class="sub">each published on its own clock</text>
+</g>
+<g class="st" data-step="4">
+<text x="640" y="52" class="sub">each on time, each from a different moment</text>
+</g>
+<g class="st" data-step="5">
+<text x="1240" y="34" class="hd">SYSTEM OF RECORD</text>
+<text x="1240" y="52" class="sub">the provider's trust center</text>
+</g>
+<g class="st" data-step="6">
+<text x="1494" y="34" class="hd">ALL NECESSARY PARTIES</text>
+<text x="1494" y="52" class="sub">FedRAMP + every agency customer</text>
+</g>
+<g class="st" data-step="1">
+<rect x="24" y="84" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="106" class="nm">Internal configuration</text>
+<text x="36" y="124" class="ds">IaC, cloud APIs, identity</text>
+<rect x="24" y="152" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="174" class="nm">Officials &amp; assessor</text>
+<text x="36" y="192" class="ds">decisions; yearly summaries</text>
+<rect x="24" y="220" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="242" class="nm">Scanners</text>
+<text x="36" y="260" class="ds">Syft, Grype, Checkov, ZAP</text>
+<rect x="24" y="288" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="310" class="nm">Evidence others publish</text>
+<text x="36" y="328" class="ds">KEV, EPSS, upstream CSPs</text>
+<rect x="24" y="356" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="378" class="nm">People</text>
+<text x="36" y="396" class="ds">pen tests, assessor findings</text>
+<rect x="24" y="424" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="446" class="nm">Detection &amp; alerts</text>
+<text x="36" y="464" class="ds">SIEM, SOC, customer reports</text>
+<rect x="24" y="492" width="204" height="52" rx="6" class="bx"/>
+<text x="36" y="514" class="nm">Change requests</text>
+<text x="36" y="532" class="ds">PRs, tickets, releases</text>
+</g>
+<g class="st" data-step="2">
+<rect x="262" y="72" width="344" height="556" rx="10" class="frame2"/>
+<rect x="360" y="84" width="228" height="52" rx="6" class="bx"/>
+<text x="372" y="106" class="nm">Information resources</text>
+<text x="372" y="124" class="key">component ID · flows</text>
+<rect x="360" y="152" width="228" height="52" rx="6" class="bx"/>
+<text x="372" y="174" class="nm">Decision records</text>
+<text x="372" y="192" class="key">who · when · why · review date</text>
+<rect x="360" y="424" width="228" height="52" rx="6" class="bx"/>
+<text x="372" y="446" class="nm">Incident response</text>
+<text x="372" y="464" class="key">incident ID · CVEs</text>
+<rect x="360" y="492" width="228" height="52" rx="6" class="bx"/>
+<text x="372" y="514" class="nm">Change evaluation</text>
+<text x="372" y="532" class="key">change ID · component IDs</text>
+<rect x="360" y="220" width="228" height="188" rx="6" class="bx"/>
+<text x="372" y="244" class="nm">Vulnerability lifecycle</text>
+<text x="372" y="266" class="ds">detect → land on a component</text>
+<text x="372" y="283" class="ds">→ evaluate ≤ 5 d from detection:</text>
+<text x="372" y="300" class="ds">    IRV · LEV · PAIN</text>
+<text x="372" y="317" class="ds">→ respond, timed from evaluation:</text>
+<text x="372" y="334" class="ds">    fix · turn off · mitigate · accept</text>
+<text x="372" y="362" class="ds it">waiting is not a fourth path</text>
+<text x="372" y="382" class="key">tracking ID · advisory ID</text>
+<text x="372" y="398" class="key">component ID</text>
+<line x1="228" y1="110" x2="358" y2="110" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="104" class="lb">discovers</text>
+<line x1="228" y1="178" x2="358" y2="178" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="172" class="lb">decides</text>
+<line x1="228" y1="246" x2="358" y2="246" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="240" class="lb">detects</text>
+<line x1="228" y1="314" x2="358" y2="314" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="308" class="lb">informs</text>
+<line x1="228" y1="382" x2="358" y2="382" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="376" class="lb">finds</text>
+<line x1="228" y1="450" x2="358" y2="450" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="444" class="lb">triggers</text>
+<line x1="228" y1="518" x2="358" y2="518" class="ln" marker-end="url(#ah)"/>
+<text x="235" y="512" class="lb">proposes</text>
+<path d="M360,110 H316 V242 H360" class="halo-p"/>
+<path d="M360,110 H316 V242 H360" class="join"/>
+<rect x="271.4" y="201" width="89.19999999999999" height="18" rx="9" class="chip"/>
+<text x="316" y="214" class="chipt" text-anchor="middle">component ID</text>
+<path d="M360,388 H316 V518 H360" class="halo-p"/>
+<path d="M360,388 H316 V518 H360" class="join"/>
+<rect x="271.4" y="473" width="89.19999999999999" height="18" rx="9" class="chip"/>
+<text x="316" y="486" class="chipt" text-anchor="middle">component ID</text>
+<line x1="548" y1="204" x2="548" y2="220" class="join"/>
+<circle cx="548" cy="204" r="2.6" class="jdot"/>
+<circle cx="548" cy="220" r="2.6" class="jdot"/>
+<text x="541" y="216.0" class="jl" text-anchor="end">decision ID</text>
+<line x1="548" y1="408" x2="548" y2="424" class="join"/>
+<circle cx="548" cy="408" r="2.6" class="jdot"/>
+<circle cx="548" cy="424" r="2.6" class="jdot"/>
+<text x="541" y="420.0" class="jl" text-anchor="end">CVE</text>
+</g>
+<g class="st" data-step="3">
+<line x1="588" y1="110" x2="638" y2="110" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="178" x2="638" y2="178" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="246" x2="638" y2="246" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="314" x2="638" y2="314" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="382" x2="638" y2="382" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="450" x2="638" y2="450" class="ln" marker-end="url(#ah)"/>
+<line x1="588" y1="518" x2="638" y2="518" class="ln" marker-end="url(#ah)"/>
+<line x1="962.7" y1="78" x2="962.7" y2="618" class="grid"/>
+<line x1="1089.8" y1="78" x2="1089.8" y2="618" class="grid"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108.0" y1="76" x2="1108.0" y2="618" class="slice"/>
+<rect x="996.0" y="56" width="224" height="20" rx="10" class="chip amb-c"/>
+<text x="1108.0" y="70" class="chipt amb-t" text-anchor="middle">Certification Data exported Mar 5</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="88" width="160" height="44" rx="6" class="bx rep cpo"/>
+<text x="650" y="106" class="rn">CPO</text>
+<text x="792" y="105" class="cad" text-anchor="end">≤ 2 wks</text>
+<text x="650" y="122" class="ds">offering overview</text>
+<line x1="800" y1="110" x2="1108" y2="110" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1058.1" y1="110" x2="1108.0" y2="110" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="822.0" cy="110" r="4.6" class="dot"/>
+<circle cx="885.6" cy="110" r="4.6" class="dot"/>
+<circle cx="949.1" cy="110" r="4.6" class="dot"/>
+<circle cx="1012.7" cy="110" r="4.6" class="dot"/>
+<circle cx="1058.1" cy="110" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="110" x2="1238" y2="110" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="110" x2="1116" y2="110" class="lane-f"/>
+<rect x="1116" y="100" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="114" class="chipt amb-t" text-anchor="middle">11 days old</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="156" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="174" class="rn">SDR</text>
+<text x="792" y="173" class="cad" text-anchor="end">≤ 2 wks</text>
+<text x="650" y="190" class="ds">how each rule is met</text>
+<line x1="800" y1="178" x2="1108" y2="178" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1076.2" y1="178" x2="1108.0" y2="178" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="822.0" cy="178" r="4.6" class="dot"/>
+<circle cx="885.6" cy="178" r="4.6" class="dot"/>
+<circle cx="949.1" cy="178" r="4.6" class="dot"/>
+<circle cx="1012.7" cy="178" r="4.6" class="dot"/>
+<circle cx="1076.2" cy="178" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="178" x2="1238" y2="178" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="178" x2="1116" y2="178" class="lane-f"/>
+<rect x="1116" y="168" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="182" class="chipt amb-t" text-anchor="middle">7 days old</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="224" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="242" class="rn">VDT</text>
+<text x="792" y="241" class="cad" text-anchor="end">persistent</text>
+<text x="650" y="258" class="ds">VDR: findings + clocks</text>
+<line x1="800" y1="246" x2="1108" y2="246" class="lane-f"/>
+<rect x="822" y="241" width="286" height="10" rx="5" class="band"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="246" x2="1238" y2="246" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="246" x2="1116" y2="246" class="lane-f"/>
+<rect x="1116" y="236" width="86" height="20" rx="10" class="chip neu"/>
+<text x="1159.0" y="250" class="chipt neu-t" text-anchor="middle">current</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="292" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="310" class="rn">History</text>
+<text x="792" y="309" class="cad" text-anchor="end">14 d feed</text>
+<text x="650" y="326" class="ds">VDR activity, JSON</text>
+<line x1="800" y1="314" x2="1108" y2="314" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1076.2" y1="314" x2="1108.0" y2="314" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="822.0" cy="314" r="4.6" class="dot"/>
+<circle cx="885.6" cy="314" r="4.6" class="dot"/>
+<circle cx="949.1" cy="314" r="4.6" class="dot"/>
+<circle cx="1012.7" cy="314" r="4.6" class="dot"/>
+<circle cx="1076.2" cy="314" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="314" x2="1238" y2="314" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="314" x2="1116" y2="314" class="lane-f"/>
+<rect x="1116" y="304" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="318" class="chipt amb-t" text-anchor="middle">7 days old</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="360" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="378" class="rn">AVI</text>
+<text x="792" y="377" class="cad" text-anchor="end">persistent</text>
+<text x="650" y="394" class="ds">VDR: accepted</text>
+<line x1="800" y1="382" x2="1108" y2="382" class="lane-f"/>
+<rect x="822" y="377" width="286" height="10" rx="5" class="band"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="382" x2="1238" y2="382" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="382" x2="1116" y2="382" class="lane-f"/>
+<rect x="1116" y="372" width="86" height="20" rx="10" class="chip neu"/>
+<text x="1159.0" y="386" class="chipt neu-t" text-anchor="middle">current</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="428" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="446" class="rn">Incident</text>
+<text x="792" y="445" class="cad" text-anchor="end">1 h–1 bd</text>
+<text x="650" y="462" class="ds">IIR → OIR → FIR</text>
+<line x1="800" y1="450" x2="1108" y2="450" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1049.0" y1="450" x2="1108.0" y2="450" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="1021.7" cy="450" r="4.6" class="dot"/>
+<circle cx="1035.4" cy="450" r="4.6" class="dot"/>
+<circle cx="1049.0" cy="450" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="450" x2="1238" y2="450" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="450" x2="1116" y2="450" class="lane-f"/>
+<rect x="1116" y="440" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="454" class="chipt amb-t" text-anchor="middle">13 days old</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="496" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="514" class="rn">SCN</text>
+<text x="792" y="513" class="cad" text-anchor="end">by type</text>
+<text x="650" y="530" class="ds">significant change</text>
+<line x1="800" y1="518" x2="1108" y2="518" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1049.0" y1="518" x2="1108.0" y2="518" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="876.5" cy="518" r="4.6" class="dot"/>
+<circle cx="1049.0" cy="518" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="518" x2="1238" y2="518" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="518" x2="1116" y2="518" class="lane-f"/>
+<rect x="1116" y="508" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="522" class="chipt amb-t" text-anchor="middle">13 days old</text>
+</g>
+<g class="st" data-step="3">
+<rect x="640" y="564" width="160" height="44" rx="6" class="bx rep"/>
+<text x="650" y="582" class="rn">OCR</text>
+<text x="792" y="581" class="cad" text-anchor="end">every 3 mo</text>
+<text x="650" y="598" class="ds">from the history</text>
+<line x1="800" y1="586" x2="1108" y2="586" class="lane-f"/>
+</g>
+<g class="st" data-step="4">
+<line x1="822.0" y1="586" x2="1108.0" y2="586" class="cr-stale"/>
+</g>
+<g class="st" data-step="3">
+<circle cx="822.0" cy="586" r="4.6" class="dot"/>
+</g>
+<g class="st" data-step="5">
+<line x1="1202" y1="586" x2="1238" y2="586" class="lane-f" marker-end="url(#ah)"/>
+</g>
+<g class="st" data-step="4">
+<line x1="1108" y1="586" x2="1116" y2="586" class="lane-f"/>
+<rect x="1116" y="576" width="86" height="20" rx="10" class="chip amb-c"/>
+<text x="1159.0" y="590" class="chipt amb-t" text-anchor="middle">63 days old</text>
+</g>
+<g class="st" data-step="3">
+<line x1="822" y1="634" x2="1108" y2="634" class="ln"/>
+<line x1="822.0" y1="634" x2="822.0" y2="639" class="ln"/>
+<text x="822.0" y="653" class="cad" text-anchor="middle">Jan 1</text>
+<line x1="962.7" y1="634" x2="962.7" y2="639" class="ln"/>
+<text x="962.7" y="653" class="cad" text-anchor="middle">Feb 1</text>
+</g>
+<g class="st" data-step="4">
+<line x1="1108.0" y1="634" x2="1108.0" y2="639" class="ln"/>
+<text x="1108.0" y="653" class="cad amb-t" text-anchor="middle">Mar 5</text>
+</g>
+<g class="st" data-step="3">
+<circle cx="645" cy="686" r="4.6" class="dot"/>
+<text x="656" y="690" class="lg">a version is published</text>
+<rect x="816" y="681" width="24" height="10" rx="5" class="band"/>
+<text x="848" y="690" class="lg">published persistently</text>
+</g>
+<g class="st" data-step="4">
+<line x1="1006" y1="686" x2="1030" y2="686" class="cr-stale"/>
+<text x="1038" y="690" class="lg">time since its last version, at the export</text>
+</g>
+<g class="st" data-step="3">
+<text x="640" y="712" class="lg">The reports share one key, certificationPackageOverviewUri. Every other join depends on IDs stamped upstream.</text>
+<text x="640" y="728" class="lg">Example: a 20x Class C offering, Jan 1 to Mar 5. All events synthetic.</text>
+</g>
+<g class="st" data-step="5">
+<rect x="1240" y="72" width="206" height="556" rx="10" class="bx tc"/>
+<text x="1254" y="102" class="big">Trust center</text>
+<text x="1254" y="122" class="ds">the definitive source:</text>
+<text x="1254" y="138" class="ds">every version, append-only,</text>
+<text x="1254" y="154" class="ds">signed, joined on your IDs</text>
+<rect x="1254" y="170" width="178" height="14" rx="3" class="cr-stack"/>
+<rect x="1258" y="177" width="170" height="14" rx="3" class="cr-stack"/>
+<rect x="1262" y="184" width="162" height="14" rx="3" class="cr-stack"/>
+<rect x="1266" y="191" width="154" height="14" rx="3" class="cr-stack"/>
+<rect x="1252" y="220" width="182" height="56" rx="8" class="view ink"/>
+<text x="1264" y="243" class="nm">Offering overview</text>
+<text x="1264" y="261" class="ds">current and drillable</text>
+<rect x="1252" y="290" width="182" height="56" rx="8" class="view ink"/>
+<text x="1264" y="313" class="nm">Risk posture</text>
+<text x="1264" y="331" class="ds">top items + mitigations</text>
+<rect x="1252" y="360" width="182" height="56" rx="8" class="view ink"/>
+<text x="1264" y="383" class="nm">Trends</text>
+<text x="1264" y="401" class="ds">quarter over quarter</text>
+<rect x="1252" y="430" width="182" height="56" rx="8" class="view amb"/>
+<text x="1264" y="453" class="nm amb-t">OCR snapshots</text>
+<text x="1264" y="471" class="ds">each OCR, to all parties</text>
+<line x1="1254" y1="500" x2="1432" y2="500" class="hair"/>
+<text x="1254" y="522" class="nm">Read it anywhere</text>
+<text x="1254" y="542" class="ds">· agency GRC: portfolio view</text>
+<text x="1254" y="559" class="ds">· cloud GRC</text>
+<text x="1254" y="576" class="ds">· the trust center's own views</text>
+<text x="1254" y="600" class="cad">agency tools must ingest</text>
+<text x="1254" y="615" class="cad">OSCAL + JSON (AGU-AGC-GRC)</text>
+<path d="M1240,618 H720.0 V610" class="ink thin" marker-end="url(#ah-ink)"/>
+<text x="1230" y="632" class="lb" text-anchor="end">the OCR is drawn from the history</text>
+</g>
+<g class="st" data-step="6">
+<rect x="1494" y="72" width="210" height="556" rx="10" class="frame2"/>
+<rect x="1506" y="84" width="186" height="294" rx="6" class="bx em"/>
+<text x="1518" y="110" class="big2">Authorizing official</text>
+<text x="1518" y="130" class="ds">accepts the risk of the</text>
+<text x="1518" y="146" class="ds">agency's use; each agency</text>
+<text x="1518" y="162" class="ds">customer runs through this</text>
+<line x1="1518" y1="176" x2="1680" y2="176" class="hair"/>
+<text x="1518" y="198" class="nm">1  The offering</text>
+<text x="1536" y="216" class="ds">Is the description</text>
+<text x="1536" y="232" class="ds">accurate now? Drill in?</text>
+<text x="1518" y="258" class="nm">2  The risk</text>
+<text x="1536" y="276" class="ds">What is highest now,</text>
+<text x="1536" y="292" class="ds">and how is it mitigated?</text>
+<text x="1518" y="318" class="nm">3  The portfolio</text>
+<text x="1536" y="336" class="ds">Where is this flaw across</text>
+<text x="1536" y="352" class="ds">my offerings? Whose clock</text>
+<text x="1536" y="368" class="ds">governs?</text>
+<rect x="1506" y="388" width="186" height="48" rx="6" class="bx"/>
+<text x="1518" y="408" class="nm">Agency security team</text>
+<text x="1518" y="425" class="ds">ISSO, SOC: daily use</text>
+<rect x="1506" y="442" width="186" height="48" rx="6" class="bx"/>
+<text x="1518" y="462" class="nm">FedRAMP</text>
+<text x="1518" y="479" class="ds">always a party</text>
+<rect x="1506" y="496" width="186" height="48" rx="6" class="bx"/>
+<text x="1518" y="516" class="nm">Assessors, advisors</text>
+<text x="1518" y="533" class="ds">when the provider agrees</text>
+<rect x="1506" y="550" width="186" height="48" rx="6" class="bx"/>
+<text x="1518" y="570" class="nm">Potential customers</text>
+<text x="1518" y="587" class="ds">agencies; in most cases</text>
+<line x1="1434" y1="248" x2="1504" y2="220" class="ink" marker-end="url(#ah-ink)"/>
+<line x1="1434" y1="318" x2="1504" y2="280" class="ink" marker-end="url(#ah-ink)"/>
+<line x1="1434" y1="388" x2="1504" y2="412" class="ink" marker-end="url(#ah-ink)"/>
+<line x1="1485" y1="84" x2="1485" y2="616" class="amb"/>
+<line x1="1434" y1="458" x2="1483" y2="458" class="amb" marker-end="url(#ah-amb)"/>
+</g>
+<g class="st" data-step="7">
+<path d="M1599.0,628 V752 H434.0 V632" class="ink fb" marker-end="url(#ah-ink)"/>
+<text x="446.0" y="744" class="lb">feedback on every OCR · Quarterly Review · the provider appends the correction</text>
+</g>
+<g class="st" data-step="8" data-until="8">
+<mask id="m-csp"><rect width="1720" height="800" fill="white"/><rect x="258" y="66" width="352" height="568" rx="12" fill="black"/><rect x="634" y="48" width="574" height="586" rx="12" fill="black"/><rect x="1234" y="66" width="218" height="568" rx="12" fill="black"/><rect x="428.0" y="726" width="1183.0" height="36" rx="12" fill="black"/><rect x="18" y="76" width="216" height="476" rx="12" fill="black"/><rect x="1587.0" y="622" width="24" height="144" rx="12" fill="black"/></mask>
+<rect width="1720" height="800" class="lens-dim" mask="url(#m-csp)"/>
+<rect x="258" y="66" width="352" height="568" rx="12" class="lens-ring"/>
+<rect x="634" y="48" width="574" height="586" rx="12" class="lens-ring"/>
+<rect x="1234" y="66" width="218" height="568" rx="12" class="lens-ring"/>
+<rect x="428.0" y="726" width="1183.0" height="36" rx="12" class="lens-ring"/>
+<rect x="18" y="76" width="216" height="476" rx="12" class="lens-ring"/>
+<rect x="1587.0" y="622" width="24" height="144" rx="12" class="lens-ring"/>
+<circle cx="262" cy="70" r="12" class="lens-n"/>
+<text x="262" y="74.5" class="lens-nt" text-anchor="middle">1</text>
+<circle cx="638" cy="52" r="12" class="lens-n"/>
+<text x="638" y="56.5" class="lens-nt" text-anchor="middle">2</text>
+<circle cx="1238" cy="70" r="12" class="lens-n"/>
+<text x="1238" y="74.5" class="lens-nt" text-anchor="middle">3</text>
+<circle cx="432.0" cy="730" r="12" class="lens-n"/>
+<text x="432.0" y="734.5" class="lens-nt" text-anchor="middle">4</text>
+<rect x="24" y="574" width="226" height="160" rx="10" class="lens-card"/>
+<text x="38" y="600" class="lens-title">CSP</text>
+<text x="38" y="618" class="ds">you write the story</text>
+<circle cx="46" cy="640" r="9" class="lens-n"/>
+<text x="46" y="644" class="lens-nt sm" text-anchor="middle">1</text>
+<text x="62" y="644" class="lens-l">You own the joins</text>
+<circle cx="46" cy="662" r="9" class="lens-n"/>
+<text x="46" y="666" class="lens-nt sm" text-anchor="middle">2</text>
+<text x="62" y="666" class="lens-l">You owe every clock</text>
+<circle cx="46" cy="684" r="9" class="lens-n"/>
+<text x="46" y="688" class="lens-nt sm" text-anchor="middle">3</text>
+<text x="62" y="688" class="lens-l">You run the definitive source</text>
+<circle cx="46" cy="706" r="9" class="lens-n"/>
+<text x="46" y="710" class="lens-nt sm" text-anchor="middle">4</text>
+<text x="62" y="710" class="lens-l">You append the corrections</text>
+</g>
+<g class="st" data-step="9" data-until="9">
+<mask id="m-pao"><rect width="1720" height="800" fill="white"/><rect x="18" y="350" width="216" height="64" rx="12" fill="black"/><rect x="258" y="66" width="352" height="568" rx="12" fill="black"/><rect x="634" y="84" width="172" height="120" rx="12" fill="black"/><rect x="1234" y="66" width="218" height="568" rx="12" fill="black"/><rect x="634" y="492" width="172" height="52" rx="12" fill="black"/><rect x="18" y="146" width="216" height="64" rx="12" fill="black"/><rect x="1500" y="490" width="198" height="60" rx="12" fill="black"/></mask>
+<rect width="1720" height="800" class="lens-dim" mask="url(#m-pao)"/>
+<rect x="18" y="350" width="216" height="64" rx="12" class="lens-ring"/>
+<rect x="258" y="66" width="352" height="568" rx="12" class="lens-ring"/>
+<rect x="634" y="84" width="172" height="120" rx="12" class="lens-ring"/>
+<rect x="1234" y="66" width="218" height="568" rx="12" class="lens-ring"/>
+<rect x="634" y="492" width="172" height="52" rx="12" class="lens-ring"/>
+<rect x="18" y="146" width="216" height="64" rx="12" class="lens-ring"/>
+<rect x="1500" y="490" width="198" height="60" rx="12" class="lens-ring"/>
+<circle cx="22" cy="354" r="12" class="lens-n"/>
+<text x="22" y="358.5" class="lens-nt" text-anchor="middle">1</text>
+<circle cx="262" cy="70" r="12" class="lens-n"/>
+<text x="262" y="74.5" class="lens-nt" text-anchor="middle">2</text>
+<circle cx="638" cy="88" r="12" class="lens-n"/>
+<text x="638" y="92.5" class="lens-nt" text-anchor="middle">3</text>
+<circle cx="1238" cy="70" r="12" class="lens-n"/>
+<text x="1238" y="74.5" class="lens-nt" text-anchor="middle">4</text>
+<circle cx="638" cy="496" r="12" class="lens-n"/>
+<text x="638" y="500.5" class="lens-nt" text-anchor="middle">5</text>
+<rect x="24" y="574" width="226" height="182" rx="10" class="lens-card"/>
+<text x="38" y="600" class="lens-title">Independent assessor</text>
+<text x="38" y="618" class="ds">you verify the story</text>
+<circle cx="46" cy="640" r="9" class="lens-n"/>
+<text x="46" y="644" class="lens-nt sm" text-anchor="middle">1</text>
+<text x="62" y="644" class="lens-l">Findings enter the stream</text>
+<circle cx="46" cy="662" r="9" class="lens-n"/>
+<text x="46" y="666" class="lens-nt sm" text-anchor="middle">2</text>
+<text x="62" y="666" class="lens-l">Validate the mechanism</text>
+<circle cx="46" cy="684" r="9" class="lens-n"/>
+<text x="46" y="688" class="lens-nt sm" text-anchor="middle">3</text>
+<text x="62" y="688" class="lens-l">Certification: two summaries</text>
+<circle cx="46" cy="706" r="9" class="lens-n"/>
+<text x="46" y="710" class="lens-nt sm" text-anchor="middle">4</text>
+<text x="62" y="710" class="lens-l">Is the history complete?</text>
+<circle cx="46" cy="728" r="9" class="lens-n"/>
+<text x="46" y="732" class="lens-nt sm" text-anchor="middle">5</text>
+<text x="62" y="732" class="lens-l">Transformative SCN review</text>
+</g>
+<g class="st" data-step="10" data-until="10">
+<mask id="m-ao"><rect width="1720" height="800" fill="white"/><rect x="1246" y="214" width="194" height="278" rx="12" fill="black"/><rect x="1500" y="78" width="198" height="306" rx="12" fill="black"/><rect x="1500" y="382" width="198" height="60" rx="12" fill="black"/><rect x="634" y="560" width="172" height="52" rx="12" fill="black"/><rect x="428.0" y="726" width="1183.0" height="36" rx="12" fill="black"/><rect x="1587.0" y="622" width="24" height="144" rx="12" fill="black"/></mask>
+<rect width="1720" height="800" class="lens-dim" mask="url(#m-ao)"/>
+<rect x="1246" y="214" width="194" height="278" rx="12" class="lens-ring"/>
+<rect x="1500" y="78" width="198" height="306" rx="12" class="lens-ring"/>
+<rect x="1500" y="382" width="198" height="60" rx="12" class="lens-ring"/>
+<rect x="634" y="560" width="172" height="52" rx="12" class="lens-ring"/>
+<rect x="428.0" y="726" width="1183.0" height="36" rx="12" class="lens-ring"/>
+<rect x="1587.0" y="622" width="24" height="144" rx="12" class="lens-ring"/>
+<circle cx="1250" cy="218" r="12" class="lens-n"/>
+<text x="1250" y="222.5" class="lens-nt" text-anchor="middle">1</text>
+<circle cx="1504" cy="82" r="12" class="lens-n"/>
+<text x="1504" y="86.5" class="lens-nt" text-anchor="middle">2</text>
+<circle cx="1504" cy="386" r="12" class="lens-n"/>
+<text x="1504" y="390.5" class="lens-nt" text-anchor="middle">3</text>
+<circle cx="638" cy="564" r="12" class="lens-n"/>
+<text x="638" y="568.5" class="lens-nt" text-anchor="middle">4</text>
+<rect x="24" y="574" width="226" height="160" rx="10" class="lens-card"/>
+<text x="38" y="600" class="lens-title">Authorizing official &amp; agency</text>
+<text x="38" y="618" class="ds">you judge the story</text>
+<circle cx="46" cy="640" r="9" class="lens-n"/>
+<text x="46" y="644" class="lens-nt sm" text-anchor="middle">1</text>
+<text x="62" y="644" class="lens-l">Read it; don't rebuild it</text>
+<circle cx="46" cy="662" r="9" class="lens-n"/>
+<text x="46" y="666" class="lens-nt sm" text-anchor="middle">2</text>
+<text x="62" y="666" class="lens-l">Three questions</text>
+<circle cx="46" cy="684" r="9" class="lens-n"/>
+<text x="46" y="688" class="lens-nt sm" text-anchor="middle">3</text>
+<text x="62" y="688" class="lens-l">Daily use, same data</text>
+<circle cx="46" cy="706" r="9" class="lens-n"/>
+<text x="46" y="710" class="lens-nt sm" text-anchor="middle">4</text>
+<text x="62" y="710" class="lens-l">Every quarter: OCR + Review</text>
+</g>
+<g class="st" data-step="11" data-until="20">
+<mask id="m-trace"><rect width="1720" height="800" fill="white"/><rect x="18" y="282" width="216" height="64" rx="10" fill="black"/><rect x="1500" y="78" width="198" height="306" rx="10" fill="black"/><rect x="1246" y="214" width="194" height="68" rx="10" fill="black"/><rect x="634" y="82" width="172" height="56" rx="10" fill="black"/><rect x="354" y="78" width="240" height="64" rx="10" fill="black"/><rect x="265.4" y="195" width="101.19999999999999" height="30" rx="10" fill="black"/><rect x="354" y="214" width="240" height="200" rx="10" fill="black"/><rect x="634" y="218" width="172" height="56" rx="10" fill="black"/><rect x="1246" y="284" width="194" height="68" rx="10" fill="black"/></mask>
+<rect width="1720" height="800" class="lens-dim" mask="url(#m-trace)"/>
+</g>
+<g class="st" data-step="21" data-until="21">
+<mask id="m-brk"><rect width="1720" height="800" fill="white"/><rect x="18" y="282" width="216" height="64" rx="10" fill="black"/><rect x="1500" y="78" width="198" height="306" rx="10" fill="black"/><rect x="1246" y="214" width="194" height="68" rx="10" fill="black"/><rect x="634" y="82" width="172" height="56" rx="10" fill="black"/><rect x="354" y="78" width="240" height="64" rx="10" fill="black"/><rect x="265.4" y="195" width="101.19999999999999" height="30" rx="10" fill="black"/><rect x="354" y="214" width="240" height="200" rx="10" fill="black"/><rect x="634" y="218" width="172" height="56" rx="10" fill="black"/><rect x="1246" y="284" width="194" height="68" rx="10" fill="black"/><rect x="634" y="490" width="172" height="56" rx="10" fill="black"/><rect x="634" y="558" width="172" height="56" rx="10" fill="black"/></mask>
+<rect width="1720" height="800" class="lens-dim" mask="url(#m-brk)"/>
+</g>
+<g class="st" data-step="11" data-until="21">
+<path d="M24,314 H12 V10 H1712 V114 H1694" class="route faint" marker-end="url(#ah-amb)"/>
+<path d="M1504,248 L1440,248" class="route" marker-end="url(#ah-amb)"/>
+<path d="M1252,248 L806,110" class="route" marker-end="url(#ah-amb)"/>
+<path d="M640,110 H594" class="route" marker-end="url(#ah-amb)"/>
+<path d="M360,118 H316 V195" class="route" marker-end="url(#ah-amb)"/>
+<path d="M316,219 V250 H355" class="route" marker-end="url(#ah-amb)"/>
+<path d="M588,246 H635" class="route" marker-end="url(#ah-amb)"/>
+<rect x="18" y="282" width="216" height="64" rx="10" class="route-ring"/>
+<circle cx="20" cy="284" r="12" class="route-n"/>
+<text x="20" y="284.5" class="route-nt" text-anchor="middle">1</text>
+<rect x="1500" y="78" width="198" height="306" rx="10" class="route-ring"/>
+<circle cx="1502" cy="80" r="12" class="route-n"/>
+<text x="1502" y="80.5" class="route-nt" text-anchor="middle">2</text>
+<rect x="1246" y="214" width="194" height="68" rx="10" class="route-ring"/>
+<circle cx="1248" cy="216" r="12" class="route-n"/>
+<text x="1248" y="216.5" class="route-nt" text-anchor="middle">3</text>
+<rect x="634" y="82" width="172" height="56" rx="10" class="route-ring"/>
+<circle cx="636" cy="84" r="12" class="route-n"/>
+<text x="636" y="84.5" class="route-nt" text-anchor="middle">4</text>
+<rect x="354" y="78" width="240" height="64" rx="10" class="route-ring"/>
+<circle cx="356" cy="80" r="12" class="route-n"/>
+<text x="356" y="80.5" class="route-nt" text-anchor="middle">5</text>
+<rect x="265.4" y="195" width="101.19999999999999" height="30" rx="10" class="route-ring"/>
+<circle cx="251.39999999999998" cy="210.0" r="12" class="route-n"/>
+<text x="251.39999999999998" y="210.5" class="route-nt" text-anchor="middle">6</text>
+<rect x="354" y="214" width="240" height="200" rx="10" class="route-ring"/>
+<circle cx="592" cy="216" r="12" class="route-n"/>
+<text x="592" y="216.5" class="route-nt" text-anchor="middle">7</text>
+<rect x="634" y="218" width="172" height="56" rx="10" class="route-ring"/>
+<circle cx="636" cy="220" r="12" class="route-n"/>
+<text x="636" y="220.5" class="route-nt" text-anchor="middle">8</text>
+</g>
+<g class="st" data-step="12" data-until="12">
+<rect x="18" y="282" width="216" height="64" rx="10" class="route-ring cur"/>
+<circle cx="20" cy="284" r="12" class="route-n"/>
+<text x="20" y="284.5" class="route-nt" text-anchor="middle">1</text>
+<rect x="530" y="405" width="310" height="100" rx="10" class="tcard"/>
+<text x="546" y="431" class="tc-t">1 · KEV published</text>
+<text x="546" y="453" class="tc-v">CVE-2099-0142 · due Mar 5</text>
+<text x="546" y="473" class="tc-k">Join on: CVE ID</text>
+<text x="546" y="493" class="tc-h">Fix by the catalog due date (VDR-TFR-KEV)</text>
+</g>
+<g class="st" data-step="13" data-until="13">
+<rect x="1500" y="78" width="198" height="306" rx="10" class="route-ring cur"/>
+<circle cx="1502" cy="80" r="12" class="route-n"/>
+<text x="1502" y="80.5" class="route-nt" text-anchor="middle">2</text>
+<rect x="880" y="300" width="310" height="100" rx="10" class="tcard"/>
+<text x="896" y="326" class="tc-t">2 · The agency asks</text>
+<text x="896" y="348" class="tc-v">Example Agency · 14 offerings</text>
+<text x="896" y="368" class="tc-k">Join on: FedRAMP ID</text>
+<text x="896" y="388" class="tc-h">OCR lists agencies using it (CCM-OCR-AVL)</text>
+</g>
+<g class="st" data-step="14" data-until="14">
+<rect x="1246" y="214" width="194" height="68" rx="10" class="route-ring cur"/>
+<circle cx="1248" cy="216" r="12" class="route-n"/>
+<text x="1248" y="216.5" class="route-nt" text-anchor="middle">3</text>
+<rect x="880" y="300" width="310" height="100" rx="10" class="tcard"/>
+<text x="896" y="326" class="tc-t">3 · Offering</text>
+<text x="896" y="348" class="tc-v">Larkspur Docs · FRX-0001</text>
+<text x="896" y="368" class="tc-k">Join on: FedRAMP ID</text>
+<text x="896" y="388" class="tc-h">Trust center: the definitive source</text>
+</g>
+<g class="st" data-step="15" data-until="15">
+<rect x="634" y="82" width="172" height="56" rx="10" class="route-ring cur"/>
+<circle cx="636" cy="84" r="12" class="route-n"/>
+<text x="636" y="84.5" class="route-nt" text-anchor="middle">4</text>
+<rect x="810" y="290" width="310" height="100" rx="10" class="tcard"/>
+<text x="826" y="316" class="tc-t">4 · Feature</text>
+<text x="826" y="338" class="tc-v">File preview</text>
+<text x="826" y="358" class="tc-k">Join on: service name</text>
+<text x="826" y="378" class="tc-h">Public service list (CDS-CSO-SVC)</text>
+</g>
+<g class="st" data-step="16" data-until="16">
+<rect x="354" y="78" width="240" height="64" rx="10" class="route-ring cur"/>
+<circle cx="356" cy="80" r="12" class="route-n"/>
+<text x="356" y="80.5" class="route-nt" text-anchor="middle">5</text>
+<rect x="592" y="290" width="310" height="100" rx="10" class="tcard"/>
+<text x="608" y="316" class="tc-t">5 · Services</text>
+<text x="608" y="338" class="tc-v">preview-api → thumbnail-worker</text>
+<text x="608" y="358" class="tc-k">Join on: service ID</text>
+<text x="608" y="378" class="tc-h amb-t">Required (MAS-CSO-IIR/FLO), no schema field</text>
+</g>
+<g class="st" data-step="17" data-until="17">
+<rect x="265.4" y="195" width="101.19999999999999" height="30" rx="10" class="route-ring cur"/>
+<circle cx="251.39999999999998" cy="210.0" r="12" class="route-n"/>
+<text x="251.39999999999998" y="210.5" class="route-nt" text-anchor="middle">6</text>
+<rect x="14" y="86" width="280" height="100" rx="10" class="tcard"/>
+<text x="30" y="112" class="tc-t">6 · Component</text>
+<text x="30" y="134" class="tc-v">example-thumbnailer@3.1.0</text>
+<text x="30" y="154" class="tc-k">Join on: component ID</text>
+<text x="30" y="174" class="tc-h amb-t">No schema field</text>
+</g>
+<g class="st" data-step="18" data-until="18">
+<rect x="354" y="214" width="240" height="200" rx="10" class="route-ring cur"/>
+<circle cx="592" cy="216" r="12" class="route-n"/>
+<text x="592" y="216.5" class="route-nt" text-anchor="middle">7</text>
+<rect x="588" y="300" width="310" height="100" rx="10" class="tcard"/>
+<text x="604" y="326" class="tc-t">7 · Owner</text>
+<text x="604" y="348" class="tc-v">Media Pipeline team</text>
+<text x="604" y="368" class="tc-k">Join on: owner</text>
+<text x="604" y="388" class="tc-h amb-t">Not in CR26</text>
+</g>
+<g class="st" data-step="19" data-until="19">
+<rect x="634" y="218" width="172" height="56" rx="10" class="route-ring cur"/>
+<circle cx="636" cy="220" r="12" class="route-n"/>
+<text x="636" y="220.5" class="route-nt" text-anchor="middle">8</text>
+<rect x="820" y="300" width="310" height="100" rx="10" class="tcard"/>
+<text x="836" y="326" class="tc-t">8 · Finding</text>
+<text x="836" y="348" class="tc-v">VDR-0142 · IRV · LEV · PAIN 4</text>
+<text x="836" y="368" class="tc-k">Join on: tracking ID</text>
+<text x="836" y="388" class="tc-h">VDT entry (VER-RPT-VDT)</text>
+</g>
+<g class="st" data-step="20" data-until="21">
+<path d="M800,253 H1236 L1252,318 M1434,324 L1504,284" class="answer" marker-end="url(#ah-ink)"/>
+</g>
+<g class="st" data-step="20" data-until="20">
+<rect x="24" y="574" width="226" height="160" rx="10" class="lens-card"/>
+<text x="38" y="600" class="lens-title">The answer</text>
+<text x="38" y="624" class="lens-l">Affected, through File preview.</text>
+<text x="38" y="643" class="lens-l">Feature off Feb 14.</text>
+<text x="38" y="662" class="lens-l">Fixed Feb 20, before the</text>
+<text x="38" y="681" class="lens-l">Mar 5 due date.</text>
+<text x="38" y="700" class="lens-l">Owner: Media Pipeline team.</text>
+</g>
+<g class="st" data-step="21" data-until="21">
+<rect x="630" y="78" width="180" height="64" rx="12" class="brk"/>
+<circle cx="636" cy="84" r="12" class="route-n"/>
+<text x="636" y="84.5" class="route-nt" text-anchor="middle">4</text>
+<rect x="261.4" y="191" width="109.19999999999999" height="38" rx="12" class="brk"/>
+<circle cx="251.39999999999998" cy="210.0" r="12" class="route-n"/>
+<text x="251.39999999999998" y="210.5" class="route-nt" text-anchor="middle">6</text>
+<rect x="350" y="210" width="248" height="208" rx="12" class="brk"/>
+<circle cx="592" cy="216" r="12" class="route-n"/>
+<text x="592" y="216.5" class="route-nt" text-anchor="middle">7</text>
+<rect x="630" y="214" width="180" height="64" rx="12" class="brk"/>
+<circle cx="636" cy="220" r="12" class="route-n"/>
+<text x="636" y="220.5" class="route-nt" text-anchor="middle">8</text>
+<rect x="630" y="486" width="180" height="64" rx="12" class="brk"/>
+<rect x="630" y="554" width="180" height="64" rx="12" class="brk"/>
+<path d="M630,586 H614 V518 H630" class="route" marker-end="url(#ah-amb)"/>
+<circle cx="614" cy="552.0" r="12" class="route-n"/>
+<text x="614" y="552.5" class="route-nt" text-anchor="middle">!</text>
+<rect x="24" y="574" width="226" height="184" rx="10" class="lens-card"/>
+<text x="38" y="600" class="lens-title amb-t">Where it breaks</text>
+<circle cx="46" cy="624" r="10" class="route-n"/>
+<text x="46" y="624.5" class="route-nt sm" text-anchor="middle">4</text>
+<text x="62" y="628" class="lens-l">Service list stale after the SCN</text>
+<circle cx="46" cy="648" r="10" class="route-n"/>
+<text x="46" y="648.5" class="route-nt sm" text-anchor="middle">6</text>
+<text x="62" y="652" class="lens-l">Component not in inventory</text>
+<circle cx="46" cy="672" r="10" class="route-n"/>
+<text x="46" y="672.5" class="route-nt sm" text-anchor="middle">7</text>
+<text x="62" y="676" class="lens-l">Finding with no owner</text>
+<circle cx="46" cy="696" r="10" class="route-n"/>
+<text x="46" y="696.5" class="route-nt sm" text-anchor="middle">8</text>
+<text x="62" y="700" class="lens-l">Incident CVE not in the VDT</text>
+<circle cx="46" cy="720" r="10" class="route-n"/>
+<text x="46" y="720.5" class="route-nt sm" text-anchor="middle">!</text>
+<text x="62" y="724" class="lens-l">OCR change with no SCN</text>
+</g></svg></div>
+    <div class="ctrl">
+      <button type="button" id="prev">← Back</button>
+      <ol class="steps"><li><button type="button" data-go="1" data-end="7">Build</button></li><li><button type="button" data-go="8" data-end="10">Vantage points</button></li><li><button type="button" data-go="11" data-end="21">KEV trace</button></li></ol>
+      <span class="count" id="count"></span>
+      <button type="button" id="next">Next →</button>
+      <button type="button" id="nb" aria-pressed="true">Hide notes</button>
+      <button type="button" id="fs">Full screen</button>
+    </div>
+    <p class="say" id="say"></p>
+    <aside class="notes" id="notes" aria-live="polite"></aside>
+    <div class="keys">← → step · Home start · End full diagram · N notes · F full screen</div>
+  </div>
+  
+<details><summary>How to read the figure, and its sources</summary><p><b>How to read it.</b> Step through it with the arrow keys or the buttons. Steps 1–7 build the flow from left to right. Steps 8–10 show what the CSP, the independent assessor and the authorizing official each touch. Steps 11–21 trace one KEV from the agency's question down to a package and back. Blue marks the IDs that join the reports. Amber marks time and the places where CR26's schemas have no field. All names, IDs and dates are synthetic, and CVE-2099-0142 does not exist.</p><p>Sources: FedRAMP consolidated rules (FedRAMP/2026-markdown@888be03) and the FedRAMP JSON schemas of 2026-06-24. Example cadences are for a 20x Class C offering: CPO-CSX-CPM, VER-RPT-PER, VER-TFR-MRH, IEC-CSO-IIR, CCM-OCR-AVL, CDS-CSO-HAD, VER-TFR-MAV. Trust center as the definitive source: FRD-TRC. Assessors: IVV-IAS-SUM, IVV-IAS-OSA, IVV-IAS-VIP, SCN-TRF-TPR, SCN-TRF-NAV, IVV-CSO-ICP, IVV-CSX-AIA, IVV-CSF-AIA, IVV-CSF-MCA, VDR-CSO-DET. Parties: FRD-ANP, FRD-AAP. Clocks: VER-TFR-EVU, VDR-TFR-PVR. Rev5: CPO-CSF-CPM. KEV trace: VDR-TFR-KEV, CCM-OCR-AVL, CDS-CSO-SVC, MAS-CSO-IIR/FLO, VER-RPT-VDT, FRD-LEV, VER-TFR-IRI, SCN-TRF-NIP. Method: Vulnerability Evidence as a Product, samaydlette.com. Views are the speaker's own, not FedRAMP's or any agency's.</p></details></figure></div>
             </section>
 
-            <section id="decisions" class="tc-section" aria-labelledby="decisions-h">
-                <h2 id="decisions-h"><span class="tc-num">2</span> What is waiting on a decision?</h2>
-                <p class="tc-intro">The automation settles what recorded policy already covers. Only what it cannot settle waits here for the Authorizing Official; for this system that is the operator, acting as AO.</p>
-                <div data-tc="queue"></div>
-                <div class="tc-escalation" data-tc="escalation"></div>
-            </section>
-
-            <section id="boundary" class="tc-section" aria-labelledby="boundary-h">
-                <h2 id="boundary-h"><span class="tc-num">3</span> Where am I exposed?</h2>
-                <p class="tc-intro">Nothing on the map is drawn by hand. Select a flow to trace it, or any component for its classification, findings and the flows through it.</p>
-                <div class="boundary-map" data-boundary-map="/.well-known/boundary-map.json">
-                    <noscript><p>The map&rsquo;s data is published, signed, at <a href="/.well-known/boundary-map.json"><code>/.well-known/boundary-map.json</code></a>.</p></noscript>
+            <section class="lens" id="lens" aria-labelledby="lens-h">
+                <div class="lens-head">
+                    <p class="part-k part-k-flush"><b>Part 2</b> &middot; Evidence</p>
+                    <h2 id="lens-h">See it from your seat</h2>
+                    <p class="tc-intro">Everything below follows the seat and app you choose here.</p>
                 </div>
-                <details class="bm-text-view">
-                    <summary>Text view of the map: components, data flows, leveraged services and FIPS modules</summary>
-                    <div data-boundary-map-text></div>
-                </details>
-                <p class="tc-more">The reasoning behind the boundary (what is in, what is out, and why) is on the <a href="/research/authorization-boundary.html">authorization boundary page</a>.</p>
-            </section>
+                <div class="lensbar" role="group" aria-label="View for all of Part 2">
+                    <div class="grp" data-tc="seats"><span class="lab">Seat</span></div>
+                    <div class="grp"><span class="lab">App</span><span class="grp" data-tc="apps"></span></div>
+                    <div class="grp since"><span class="lab">Since</span>
+                        <button type="button" data-days="7" aria-pressed="false">7 days</button>
+                        <button type="button" data-days="30" aria-pressed="true">30 days</button>
+                        <button type="button" data-days="90" aria-pressed="false">90 days</button>
+                        <label for="since-date" class="lab">or</label><input type="date" id="since-date"></div>
+                </div>
+                <div class="seatcard"><p class="seatq" data-tc="seatq"></p><ul class="seatnotes" data-tc="seatnotes"></ul></div>
 
-            <section id="policy" class="tc-section" aria-labelledby="policy-h">
-                <h2 id="policy-h"><span class="tc-num">4</span> How are decisions made here?</h2>
-                <p class="tc-intro">Every automated decision falls under one of four kinds of policy. Knowing which is which tells you what a person can change, and how.</p>
-                <div class="tc-policy" data-tc="policy"></div>
-            </section>
+                <div data-tc="sections">
+                    <section class="tc-section" id="now" aria-labelledby="now-h">
+                        <h2 id="now-h"><span class="tc-num">1</span>What&rsquo;s true right now?</h2>
+                        <div class="cr26" data-frame="now"></div>
+                        <div class="counts" data-tc="counts"></div>
+                        <h3>How old is each source?</h3>
+                        <ul class="fresh" data-tc="fresh"></ul>
+                        <h3>Is it getting better?</h3>
+                        <p class="tc-intro" data-tc="trend-intro"></p>
+                        <p class="tc-muted">Each badge compares now with <span data-tc="trend-since"></span>, the Since date chosen above; that stretch is shaded.</p>
+                        <div class="trends" data-tc="trends"></div>
+                    </section>
 
-            <section id="record" class="tc-section" aria-labelledby="record-h">
-                <h2 id="record-h"><span class="tc-num">5</span> What was decided, by whom, and why?</h2>
-                <p class="tc-intro">Every human decision the automation now applies as precedent. Each records who made it, when, why, and when it is next reviewed; a field that was not recorded is shown as a gap, never filled in.</p>
-                <div data-tc="record"></div>
-            </section>
+                    <section class="tc-section" id="changed" aria-labelledby="changed-h">
+                        <h2 id="changed-h"><span class="tc-num">2</span>What changed since I last looked?</h2>
+                        <div class="cr26" data-frame="changed"></div>
+                        <p class="tc-muted" data-tc="since-note"></p>
+                        <div class="ffilt" data-tc="ffilt"></div>
+                        <ul class="feed" data-tc="feed"></ul>
+                    </section>
 
-            <section id="posture" class="tc-section" aria-labelledby="posture-h">
-                <h2 id="posture-h"><span class="tc-num">6</span> Posture</h2>
-                <div data-tc="posture"></div>
-            </section>
+                    <section class="tc-section" id="affected" aria-labelledby="affected-h">
+                        <h2 id="affected-h"><span class="tc-num">3</span>Am I affected?</h2>
+                        <div class="cr26" data-frame="affected"></div>
+                        <div class="kev"><span class="big" data-tc="kev-n"></span><div><strong data-tc="kev-h"></strong></div></div>
+                        <ol class="walk" data-tc="walk"></ol>
+                        <div class="tapd">
+                            <p class="tc-kicker">Authorization boundary</p><p class="tc-muted">Highlighted: the parts the chosen app uses. The signed map is at <a href="/.well-known/boundary-map.json"><code>boundary-map.json</code></a>.</p>
+                            <div class="zones" data-tc="zones"></div>
+                            <p class="tc-muted" data-tc="tapline"></p>
+                        </div>
+                    </section>
 
-            <section id="verify" class="tc-section" aria-labelledby="verify-h">
-                <h2 id="verify-h"><span class="tc-num">7</span> Verify it yourself</h2>
-                <p class="tc-intro">Nothing on this page asks to be trusted. Each document it renders is signed by the deploy workflow through Sigstore; check any of them with <a href="https://docs.sigstore.dev/cosign/" rel="noopener">cosign</a>:</p>
-                <pre class="tc-code"><code>BASE=https://samaydlette.com/.well-known
+                    <section class="tc-section" id="believe" aria-labelledby="believe-h">
+                        <h2 id="believe-h"><span class="tc-num">4</span>Why should I believe it?</h2>
+                        <div class="cr26" data-frame="believe"></div>
+                        <div class="cmdbar"><strong>Verify one artifact</strong><button type="button" class="copy" data-for="cmd1">Copy</button></div>
+<pre class="tc-code"><code id="cmd1">BASE=https://samaydlette.com/.well-known
 curl -sO $BASE/trust-center.json -sO $BASE/trust-center.bundle
 cosign verify-blob trust-center.json --bundle trust-center.bundle \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity \
   https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main</code></pre>
-                <p>The same command verifies every JSON artifact below except the runtime signal, each from the <code>.bundle</code> beside it. <a href="https://github.com/sam-aydlette/samaydlette.com/blob/main/scripts/verify-published.sh" rel="noopener"><code>verify-published.sh</code></a> checks them all, including that each is bound to the same inventory.</p>
-                <ul class="tc-artifacts" data-tc="artifacts"></ul>
+                        <div class="cmdbar"><strong>Verify everything, and that it all binds to one inventory</strong><button type="button" class="copy" data-for="cmd2">Copy</button></div>
+<pre class="tc-code"><code id="cmd2">git clone https://github.com/sam-aydlette/samaydlette.com &amp;&amp; cd samaydlette.com
+scripts/verify-published.sh https://samaydlette.com</code></pre>
+                        <div class="checks" data-tc="checks"></div>
+                        <details class="tc-more">
+                            <summary>How decisions are made here</summary>
+                            <div data-tc="policy"></div>
+                        </details>
+                        <details class="tc-more">
+                            <summary>The published artifacts</summary>
+                            <ul class="tc-artifacts" data-tc="artifacts"></ul>
+                        </details>
+                    </section>
+                </div>
             </section>
         </article>
     </main>
@@ -156,7 +854,7 @@ cosign verify-blob trust-center.json --bundle trust-center.bundle \
     </footer>
 
     <script type="module" src="/assets/js/main.js?v=1790595453206"></script>
-    <script type="module" src="/assets/js/boundary-map.js?v=1790595453206"></script>
-    <script type="module" src="/assets/js/trust.js?v=1790595453206"></script>
+    <script src="/assets/js/cr26-flow.js?v=1796300000000" defer></script>
+    <script type="module" src="/assets/js/trust.js?v=1796300000000"></script>
 </body>
 </html>
