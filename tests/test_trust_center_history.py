@@ -96,7 +96,11 @@ def test_the_committed_reconstruction_is_well_formed():
 
 def test_the_deploy_builds_the_ledger_from_the_published_one_and_signs_it():
     text = WORKFLOW.read_text()
-    assert "fetch trust-center-history.json trust-center-history.json" in text
+    # The published ledger is carried forward only once its signature verifies;
+    # only a 404 starts afresh, and any other read failure stops the build.
+    assert '"$SITE/trust-center-history.json"' in text
+    assert "--bundle trust-center-history-previous.bundle" in text
+    assert "refusing to carry it forward" in text and '[ "$code" = 404 ]' in text
     assert "build-trust-center-history.py build" in text
     assert "--points ../data/trust-center-history-backfill.json" in text
     assert "--bundle trust-center-history.bundle trust-center-history.json" in text

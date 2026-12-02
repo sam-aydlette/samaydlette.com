@@ -1501,8 +1501,24 @@ jobs:
           --commit "$GITHUB_SHA" --output trust-center.json
         # The status history behind the trust center's trends: append this
         # build's point to the published ledger. The committed reconstruction
-        # fills days the ledger lacks and never overwrites one it holds.
-        fetch trust-center-history.json trust-center-history.json
+        # fills days the ledger lacks and never overwrites one it holds. The
+        # published ledger is carried forward only if its signature verifies
+        # against this workflow; only a 404 (the first run) starts it afresh,
+        # and any other failure to read it stops the build.
+        code=$(curl -sL --retry 3 --retry-delay 5 -o trust-center-history.json -w '%{http_code}' "$SITE/trust-center-history.json" || true)
+        if [ "$code" = 200 ]; then
+          curl -sfL --retry 3 --retry-delay 5 -o trust-center-history-previous.bundle "$SITE/trust-center-history.bundle"
+          cosign verify-blob --bundle trust-center-history-previous.bundle \
+            --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/deploy-with-opa.yml@refs/heads/main" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            trust-center-history.json 2>/dev/null \
+            || { echo "::error::the published trust-center-history.json does not verify; refusing to carry it forward"; exit 1; }
+        elif [ "$code" = 404 ]; then
+          rm -f trust-center-history.json
+          echo "No trust-center-history.json published yet; starting from the committed reconstruction."
+        else
+          echo "::error::could not read the published trust-center-history.json (HTTP $code)"; exit 1
+        fi
         python3 ../scripts/build-trust-center-history.py build --trust-center trust-center.json \
           --ksi-signal ksi-signal.json --history trust-center-history.json \
           --points ../data/trust-center-history-backfill.json
