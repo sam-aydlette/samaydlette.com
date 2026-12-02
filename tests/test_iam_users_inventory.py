@@ -50,3 +50,41 @@ def test_no_policy_is_attached_to_a_user():
     texts = [f.read_text() for f in (REPO / "infrastructure").rglob("*.tf") if ".terraform" not in f.parts]
     assert policies_on_users(texts) == []
     assert policies_on_users(['resource "aws_iam_user_policy_attachment" "x" {}']) == ["aws_iam_user_policy_attachment"]
+
+
+def _state(resources):
+    return {"values": {"root_module": {"resources": resources}}}
+
+
+def test_each_principal_records_the_policies_it_carries():
+    comps = ksi.build_cloud_components(_state([
+        {"type": "aws_iam_group", "name": "operators", "address": "aws_iam_group.operators",
+         "values": {"arn": "arn:aws:iam::1:group/ops", "name": "ops"}},
+        {"type": "aws_iam_role", "name": "deploy", "address": "aws_iam_role.deploy",
+         "values": {"arn": "arn:aws:iam::1:role/deploy", "name": "deploy-role"}},
+        {"type": "aws_iam_group_policy", "name": "ops_inline", "address": "aws_iam_group_policy.ops_inline",
+         "values": {"group": "ops", "name": "inline"}},
+        {"type": "aws_iam_role_policy_attachment", "name": "legacy", "index": "A",
+         "address": 'aws_iam_role_policy_attachment.legacy["A"]',
+         "values": {"role": "deploy-role", "policy_arn": "arn:aws:iam::1:policy/A"}},
+        # Names a group this state does not hold: left out, never put on another principal.
+        {"type": "aws_iam_group_policy", "name": "stray", "address": "aws_iam_group_policy.stray",
+         "values": {"group": "not-here", "name": "x"}},
+    ]), {})
+    by = {c["component_id"]: c["attributes"].get("policies") for c in comps}
+    assert by["aws::iam_group::operators"] == [{"tf_address": "aws_iam_group_policy.ops_inline"}]
+    assert by["aws::iam_role::deploy"] == [{"tf_address": 'aws_iam_role_policy_attachment.legacy["A"]',
+                                            "policy_arn": "arn:aws:iam::1:policy/A"}]
+
+
+def test_the_account_is_one_component_read_from_the_arns_the_build_saw():
+    acct = ksi.build_account_component([{"native_id": "arn:aws:iam::123456789012:role/x"},
+                                        {"native_id": "arn:aws:s3:::bucket"}])
+    assert acct["component_id"] == "aws::account::primary" and acct["type"] == "account"
+    assert acct["native_id"] == "arn:aws:iam::123456789012:root"
+    assert acct["attributes"]["aliases"] == ["AWS::::Account:123456789012"]
+    assert any("aws::account::*" in g["match"] for g in BOUNDARY["groups"])
+    # No ARN naming an account, or two accounts: no component rather than a guess.
+    assert ksi.build_account_component([{"native_id": "arn:aws:s3:::bucket"}]) is None
+    assert ksi.build_account_component([{"native_id": "arn:aws:iam::111111111111:role/a"},
+                                        {"native_id": "arn:aws:iam::222222222222:role/b"}]) is None

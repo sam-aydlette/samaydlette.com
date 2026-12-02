@@ -47,6 +47,7 @@ import os
 import re
 import sys
 import uuid
+import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -1657,6 +1658,18 @@ def build_component_index(ksi_signal_path):
                 keys.add(attrs[k])
         if attrs.get("tf_name") and comp.get("resource_type"):
             keys.add(f"{comp['resource_type']}.{attrs['tf_name']}")
+        # The other names a component answers to: a distribution's domains, the
+        # account as Security Hub names it.
+        keys.update(a for a in attrs.get("aliases") or [] if isinstance(a, str))
+        # The policies a principal carries (an inline policy, an attachment) by
+        # their Terraform address, with and without a for_each key, and by the
+        # managed policy's ARN.
+        for pol in attrs.get("policies") or []:
+            addr, arn = pol.get("tf_address"), pol.get("policy_arn")
+            if isinstance(addr, str):
+                keys.update({addr, addr.split("[", 1)[0]})
+            if isinstance(arn, str):
+                keys.add(arn)
         for key in keys:
             index.setdefault(str(key), cid)
     return index
@@ -1694,6 +1707,10 @@ def resolve_component(finding, index, tf_components=()):
         if matches:
             matches.sort(key=lambda kc: len(kc[0]), reverse=True)
             return matches[0][1]
+    # A URL that names no page in the inventory (a DAST finding on the site
+    # itself) is placed on whatever serves its host.
+    if res.startswith(("https://", "http://")):
+        return index.get(urllib.parse.urlsplit(res).hostname or "")
     return None
 
 
