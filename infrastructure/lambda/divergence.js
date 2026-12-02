@@ -54,10 +54,11 @@ function computeDivergence(deploySignal, validations) {
             }))
             .sort((a, b) => a.ksi_id.localeCompare(b.ksi_id));
 
-    // Only a KSI the deploy gate published as PASSING can regress. Where both
-    // enforcement points already agree a KSI is failing there is no divergence
-    // to report — the finding is simply open.
-    const regressions = entries(regressed, 'fail', (s) => s === 'pass');
+    // A KSI the deploy gate published as passing or not-evaluated can regress.
+    // Where both enforcement points already agree a KSI is failing there is no
+    // divergence to report — the finding is simply open. A KSI the deploy
+    // signal does not carry has nothing to compare against.
+    const regressions = entries(regressed, 'fail', (s) => s === 'pass' || s === 'not-evaluated');
     const unassessedList = entries(unassessed, 'unassessed', null);
 
     let status = 'converged';

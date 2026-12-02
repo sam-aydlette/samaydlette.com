@@ -1,8 +1,9 @@
 # =============================================================================
-# WS4: per-KSI status block in the KSI signal.
-# Every in-scope (Moderate) catalog indicator is emitted with a status derived
-# consistently from the validations/components in its family's domain, so the
-# SSP's named KSIs are machine-traceable to a live result.
+# WS4: per-KSI block in the KSI signal.
+# Every in-scope (Moderate) catalog indicator is emitted with this deploy's gate
+# result for the OPA rules annotated with it, attributed as
+# policies/compliance/ksi.rego attributes them at the plan stage. No attributed
+# check means `not-evaluated`, never `pass`.
 # =============================================================================
 import importlib.util
 from pathlib import Path
@@ -39,13 +40,29 @@ CATALOG = {
 }
 
 COMPONENTS = [
-    {"component_id": "aws::log_group::lambda", "type": "log_group"},
-    {"component_id": "aws::iam_role::deploy", "type": "iam_role"},
+    {"component_id": "aws::log_group::lambda", "type": "log_group",
+     "attributes": {"tf_type": "aws_cloudwatch_log_group"}},
+    {"component_id": "aws::iam_role::deploy", "type": "iam_role",
+     "attributes": {"tf_type": "aws_iam_role"}},
+]
+
+# Injected in place of `opa inspect` (_ksi_methods.rule_annotations).
+RULES = [
+    {"id": "log_retention", "ksi_ids": ["KSI-MLA-LET"], "resource_types": ["aws_cloudwatch_log_group"],
+     "runtime_only": False},
+    {"id": "role_live_only", "ksi_ids": ["KSI-IAM-ELP"], "resource_types": ["aws_iam_role"],
+     "runtime_only": True},
 ]
 
 
-def _ksis(validations):
-    return {k["id"]: k for k in bks.build_ksi_statuses(CATALOG, COMPONENTS, validations)}
+def _val(vid, ref, *violation_ids):
+    return {"validation_id": vid, "policy": {"id": "terraform.compliance"},
+            "result": "fail" if violation_ids else "pass", "component_refs": [ref],
+            "violations": [{"id": i} for i in violation_ids]}
+
+
+def _ksis(validations, rules=RULES):
+    return {k["id"]: k for k in bks.build_ksi_statuses(CATALOG, COMPONENTS, validations, rules=rules)}
 
 
 def test_only_moderate_in_scope_emitted():
@@ -54,33 +71,46 @@ def test_only_moderate_in_scope_emitted():
     assert {"KSI-MLA-LET", "KSI-IAM-ELP", "KSI-CED-RAT"} <= set(ksis)
 
 
-def test_passing_validation_yields_pass_with_evidence():
-    vals = [{"validation_id": "v-1", "result": "pass", "component_refs": ["aws::log_group::lambda"]}]
-    k = _ksis(vals)["KSI-MLA-LET"]
+def test_attributed_check_that_ran_and_passed_yields_pass_with_evidence():
+    k = _ksis([_val("v-1", "aws::log_group::lambda")])["KSI-MLA-LET"]
     assert k["status"] == "pass"
     assert k["method"] == "policy-validation"
-    assert "v-1" in k["evidence"]["validation_ids"]
+    assert k["evidence"]["validation_ids"] == ["v-1"]
     assert k["controls"] == ["au-2"]
 
 
-def test_failing_validation_in_domain_yields_fail():
-    vals = [{"validation_id": "v-9", "result": "fail", "component_refs": ["aws::log_group::lambda"]}]
-    k = _ksis(vals)["KSI-MLA-LET"]
+def test_failing_attributed_check_yields_fail():
+    # The bad input: the same resource, with the KSI's rule reporting a violation.
+    k = _ksis([_val("v-9", "aws::log_group::lambda", "log_retention")])["KSI-MLA-LET"]
     assert k["status"] == "fail"
     assert k["evidence"]["failed_validation_ids"] == ["v-9"]
 
 
-def test_component_domain_without_validation_is_inventory_attestation():
-    k = _ksis([])["KSI-IAM-ELP"]  # IAM components exist, no terraform.compliance check fires
+def test_a_violation_of_another_rule_does_not_fail_the_ksi():
+    k = _ksis([_val("v-2", "aws::log_group::lambda", "some_other_rule")])["KSI-MLA-LET"]
     assert k["status"] == "pass"
+    assert k["evidence"]["failed_validation_ids"] == []
+
+
+def test_validation_in_family_domain_without_attributed_rule_is_not_evaluated():
+    # A passing check on an IAM-family component no longer makes an IAM KSI pass:
+    # its only rule is runtime_only, so nothing attributed ran at plan.
+    k = _ksis([_val("v-3", "aws::iam_role::deploy")])["KSI-IAM-ELP"]
+    assert k["status"] == "not-evaluated"
     assert k["method"] == "inventory-attestation"
+    assert k["evidence"]["validation_ids"] == []
     assert "aws::iam_role::deploy" in k["evidence"]["component_refs"]
 
 
-def test_documentation_family_has_no_component_evidence():
-    k = _ksis([])["KSI-CED-RAT"]
+def test_ksi_with_no_rules_is_not_evaluated():
+    k = _ksis([_val("v-1", "aws::log_group::lambda")])["KSI-CED-RAT"]
+    assert k["status"] == "not-evaluated"
     assert k["method"] == "documentation"
     assert k["evidence"]["component_refs"] == []
+
+
+def test_no_validations_is_not_evaluated_everywhere():
+    assert {k["status"] for k in _ksis([]).values()} == {"not-evaluated"}
 
 
 if __name__ == "__main__":

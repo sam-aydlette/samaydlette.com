@@ -221,7 +221,7 @@ export function liveQueue(doc, now, live = {}) {
         const div = live.runtime.divergence || {};
         const since = live.runtime.emitted_at || null;
         for (const r of div.regressions || []) {
-            out.push(item('runtime_diverged', r.ksi_id, `${r.ksi_id} passed at deploy but fails at runtime`, { since, refs: ['/.well-known/ksi-signal-runtime.json'] }));
+            out.push(item('runtime_diverged', r.ksi_id, `${r.ksi_id} did not fail at deploy but fails at runtime`, { since, refs: ['/.well-known/ksi-signal-runtime.json'] }));
         }
         const unassessed = (div.unassessed || []).map((u) => u.ksi_id);
         if (unassessed.length) {

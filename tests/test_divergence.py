@@ -121,6 +121,14 @@ def test_no_divergence_when_both_sides_already_agree():
     assert d["regressions"] == []
 
 
+def test_a_ksi_not_evaluated_at_deploy_can_regress():
+    """No attributed check at deploy is not agreement that the KSI fails."""
+    deploy = dict(DEPLOY_SIGNAL, ksis=[{"id": "KSI-IAM-ELP", "status": "not-evaluated"}])
+    d = divergence(fail(viol("public_route", "infrastructure", ["KSI-IAM-ELP"])), deploy_signal=deploy)
+    assert d["status"] == "diverged"
+    assert [(r["ksi_id"], r["deploy_status"]) for r in d["regressions"]] == [("KSI-IAM-ELP", "not-evaluated")]
+
+
 def test_violation_without_ksi_ids_is_counted_not_dropped():
     """An unattributable failure must degrade the signal rather than vanish."""
     d = divergence(fail({"id": "input_error", "category": "input"}))
