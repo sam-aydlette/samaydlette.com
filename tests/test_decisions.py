@@ -128,6 +128,9 @@ POAM_TO_DISPOSITION = {"false-positive": "false-positive", "configuration": "ris
 # nothing migrated was lost or changed: the migrated justification still opens
 # the record, the migrated resources still lead its list, and every migrated
 # check ID still resolves to the same record.
+MIGRATED_ON = "2026-11-04"  # the date in poam-items-2026-11-04.json
+
+
 def test_every_poam_item_landed_in_the_register_with_its_decision():
     items = json.loads((MIG / "poam-items-2026-11-04.json").read_text())["items"]
     by_former = {r["former_id"]: r for r in _decisions.load()["decisions"] if r.get("former_id")}
@@ -135,8 +138,13 @@ def test_every_poam_item_landed_in_the_register_with_its_decision():
     for i in items:
         r = by_former[i["id"]]
         assert r["id"] == "DEC-" + i["id"].split("-")[1], i["id"]
-        assert r["disposition"] == POAM_TO_DISPOSITION[i["category"]], i["id"]
-        assert r["status"] == ("closed" if i["category"] == "closed" else "in-force"), i["id"]
+        # A record migrated in force may since have been closed as remediated,
+        # on a date after the migration; anything else must match the POA&M.
+        closed_later = (i["category"] != "closed" and r["status"] == "closed" and r["disposition"] == "remediated"
+                        and str(r.get("closed_on") or "") > MIGRATED_ON)
+        if not closed_later:
+            assert r["disposition"] == POAM_TO_DISPOSITION[i["category"]], i["id"]
+            assert r["status"] == ("closed" if i["category"] == "closed" else "in-force"), i["id"]
         assert r["title"] == i["title"] and r["justification"].startswith(i["description"]), i["id"]
         for k in ("decided_by", "decided_on", "review_by", "original_detection_date"):
             assert r.get(k) == i.get(k), (i["id"], k)
@@ -201,3 +209,13 @@ def test_the_deploy_deletes_the_published_poam_and_fails_if_it_is_still_served()
     # Only a 404 counts as gone; any other error fails the round-trip.
     assert "'(404)'" in check["run"] and "could not confirm" in check["run"]
     assert steps.index(publish) < steps.index(check)
+
+
+def test_a_migrated_record_closed_before_the_migration_date_still_fails(monkeypatch):
+    real = _decisions.load()
+    fake = json.loads(json.dumps(real))
+    r = next(x for x in fake["decisions"] if x["id"] == "DEC-025")
+    r.update(status="closed", disposition="remediated", closed_on="2026-11-01")
+    monkeypatch.setattr(_decisions, "load", lambda *a, **k: fake)
+    with pytest.raises(AssertionError):
+        test_every_poam_item_landed_in_the_register_with_its_decision()

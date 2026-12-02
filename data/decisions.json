@@ -691,9 +691,9 @@
       "id": "DEC-025",
       "former_id": "POAM-025",
       "title": "Root and operator MFA is virtual TOTP, not hardware/phishing-resistant",
-      "disposition": "operational-requirement",
-      "status": "in-force",
-      "justification": "The root account and the operator IAM user (saydlette-dev) both authenticate with virtual authenticator-app (TOTP) MFA rather than a hardware/phishing-resistant authenticator. Multi-factor authentication (IA-2(1)/(2)) is met - MFA is enabled on both - but the stricter phishing-resistant objective (IA-2(8): hardware token or passkey) is not. Surfaced by the 2026-06-22 Prowler scan. Compensating control: virtual TOTP MFA is enabled on both principals now.",
+      "disposition": "remediated",
+      "status": "closed",
+      "justification": "The root account and the operator IAM user (saydlette-dev) both authenticate with virtual authenticator-app (TOTP) MFA rather than a hardware/phishing-resistant authenticator. Multi-factor authentication (IA-2(1)/(2)) is met - MFA is enabled on both - but the stricter phishing-resistant objective (IA-2(8): hardware token or passkey) is not. Surfaced by the 2026-06-22 Prowler scan. Compensating control: virtual TOTP MFA is enabled on both principals now. Closed 2026-12-02: the root account's MFA is no longer a virtual (authenticator-app) device, and the operator IAM user (saydlette-dev) no longer has a console password, so neither principal signs in to the console with virtual TOTP. Verified with read-only IAM calls on 2026-12-02 (no virtual MFA device assigned to root; no login profile for the operator user, which keeps one virtual MFA device and no console access).",
       "controls": [
         "ia-2.1",
         "ia-2.2",
@@ -708,8 +708,8 @@
           "aws-iam-user::saydlette-dev"
         ]
       },
+      "closed_on": "2026-12-02",
       "decided_by": "Sam Aydlette",
-      "accepted_by": "role:senior-official",
       "decided_on": "2026-09-30",
       "review_by": "2027-09-30",
       "original_detection_date": "2026-06-22",
