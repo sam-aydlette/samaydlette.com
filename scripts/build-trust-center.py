@@ -504,7 +504,7 @@ def _queue_items(inp: dict[str, Any], now: datetime, log: list[dict[str, Any]],
     if runtime is not None:
         div = runtime.get("divergence") or {}
         for r in div.get("regressions", []):
-            out.append(_decision("runtime_diverged", r.get("ksi_id", ""), f"{r.get('ksi_id')} passed at deploy but fails at runtime",
+            out.append(_decision("runtime_diverged", r.get("ksi_id", ""), f"{r.get('ksi_id')} did not fail at deploy but fails at runtime",
                                  since=runtime.get("emitted_at"), refs=["/.well-known/ksi-signal-runtime.json"]))
         unassessed = [u.get("ksi_id", "") for u in div.get("unassessed", [])]
         if unassessed:
