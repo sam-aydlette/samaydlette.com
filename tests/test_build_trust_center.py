@@ -80,6 +80,13 @@ def inputs(**overrides):
         "sdr": {"ksi_signal_id": SIG, "status_summary": {
             "rules": {"rules": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "awaiting_approval": 0},
             "ksis": {"total": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "short_of_two_methods": ["KSI-B"]}}},
+        "apps": [{"id": "web", "component": "Web", "owner_role": "role:web-owner"}],
+        "classification": {"groups": [{"key": "g-web", "zone": "system", "app": "web"},
+                                      {"key": "g-shared", "zone": "system"},
+                                      {"key": "g-ext", "zone": "external"}]},
+        "ksi_catalog": {"KSI": {"F": {"indicators": [
+            {"id": "KSI-A", "name": "Doing A", "statement": "A is persistently reviewed."},
+            {"id": "KSI-B", "name": "Doing B", "statement": "B is documented."}]}}},
     }
     inp.update(overrides)
     return inp
@@ -469,3 +476,28 @@ def test_the_moderate_view_fails_closed_without_the_inventory(tmp_path):
     import _controls
     with pytest.raises(SystemExit, match="fail-closed"):
         btc.framework_figures(_controls.load(tmp_path / "absent.json"))
+
+
+def test_each_app_lists_the_boundary_groups_that_name_it_and_the_rest_are_shared():
+    apps = build()["apps"]
+    assert apps == [
+        {"id": "web", "component": "Web", "owner_role": "role:web-owner", "services": None, "groups": ["g-web"]},
+        {"id": "shared", "component": "Shared factory", "owner_role": None, "services": None, "groups": ["g-shared"]},
+    ]
+
+
+def test_a_group_naming_an_unknown_app_fails_closed():
+    groups = inputs()["classification"]["groups"] + [{"key": "g-x", "zone": "system", "app": "nope"}]
+    with pytest.raises(SystemExit, match="unknown apps"):
+        build(classification={"groups": groups})
+
+
+def test_an_app_with_no_boundary_group_fails_closed():
+    with pytest.raises(SystemExit, match="has no boundary group"):
+        build(apps=inputs()["apps"] + [{"id": "orphan", "component": "Orphan", "owner_role": None}])
+
+
+def test_the_ksi_catalog_marks_statements_that_ask_for_something_done_persistently():
+    cat = build()["ksi_catalog"]
+    assert cat["KSI-A"] == {"name": "Doing A", "statement": "A is persistently reviewed.", "persistent": True}
+    assert cat["KSI-B"]["persistent"] is False

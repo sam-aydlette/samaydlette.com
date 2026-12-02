@@ -1,0 +1,560 @@
+{
+  "about": "Reconstructed from stored object versions of trust-center.json and ksi-signal.json by scripts/build-trust-center-history.py reconstruct. Merged into the ledger on every deploy; points the ledger already holds always win.",
+  "points": [
+    {
+      "date": "2026-09-29",
+      "signal_id": "78a3afe1-58b1-4fca-8073-185e1bbe3bae",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.05,
+      "decisions_pending": 2,
+      "decisions_recorded": 27,
+      "validations": 50,
+      "components": 215,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-09-30",
+      "signal_id": "4e256c9b-eca3-4e86-b3c4-6a1e509d8151",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 27,
+      "validations": 51,
+      "components": 216,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-01",
+      "signal_id": "fa8de8cf-fced-4314-b3d6-6685238c2bbf",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 27,
+      "validations": 51,
+      "components": 216,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-02",
+      "signal_id": "38397a0a-439f-4f87-b2d5-70a6e7ebab4f",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 1,
+      "decisions_recorded": 27,
+      "validations": 50,
+      "components": 216,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-05",
+      "signal_id": "5a8ae7c6-eb75-4961-87c3-b0dffca85403",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 27,
+      "validations": 51,
+      "components": 216,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-20",
+      "signal_id": "a8a26c80-4918-4682-91e3-1c454a05ee6a",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 29,
+      "validations": 51,
+      "components": 216,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-23",
+      "signal_id": "e473add0-344d-43e5-8ff9-f7af789cb8a4",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 29,
+      "validations": 52,
+      "components": 217,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-26",
+      "signal_id": "3e843d3a-6abd-41f3-b696-53d2965a767a",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 0,
+      "decisions_recorded": 29,
+      "validations": 52,
+      "components": 217,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-27",
+      "signal_id": "d62c2841-23da-4398-84cd-18bef249ae98",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 2,
+      "decisions_recorded": 28,
+      "validations": 52,
+      "components": 213,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-28",
+      "signal_id": "59c6523f-db0b-4c6b-a3c4-a5b3092eee2a",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 2,
+      "decisions_recorded": 28,
+      "validations": 52,
+      "components": 213,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-10-29",
+      "signal_id": "53f1cb15-e9c3-49ef-b8c0-17704d65dacc",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.0,
+      "decisions_pending": 1,
+      "decisions_recorded": 28,
+      "validations": 52,
+      "components": 213,
+      "invariants_held": 12,
+      "invariants": 12
+    },
+    {
+      "date": "2026-11-03",
+      "signal_id": "ff030189-414f-4ff9-a13b-cf745f46d0b3",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.029,
+      "decisions_pending": 2,
+      "decisions_recorded": 24,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 11,
+      "invariants": 11
+    },
+    {
+      "date": "2026-11-04",
+      "signal_id": "af86f4d8-f34c-4b45-89f0-99049a3302b5",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.029,
+      "decisions_pending": 2,
+      "decisions_recorded": 24,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 11,
+      "invariants": 11
+    },
+    {
+      "date": "2026-11-05",
+      "signal_id": "beeec85f-7ea1-4a71-b4f6-af6e0576d88d",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 5,
+      "decisions_recorded": 26,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-07",
+      "signal_id": "9762c110-cdfa-4bcc-babd-4e18ccdb6fe5",
+      "rules": null,
+      "ksis": {
+        "pass": 46
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 2,
+      "decisions_recorded": 26,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-09",
+      "signal_id": "5bee171c-2df3-446b-a13b-859cc1802a51",
+      "rules": {
+        "Implemented": 5,
+        "Not Demonstrated": 100,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-10",
+      "signal_id": "0919628b-bd6f-4d79-95b6-f8f45e722e76",
+      "rules": {
+        "Implemented": 6,
+        "Not Demonstrated": 99,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-11",
+      "signal_id": "152b2dea-ed29-482a-865d-53a7cc214cbb",
+      "rules": {
+        "Implemented": 6,
+        "Not Demonstrated": 99,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-12",
+      "signal_id": "8ed02d9f-8248-4bab-9746-2cec862cfd32",
+      "rules": {
+        "Implemented": 6,
+        "Not Demonstrated": 99,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-13",
+      "signal_id": "3c2796c0-11e8-4f62-9066-2ff19429250e",
+      "rules": {
+        "Implemented": 6,
+        "Not Demonstrated": 99,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 52,
+      "components": 214,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-16",
+      "signal_id": "94eb5b4c-4613-43b1-9cd6-6b2c5c629cf0",
+      "rules": {
+        "Implemented": 6,
+        "Not Demonstrated": 99,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 53,
+      "components": 215,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-17",
+      "signal_id": "90cce110-0cdf-420b-8ef8-3aa1e8abfd4b",
+      "rules": {
+        "Implemented": 8,
+        "Not Demonstrated": 97,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 53,
+      "components": 216,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-18",
+      "signal_id": "fe852a03-36da-4408-9652-ea76c619ca26",
+      "rules": {
+        "Implemented": 18,
+        "Not Demonstrated": 87,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.027,
+      "decisions_pending": 3,
+      "decisions_recorded": 27,
+      "validations": 53,
+      "components": 216,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-19",
+      "signal_id": "09ee9b58-1732-4553-b829-daf2b0121217",
+      "rules": {
+        "Implemented": 18,
+        "Not Demonstrated": 87,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 8,
+        "Not Applicable": 1,
+        "Not Demonstrated": 37
+      },
+      "escalation_rate": 0.024,
+      "decisions_pending": 3,
+      "decisions_recorded": 28,
+      "validations": 53,
+      "components": 219,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-20",
+      "signal_id": "76c594ec-4f28-404c-a1fe-64c2cf87c2fb",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.021,
+      "decisions_pending": 3,
+      "decisions_recorded": 29,
+      "validations": 53,
+      "components": 223,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-21",
+      "signal_id": "507906b7-1c4f-410f-8694-520eaa22d5fc",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.021,
+      "decisions_pending": 3,
+      "decisions_recorded": 30,
+      "validations": 53,
+      "components": 225,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-23",
+      "signal_id": "7ac6e790-0a1e-4ae9-80ad-047c1418dbdb",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.019,
+      "decisions_pending": 3,
+      "decisions_recorded": 36,
+      "validations": 54,
+      "components": 225,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-11-24",
+      "signal_id": "e8094490-c7e1-4ac9-9ae4-6c61ad05f4d4",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.019,
+      "decisions_pending": 3,
+      "decisions_recorded": 36,
+      "validations": 54,
+      "components": 226,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-12-01",
+      "signal_id": "7826802b-0182-4e42-9cb5-74f39e269bf8",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.012,
+      "decisions_pending": 3,
+      "decisions_recorded": 37,
+      "validations": 54,
+      "components": 226,
+      "invariants_held": 10,
+      "invariants": 10
+    },
+    {
+      "date": "2026-12-02",
+      "signal_id": "8df4aa28-f70e-4b5d-ba96-bf1192bec2d9",
+      "rules": {
+        "Implemented": 19,
+        "Not Demonstrated": 86,
+        "Impractical": 36,
+        "Not Applicable": 13
+      },
+      "ksis": {
+        "Implemented": 9,
+        "Not Applicable": 1,
+        "Not Demonstrated": 36
+      },
+      "escalation_rate": 0.013,
+      "decisions_pending": 3,
+      "decisions_recorded": 37,
+      "validations": 54,
+      "components": 226,
+      "invariants_held": 10,
+      "invariants": 10
+    }
+  ]
+}
