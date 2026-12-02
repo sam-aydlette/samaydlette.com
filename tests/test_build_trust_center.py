@@ -87,13 +87,23 @@ def inputs(**overrides):
         "ksi_catalog": {"KSI": {"F": {"indicators": [
             {"id": "KSI-A", "name": "Doing A", "statement": "A is persistently reviewed."},
             {"id": "KSI-B", "name": "Doing B", "statement": "B is documented."}]}}},
+        "framing": json.loads((REPO / "data" / "trust-center-framing.json").read_text()),
+        "rule_ids": btc.frr_ids(btc._rules.load_rules()[0]),
     }
     inp.update(overrides)
     return inp
 
 
+REAL_KSIS = set(btc.build_ksi_catalog(json.loads((REPO / "infrastructure" / "schemas" / "ksi-catalog.json").read_text())))
+
+
 def build(**overrides):
-    return btc.build(inputs(**overrides), "c0ffee", NOW)
+    inp = inputs(**overrides)
+    # The fixture's KSI catalog is two KSIs; the framing register names real ones.
+    inp.setdefault("ksi_catalog", {})
+    inp["ksi_catalog"] = {"KSI": {**inp["ksi_catalog"].get("KSI", {}), "REAL": {"indicators": [
+        {"id": k, "name": k, "statement": ""} for k in sorted(REAL_KSIS)]}}}
+    return btc.build(inp, "c0ffee", NOW)
 
 
 def kinds(doc):
@@ -501,3 +511,26 @@ def test_the_ksi_catalog_marks_statements_that_ask_for_something_done_persistent
     cat = build()["ksi_catalog"]
     assert cat["KSI-A"] == {"name": "Doing A", "statement": "A is persistently reviewed.", "persistent": True}
     assert cat["KSI-B"]["persistent"] is False
+
+
+FRAMING = json.loads((REPO / "data" / "trust-center-framing.json").read_text())
+RULE_IDS = btc.frr_ids(btc._rules.load_rules()[0])
+
+
+def test_the_framing_register_is_published_whole():
+    assert build()["framing"]["trends"] == FRAMING["trends"]
+
+
+@pytest.mark.parametrize("mutate, why", [
+    (lambda f: f["frames"]["changed"].update(rules=["CDS-CSO-XXX"]), "unknown rule CDS-CSO-XXX"),
+    (lambda f: f["trends"][1].update(ksis=["KSI-NOT-ONE"]), "unknown KSI KSI-NOT-ONE"),
+    (lambda f: f["trends"][0].update(better="sideways"), "no better direction"),
+    (lambda f: f["trends"][2].pop("why"), "does not say why"),
+    (lambda f: f["seats"]["ao"].update(order=["now", "now", "changed", "believe"]), "seat ao"),
+    (lambda f: f["trends"].append({"id": "made-up", "better": "up", "ksis": []}), "unknown trend made-up"),
+])
+def test_a_framing_register_naming_what_does_not_exist_fails_closed(mutate, why):
+    f = json.loads(json.dumps(FRAMING))
+    mutate(f)
+    with pytest.raises(SystemExit, match=why):
+        btc.build_framing(f, RULE_IDS, REAL_KSIS)

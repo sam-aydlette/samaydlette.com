@@ -46,6 +46,7 @@ import _decisions  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 import _gates  # noqa: E402
 import _apps  # noqa: E402
+import _rules  # noqa: E402
 
 FRESHNESS: dict[str, Any] = load_freshness_config(os.environ.get("FRESHNESS_CONFIG") or None)
 VDR_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/vdr-report.json"]
@@ -829,6 +830,61 @@ def build_ksi_catalog(catalog: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return dict(sorted(out.items()))
 
 
+SECTIONS = ("now", "changed", "affected", "believe")
+TREND_IDS = {"ksis", "rules", "inventory", "drift", "validations", "escalation", "accepted"}
+RULE_ID = re.compile(r"^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$")
+
+
+def frr_ids(rules: dict[str, Any]) -> set[str]:
+    """Every rule ID in the vendored FedRAMP rules' FRR section."""
+    ids: set[str] = set()
+
+    def walk(o: Any) -> None:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if RULE_ID.match(str(k)):
+                    ids.add(k)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(rules.get("FRR"))
+    return ids
+
+
+def build_framing(framing: dict[str, Any], rule_ids: set[str], ksi_ids: set[str]) -> dict[str, Any]:
+    """The page's hand-written words (data/trust-center-framing.json), checked
+    so that every rule and KSI it names exists and every trend, seat and
+    section is one the page knows. Fails closed on anything else."""
+    bad: list[str] = []
+    seats = framing.get("seats") or {}
+    if set(seats) != {"ao", "as", "pr"}:
+        bad.append(f"seats must be ao, as and pr, not {sorted(seats)}")
+    for k, s in seats.items():
+        if sorted(s.get("order") or []) != sorted(SECTIONS) or not s.get("question") or not s.get("label"):
+            bad.append(f"seat {k} needs a label, a question and an order of {', '.join(SECTIONS)}")
+    frames = framing.get("frames") or {}
+    if set(frames) != set(SECTIONS):
+        bad.append(f"frames must be {', '.join(SECTIONS)}")
+    for k, f in frames.items():
+        bad += [f"frame {k} cites unknown rule {r}" for r in f.get("rules", []) if r not in rule_ids]
+    for t in framing.get("trends") or []:
+        if t.get("id") not in TREND_IDS:
+            bad.append(f"unknown trend {t.get('id')}")
+        if t.get("better") not in {"up", "down", "all", "none"}:
+            bad.append(f"trend {t.get('id')} has no better direction")
+        if t.get("better") == "none" and not t.get("why"):
+            bad.append(f"trend {t.get('id')} has no better direction and does not say why")
+        bad += [f"trend {t.get('id')} names unknown KSI {k}" for k in t.get("ksis", []) if k not in ksi_ids]
+    if len(framing.get("hops") or []) != 7:
+        bad.append("the walk has seven hops")
+    if set(framing.get("statuses") or {}) != {"Implemented", "Not Demonstrated", "Impractical", "Not Applicable"}:
+        bad.append("statuses must define the four rule statuses")
+    if bad:
+        sys.exit("build-trust-center: data/trust-center-framing.json: " + "; ".join(bad) + " (fail-closed)")
+    return {k: framing[k] for k in ("seats", "frames", "hops", "statuses", "trends")}
+
+
 def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
     signal_id = inp["signal"].get("signal_id")
     for name in ("reconcile", "boundary_map"):
@@ -878,6 +934,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         "apps": build_apps(inp),
         # KSI names for the trends; the KSI each trend shows is in data/trust-center-framing.json.
         "ksi_catalog": build_ksi_catalog(inp["ksi_catalog"]),
+        "framing": build_framing(inp["framing"], inp["rule_ids"], set(build_ksi_catalog(inp["ksi_catalog"]))),
     }
 
 
@@ -917,6 +974,7 @@ def main() -> None:
     ap.add_argument("--apps", default=str(REPO / "data" / "apps.json"))
     ap.add_argument("--classification", default=str(REPO / "docs" / "boundary" / "boundary-classification.json"))
     ap.add_argument("--ksi-catalog", default=str(REPO / "infrastructure" / "schemas" / "ksi-catalog.json"))
+    ap.add_argument("--framing", default=str(REPO / "data" / "trust-center-framing.json"))
     ap.add_argument("--scn-register", default=str(REPO / "docs" / "scn" / "scn-register.csv"))
     ap.add_argument("--no-figures", action="store_true", help="skip the Rev5 Moderate figures (needs the built inventory)")
     ap.add_argument("--commit", default="")
@@ -961,6 +1019,8 @@ def main() -> None:
         "apps": _apps.load(Path(a.apps))["apps"],
         "classification": load(a.classification),
         "ksi_catalog": load(a.ksi_catalog),
+        "framing": load(a.framing),
+        "rule_ids": frr_ids(_rules.load_rules()[0]),
     }
     doc = build(inp, a.commit, datetime.now(timezone.utc))
     text = json.dumps(doc, indent=2, sort_keys=False) + "\n"
