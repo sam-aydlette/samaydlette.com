@@ -88,6 +88,14 @@ def test_a_broken_manifest_fails(tmp_path):
     assert any("'silk-reeling-app' is not in the governance registry" in p for p in problems(fixed))
 
 
+def test_the_shared_factory_is_owned_by_the_platform_domains_owner():
+    reg = json.loads(DOMAINS.read_text())
+    platform = next(d for d in reg["domains"] if d["id"] == "platform")
+    role = json.loads(MANIFEST.read_text()).get("shared_owner_role")
+    assert role in {r["id"] for r in reg["roles"]}
+    assert role == platform["owner_role"]
+
+
 def test_every_offering_component_is_an_app():
     components = {c["name"] for c in json.loads(OFFERING.read_text())["services"]}
     assert components == {a["component"] for a in json.loads(MANIFEST.read_text())["apps"]}

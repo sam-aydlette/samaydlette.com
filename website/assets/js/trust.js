@@ -509,14 +509,15 @@ function render(doc, live) {
         slot('kev-h').textContent = `Known exploited vulnerabilities in ${scope}`;
         const pick = inScope.filter(groupOf).sort((a, b) => rank(a) - rank(b) || String(a.first_detected).localeCompare(String(b.first_detected)))[0];
         const owning = pick ? apps.find((a) => a.groups.includes(groupOf(pick))) : null;
+        const svc = pick ? (owning?.services || []).find((s) => s.group === groupOf(pick)) : null;
         const sys = doc.system || {};
         const hops = [
             ['Agency', 'You', agencies ? `${plural(agencies, 'agency')} use it` : 'no agency uses it'],
             ['Offering', String(sys.id || '').split(':').pop(), `${sys.impact_level || 'unknown'}, Class C`],
-            ['Feature', owning ? appName(owning) : '—', 'from apps.json'],
-            owning && (owning.services || []).length ? ['Services', owning.services.join(', '), 'from apps.json'] : ['Services', 'not recorded', 'apps.json names none', true],
+            ['Feature', owning ? appName(owning) : '—', owning ? (owning.id === 'shared' ? 'the parts every app uses' : 'from the offering\'s service list') : ''],
+            svc ? ['Services', svc.label, 'its boundary group'] : ['Services', pick ? 'not recorded' : '—', pick ? 'no boundary group' : '', !!pick],
             ['Component', pick ? nodes[pick.component_id].name : '—', pick ? `${groupOf(pick)} group` : ''],
-            ['Owner', owning?.owner_role || 'not recorded', owning?.owner_role ? 'a role; one person holds them all' : 'no role for shared parts', !owning?.owner_role],
+            ['Owner', owning?.owner_role || 'not recorded', owning?.owner_role ? 'a role; one person holds them all' : 'no role recorded', !!owning && !owning.owner_role],
             ['Finding', pick ? pick.title : 'none in scope', pick ? `impact ${pick.pain} of N1–N5${pick.is_kev ? ', KEV' : ''}, ${pick.final_disposition || 'undecided'}${pick.decision_id ? ` (${pick.decision_id})` : ''}` : ''],
         ];
         slot('walk').replaceChildren(...hops.map(([k, v, s, miss], i) => el('li', { class: miss ? 'miss' : null },
