@@ -38,6 +38,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import fedramp_id, sha256_file  # noqa: E402
 import _apps  # noqa: E402
+import _ksi_methods  # noqa: E402
 import _redact  # noqa: E402
 
 # =============================================================================
@@ -1757,12 +1758,10 @@ def build_validations(validations_doc, components):
 
 
 # KSI family (the middle token of KSI-XXX-YYY) → the inventory component types
-# whose policy validations evidence that family's indicators. A consistent,
-# catalog-derived rule for all in-scope KSIs (assessment Task 4): a KSI's status
-# is the aggregate of the terraform.compliance validations covering the
-# components in its family's domain. `None` means the whole inventory (policy &
-# inventory KSIs); the empty set means no component evidence (documentation-only
-# families such as cybersecurity education).
+# in that family's domain. It fills only evidence.component_refs; it never
+# decides a status. `None` means the whole inventory (policy & inventory KSIs);
+# the empty set means no component evidence (documentation-only families such
+# as cybersecurity education).
 KSI_FAMILY_EVIDENCE_TYPES = {
     "CED": set(),  # education/training — evidenced by docs, not components
     "CMT": {"function", "object_store", "cdn_distribution"},
@@ -1779,15 +1778,36 @@ KSI_FAMILY_EVIDENCE_TYPES = {
 }
 
 
-def build_ksi_statuses(catalog, components, validations):
-    """Emit a per-KSI status block for every in-scope (Moderate) indicator in
-    the catalog, so a consumer can trace each KSI the SDR records to a live
-    pass/fail backed by the validations and components that evidence it.
+def _types_match(rule, tf_type):
+    """policies/compliance/ksi.rego types_match: `*` matches any type."""
+    types = rule.get("resource_types") or []
+    return "*" in types or tf_type in types
 
-    Status is derived consistently from the catalog's KSI→family domain: a KSI
-    is `fail` if any terraform.compliance validation over a component in its
-    family's domain failed, else `pass`. `method` records how it was evidenced
-    (policy-validation / inventory-attestation / documentation)."""
+
+def build_ksi_statuses(catalog, components, validations, rules=None):
+    """Emit a per-KSI block for every in-scope (Moderate) indicator in the
+    catalog: this deploy's gate result for the KSI, not its compliance status.
+    The compliance status is the SDR's keySecurityIndicators.
+
+    A KSI's checks are the OPA rules whose custom.ksi_ids name it, attributed
+    as policies/compliance/ksi.rego attributes them at the plan stage: a rule
+    (not runtime_only) covers a validation when the validation evaluated a
+    resource of a type in the rule's custom.resource_types (`*` any), and
+    fails there when it reported a violation on that resource. Status:
+    `fail` if an attributed check failed, `pass` if attributed checks ran and
+    none failed, `not-evaluated` if no attributed check ran.
+
+    `rules` is the output of _ksi_methods.rule_annotations (read with `opa
+    inspect`); tests inject it. With no validations there is nothing to
+    attribute, so the rules are not read."""
+    if rules is None:
+        rules = _ksi_methods.rule_annotations() if validations else []
+    plan_rules = [r for r in rules if not r.get("runtime_only")]
+    # One validation at a time, so each observation keeps its validation_id.
+    observed = [(v["validation_id"],
+                 _ksi_methods.gate_observations({"components": components, "validations": [v]}, "plan"))
+                for v in validations]
+
     by_type = {}
     for c in components:
         by_type.setdefault(c.get("type"), []).append(c.get("component_id"))
@@ -1803,19 +1823,22 @@ def build_ksi_statuses(catalog, components, validations):
                 comp_refs = list(all_ids)
             else:
                 comp_refs = [cid for t in evidence_types for cid in by_type.get(t, [])]
-            comp_set = set(comp_refs)
-            rel_validations = [v for v in validations
-                               if comp_set & set(v.get("component_refs") or [])]
-            failed = [v["validation_id"] for v in rel_validations if v.get("result") == "fail"]
-            if rel_validations:
+            ksi_rules = [r for r in plan_rules if ind["id"] in (r.get("ksi_ids") or [])]
+            attributed, failed = [], []
+            for vid, obs in observed:
+                hits = [(r, o) for r in ksi_rules for o in obs if _types_match(r, o["tf_type"])]
+                if not hits:
+                    continue
+                attributed.append(vid)
+                if any(r["id"] in o["violation_ids"] for r, o in hits):
+                    failed.append(vid)
+            if attributed:
                 method = "policy-validation"
                 status = "fail" if failed else "pass"
-            elif comp_refs:
-                method = "inventory-attestation"  # in inventory, no policy check fires for the domain
-                status = "pass"
             else:
-                method = "documentation"  # doc/training-based family (no component evidence)
-                status = "pass"
+                status = "not-evaluated"
+                # in inventory, or doc/training-based; no attributed check ran
+                method = "inventory-attestation" if comp_refs else "documentation"
             ksis.append({
                 "id": ind["id"],
                 "name": ind.get("name"),
@@ -1825,7 +1848,7 @@ def build_ksi_statuses(catalog, components, validations):
                 "method": method,
                 "controls": [c.get("control_id") for c in ind.get("controls", []) or []],
                 "evidence": {
-                    "validation_ids": [v["validation_id"] for v in rel_validations],
+                    "validation_ids": attributed,
                     "failed_validation_ids": failed,
                     "component_refs": comp_refs,
                 },
@@ -1992,10 +2015,9 @@ def main():
 
     validations = build_validations(validations_doc, components)
 
-    # Per-KSI status block: maps every in-scope FedRAMP 20x KSI to a live
-    # pass/fail with the validations + components that evidence it, so the SDR's
-    # named KSIs are machine-traceable to results in this signal (assessment
-    # Task 4 — the SSP↔signal linkage gap).
+    # Per-KSI block: maps every in-scope FedRAMP 20x KSI to this deploy's gate
+    # result (pass / fail / not-evaluated) with the validations + components
+    # behind it, so the SDR's named KSIs are traceable to results in this signal.
     catalog_path = repo_root / "infrastructure" / "schemas" / "ksi-catalog.json"
     ksis = []
     if catalog_path.exists():

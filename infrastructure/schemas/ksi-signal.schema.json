@@ -167,7 +167,7 @@
       }
     },
     "ksis": {
-      "description": "Per-KSI status for every in-scope FedRAMP 20x Key Security Indicator. Each entry maps a KSI to a live pass/fail and the validations + components that evidence it, so a consumer can trace a control's named KSI (in the Security Decision Record) to a result in this signal without out-of-band knowledge.",
+      "description": "Per-KSI deploy gate result for every in-scope FedRAMP 20x Key Security Indicator. Each entry maps a KSI to this deploy's result for the OPA rules annotated with it (pass, fail or not-evaluated) and the validations + components behind it, so a consumer can trace a control's named KSI (in the Security Decision Record) to a result in this signal without out-of-band knowledge. It is not a compliance status: that is the Security Decision Record's keySecurityIndicators.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/ksi"
@@ -522,11 +522,12 @@
           "type": "string"
         },
         "status": {
-          "description": "Whether this KSI is satisfied in the current deploy.",
+          "description": "This deploy's gate result for the OPA rules annotated with this KSI, attributed at the plan stage as policies/compliance/ksi.rego attributes them: 'fail' (an attributed check failed), 'pass' (attributed checks ran and none failed), 'not-evaluated' (no attributed check ran). Not a compliance status: see keySecurityIndicators in the Security Decision Record.",
           "type": "string",
           "enum": [
             "pass",
-            "fail"
+            "fail",
+            "not-evaluated"
           ]
         },
         "impact": {
@@ -630,7 +631,7 @@
             "diverged",
             "degraded"
           ],
-          "description": "'converged': runtime agrees with deploy. 'diverged': at least one KSI the deploy gate passed is failing at runtime. 'degraded': no regression, but the evaluator could not assess something."
+          "description": "'converged': runtime agrees with deploy. 'diverged': at least one KSI the deploy gate did not fail is failing at runtime. 'degraded': no regression, but the evaluator could not assess something."
         },
         "compared_against": {
           "type": "object",
@@ -672,7 +673,7 @@
           "items": {
             "$ref": "#/$defs/divergence_entry"
           },
-          "description": "KSIs passing at deploy time and failing at runtime. This is the actionable set."
+          "description": "KSIs not failing at deploy time (pass or not-evaluated) and failing at runtime. This is the actionable set."
         },
         "unassessed": {
           "type": "array",
