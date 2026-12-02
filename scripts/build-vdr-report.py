@@ -1658,9 +1658,13 @@ def build_component_index(ksi_signal_path):
                 keys.add(attrs[k])
         if attrs.get("tf_name") and comp.get("resource_type"):
             keys.add(f"{comp['resource_type']}.{attrs['tf_name']}")
-        # The other names a component answers to: a distribution's domains, the
-        # account as Security Hub names it.
-        keys.update(a for a in attrs.get("aliases") or [] if isinstance(a, str))
+        # The other names a component answers to: the account as Security Hub
+        # names it, and a distribution's domains. A domain is keyed apart
+        # ("host:<name>") so only a URL's host can match it, never another
+        # resource by containment.
+        for a in attrs.get("aliases") or []:
+            if isinstance(a, str):
+                keys.add(a if ":" in a else f"host:{a}")
         # The policies a principal carries (an inline policy, an attachment) by
         # their Terraform address, with and without a for_each key, and by the
         # managed policy's ARN.
@@ -1710,7 +1714,11 @@ def resolve_component(finding, index, tf_components=()):
     # A URL that names no page in the inventory (a DAST finding on the site
     # itself) is placed on whatever serves its host.
     if res.startswith(("https://", "http://")):
-        return index.get(urllib.parse.urlsplit(res).hostname or "")
+        try:
+            host = urllib.parse.urlsplit(res).hostname
+        except ValueError:  # a malformed URL from a scanner names nothing
+            return None
+        return index.get(f"host:{host}") if host else None
     return None
 
 

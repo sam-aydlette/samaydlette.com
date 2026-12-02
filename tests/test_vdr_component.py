@@ -85,3 +85,14 @@ def test_a_url_lands_on_its_page_else_on_what_serves_its_host():
     assert resolve("https://example.com") == "aws::cdn_distribution::website"
     assert resolve("https://www.example.com/") == "aws::cdn_distribution::website"
     assert resolve("https://elsewhere.example.org/") is None
+    # A served domain is keyed for URL hosts only, so containment matching of
+    # other resources can never land on the distribution through it.
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "ksi-signal.json"
+        p.write_text(json.dumps(SIGNAL))
+        index = vdr.build_component_index(p)
+    assert "host:example.com" in index and "example.com" not in index
+
+
+def test_a_malformed_url_names_nothing_and_does_not_stop_the_build():
+    assert resolve("http://[::1/x") is None
