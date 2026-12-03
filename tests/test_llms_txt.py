@@ -66,6 +66,12 @@ def test_each_entry_says_where_it_names_the_inventory_and_what_its_age_is_measur
     assert "Names the inventory in `providerExtensions.ksiSignalId`." in lines["vdr-history.json"]
     assert "Names the inventory in `ksi_signal_id`." in lines["trust-center.json"]
     assert "Names the inventory" not in lines["vdr-trend.json"]
+    (tmp_path / "ksi-signal-runtime.json").write_text(json.dumps({"signal_id": "run-9",
+                                                                  "divergence": {"compared_against": {"signal_id": "sig-1"}}}))
+    (tmp_path / "ksi-signal.json").write_text(json.dumps({"signal_id": "sig-1"}))
+    lines = {x.split("]")[0][3:]: x for x in text(tmp_path).splitlines() if x.startswith("- [")}
+    assert "Names the inventory in `divergence.compared_against.signal_id`." in lines["ksi-signal-runtime.json"]
+    assert "Names the inventory" not in lines["ksi-signal.json"]
     assert "measured from `generated_at`" in lines["trust-center.json"]
     assert "measured from the HTTP Last-Modified header" in lines["ksi-signal.json.intoto.jsonl"]
 

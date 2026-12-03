@@ -51,8 +51,11 @@ def _json(path):
         _fail(f"cannot read {path}: {e}")
 
 
-# Where an artifact names the inventory it was built from, in the order looked for.
-INVENTORY_FIELDS = ("signal_id", "ksi_signal_id", "providerExtensions.ksiSignalId")
+# Where an artifact names the inventory it was built from or compared against,
+# in the order looked for. ksi-signal.json's own signal_id is the inventory, and
+# the runtime signal's signal_id is its run's own ID, so neither is looked for.
+INVENTORY_FIELDS = ("ksi_signal_id", "providerExtensions.ksiSignalId", "divergence.compared_against.signal_id",
+                    "compared_against.ksi_signal_id")
 
 
 def _built(root, name):
