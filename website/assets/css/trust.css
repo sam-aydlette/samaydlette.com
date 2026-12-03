@@ -12,6 +12,13 @@
     /* The site's link green (#059669) is 3.77:1 on white; this page uses a
        darker green that clears 4.5:1 on both card and page backgrounds. */
     --tc-link: #047857;
+    /* The site's muted grey (#6c757d) is 4.45:1 on the page background; this
+       one clears 4.5:1 on every background the page uses. */
+    --tc-muted: #636a72;
+    /* Inside the Trust Center the site's accent and muted text take the page's
+       own tokens, so every rule below that names them clears 4.5:1. */
+    --accent-primary: var(--tc-link);
+    --text-muted: var(--tc-muted);
 }
 
 [data-theme="dark"] .trust {
@@ -22,6 +29,12 @@
     --tc-unk: #c3c8d0;
     --tc-unk-bg: #2a2f37;
     --tc-link: #34d399;
+    --tc-muted: #adb5bd;
+}
+
+/* main.css darkens muted text under prefers-contrast: high; keep that here. */
+@media (prefers-contrast: high) {
+    .trust, [data-theme="dark"] .trust { --tc-muted: var(--text-secondary); }
 }
 
 /* Beats main.css's `.content a:not(.nav-button):not(.read-more)` (0,3,1). */

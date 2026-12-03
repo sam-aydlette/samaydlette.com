@@ -108,6 +108,7 @@ CHECKS = {
     "redaction.published": PIPELINE,
     "fedramp-id.published": PIPELINE,
     "freshness.published": PIPELINE,
+    "a11y.rendered": PIPELINE,
 }
 
 TOP_KEYS = {"$schema", "version", "description", "method_reference", "checks"}

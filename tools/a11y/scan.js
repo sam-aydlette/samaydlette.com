@@ -25,6 +25,12 @@
 //     }
 //   }
 //
+// URL mode (--url URL [--ready-hidden SELECTOR]) scans one served page
+// instead, for a page whose content a script renders from data: the scan
+// waits until SELECTOR is hidden (the page's loading notice), so it sees the
+// page a visitor sees. A page that never gets there fails the scan, which the
+// calling gate treats as a failure. file_name is the URL's path.
+//
 // Chromium resolution: set A11Y_CHROME to a browser binary (CI uses the
 // runner's system Chrome with PUPPETEER_SKIP_DOWNLOAD=1); otherwise pa11y
 // uses puppeteer's own download. A11Y_NO_SANDBOX=1 adds --no-sandbox for
@@ -47,17 +53,28 @@ function findHtmlFiles(dir) {
     return out.sort();
 }
 
+function fact(i) {
+    return { code: i.code, type: i.type, message: i.message, selector: i.selector, context: i.context };
+}
+
+// Removes `--name VALUE` from args and returns VALUE (null when absent).
+function takeFlag(args, name) {
+    const idx = args.indexOf(name);
+    if (idx === -1) return null;
+    const value = args[idx + 1];
+    args.splice(idx, 2);
+    return value === undefined ? '' : value;
+}
+
 async function main() {
     const args = process.argv.slice(2);
-    let outFile = null;
-    const outIdx = args.indexOf('--out');
-    if (outIdx !== -1) {
-        outFile = args[outIdx + 1];
-        args.splice(outIdx, 2);
-    }
+    const outFile = takeFlag(args, '--out');
+    const url = takeFlag(args, '--url');
+    const readyHidden = takeFlag(args, '--ready-hidden');
     const targetDir = args[0];
-    if (!targetDir || !fs.existsSync(targetDir)) {
-        console.error('usage: node scan.js <html-dir> [--out facts.json]');
+    if (url ? args.length !== 0 || !/^https?:\/\//.test(url) : !targetDir || !fs.existsSync(targetDir)) {
+        console.error('usage: node scan.js <html-dir> [--out facts.json]\n'
+            + '       node scan.js --url URL [--ready-hidden SELECTOR] [--out facts.json]');
         process.exit(2);
     }
 
@@ -66,9 +83,19 @@ async function main() {
     const chromeLaunchConfig = { args: chromeArgs };
     if (process.env.A11Y_CHROME) chromeLaunchConfig.executablePath = process.env.A11Y_CHROME;
 
-    const files = findHtmlFiles(targetDir);
     const pages = [];
-    for (const file of files) {
+    if (url) {
+        const result = await pa11y(url, {
+            standard: 'WCAG2AA',
+            includeWarnings: false,
+            timeout: 60000,
+            chromeLaunchConfig,
+            actions: readyHidden ? [`wait for element ${readyHidden} to be hidden`] : [],
+        });
+        pages.push({ file_name: new URL(url).pathname, file_path: url, issues: result.issues.map(fact) });
+        console.error(`scanned ${url}: ${result.issues.length} issue(s)`);
+    }
+    for (const file of url ? [] : findHtmlFiles(targetDir)) {
         const result = await pa11y(`file://${path.resolve(file)}`, {
             standard: 'WCAG2AA',
             includeWarnings: false, // warnings/notices are advisory; the gate decides on errors
@@ -78,13 +105,7 @@ async function main() {
         pages.push({
             file_name: path.basename(file),
             file_path: file,
-            issues: result.issues.map((i) => ({
-                code: i.code,
-                type: i.type,
-                message: i.message,
-                selector: i.selector,
-                context: i.context,
-            })),
+            issues: result.issues.map(fact),
         });
         console.error(`scanned ${file}: ${result.issues.length} issue(s)`);
     }

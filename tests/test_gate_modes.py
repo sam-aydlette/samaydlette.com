@@ -421,6 +421,18 @@ def _claims(tmp_path, e):
     return _script(tmp_path, [str(REPO / "scripts" / "_frr.py"), "--records", str(tmp_path / "records.json"), "--claims"])
 
 
+A11Y = REPO / "tools" / "a11y"
+
+
+def _accessibility(tmp_path, site):
+    """The rendered-page accessibility gate (scripts/run-gates.sh accessibility) on a site directory."""
+    if not (shutil.which("node") and shutil.which("opa") and shutil.which("jq") and (A11Y / "node_modules").is_dir()):
+        pytest.skip("the accessibility scanner (node, opa, jq and npm ci in tools/a11y) is not installed")
+    r = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "accessibility", str(site)],
+                       capture_output=True, text=True, cwd=tmp_path, env={**_env(tmp_path), "A11Y_NO_SANDBOX": "1"})
+    return r.returncode != 0, r.stdout + r.stderr
+
+
 def _pipeline(check, tmp_path, e, monkeypatch, capsys):
     s = REPO / "scripts"
     fx = str(_fixture(e))
@@ -444,6 +456,8 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
         return _script(tmp_path, [str(s / "check-published-redaction.py"), "--root", fx])
     if check == "fedramp-id.published":
         return _script(tmp_path, [str(s / "check-fedramp-id.py"), "--root", fx])
+    if check == "a11y.rendered":
+        return _accessibility(tmp_path, _fixture(e))
     if check == "freshness.published":
         return _script(tmp_path, [str(s / "check-evidence-freshness.py"), "--url",
                                   (_fixture(e) / "vdr-report.json").as_uri()])
@@ -470,6 +484,7 @@ MARKERS = {
     "redaction.published": "account ID(s)",
     "fedramp-id.published": "availability.json: fedramp_id is None",
     "freshness.published": "vdr-report.json",
+    "a11y.rendered": "1_4_3.G18.Fail",
 }
 
 
@@ -539,7 +554,8 @@ RUNS = {"vdr.": "run-gates.sh vdr", "detection.zap.": "run-gates.sh vdr", "detec
         "inventory.signal": "scripts/validate-ksi-signal.py", "frr.claims": "scripts/_frr.py --claims",
         "redaction.published": "scripts/check-published-redaction.py",
         "fedramp-id.published": "run-gates.sh fedrampid",
-        "freshness.published": "scripts/check-evidence-freshness.py"}
+        "freshness.published": "scripts/check-evidence-freshness.py",
+        "a11y.rendered": "run-gates.sh accessibility"}
 
 
 def _jobs(text):
@@ -642,7 +658,22 @@ def test_post_apply_and_pre_publish_run_the_deploys_later_gates():
                             "scripts/run-gates.sh reconcile", "scripts/run-gates.sh vuln"]
     assert all(m.startswith(("vdr.", "detection.zap.")) for m in missing) and covered == []
     assert _gates.stage_runs(_gates.load_gate_modes(), "pre-publish") == (["scripts/run-gates.sh redaction",
-                                                                                "scripts/run-gates.sh fedrampid"], [], [])
+                                                                                "scripts/run-gates.sh fedrampid",
+                                                                                "scripts/run-gates.sh accessibility"], [], [])
+
+
+def test_the_accessibility_gate_passes_a_readable_page_once_its_data_has_loaded(tmp_path):
+    # The same page as the fixture with readable text, and a loading notice the
+    # page hides only after its data arrives: the scan waits for it.
+    site = tmp_path / "site"
+    shutil.copytree(_fixture(entry(good(), "a11y.rendered")), site)
+    page = site / "trust" / "index.html"
+    html = page.read_text().replace("color:#9aa0a6", "color:#4b5563").replace(" hidden>", ">")
+    page.write_text(html.replace("</main>", "</main><script>setTimeout(() => {"
+                                 "document.querySelector('[data-tc=status]').hidden = true; }, 300);</script>"))
+    blocked, text = _accessibility(tmp_path, site)
+    assert not blocked, text
+    assert "no gating accessibility issue" in text
 
 
 def test_every_run_script_exists_and_its_check_names_its_stages():

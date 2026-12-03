@@ -8,6 +8,7 @@
 #   run-gates.sh ksi | vuln | claims | reconcile | freshness   (from infrastructure/)
 #   run-gates.sh redaction [FILES...]   (from infrastructure/)
 #   run-gates.sh fedrampid [FILES...]   (from infrastructure/)
+#   run-gates.sh accessibility [SITE_DIR]   (from infrastructure/)
 #
 # `stage` runs every gate the gate register (infrastructure/schemas/gate-modes.json)
 # lists for STAGE with a `run` script, from infrastructure/ (where the workflows
@@ -30,6 +31,12 @@
 # fedrampid is a pre-publish and nightly gate: every certification-data report
 # built here carries the offering's FedRAMP ID (CDS-CSO-FID).
 # freshness is the nightly's: the served VDR is the one this run built.
+# accessibility is a pre-publish gate over the Trust Center as a visitor sees it, which
+# the static scan in scripts/terraform-plan.sh cannot: the page renders from
+# data. It serves the site with this run's built artifacts under /.well-known/
+# (the deploy's upload list) on 127.0.0.1, scans /trust/ once its loading
+# notice is hidden, and evaluates the facts with the same accessibility policy
+# and context. SITE_DIR, when given, is served as it is (the test fixtures).
 #
 # When GATE_RESULTS_FILE is set, each gate run appends {run, result, at} to it
 # as one JSON line; scripts/_gates.py status reads it into per-check results
@@ -41,7 +48,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness" >&2
+  echo "usage: $0 stage STAGE | detection | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir]" >&2
   exit 2
 fi
 cmd="$1"
@@ -57,7 +64,7 @@ record() {
     >> "$GATE_RESULTS_FILE"
 }
 case "$cmd" in
-  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness)
+  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility)
     trap 'record "scripts/run-gates.sh $cmd" $?' EXIT ;;
 esac
 
@@ -151,6 +158,63 @@ case "$cmd" in
     ;;
   fedrampid)
     "${PYTHON:-python3}" "$here/check-fedramp-id.py" "$@"
+    ;;
+  accessibility)
+    [ "$#" -le 1 ] || { echo "run-gates: accessibility takes at most one argument (a site directory)" >&2; exit 2; }
+    py="${PYTHON:-python3}"
+    tool="$here/../tools/a11y"
+    if ! command -v node > /dev/null 2>&1 || [ ! -d "$tool/node_modules" ]; then
+      echo "::error::a11y: the accessibility scanner is unavailable (need node and 'npm ci' in tools/a11y) (fail-closed)" >&2
+      exit 1
+    fi
+    work=$(mktemp -d)
+    server=""
+    # The local server and work directory go however the gate exits; the result is still recorded.
+    trap 'rc=$?; [ -z "$server" ] || kill "$server" 2>/dev/null; rm -rf "$work"; record "scripts/run-gates.sh accessibility" $rc' EXIT
+    site="$work/site"
+    mkdir "$site"
+    if [ "$#" -eq 1 ]; then
+      cp -R "$1/." "$site/"
+    else
+      cp -R "$here/../website/." "$site/"
+      rows=$("$py" "$here/published-set.py" upload --by deploy) || exit 1
+      while IFS=$'\t' read -r file key _; do
+        mkdir -p "$site/$(dirname "$key")"
+        cp "$file" "$site/$key"
+      done <<< "$rows"
+    fi
+    port=$("$py" -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+    "$py" -m http.server --bind 127.0.0.1 --directory "$site" "$port" > "$work/server.log" 2>&1 &
+    server=$!
+    for _ in $(seq 50); do
+      "$py" -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$port/trust/', timeout=1)" 2>/dev/null && break
+      sleep 0.2
+    done
+    A11Y_CHROME="${A11Y_CHROME:-$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)}"
+    export A11Y_CHROME
+    # The browser occasionally fails to start: one retry, and a scanner that
+    # still cannot run fails the gate as a scanner failure, not a finding.
+    ok=0
+    for attempt in 1 2; do
+      if node "$tool/scan.js" --url "http://127.0.0.1:$port/trust/" --ready-hidden '[data-tc="status"]' \
+          --out "$work/scan.json" 2> "$work/scan.stderr" && [ -s "$work/scan.json" ]; then
+        ok=1
+        break
+      fi
+      echo "a11y: the scanner failed to run (attempt $attempt of 2):" >&2
+      tail -n 20 "$work/scan.stderr" | sed 's/^/     /' >&2
+    done
+    [ "$ok" = 1 ] || { echo "::error::a11y: the scanner could not run; this is a scanner failure, not a finding (fail-closed)" >&2; exit 1; }
+    jq -n --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{runtime: {evaluated_at: $now}}' > "$work/eval-context.json"
+    opa eval --strict-builtin-errors -d "$here/../infrastructure/policy/" -d "$work/eval-context.json" \
+      -i "$work/scan.json" "data.terraform.compliance.compliance_report" > "$work/report.json"
+    report=$(jq '.result[0].expressions[0].value' "$work/report.json")
+    jq -r '.excepted[]? | "a11y: excepted \(.violation.resource) \(.violation.code // .violation.id): \(.exception.justification) (expires \(.exception.expiry))"' <<< "$report"
+    if [ "$(jq -r '.compliant' <<< "$report")" != "true" ]; then
+      jq -r '.violations[] | "::error::a11y: \(.message)"' <<< "$report" >&2
+      exit 1
+    fi
+    echo "a11y: the rendered Trust Center has no gating accessibility issue"
     ;;
   freshness)
     built=$(sha256sum vdr-report.json | awk '{print $1}')
