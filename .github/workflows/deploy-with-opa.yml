@@ -1575,6 +1575,16 @@ jobs:
     # The list comes from the governed config (scripts/published-set.py), the
     # same one the upload step reads, so the two cannot drift apart.
     # Run through `make gates STAGE=pre-publish` (scripts/run-gates.sh redaction).
+    # The same stage scans the rendered Trust Center (scripts/run-gates.sh
+    # accessibility), which needs the accessibility scanner installed here too,
+    # as in the compliance-check job: the runner's system Chrome, no dependency
+    # lifecycle scripts in this credentialed job.
+    - name: Install accessibility scanner
+      working-directory: tools/a11y
+      env:
+        PUPPETEER_SKIP_DOWNLOAD: "1"
+      run: npm ci --no-audit --no-fund --ignore-scripts
+
     - name: Gates for the pre-publish stage (make gates STAGE=pre-publish)
       run: make gates STAGE=pre-publish
 
