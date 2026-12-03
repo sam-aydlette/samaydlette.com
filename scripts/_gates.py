@@ -64,9 +64,6 @@ FIXTURE_RE = re.compile(r"^tests/fixtures/[A-Za-z0-9_./-]+$")
 # script under scripts/ with at most one lowercase subcommand, so the register
 # cannot carry a shell command.
 RUN_RE = re.compile(r"^scripts/[a-z0-9_-]+\.(py|sh)( [a-z]+)?$")
-# A check that runs inside another step's script, not as its own gate, names
-# that script in reported_by (same form as run): the runner does not run it
-# again, and its result is the result that script recorded.
 
 # Every check a gate script consults, with the gate it implements. A check here
 # with no entry in the register, or an entry for a check not here, fails the load.
