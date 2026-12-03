@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "gate-modes.schema.json",
   "title": "Gate-mode register",
-  "description": "The mode each gate check runs in and the decision behind it (REQ-GAT-1, REQ-GAT-4), where it runs (stages), who a failure is routed to (owner: a role from docs/governance/domains.json) and the known-bad input it must reject (fixture; for a reconcile check, an overlay on tests/fixtures/clean/) and, once it is on the runner, the script that runs it (run). scripts/_gates.py enforces these rules and the cross-field ones (a non-default mode needs a reason and an unexpired review_by; a pipeline gate, which does not read its mode, must be block; every implemented check has exactly one entry) at build time.",
+  "description": "The mode each gate check runs in and the decision behind it (REQ-GAT-1, REQ-GAT-4), where it runs (stages), who a failure is routed to (owner: a role from docs/governance/domains.json) and the known-bad input it must reject (fixture; for a reconcile check, an overlay on tests/fixtures/clean/) and, once it is on the runner, the script that runs it (run) or, for a check that runs inside another step, the script whose result it reports (reported_by). scripts/_gates.py enforces these rules and the cross-field ones (a non-default mode needs a reason and an unexpired review_by; a pipeline gate, which does not read its mode, must be block; every implemented check has exactly one entry) at build time.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "checks"],
@@ -30,11 +30,13 @@
           "stages": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["pr", "pre-apply", "post-apply", "pre-publish", "nightly"]}},
           "owner": {"type": "string", "pattern": "^role:[a-z0-9]+(-[a-z0-9]+)*$"},
           "fixture": {"type": "string", "pattern": "^tests/fixtures/[A-Za-z0-9_./-]+$"},
-          "run": {"type": "string", "pattern": "^scripts/[a-z0-9_-]+\\.(py|sh)( [a-z]+)?$", "description": "The script `make gates STAGE=<stage>` runs for this check, from infrastructure/, with at most one lowercase subcommand. A check without one is not on the runner yet. At pre-apply the runner skips a check also listed for pr: the jobs the deploy needs have already run it on the same commit."}
+          "run": {"type": "string", "pattern": "^scripts/[a-z0-9_-]+\\.(py|sh)( [a-z]+)?$", "description": "The script `make gates STAGE=<stage>` runs for this check, from infrastructure/, with at most one lowercase subcommand. A check without one is not on the runner yet. At pre-apply the runner skips a check also listed for pr: the jobs the deploy needs have already run it on the same commit."},
+          "reported_by": {"type": "string", "pattern": "^scripts/[a-z0-9_-]+\\.(py|sh)( [a-z]+)?$", "description": "For a check that runs inside another step's script rather than as its own gate: that script, in the same form as run. The runner does not run it again, and the check's result is the result that script recorded. A check has run or reported_by, not both."}
         },
         "allOf": [
           {"if": {"properties": {"mode": {"const": "detect-and-recover"}}}, "then": {"required": ["reason"]}},
-          {"if": {"properties": {"gate": {"const": "pipeline"}}}, "then": {"properties": {"mode": {"const": "block"}}}}
+          {"if": {"properties": {"gate": {"const": "pipeline"}}}, "then": {"properties": {"mode": {"const": "block"}}}},
+          {"not": {"required": ["run", "reported_by"]}}
         ]
       }
     }
