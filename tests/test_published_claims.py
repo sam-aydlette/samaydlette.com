@@ -96,7 +96,7 @@ def test_vdr_markdown_counts_agree_with_its_table():
     findings = ([{"tracking_id": f"fp-{i}", "final_disposition": "false-positive"} for i in range(3)]
                 + [{"tracking_id": "ra-1", "final_disposition": "risk-accepted"},
                    {"tracking_id": "op-1", "final_disposition": "open"}])
-    report = {"summary": {"total_findings": 1, "risk_accepted": 3, "by_pain": {"N2": 1}},
+    report = {"summary": {"open_findings": 1, "risk_accepted_findings": 1, "suppressed_checks": 2, "by_pain": {"N2": 1}},
               "findings": findings,
               "risk_accepted": [{"tracking_id": "CKV_X", "decision_id": "DEC-1"},
                                 {"tracking_id": "CKV_Y", "decision_id": "DEC-2"}]}

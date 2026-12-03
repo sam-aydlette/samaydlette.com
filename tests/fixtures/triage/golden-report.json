@@ -5253,8 +5253,9 @@
    ],
    "ledger_carried_forward": 11,
    "ledger_newly_detected": 47,
-   "risk_accepted": 4,
-   "total_findings": 47,
+   "open_findings": 47,
+   "risk_accepted_findings": 2,
+   "suppressed_checks": 2,
    "unique_cves": 46,
    "unique_cves_open": 35,
    "unmatched_dispositions": [

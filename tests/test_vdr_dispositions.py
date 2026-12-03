@@ -83,8 +83,31 @@ def test_build_report_gives_every_finding_a_decision_id_or_open():
     assert by_id["checkov-CKV_AWS_356-r1"]["decision_id"] == "DEC-027"
     assert by_id["checkov-CKV_AWS_356-r1"]["final_disposition"] == "false-positive"
     assert by_id["tfsec-AVD-AWS-0132-logs"]["decision_id"] == "DEC-029"
-    assert report["summary"]["total_findings"] == 0  # none open
+    assert report["summary"]["open_findings"] == 0  # none open
     assert report["summary"]["dispositioned_findings"] == 2
+
+
+def test_the_summary_names_what_each_count_counts():
+    # open_findings counts open findings only; the accepted risks split into
+    # findings dispositioned risk-accepted and suppressed checks, which together
+    # are the one count the summary used to carry as risk_accepted.
+    findings = [
+        {"source": "checkov", "tool_id": "CKV_AWS_356", "tracking_id": "checkov-CKV_AWS_356-r1",
+         "severity": "MEDIUM", "resource": "infrastructure/bootstrap/main.tf"},
+        {"source": "checkov", "tool_id": "CKV2_AWS_56", "tracking_id": "checkov-CKV2_AWS_56-r1",
+         "severity": "LOW", "resource": "aws_iam_role.x"},
+        {"source": "zap", "tool_id": "10202", "tracking_id": "zap-10202-site",
+         "severity": "MEDIUM", "resource": "https://example.com/"},
+    ]
+    sups = vdr.ingest_suppressions(REPO / ".checkov.yaml")
+    report, _ = vdr.build_report(findings, sups, set(), {})
+    s, f = report["summary"], report["findings"]
+    assert "total_findings" not in s and "risk_accepted" not in s
+    assert s["open_findings"] == sum(1 for x in f if x["final_disposition"] == "open")
+    assert s["open_findings"] + s["dispositioned_findings"] == len(f)
+    assert s["risk_accepted_findings"] == sum(1 for x in f if x["final_disposition"] == "risk-accepted")
+    assert s["suppressed_checks"] == len(report["risk_accepted"]) == len(sups)
+    assert min(s["open_findings"], s["risk_accepted_findings"], s["suppressed_checks"]) > 0  # each count exercised
 
 
 if __name__ == "__main__":

@@ -40,7 +40,8 @@
 #
 # When GATE_RESULTS_FILE is set, each gate run appends {run, result, at} to it
 # as one JSON line; scripts/_gates.py status reads it into per-check results
-# for the status beacon.
+# for the status beacon. vdr records the one result of the VDR build, which the
+# register's vdr checks report (reported_by).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -63,7 +64,7 @@ record() {
     >> "$GATE_RESULTS_FILE"
 }
 case "$cmd" in
-  detection|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility)
+  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility)
     trap 'record "scripts/run-gates.sh $cmd" $?' EXIT ;;
 esac
 

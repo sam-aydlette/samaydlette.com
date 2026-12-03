@@ -894,9 +894,19 @@ def build_framing(framing: dict[str, Any], rule_ids: set[str], ksi_ids: set[str]
         bad.append("the walk has seven hops")
     if set(framing.get("statuses") or {}) != {"Implemented", "Not Demonstrated", "Impractical", "Not Applicable"}:
         bad.append("statuses must define the four rule statuses")
+    ask = framing.get("ask") or {}
+    if not all(isinstance(ask.get(k), str) and ask[k].strip() for k in ("title", "text", "prompt", "reach", "caution")):
+        bad.append("ask needs a title, text, prompt, reach and caution")
+    elif not {"{url}", "{question}"} <= set(re.findall(r"\{\w+\}", ask["prompt"])):
+        bad.append("ask.prompt must place {url} and {question}")
+    questions = ask.get("questions") or {}
+    if set(questions) != set(seats) or not all(
+            isinstance(q, list) and 1 <= len(q) <= 3 and all(isinstance(x, str) and x.strip() for x in q)
+            for q in questions.values()):
+        bad.append("ask.questions must give every seat one to three questions")
     if bad:
         sys.exit("build-trust-center: data/trust-center-framing.json: " + "; ".join(bad) + " (fail-closed)")
-    return {k: framing[k] for k in ("seats", "frames", "hops", "statuses", "trends")}
+    return {k: framing[k] for k in ("seats", "frames", "ask", "hops", "statuses", "trends")}
 
 
 def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:

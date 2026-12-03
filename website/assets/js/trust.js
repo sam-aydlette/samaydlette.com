@@ -324,8 +324,6 @@ function render(doc, live) {
         if (a > w) attention.push({ seats: ['as', 'pr', 'ao'], t: `${p.label} is stale: ${fmtAge(a)} old, window ${fmtAge(w)}.` });
         else if (a > 0.8 * w) attention.push({ seats: ['as', 'pr'], t: `${p.label} is ${fmtAge(a)} into a ${fmtAge(w)} window. It lapses on ${isoDay(Date.parse(p.as_of) + w * 36e5)}.` });
     }
-    const scFail = (live.storycheck?.results || []).filter((r) => (r.outcome || r.result) === 'fail');
-    if (scFail.length) attention.push({ seats: ['as'], t: `storycheck fails ${scFail.map((r) => r.id || r.policy_id).join(' and ')}.` });
     if (!vdr.summary?.kev && live.vdrReport) {
         const dec = accepted.filter((f) => f.decision_id).length;
         attention.push({ seats: ['ao'], t: `0 known exploited vulnerabilities. ${accepted.length} risks accepted (${(vdr.risk_accepted || []).length} of them suppressed scanner checks), ${dec === accepted.length ? 'each' : `${dec} of them`} with a decision record.` });
@@ -544,10 +542,6 @@ function render(doc, live) {
     const box = (title, sub, rows) => el('div', {}, el('h3', { text: title }), el('p', { class: 'tc-muted', text: sub }),
         el('ul', {}, ...rows.map(([r, t]) => el('li', {}, el('span', { class: `r ${r[0]}`, text: r }), t))));
     const checks = slot('checks');
-    const sc = live.storycheck;
-    checks.append(sc?.results
-        ? box('storycheck', `Checks that the reports are present and match FedRAMP’s schemas. Last run ${day(sc.run_at || sc.generated_at)}.`, sc.results.map((r) => [(r.outcome || r.result) === 'pass' ? 'pass' : 'fail', r.id || r.policy_id]))
-        : box('storycheck', 'Checks that the reports are present and match FedRAMP’s schemas.', [['n/a', 'No published results.']]));
     const tapChecks = Object.entries(live.corroboration?.checks || {});
     checks.append(tapChecks.length
         ? box('TAP corroboration', `The outside rebuild of the boundary, ${day(live.corroboration.checked_at)}.`, tapChecks.map(([k, v]) => [v.status === 'agrees' ? 'pass' : v.status === 'not checked' || v.status === 'not_checked' ? 'n/c' : 'fail', k.replace(/_/g, ' ')]))
@@ -561,6 +555,22 @@ function render(doc, live) {
             + (f.moderate_implemented ? ` (${f.moderate_implemented} implemented by this system, ${f.moderate_inherited} inherited from AWS, ${f.moderate_na} not applicable)` : '') + '. This measures documentation coverage, not an assessment result.' }));
     }
     for (const [file, what] of ARTIFACTS) slot('artifacts').append(el('li', {}, link(`/.well-known/${file}`, file), ` — ${what}`));
+    // Ask your own AI: the URL of the package's plain-text map, from this page's
+    // own origin, and the seat's example questions from the framing register.
+    const A = F.ask;
+    const askUrl = `${location.origin}/.well-known/llms.txt`;
+    const askQ = el('code', { id: 'askq' });
+    const askH = el('strong');
+    slot('ask').replaceChildren(el('h3', { text: A.title }), el('p', { text: A.text }),
+        el('div', { class: 'cmdbar' }, el('strong', { text: 'The URL to give it' }), el('button', { type: 'button', class: 'copy', 'data-for': 'askurl', text: 'Copy' })),
+        el('pre', { class: 'tc-code wrap' }, el('code', { id: 'askurl', text: askUrl })),
+        el('div', { class: 'cmdbar' }, askH, el('button', { type: 'button', class: 'copy', 'data-for': 'askq', text: 'Copy' })),
+        el('pre', { class: 'tc-code wrap' }, askQ),
+        el('p', { class: 'tc-muted', text: A.reach }), el('p', { class: 'tc-muted', text: A.caution }));
+    const drawAsk = (s) => {
+        askH.textContent = `Example questions from the ${F.seats[s].label} seat`;
+        askQ.textContent = A.questions[s].map((q) => A.prompt.replace('{url}', askUrl).replace('{question}', q)).join('\n\n');
+    };
     for (const b of ROOT.querySelectorAll('.copy[data-for]')) {
         b.addEventListener('click', () => {
             const code = ROOT.querySelector(`#${b.dataset.for}`);
@@ -595,6 +605,7 @@ function render(doc, live) {
         S.order.forEach((id, i) => { const sec = ROOT.querySelector(`#${id}`); sec.querySelector('.tc-num').textContent = String(i + 1); sections.append(sec); });
         for (const b of seatHost.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.seat === s));
         seatLabel = S.label;
+        drawAsk(s);
         tagScope();
         try { history.replaceState(null, '', `#${s}`); } catch (e) { /* a sandboxed frame may refuse */ }
     }
@@ -618,7 +629,7 @@ if (ROOT) {
             if (!doc.framing) throw new Error('the trust center carries no framing');
             const names = { runtime: 'ksi-signal-runtime.json', beacon: 'vdr-status.json', vdrReport: 'vdr-report.json', corroboration: 'boundary-corroboration.json',
                 boundaryMap: 'boundary-map.json', sdr: 'security-decision-record.json', cpo: 'certification-package-overview.json', ocr: 'ongoing-certification-report.json',
-                history: 'trust-center-history.json', vdrTrend: 'vdr-trend.json', storycheck: 'storycheck-results.json' };
+                history: 'trust-center-history.json', vdrTrend: 'vdr-trend.json' };
             const keys = Object.keys(names);
             return Promise.all(keys.map((k) => settled(getJson(W + names[k])))).then((vals) => [doc, Object.fromEntries(keys.map((k, i) => [k, vals[i]]))]);
         })

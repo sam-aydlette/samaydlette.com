@@ -23,6 +23,19 @@ from pathlib import Path
 # historical points through exactly this function — a second implementation
 # would drift from the live one silently, and the ledger is meant to be one
 # comparable series, not two shapes concatenated at a seam.
+# A trend point keeps its own field names, so the series reads the same across
+# the report's rename: open_findings was total_findings, and risk_accepted was
+# one count before it split into risk_accepted_findings and suppressed_checks.
+def _open_findings(s):
+    return s.get("open_findings", s.get("total_findings", 0))
+
+
+def _accepted(s):
+    if "risk_accepted_findings" in s or "suppressed_checks" in s:
+        return s.get("risk_accepted_findings", 0) + s.get("suppressed_checks", 0)
+    return s.get("risk_accepted", 0)
+
+
 def point_from_report(rpt):
     s = rpt.get("summary", {})
     date = (rpt.get("emitted_at") or "")[:10]
@@ -35,8 +48,8 @@ def point_from_report(rpt):
         "blocking": s.get("blocking", 0),
         "kev": s.get("kev", 0),
         "by_pain": s.get("by_pain", {}),
-        "total_findings": s.get("total_findings", 0),
-        "risk_accepted": s.get("risk_accepted", 0),
+        "total_findings": _open_findings(s),
+        "risk_accepted": _accepted(s),
     }
 
 
