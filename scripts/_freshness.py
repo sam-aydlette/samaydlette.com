@@ -37,7 +37,7 @@ REQUIRED = (
 )
 
 TOP_KEYS = {"$schema", "version", "description", "decided_by", "decided_on", "review_by", "rationale", "artifacts"}
-ARTIFACT_KEYS = {"path", "generator", "cadence", "max_age_hours", "timestamp", "signed", "signature", "published_by",
+ARTIFACT_KEYS = {"path", "purpose", "generator", "cadence", "max_age_hours", "timestamp", "signed", "signature", "published_by",
                  "markdown", "json_schema", "optional", "note", "certification_data"}
 CADENCES = {"nightly", "runtime", "deploy", "operator"}
 PUBLISHERS = {"deploy", "nightly", "runtime"}
@@ -59,7 +59,7 @@ def _check_artifact(where, i, a):
     if not isinstance(a, dict):
         _fail(where, f"artifacts[{i}] is not an object")
     unknown = set(a) - ARTIFACT_KEYS
-    missing = {"path", "generator", "cadence", "max_age_hours", "timestamp", "signed", "published_by"} - set(a)
+    missing = {"path", "purpose", "generator", "cadence", "max_age_hours", "timestamp", "signed", "published_by"} - set(a)
     if unknown or missing:
         _fail(where, f"artifacts[{i}] unknown keys {sorted(unknown)}, missing keys {sorted(missing)}")
     path = a["path"]
@@ -67,6 +67,9 @@ def _check_artifact(where, i, a):
         _fail(where, f"artifacts[{i}].path must be one object directly under .well-known/, got {path!r}")
     if "signature" in a and (not isinstance(a["signature"], str) or not PATH_RE.match(a["signature"]) or ".." in a["signature"]):
         _fail(where, f"{path}: signature must be one object directly under .well-known/")
+    p = a["purpose"]
+    if not isinstance(p, str) or not 20 <= len(p.strip()) <= 300 or "\n" in p:
+        _fail(where, f"{path}: purpose must be one line of 20 to 300 characters saying what the artifact is")
     g = a["generator"]
     if not isinstance(g, str) or not GENERATOR_RE.match(g):
         _fail(where, f"{path}: generator must be a script, tool, Lambda or workflow path in this repository, got {g!r}")

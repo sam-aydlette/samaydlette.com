@@ -541,9 +541,18 @@ def test_the_framing_register_is_published_whole():
     (lambda f: f["trends"][2].pop("why"), "does not say why"),
     (lambda f: f["seats"]["ao"].update(order=["now", "now", "changed", "believe"]), "seat ao"),
     (lambda f: f["trends"].append({"id": "made-up", "better": "up", "ksis": []}), "unknown trend made-up"),
+    (lambda f: f["ask"]["questions"].pop("pr"), "every seat one to three questions"),
+    (lambda f: f["ask"]["questions"].update(ao=[]), "every seat one to three questions"),
+    (lambda f: f["ask"].update(prompt="Answer: {question}"), "must place {url} and {question}"),
+    (lambda f: f["ask"].pop("caution"), "ask needs"),
 ])
 def test_a_framing_register_naming_what_does_not_exist_fails_closed(mutate, why):
     f = json.loads(json.dumps(FRAMING))
     mutate(f)
     with pytest.raises(SystemExit, match=why):
         btc.build_framing(f, RULE_IDS, REAL_KSIS)
+
+
+def test_the_ask_panel_wording_is_published_with_a_question_for_every_seat():
+    ask = build()["framing"]["ask"]
+    assert ask == FRAMING["ask"] and set(ask["questions"]) == set(FRAMING["seats"])

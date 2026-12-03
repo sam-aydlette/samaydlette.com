@@ -1,5 +1,5 @@
 {
-  "about": "The only hand-written words on the Trust Center: what CR26 asks, the seat questions, the sayings on the agency-to-finding walk, the rule status definitions, and which KSI each trend shows and which direction is better. None of it states this system's status; every number, status and reason on the page comes from published artifacts. scripts/build-trust-center.py validates this file (every rule and KSI ID must exist in the vendored FedRAMP rules and KSI catalog) and publishes it inside trust-center.json.",
+  "about": "The only hand-written words on the Trust Center: what CR26 asks, the seat questions, the \"Ask your own AI\" panel and its example questions, the sayings on the agency-to-finding walk, the rule status definitions, and which KSI each trend shows and which direction is better. None of it states this system's status; every number, status and reason on the page comes from published artifacts. scripts/build-trust-center.py validates this file (every rule and KSI ID must exist in the vendored FedRAMP rules and KSI catalog) and publishes it inside trust-center.json.",
   "decided_by": "Sam Aydlette",
   "decided_on": "2026-12-02",
   "review_by": "2027-06-02",
@@ -13,6 +13,18 @@
     "changed": {"text": "The trust center is the definitive record: signed, and corrected by appending, never by overwriting.", "rules": ["CDS-CSO-HAD"]},
     "affected": {"text": "When CISA adds a flaw to its Known Exploited Vulnerabilities (KEV) catalog, each agency asks every provider: are we affected? The answer is a walk from the agency to a finding, and every hop is a link the provider must record.", "rules": ["VDR-TFR-KEV"]},
     "believe": {"text": "An assessor checks how the reports are produced, then samples what automation can’t judge. Here, the checks are yours to run.", "rules": ["IVV-IAS-VIM", "IVV-IAS-VEF"]}
+  },
+  "ask": {
+    "title": "Ask your own AI",
+    "text": "Point your own LLM at one URL. The file there lists every published artifact, what it is, how they join and how to check the signatures. It states facts and gives your LLM no instructions; yours come from you.",
+    "prompt": "Using only the files listed at {url}, answer: {question} Cite the JSON path behind each claim, and name any artifact you could not read.",
+    "questions": {
+      "ao": ["What known exploited vulnerabilities are open, and which decisions are overdue or still waiting on someone?", "Which rules and KSIs are not Implemented, and what reason does each give?"],
+      "as": ["Do the artifacts all name the same inventory signal_id, and is each one inside its freshness window?", "Pick one finding and trace it to its component, its boundary group and its decision record."],
+      "pr": ["Which decisions, reports or reviews fall due in the next 30 days?", "What changed between the last two points of the status history?"]
+    },
+    "reach": "An LLM that can only fetch pages can read the package and answer questions. An agent with a shell can also check the signatures with cosign and run the joins itself.",
+    "caution": "An LLM's answer is a reading of the package, not evidence. Check each claim against the JSON path it cites; the signatures are the evidence."
   },
   "hops": ["", "The one join you get for free.", "The agency knows what it bought, not how you built it.", "CR26 requires this hop but gives it nowhere to live.", "This hop decides the answer.", "A finding without an owner has a clock and no one to stop it.", "The rating says how urgent it is."],
   "statuses": {

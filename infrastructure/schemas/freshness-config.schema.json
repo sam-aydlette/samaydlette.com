@@ -49,6 +49,7 @@
         "additionalProperties": false,
         "required": [
           "path",
+          "purpose",
           "generator",
           "cadence",
           "max_age_hours",
@@ -60,6 +61,12 @@
           "path": {
             "type": "string",
             "pattern": "^\\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 300,
+            "pattern": "^[^\\n]+$"
           },
           "generator": {
             "type": "string",

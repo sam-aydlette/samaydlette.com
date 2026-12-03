@@ -53,6 +53,8 @@ def content_type(name):
         return "application/json"
     if name.endswith(".md"):
         return "text/markdown; charset=utf-8"
+    if name.endswith(".txt"):
+        return "text/plain; charset=utf-8"
     if name.endswith(".csv"):
         return "text/csv"
     if name.endswith(".tar.gz"):

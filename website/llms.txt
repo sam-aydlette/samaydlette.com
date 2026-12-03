@@ -1,0 +1,3 @@
+# samaydlette.com
+
+> The signed compliance package for this site, described for a person or an LLM, is at https://samaydlette.com/.well-known/llms.txt

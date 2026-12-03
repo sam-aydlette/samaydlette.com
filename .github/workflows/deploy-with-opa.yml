@@ -1522,6 +1522,9 @@ jobs:
         python3 ../scripts/build-trust-center-history.py build --trust-center trust-center.json \
           --ksi-signal ksi-signal.json --history trust-center-history.json \
           --points ../data/trust-center-history-backfill.json
+        # The package's plain-text map for a person or an LLM, from the governed
+        # artifact list and this build's trust center (scripts/build-llms-txt.py).
+        python3 ../scripts/build-llms-txt.py --site "https://$DOMAIN_NAME" --output llms.txt
 
     - name: Sign Ongoing Certification Report
       working-directory: infrastructure
@@ -1547,6 +1550,7 @@ jobs:
         cosign sign-blob --yes --new-bundle-format --bundle trust-center.bundle trust-center.json
         cosign sign-blob --yes --new-bundle-format --bundle trust-center-history.bundle trust-center-history.json
         cosign sign-blob --yes --new-bundle-format --bundle conformance-results.bundle conformance-results.json
+        cosign sign-blob --yes --new-bundle-format --bundle llms.bundle llms.txt
         if [ -f boundary-corroboration.json ]; then
           cosign sign-blob --yes --new-bundle-format --bundle boundary-corroboration.bundle boundary-corroboration.json
         fi
