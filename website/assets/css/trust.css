@@ -363,3 +363,5 @@
 .cr26fig{margin:1.25rem 0;display:grid;gap:.75rem}
 .cr26fig .stage{outline:none}
 .cr26fig .stage:focus-visible{outline:2px solid var(--accent-primary);outline-offset:4px;border-radius:8px}
+.ask{margin-top:1.75rem}
+.tc-code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
