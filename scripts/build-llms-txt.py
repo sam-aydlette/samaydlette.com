@@ -24,6 +24,7 @@ other artifact. Reads no AWS API. Stdlib only; fails closed on missing input.
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +32,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _freshness  # noqa: E402
 
 ISSUER = "https://token.actions.githubusercontent.com"
+# A declared schema is copied into the map only if it is a URL or a short
+# identifier, so no free text from a built artifact can reach the reader.
+SCHEMA_ID = re.compile(r"^(https://[\w.-]+/[\w./#-]{0,200}|[\w.:/#-]{1,120})$")
 WORKFLOW = {"deploy": "deploy-with-opa.yml", "nightly": "evidence-nightly.yml"}
 CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every deploy",
            "runtime": "daily, by the runtime emitter", "operator": "when the operator runs it"}
@@ -47,9 +51,12 @@ def _json(path):
         _fail(f"cannot read {path}: {e}")
 
 
-def declared_schema(root, name):
-    """The schema a built JSON artifact declares (`$schema`, or the SDR's
-    `schema`), or None for one that declares none or is not JSON here."""
+# Where an artifact names the inventory it was built from, in the order looked for.
+INVENTORY_FIELDS = ("signal_id", "ksi_signal_id", "providerExtensions.ksiSignalId")
+
+
+def _built(root, name):
+    """A built JSON artifact as a dict, or None."""
     p = Path(root) / name
     if not name.endswith(".json") or not p.is_file():
         return None
@@ -57,8 +64,27 @@ def declared_schema(root, name):
         doc = json.loads(p.read_text(encoding="utf-8"))
     except ValueError:
         return None
-    s = doc.get("$schema") or doc.get("schema") if isinstance(doc, dict) else None
-    return s if isinstance(s, str) and s else None
+    return doc if isinstance(doc, dict) else None
+
+
+def inventory_field(root, name):
+    """The field through which a built artifact names the inventory, or None."""
+    doc = _built(root, name)
+    for field in INVENTORY_FIELDS if doc else ():
+        node = doc
+        for part in field.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        if isinstance(node, str) and node:
+            return field
+    return None
+
+
+def declared_schema(root, name):
+    """The schema a built JSON artifact declares (`$schema`, or the SDR's
+    `schema`), or None for one that declares none or is not JSON here."""
+    doc = _built(root, name)
+    s = (doc.get("$schema") or doc.get("schema")) if doc else None
+    return s if isinstance(s, str) and SCHEMA_ID.fullmatch(s) else None
 
 
 def signature_line(a, base, repo):
@@ -100,15 +126,18 @@ def build(cfg, tc, root, site, repo):
         "",
         f"- Every artifact below is served from {base}. Each is JSON unless its name says otherwise; "
         "a `.md` file beside a JSON artifact is its human-readable rendering.",
-        "- `ksi-signal.json` is the canonical inventory, identified by its `signal_id`. An artifact that records "
-        "`ksi_signal_id` names the inventory it was built from; the same value means the same build.",
+        "- `ksi-signal.json` is the canonical inventory, identified by its `signal_id`. An artifact that names the "
+        "inventory it was built from says which field holds it in its entry below; the same value means the same "
+        "build. An entry that names no field carries no inventory ID.",
         "- A finding in `vdr-report.json` names `component_id`, which is a `component_id` in `ksi-signal.json` "
         "`components` and an `id` in `boundary-map.json` `nodes`. Its `decision_id` (DEC-NNN) is an `id` in "
         "`trust-center.json` `decision_log`.",
         "- The reports in FedRAMP's schemas carry `certificationPackageOverviewUri`, the link to the "
         "Certification Package Overview.",
-        "- Each artifact has a freshness window: the oldest it may be before it counts as stale. "
-        "`trust-center.json` `freshness_config` holds them all.",
+        "- Each artifact has a freshness window: the oldest it may be before it counts as stale. Its entry below "
+        "names the timestamp its age is measured from. `trust-center.json` `freshness_config` holds every window.",
+        "- `trust-center.json` `decisions_pending` lists what waits on a person's decision, and `live_queue` the "
+        "dated items coming due.",
         "",
         "## Status values",
         "",
@@ -127,7 +156,13 @@ def build(cfg, tc, root, site, repo):
         schema = declared_schema(root, name)
         if schema:
             parts.append(f"Declares schema `{schema}`.")
-        parts.append(f"Rebuilt {CADENCE[a['cadence']]}; freshness window {a['max_age_hours']:g} hours.")
+        field = inventory_field(root, name)
+        if field:
+            parts.append(f"Names the inventory in `{field}`.")
+        ts = a["timestamp"]
+        since = f"`{ts['field']}`" if ts["source"] == "json" else "the HTTP Last-Modified header"
+        parts.append(f"Rebuilt {CADENCE[a['cadence']]}; freshness window {a['max_age_hours']:g} hours, "
+                     f"measured from {since}.")
         parts.append(f"Signature: {signature_line(a, base, repo)}.")
         if a.get("optional"):
             parts.append("Published only when the operator has run it.")

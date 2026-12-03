@@ -383,7 +383,7 @@
     },
     {
       "path": ".well-known/boundary-corroboration.json", "generator": "tools/boundary-map/corroborate.py",
-      "purpose": "The outside rebuild of the boundary by an independent tool (RAMPART on TAP), run by the operator.",
+      "purpose": "The outside rebuild of the boundary by an independent tool (RAMPART on TAP), run by the operator; it names the inventory it was compared against, which may be older than the current build.",
       "cadence": "operator",
       "max_age_hours": 720,
       "timestamp": {
