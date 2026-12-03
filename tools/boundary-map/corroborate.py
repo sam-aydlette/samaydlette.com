@@ -103,9 +103,12 @@ REDACTION_CHECKS = {
 }
 
 # Runs inside the TAP web container (manage.py shell). Read-only: it returns the latest
-# successful aws_core job's batch events, plus the aws_core entities and the edges
-# between them. observed() then keeps what that job actually saw. The filtering runs
-# here, not in the container, so it is unit-tested.
+# successful aws_core job's batch events (status "complete" since TAP's run report,
+# "SUCCESSFUL" before it; a "partial" run is never read), plus the aws_core entities
+# and the edges between them. Of the raw configuration AWS returned, only ManagedBy
+# is kept: the AWS service that owns the resource, if any. observed() then keeps what
+# that job actually saw. The filtering runs here, not in the container, so it is
+# unit-tested.
 READ_TAP = r'''
 import json
 from collections import defaultdict
@@ -117,7 +120,7 @@ T = {m.ENTITY_TYPE: m for m in apps.get_models()
 c = Collector.objects.get(collector_registry="%(collector)s")
 last = (CollectionJob.objects
         .filter(entity__in=Edge.objects.filter(from_entity=c.entity, edge_type="HAS_COLLECTION_JOB").values("to_entity"),
-                status="SUCCESSFUL", run_mode="full")
+                status__in=("complete", "SUCCESSFUL"), run_mode="full")
         .order_by("-finished_at").first())
 batches = list(Edge.objects.filter(from_entity=last.entity, edge_type="PRODUCED_BATCH").values_list("to_entity_id", flat=True))
 events = defaultdict(list)
@@ -130,9 +133,12 @@ for et, M in sorted(T.items()):
         continue
     for r in M.objects.all():
         ids.add(r.entity_id)
-        out["entities"].append({"id": str(r.entity_id), "type": et.replace("aws_core__aws_", ""),
-            "fields": {f.name: getattr(r, f.name) for f in M._meta.concrete_fields
-                       if f.name not in ("id", "batch_id", "flip_map", "entity", "configuration", "email")}})
+        fields = {f.name: getattr(r, f.name) for f in M._meta.concrete_fields
+                  if f.name not in ("id", "batch_id", "flip_map", "entity", "configuration", "email")}
+        conf = getattr(r, "configuration", None)
+        if isinstance(conf, dict) and isinstance(conf.get("ManagedBy"), str):
+            fields["managed_by"] = conf["ManagedBy"]
+        out["entities"].append({"id": str(r.entity_id), "type": et.replace("aws_core__aws_", ""), "fields": fields})
 for e in Edge.objects.filter(from_entity_id__in=ids, to_entity_id__in=ids):
     out["edges"].append({"id": str(e.entity_id), "type": e.edge_type, "from": str(e.from_entity_id), "to": str(e.to_entity_id)})
 print("@@TAP@@" + json.dumps(out, default=str))
@@ -387,10 +393,18 @@ def managed_name(entity: dict[str, Any], ident: str) -> str:
     return public_name(ident)
 
 
+# An AWS service principal, as EventBridge reports it in a managed rule's ManagedBy.
+AWS_SERVICE = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.amazonaws\.com")
+
+
 def provider_managed(entity: dict[str, Any]) -> bool:
-    """AWS's own resources in the account (service-linked roles, AWS-managed keys)."""
+    """AWS's own resources in the account: service-linked roles, AWS-managed keys, and
+    EventBridge rules an AWS service created and manages (e.g. Inspector's Lambda
+    scanning rules), which AWS marks with that service in ManagedBy."""
     f = entity["fields"]
     if entity["type"] == "iam_role" and "/aws-service-role/" in str(f.get("role_arn", "")):
+        return True
+    if entity["type"] == "eventbridge_rule" and AWS_SERVICE.fullmatch(str(f.get("managed_by") or "")):
         return True
     return entity["type"] == "kms_key" and f.get("key_manager") == "AWS"
 
