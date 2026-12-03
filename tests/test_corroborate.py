@@ -78,6 +78,22 @@ def test_aws_managed_resources_are_not_findings():
     assert r["summary"]["provider_managed"] == 2
 
 
+def test_an_eventbridge_rule_counts_as_aws_managed_only_when_aws_marks_it():
+    def rule(i, name, managed_by=None):
+        f = {"rule_arn": f"arn:aws:events:us-east-2:{A}:rule/{name}"}
+        if managed_by is not None:
+            f["managed_by"] = managed_by
+        return {"id": i, "type": "eventbridge_rule", "fields": f}
+    tap = {**TAP, "entities": TAP["entities"] + [
+        rule("7", "DO-NOT-DELETE-AmazonInspectorLambdaManagedRule", "inspector2.amazonaws.com"),
+        rule("8", "DO-NOT-DELETE-LooksManaged"),                       # the name alone proves nothing
+        rule("9", "spoofed", "inspector2.amazonaws.com.example.com"),  # not an AWS service principal
+    ]}
+    r = run(tap=tap)
+    assert "DO-NOT-DELETE-AmazonInspectorLambdaManagedRule" in {m["name"] for m in r["provider_managed"]}
+    assert {x["name"] for x in r["tap_only"] if x["type"] == "eventbridge_rule"} == {"DO-NOT-DELETE-LooksManaged", "spoofed"}
+
+
 def test_types_tap_does_not_collect_are_out_of_scope_not_missing():
     r = run()
     assert r["not_covered_by_tap"] == {"notification_topic": 1}
