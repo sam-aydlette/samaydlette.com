@@ -81,8 +81,10 @@ def inputs(**overrides):
             "rules": {"rules": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "awaiting_approval": 0},
             "ksis": {"total": 2, "by_status": {"Implemented": 1, "Not Demonstrated": 1}, "short_of_two_methods": ["KSI-B"]}}},
         "apps": [{"id": "web", "component": "Web", "owner_role": "role:web-owner"}],
-        "classification": {"groups": [{"key": "g-web", "zone": "system", "app": "web"},
-                                      {"key": "g-shared", "zone": "system"},
+        "shared_owner_role": "role:platform-owner",
+        "offering": {"services": [{"name": "Web", "description": "the site"}]},
+        "classification": {"groups": [{"key": "g-web", "zone": "system", "app": "web", "label": "Web serving"},
+                                      {"key": "g-shared", "zone": "system", "label": "Shared keys"},
                                       {"key": "g-ext", "zone": "external"}]},
         "ksi_catalog": {"KSI": {"F": {"indicators": [
             {"id": "KSI-A", "name": "Doing A", "statement": "A is persistently reviewed."},
@@ -491,9 +493,20 @@ def test_the_moderate_view_fails_closed_without_the_inventory(tmp_path):
 def test_each_app_lists_the_boundary_groups_that_name_it_and_the_rest_are_shared():
     apps = build()["apps"]
     assert apps == [
-        {"id": "web", "component": "Web", "owner_role": "role:web-owner", "services": None, "groups": ["g-web"]},
-        {"id": "shared", "component": "Shared factory", "owner_role": None, "services": None, "groups": ["g-shared"]},
+        {"id": "web", "component": "Web", "owner_role": "role:web-owner",
+         "services": [{"group": "g-web", "label": "Web serving"}], "groups": ["g-web"]},
+        {"id": "shared", "component": "Shared factory", "owner_role": "role:platform-owner",
+         "services": [{"group": "g-shared", "label": "Shared keys"}], "groups": ["g-shared"]},
     ]
+
+
+def test_an_app_the_offering_does_not_list_fails_closed():
+    with pytest.raises(SystemExit, match="not in the offering's service list"):
+        build(offering={"services": [{"name": "Something else"}]})
+
+
+def test_the_shared_factory_has_no_owner_when_none_is_recorded():
+    assert build(shared_owner_role=None)["apps"][-1]["owner_role"] is None
 
 
 def test_a_group_naming_an_unknown_app_fails_closed():
@@ -504,7 +517,7 @@ def test_a_group_naming_an_unknown_app_fails_closed():
 
 def test_an_app_with_no_boundary_group_fails_closed():
     with pytest.raises(SystemExit, match="has no boundary group"):
-        build(apps=inputs()["apps"] + [{"id": "orphan", "component": "Orphan", "owner_role": None}])
+        build(apps=inputs()["apps"] + [{"id": "orphan", "component": "Web", "owner_role": None}])
 
 
 def test_the_ksi_catalog_marks_statements_that_ask_for_something_done_persistently():

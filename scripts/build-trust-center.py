@@ -793,14 +793,27 @@ def build_posture(inp: dict[str, Any]) -> dict[str, Any]:
 def build_apps(inp: dict[str, Any]) -> list[dict[str, Any]]:
     """The factory's apps (data/apps.json) and the boundary groups each one
     uses (the `app` field on a group in docs/boundary/boundary-classification.json).
-    System groups that name no app are the shared factory, listed last with no
-    owner role, because none is recorded. Fails closed when a group names an
-    unknown app or an app has no group, so the per-app view cannot silently
-    show an app as empty."""
+    Each app is a feature of the offering: its component is the name of a
+    service in the offering's public service list (data/cds/offering.json).
+    Its services are its boundary groups, by label. System groups that name no
+    app are the shared factory, listed last with the owner role apps.json
+    records for it. Fails closed when a group names an unknown app, an app has
+    no group, or an app is not a service of the offering, so the per-app view
+    cannot silently show an app as empty or as something the offering does not
+    list."""
     apps = inp["apps"]
     known = {a["id"] for a in apps}
+    offered = {s.get("name") for s in (inp["offering"].get("services") or [])}
+    unlisted = sorted(a["id"] for a in apps if a.get("component") not in offered)
+    if unlisted:
+        sys.exit(f"build-trust-center: apps not in the offering's service list: {', '.join(unlisted)} (fail-closed)")
     groups = [g for g in inp["classification"].get("groups", []) if g.get("zone") == "system"]
     named = {g["key"]: g["app"] for g in groups if g.get("app")}
+    label = {g["key"]: g.get("label") or g["key"] for g in groups}
+
+    def services(keys: list[str]) -> list[dict[str, str]]:
+        return [{"group": k, "label": label[k]} for k in keys]
+
     unknown = sorted(f"{k} -> {v}" for k, v in named.items() if v not in known)
     if unknown:
         sys.exit(f"build-trust-center: boundary groups name unknown apps: {', '.join(unknown)} (fail-closed)")
@@ -810,9 +823,10 @@ def build_apps(inp: dict[str, Any]) -> list[dict[str, Any]]:
         if not mine:
             sys.exit(f"build-trust-center: app {a['id']} has no boundary group (fail-closed)")
         out.append({"id": a["id"], "component": a.get("component"), "owner_role": a.get("owner_role"),
-                    "services": a.get("services"), "groups": mine})
+                    "services": services(mine), "groups": mine})
     shared = [g["key"] for g in groups if not g.get("app")]
-    out.append({"id": "shared", "component": "Shared factory", "owner_role": None, "services": None, "groups": shared})
+    out.append({"id": "shared", "component": "Shared factory", "owner_role": inp.get("shared_owner_role"),
+                "services": services(shared), "groups": shared})
     return out
 
 
@@ -972,6 +986,7 @@ def main() -> None:
     ap.add_argument("--policy-dir", default=str(REPO / "infrastructure" / "policy"))
     ap.add_argument("--checkov-config", default=str(REPO / ".checkov.yaml"))
     ap.add_argument("--apps", default=str(REPO / "data" / "apps.json"))
+    ap.add_argument("--offering", default=str(REPO / "data" / "cds" / "offering.json"))
     ap.add_argument("--classification", default=str(REPO / "docs" / "boundary" / "boundary-classification.json"))
     ap.add_argument("--ksi-catalog", default=str(REPO / "infrastructure" / "schemas" / "ksi-catalog.json"))
     ap.add_argument("--framing", default=str(REPO / "data" / "trust-center-framing.json"))
@@ -1000,6 +1015,7 @@ def main() -> None:
         import _controls
         figures = framework_figures(_controls.load(a.ksi_signal))
 
+    apps_doc = _apps.load(Path(a.apps))
     inp = {
         "signal": load(a.ksi_signal), "vdr": load(a.vdr),
         "reconcile": load(a.reconcile_report), "boundary_map": load(a.boundary_map),
@@ -1016,7 +1032,9 @@ def main() -> None:
         "checkov_skips": read_checkov_skips(Path(a.checkov_config)),
         "figures": figures,
         "sdr": load(a.sdr),
-        "apps": _apps.load(Path(a.apps))["apps"],
+        "apps": apps_doc["apps"],
+        "shared_owner_role": apps_doc.get("shared_owner_role"),
+        "offering": load(a.offering),
         "classification": load(a.classification),
         "ksi_catalog": load(a.ksi_catalog),
         "framing": load(a.framing),
