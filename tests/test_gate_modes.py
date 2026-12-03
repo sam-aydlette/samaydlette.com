@@ -606,6 +606,8 @@ def test_each_checks_stages_match_the_workflows():
     ("run", "../check-exceptions.py", "run must be a script under scripts/"),
     ("run", "scripts/run-gates.sh detection extra", "run must be a script under scripts/"),
     ("run", "scripts/run-gates.sh $(id)", "run must be a script under scripts/"),
+    ("reported_by", "scripts/run-gates.sh vdr; id", "reported_by must be a script under scripts/"),
+    ("reported_by", "../run-gates.sh vdr", "reported_by must be a script under scripts/"),
 ])
 def test_a_bad_stage_owner_or_fixture_fails(tmp_path, field, value, msg):
     cfg = good()
@@ -740,9 +742,42 @@ def test_the_beacon_reports_every_nightly_check_with_its_owner(tmp_path):
     assert got["vuln-gate.unhandled"]["result"] == "pass"
     assert got["reconcile.a"]["result"] == "fail" and got["reconcile.a"]["owner"] == reg["checks"]["reconcile.a"]["owner"]
     assert got["detection.kev"]["result"] == "not run"
-    assert got["vdr.kev"]["result"] == "not on the runner"
+    assert got["vdr.kev"]["result"] == "not run"        # reported_by the VDR build, which reported nothing here
+    assert got["detection.zap.stale"]["result"] == "not on the runner"
     assert all(r["result"] == "not run" or r["result"] == "not on the runner"
                for r in _gates.stage_results(reg, "nightly", tmp_path / "absent.jsonl"))
+
+
+VDR_CHECKS = ("vdr.kev", "vdr.top-impact-lev-irv", "vdr.past-deadline")
+
+
+@pytest.mark.parametrize("result", ["pass", "fail"])
+def test_the_vdr_checks_report_the_vdr_builds_result(tmp_path, result):
+    # The three checks run inside one VDR build, which records one result.
+    results = tmp_path / "results.jsonl"
+    results.write_text(json.dumps({"run": "scripts/run-gates.sh vdr", "result": result}) + "\n")
+    reg = _gates.load_gate_modes()
+    for stage in ("post-apply", "nightly"):
+        got = {r["check"]: r["result"] for r in _gates.stage_results(reg, stage, results)}
+        assert all(got[c] == result for c in VDR_CHECKS), (stage, got)
+
+
+def test_the_runner_does_not_run_a_check_another_step_reports():
+    reg = _gates.load_gate_modes()
+    for stage in ("post-apply", "nightly"):
+        runs, missing, covered = _gates.stage_runs(reg, stage)
+        assert "scripts/run-gates.sh vdr" not in runs
+        assert not set(VDR_CHECKS) & set(missing) and not set(VDR_CHECKS) & set(covered)
+
+
+def test_a_check_with_both_a_run_script_and_a_reporter_fails(tmp_path):
+    cfg = good()
+    entry(cfg, "vdr.kev")["run"] = "scripts/run-gates.sh vuln"
+    with pytest.raises(SystemExit, match="not both"):
+        _gates.load_gate_modes(write(tmp_path, cfg), today=TODAY)
+    jsonschema = pytest.importorskip("jsonschema")
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(cfg, json.loads(SCHEMA.read_text()))
 
 
 def test_every_nightly_gate_run_through_run_gates_records_its_result():
@@ -753,6 +788,8 @@ def test_every_nightly_gate_run_through_run_gates_records_its_result():
     src = (REPO / "scripts" / "run-gates.sh").read_text()
     recorded = set(re.search(r"^  ([a-z|]+)\)\n    trap 'record ", src, re.M).group(1).split("|"))
     reg = json.loads(REGISTER.read_text())
-    nightly = {c["run"].split()[1] for c in reg["checks"]
-               if "nightly" in c["stages"] and c.get("run", "").startswith("scripts/run-gates.sh ")}
+    nightly = {(c.get("run") or c["reported_by"]).split()[1] for c in reg["checks"]
+               if "nightly" in c["stages"]
+               and (c.get("run") or c.get("reported_by") or "").startswith("scripts/run-gates.sh ")}
+    assert "vdr" in nightly
     assert nightly and nightly <= recorded, nightly - recorded

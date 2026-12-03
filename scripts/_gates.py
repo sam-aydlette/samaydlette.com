@@ -112,8 +112,8 @@ CHECKS = {
 
 TOP_KEYS = {"$schema", "version", "description", "method_reference", "checks"}
 ENTRY_KEYS = {"check", "gate", "mode", "method_default", "reason", "decided_by", "decided_on", "review_by",
-              "stages", "owner", "fixture", "run"}
-REQUIRED_ENTRY_KEYS = ENTRY_KEYS - {"reason", "run"}
+              "stages", "owner", "fixture", "run", "reported_by"}
+REQUIRED_ENTRY_KEYS = ENTRY_KEYS - {"reason", "run", "reported_by"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 # Set by the workflows. When present, every detect-and-recover event is appended
@@ -188,6 +188,11 @@ def validate_gate_modes(cfg, where="(in memory)", today=None):
             _fail(where, f"{name}: fixture must be a path under tests/fixtures/")
         if "run" in e and (not isinstance(e["run"], str) or not RUN_RE.fullmatch(e["run"])):
             _fail(where, f"{name}: run must be a script under scripts/ (scripts/<name>.py|sh [subcommand])")
+        if "reported_by" in e:
+            if "run" in e:
+                _fail(where, f"{name}: a check has a run script or is reported_by another, not both")
+            if not isinstance(e["reported_by"], str) or not RUN_RE.fullmatch(e["reported_by"]):
+                _fail(where, f"{name}: reported_by must be a script under scripts/ (scripts/<name>.py|sh [subcommand])")
         if not isinstance(e["decided_by"], str) or not e["decided_by"].strip():
             _fail(where, f"{name}: decided_by must name who decided the mode")
         _date(where, name, "decided_on", e["decided_on"])
@@ -269,7 +274,8 @@ def stage_runs(register, stage):
     A check runs as often as its context needs, and no more. A check listed for
     both pr and pre-apply runs in the jobs the deploy job needs, which run on
     every pull request and again on the same commit before the deploy. So at
-    pre-apply it is covered, not run a second time."""
+    pre-apply it is covered, not run a second time. A check reported_by another
+    script runs inside that script's own step, so the runner does not run it."""
     if stage not in STAGES:
         raise SystemExit(f"::error::unknown stage {stage!r}; one of {list(STAGES)}")
     runs, missing, covered = [], [], []
@@ -278,6 +284,8 @@ def stage_runs(register, stage):
             continue
         if stage == "pre-apply" and "pr" in e["stages"]:
             covered.append(name)
+        elif "reported_by" in e:
+            continue
         elif "run" not in e:
             missing.append(name)
         elif e["run"] not in runs:
@@ -305,7 +313,8 @@ def stage_results(register, stage, path):
     """Each check the register lists for a stage, with its owner and its result
     this run: pass or fail from the runner's results file (GATE_RESULTS_FILE,
     written by scripts/run-gates.sh), "not run" when its run script did not
-    report, or "not on the runner" when it has none. A run that reported twice
+    report, or "not on the runner" when it has none. A check reported_by another
+    script takes that script's result. A run that reported twice
     counts its last result."""
     if stage not in STAGES:
         raise SystemExit(f"::error::unknown stage {stage!r}; one of {list(STAGES)}")
@@ -323,7 +332,8 @@ def stage_results(register, stage, path):
     for name, e in register["checks"].items():
         if stage not in e["stages"]:
             continue
-        result = "not on the runner" if "run" not in e else reported.get(e["run"], "not run")
+        source = e.get("run") or e.get("reported_by")
+        result = "not on the runner" if source is None else reported.get(source, "not run")
         out.append({"check": name, "gate": e["gate"], "owner": e["owner"], "result": result})
     return out
 
