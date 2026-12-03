@@ -40,6 +40,15 @@ FAILED_BEACON = {**GOOD_BEACON, "result": "failure", "reconcile": "failure",
 
 # --- one day's point --------------------------------------------------------------------
 
+@pytest.mark.parametrize("summary", [
+    {"open_findings": 2, "risk_accepted_findings": 22, "suppressed_checks": 3, "blocking": 1, "kev": 0},
+    {"total_findings": 2, "risk_accepted": 25, "blocking": 1, "kev": 0},  # a report from before the rename
+])
+def test_the_vdr_counts_read_the_renamed_summary_and_an_old_one_alike(summary):
+    m = km.system_metrics(1, 1, {"summary": summary}, {})
+    assert (m["vdr_total"], m["vdr_accepted"], m["vdr_blocking"]) == (2, 25, 1)
+
+
 def test_a_failed_nightly_changes_the_days_ksi_statuses_and_validation_status():
     good, bad = _day(GOOD_BEACON), _day(FAILED_BEACON)
     changed = {k for k in good["ksis"] if good["ksis"][k] != bad["ksis"][k]}

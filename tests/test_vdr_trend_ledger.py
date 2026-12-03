@@ -67,6 +67,22 @@ def test_same_day_upserts_instead_of_duplicating(tmp_path):
     assert out["points"][0]["risk_accepted"] == 13
 
 
+def test_a_point_reads_the_renamed_summary_and_an_old_one_alike(tmp_path):
+    # The report's summary renamed total_findings to open_findings and split
+    # risk_accepted into risk_accepted_findings + suppressed_checks; the trend
+    # point keeps its names, so the series reads the same across the rename.
+    trend, report = tmp_path / "trend.json", tmp_path / "r.json"
+    report.write_text(json.dumps({
+        "system_id": "urn:test:sys", "emitted_at": "2026-05-09T10:00:00+00:00",
+        "summary": {"unique_cves": 0, "unique_cves_open": 0, "blocking": 0, "kev": 0, "by_pain": {},
+                    "open_findings": 2, "risk_accepted_findings": 22, "suppressed_checks": 3}}))
+    p = run_builder(report, trend)["points"][0]
+    assert (p["total_findings"], p["risk_accepted"]) == (2, 25)
+    write_report(report, "2026-05-10", total_findings=2, risk_accepted=25)
+    p = run_builder(report, trend)["points"][-1]
+    assert (p["total_findings"], p["risk_accepted"]) == (2, 25)
+
+
 def test_starting_from_a_seed_preserves_the_seed(tmp_path):
     """The exact live shape: a one-point seed plus today must give two points.
 
