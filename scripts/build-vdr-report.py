@@ -1967,7 +1967,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         "by_pain": {"N1": 0, "N2": 0, "N3": 0, "N4": 0, "N5": 0},
         "blocking": 0,
         "kev": 0,
-        "risk_accepted": len(suppressions),
+        "risk_accepted_findings": 0,
+        "suppressed_checks": len(suppressions),
         "ledger_carried_forward": 0,
         "ledger_newly_detected": 0,
     }
@@ -2172,12 +2173,14 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
     summary["lapsed_dispositions"] = sorted(set(lapsed))
     summary["unmatched_dispositions"] = sorted(set(disposition_register) - matched_register)
     summary["unmatched_mitigations"] = sorted(set(mitigations) - matched_mitigations)
-    summary["total_findings"] = sum(1 for r in report_findings if r["final_disposition"] == "open")
+    # Each count is named for what it counts, so the JSON reads right on its own:
+    # open findings only (not every finding listed), and the two kinds of
+    # accepted risk apart: findings dispositioned risk-accepted (e.g. inline
+    # CKV2_AWS_56 → DEC-026), and synthesized .checkov.yaml suppressions, which
+    # raise no finding and are listed in `risk_accepted`.
+    summary["open_findings"] = sum(1 for r in report_findings if r["final_disposition"] == "open")
     summary["dispositioned_findings"] = sum(1 for r in report_findings if r["final_disposition"] != "open")
-    # risk_accepted count = synthesized .checkov.yaml suppressions + scanner
-    # findings classified risk-accepted (e.g. inline CKV2_AWS_56 → DEC-026).
-    summary["risk_accepted"] = len(suppressions) + sum(
-        1 for r in report_findings if r["final_disposition"] == "risk-accepted")
+    summary["risk_accepted_findings"] = sum(1 for r in report_findings if r["final_disposition"] == "risk-accepted")
 
     # Risk-accepted entries are not subject to the SLA — they carry their
     # rationale (the VER-RPT-AVI explanation field) and a decision cross-reference.
@@ -2261,20 +2264,21 @@ def render_markdown(report):
     out += ["", "## Summary", ""]
     fnd = report.get("findings", [])
     # Counted from the findings themselves, so the summary and the table below
-    # cannot disagree. (summary.total_findings counts open findings only; it
-    # used to be printed as "Total findings" above a table of every finding.)
+    # cannot disagree. (summary.open_findings, once named total_findings, was
+    # printed as "Total findings" above a table of every finding.)
     by_disp = Counter(f.get("final_disposition", "") for f in fnd)
     n_open = by_disp.pop("open", 0)
     out.append(f"- Findings: **{len(fnd)}** | Open: **{n_open}** | "
                f"Dispositioned: **{sum(by_disp.values())}**"
                + (" (" + ", ".join(f"{k} {v}" for k, v in sorted(by_disp.items())) + ")" if by_disp else ""))
-    # summary.risk_accepted counts accepted risks of both kinds: findings
-    # dispositioned risk-accepted, and suppressed checks (which raise no finding
-    # and are listed in their own section). Say which is which.
+    # Accepted risks of both kinds: findings dispositioned risk-accepted, and
+    # suppressed checks (which raise no finding and are listed in their own
+    # section). Say which is which.
     ra_list = report.get("risk_accepted", [])
+    n_ra = by_disp.get("risk-accepted", 0)
     out.append(f"- Blocking: **{s.get('blocking', 0)}** | KEV: **{s.get('kev', 0)}** | "
-               f"Accepted risks: **{s.get('risk_accepted', 0)}** "
-               f"({by_disp.get('risk-accepted', 0)} findings below, {len(ra_list)} suppressed checks)")
+               f"Accepted risks: **{n_ra + len(ra_list)}** "
+               f"({n_ra} findings below, {len(ra_list)} suppressed checks)")
     out.append("- Open findings by PAIN: " + ", ".join(f"{k}={bp.get(k, 0)}" for k in ("N1", "N2", "N3", "N4", "N5")))
     out.append(f"- Unique CVEs: {s.get('unique_cves', 0)} ({s.get('unique_cves_open', 0)} open)")
     out += ["", f"## Findings ({len(fnd)}: {n_open} open)", ""]
@@ -2484,7 +2488,9 @@ def main():
 
     output_path = Path(args.output)
     output_path.write_text(json.dumps(report, indent=2, sort_keys=False))
-    print(f"vdr-report.json: {report['summary']['total_findings']} findings, {report['summary']['blocking']} blocking, {report['summary']['risk_accepted']} risk-accepted")
+    s = report["summary"]
+    print(f"vdr-report.json: {s['open_findings']} open finding(s), {s['blocking']} blocking, "
+          f"{s['risk_accepted_findings']} risk-accepted finding(s), {s['suppressed_checks']} suppressed check(s)")
 
     # VER-TFR-MHR: also emit a human-readable rendering (the JSON alone does not
     # satisfy the "human readable" obligation).

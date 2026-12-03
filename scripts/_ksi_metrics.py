@@ -75,8 +75,12 @@ def system_metrics(ksi_in_scope, controls_in_scope, vdr, signal):
     return {"ksi_in_scope": ksi_in_scope, "controls_in_scope": controls_in_scope,
             "signal_validations": len(vals),
             "signal_failing": sum(1 for v in vals if v.get("result") == "fail"),
-            "vdr_total": vsum.get("total_findings", 0), "vdr_blocking": vsum.get("blocking", 0),
-            "vdr_accepted": vsum.get("risk_accepted", 0), "vdr_kev": vsum.get("kev", 0)}
+            "vdr_total": vsum.get("open_findings", vsum.get("total_findings", 0)),
+            "vdr_blocking": vsum.get("blocking", 0),
+            "vdr_accepted": (vsum.get("risk_accepted_findings", 0) + vsum.get("suppressed_checks", 0)
+                             if "risk_accepted_findings" in vsum or "suppressed_checks" in vsum
+                             else vsum.get("risk_accepted", 0)),
+            "vdr_kev": vsum.get("kev", 0)}
 
 
 def persistent_validation(facts, beacon, runtime_signal):
