@@ -147,6 +147,7 @@ CFN_TYPE_BY_NORMALIZED = {
     "access_analyzer": "AWS::AccessAnalyzer::Analyzer",
     "security_hub": "AWS::SecurityHub::Hub",
     "threat_detector": "AWS::GuardDuty::Detector",
+    "account": "AWS::::Account",  # Security Hub's resource type for the account
 }
 
 # Resource types that fold into a parent component as attributes. The mapping
@@ -330,6 +331,14 @@ MAS_DEFAULTS = {
         "security_category": {"confidentiality": "moderate", "integrity": "moderate", "availability": "low"},
         "information_flow": [
             {"direction": "inbound", "counterparty": "aws-service-api", "channel": "aws-internal-tls", "data_class": "threat-findings"},
+        ],
+    },
+    # The account and its root user hold every permission in it: integrity and
+    # confidentiality follow the most sensitive resource the account holds.
+    "account": {
+        "security_category": {"confidentiality": "moderate", "integrity": "moderate", "availability": "moderate"},
+        "information_flow": [
+            {"direction": "inbound", "counterparty": "operator", "channel": "tls-1.2", "data_class": "account-administration"},
         ],
     },
     "log_group": {
@@ -523,6 +532,13 @@ IIW_DEFAULTS = {
         "public": False,
         "baseline_configuration": "Account detector with AWS's default protection plans; us-east-2 only",
         "iiw_asset_type": "Threat Detector (GuardDuty)",
+    },
+    "account": {
+        "function": "The AWS account that holds every resource in the boundary, and its root user",
+        "diagram_label": "AWS account (root user)",
+        "public": False,
+        "baseline_configuration": "Single standalone account (not in an AWS Organization); root user with MFA",
+        "iiw_asset_type": "Cloud account (AWS)",
     },
     "log_group": {
         "function": "CloudWatch log group for Lambda execution / Route 53 query logs",
@@ -882,6 +898,7 @@ CLASSIFICATION_DEFAULTS = {
     "access_analyzer":     (False,              "security-tooling"),
     "security_hub":        (False,              "security-tooling"),
     "threat_detector":     (False,              "security-tooling"),
+    "account":             (False,              "identity-secrets"),
     "log_group":           (False,              "security-tooling"),
     "external_service":    (False,              "internal-tooling"),
     "api_gateway":         (True,               "public-edge"),
@@ -1073,6 +1090,7 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
                  f"{', '.join(unknown)}. Add each type to TYPE_BY_TF_TYPE, ATTRIBUTE_PARENTS or NOT_COMPONENTS.")
 
     # First pass: create the primary components.
+    principal_ids = {}  # (normalized type, IAM name) -> component_id, for the policy pass below
     for r in state_resources:
         tf_type = r.get("type")
         tf_name = r.get("name")
@@ -1094,6 +1112,12 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         }
         if isinstance(tf_index, str):
             attrs["tf_index"] = tf_index
+        if normalized in ("iam_group", "iam_role", "iam_user") and values.get("name"):
+            principal_ids[(normalized, values["name"])] = cid
+        # The names a distribution serves, so a finding that names a URL (a DAST
+        # finding) can be placed on the distribution that answers it.
+        if normalized == "cdn_distribution" and values.get("aliases"):
+            attrs["aliases"] = sorted(a for a in values["aliases"] if isinstance(a, str))
         # Pull a few common, non-sensitive identifying attributes if present.
         for key in ("region", "runtime", "function_name", "id", "domain_name"):
             if key in values and values[key] is not None:
@@ -1201,7 +1225,68 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
             )
             break
 
+    # Third pass: the policies each IAM principal carries. Inline group and user
+    # policies and policy attachments are not components (NOT_COMPONENTS), but a
+    # scanner reports its findings against them; recording them on the group,
+    # role or user lets such a finding name the principal it affects. A binding
+    # whose principal is not in this state is left out, never guessed.
+    for r in state_resources:
+        kind = POLICY_BINDINGS.get(r.get("type"))
+        if not kind or r.get("mode", "managed") != "managed":
+            continue
+        normalized, name_key = kind
+        values = r.get("values") or {}
+        cid = principal_ids.get((normalized, values.get(name_key)))
+        if not cid:
+            continue
+        entry = {"tf_address": r.get("address")}
+        if isinstance(values.get("policy_arn"), str):
+            entry["policy_arn"] = values["policy_arn"]
+        components_by_id[cid]["attributes"].setdefault("policies", []).append(entry)
+    for comp in components_by_id.values():
+        if comp["attributes"].get("policies"):
+            comp["attributes"]["policies"].sort(key=lambda e: e["tf_address"] or "")
+
     return list(components_by_id.values())
+
+
+# Resources that bind a policy to an IAM principal: type -> (the principal's
+# normalized type, the attribute naming it). Each is in NOT_COMPONENTS.
+POLICY_BINDINGS = {
+    "aws_iam_group_policy": ("iam_group", "group"),
+    "aws_iam_group_policy_attachment": ("iam_group", "group"),
+    "aws_iam_role_policy_attachment": ("iam_role", "role"),
+    "aws_iam_user_policy": ("iam_user", "user"),
+    "aws_iam_user_policy_attachment": ("iam_user", "user"),
+}
+
+ACCOUNT_IN_ARN = re.compile(r"^arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:(\d{12}):")
+
+
+def build_account_component(components):
+    """The AWS account itself, as one component. Account-level findings (no
+    Organization, Macie off, the root user signing in) have no other resource to
+    land on. The account ID is read from the ARNs of the components already
+    built, so the component exists only when the build saw this account; the
+    published signal carries it redacted (scripts/_redact.py). None when no ARN
+    names an account, or when the ARNs name more than one."""
+    accounts = {m.group(1) for c in components
+                for m in [ACCOUNT_IN_ARN.match(str(c.get("native_id") or ""))] if m}
+    if len(accounts) != 1:
+        return None
+    account = accounts.pop()
+    component = {
+        "component_id": component_id_for_cloud("primary", "account"),
+        "type": "account",
+        "resource_type": CFN_TYPE_BY_NORMALIZED["account"],
+        "native_id": f"arn:aws:iam::{account}:root",
+        # How Security Hub names the account in its findings.
+        "attributes": {"aliases": [f"AWS::::Account:{account}"]},
+    }
+    apply_mas_defaults(component)
+    apply_iiw_defaults(component)
+    apply_classification_defaults(component)
+    return component
 
 
 def apply_static_bundles(components, bundle_dir, doc):
@@ -1964,6 +2049,9 @@ def main():
     # weaknesses are tracked as POAM-026/027). Best-effort: no-ops if the
     # bootstrap state isn't reachable from this run (CI has it).
     components.extend(build_bootstrap_components(components))
+    account = build_account_component(components)
+    if account:
+        components.append(account)
     # Supplement the Terraform-state walk with live-only in-boundary resources
     # (Lambda auto-creates execution log groups outside Terraform state). The
     # reconciliation gate's live completeness check enforces nothing else is

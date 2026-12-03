@@ -280,7 +280,7 @@
             "kv_table",
             "access_analyzer",
             "security_hub",
-            "threat_detector"
+            "threat_detector", "account"
           ]
         },
         "resource_type": {

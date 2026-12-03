@@ -22,7 +22,7 @@
     if (VW >= 1720 || !(t[2] === 1720 && t[3] === 800) || STEPX[n] == null) return t.slice();
     return [Math.max(0, Math.min(1720 - VW, STEPX[n] - VW / 2)), 0, VW, VW * 800 / 1720];
   }
-  measure(); vb = fit(FULL, BUILD); svg.setAttribute('viewBox', vb.join(' '));
+  measure(); vb = fit(FULL, 0); svg.setAttribute('viewBox', vb.join(' '));
   window.addEventListener('resize', () => { measure(); vb = fit(VIEW[cur] || FULL, cur); svg.setAttribute('viewBox', vb.join(' ')); });
   function zoomTo(t) {
     cancelAnimationFrame(anim);
@@ -39,24 +39,26 @@
   const say = document.getElementById('say'), count = document.getElementById('count');
   const prev = document.getElementById('prev'), next = document.getElementById('next');
   const btns = [...document.querySelectorAll('[data-go]')];
-  let cur = BUILD;
+  /* Step 0 is the whole figure, as built (step 7); Next then walks it from step 1. */
+  let cur = 0;
   function show(n) {
-    cur = Math.max(1, Math.min(N, n));
+    cur = Math.max(0, Math.min(N, n));
+    const at = cur || BUILD;
     for (const g of groups) {
       const st = +g.dataset.step, until = +(g.dataset.until || 99);
-      const vis = st <= cur && cur <= until;
+      const vis = st <= at && at <= until;
       g.classList.toggle('off', !vis);
-      g.classList.toggle('past', vis && cur < BUILD && st < cur);
+      g.classList.toggle('past', vis && cur && cur < BUILD && st < cur);
     }
     btns.forEach(b => { if (cur >= +b.dataset.go && cur <= +b.dataset.end) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    prev.disabled = cur === 1; next.disabled = cur === N;
-    count.textContent = cur + ' / ' + N;
-    const [t, line] = STEPS[cur - 1];
+    prev.disabled = cur === 0; next.disabled = cur === N;
+    count.textContent = cur ? cur + ' / ' + N : N + ' steps';
+    const [t, line] = cur ? STEPS[cur - 1] : ['The whole picture', ''];
     const b = document.createElement('b'); b.textContent = t + '.';
     say.replaceChildren(b, document.createTextNode(line));
     const ul = document.createElement('ul');
     ul.className = cur >= 11 ? 'amb' : '';
-    for (const [m, text, cite] of NOTES[cur - 1]) {
+    for (const [m, text, cite] of cur ? NOTES[cur - 1] : []) {
       const li = document.createElement('li'), body = document.createElement('div');
       body.textContent = text;
       if (cite) { const c = document.createElement('span'); c.className = 'cite'; c.textContent = cite; body.append(c); }
@@ -77,10 +79,10 @@
     const k = e.key;
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { show(cur + 1); e.preventDefault(); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { show(cur - 1); e.preventDefault(); }
-    else if (k === 'Home') { show(1); e.preventDefault(); }
+    else if (k === 'Home') { show(0); e.preventDefault(); }
     else if (k === 'End') { show(BUILD); e.preventDefault(); }
     else if (k === 'f') fs.click();
     else if (k === 'n') nb.click();
   });
-  show(BUILD);
+  show(0);
 })();

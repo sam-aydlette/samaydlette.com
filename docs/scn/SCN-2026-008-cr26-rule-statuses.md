@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-008 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Awaiting the gated deploy.** The operator recorded a decision on every Impractical and Not Applicable proposal on 2026-11-09. |
+| **Status** | **Implemented and verified 2026-12-02.** The operator recorded a decision on every Impractical and Not Applicable proposal on 2026-11-09; the post-implementation verification below passed. |
 | **Date initiated** | 2026-11-09 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | FedRAMP Consolidated Rules 2026.11.02.01 (`infrastructure/schemas/fedramp-rules/`) |
@@ -66,3 +66,20 @@ It is not Transformative:
    `keySecurityIndicators` (46), and its status counts match the trust center.
 3. `security.txt` serves the LinkedIn profile as its contact.
 4. `make verify-published` passes.
+
+### Post-implementation verification (2026-12-02)
+
+Checked against the deploy of `a6e39c1` (run 46950962830) and the live site:
+
+1. The post-apply gate stage, which runs the claims gate (`frr.claims`, block
+   mode), passed; nothing is published unless it does.
+2. The published SDR carries 154 `fedRampRequirements` and 46
+   `keySecurityIndicators`. Its status counts (rules: 19 Implemented, 86 Not
+   Demonstrated, 36 Impractical, 13 Not Applicable; KSIs: 9 Implemented, 36 Not
+   Demonstrated, 1 Not Applicable) match `trust-center.json`.
+3. `security.txt` serves the LinkedIn profile as its contact.
+4. `make verify-published` passes.
+
+This verification covers this record's own plan. Changes that joined this
+record after 2026-11-09 were each verified in their own pull request. The
+open record for adaptive changes is now SCN-2026-009.
