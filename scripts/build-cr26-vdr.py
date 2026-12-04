@@ -93,6 +93,20 @@ def _ts(value, where):
     return dt.astimezone(timezone.utc).isoformat()
 
 
+def _flag(f, key):
+    """A yes/no the rules require (VER-RPT-VDT, VER-RPT-AVI). A missing value stops the
+    build rather than publishing as "no"."""
+    value = f.get(key)
+    if not isinstance(value, bool):
+        _fail(f"{f.get('tracking_id')}: {key} is {value!r}, not true or false")
+    return value
+
+
+# What the VDR builder writes when a decision field was never recorded. It is not an
+# explanation, so an accepted finding carrying it stops the build (VER-RPT-AVI).
+PLACEHOLDERS = {"", "not recorded"}
+
+
 def _justifications(register):
     return {r["id"]: (r.get("justification") or "").strip() for r in register.get("decisions", [])}
 
@@ -127,8 +141,8 @@ def detail(f):
                                   "see VER-EVA-EPA for the N-rating scale)."),
         "evaluationCompletedAt": _ts(f.get("first_evaluated") or f.get("completed_evaluation"),
                                      f"{tid}.first_evaluated"),
-        "isInternetReachable": bool(f.get("internet_reachable")),
-        "isLikelyExploitable": bool(f.get("likely_exploitable")),
+        "isInternetReachable": _flag(f, "internet_reachable"),
+        "isLikelyExploitable": _flag(f, "likely_exploitable"),
         "currentRating": _rating(pain),
     }
     over = {"isOverdue": bool(f.get("is_overdue"))}
@@ -172,9 +186,9 @@ def detail(f):
 def accepted_info(f, justifications):
     did = f.get("decision_id")
     why = justifications.get(did, "") if did else ""
-    if not why and f.get("accepted") and f.get("acceptance_explanation"):
-        why = f["acceptance_explanation"]
-    if not why:
+    if why.lower() in PLACEHOLDERS and f.get("accepted") and f.get("acceptance_explanation"):
+        why = f["acceptance_explanation"].strip()
+    if why.lower() in PLACEHOLDERS:
         _fail(f"accepted finding {f.get('tracking_id')} has no decision justification ({did or 'no decision_id'})")
     return {"vulnerabilityDetail": detail(f), "acceptanceRationale": why}
 
