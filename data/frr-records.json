@@ -854,8 +854,16 @@
     },
     {
       "frr_id": "CMU-CSO-CAT",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; a recorded decision; 1 test(s)."
+      "status": "Not Applicable",
+      "not_applicable": "The system has no agency tenants: no agency uses it, and there is no tenant to configure. The cryptographic modules used by default are listed under CMU-CSO-CMD.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-04"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-04"
+      }
     },
     {
       "frr_id": "CMU-CSO-CMD",
@@ -1215,8 +1223,16 @@
     },
     {
       "frr_id": "IVV-CSO-DUS",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/assessor-guide.json; a recorded decision; 1 test(s)."
+      "status": "Not Applicable",
+      "not_applicable": "The rule applies when representative samples are used (IVV-CSO-USR). None are: every resource is verified and validated, and IVV-CSO-USR is recorded as not exercised.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-04"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-04"
+      }
     },
     {
       "frr_id": "IVV-CSO-FIA",
@@ -1599,8 +1615,34 @@
     },
     {
       "frr_id": "SCN-TRF-TPR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s)."
+      "status": "Impractical",
+      "impractical": {
+        "reasons": [
+          "no-outside-party",
+          "no-budget"
+        ],
+        "why": "The rule needs a third-party assessor to review a transformative change before it starts. The system has no assessor, and the operator does not engage one.",
+        "cost": "A paid engagement with an independent assessor for each transformative change. Not estimated: the price varies widely with scope and assessor.",
+        "built": "The record: every transformative change in docs/scn/scn-register.csv must name the assessor who reviewed it or explain why none was engaged, and a test fails the build when one does neither. A real organization would supply the assessor's review."
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scn_register.py::test_every_transformative_change_names_its_assessor_or_why_none"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scn_register.py::test_a_transformative_change_with_no_assessor_or_reason_fails"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-04"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-04"
+      }
     },
     {
       "frr_id": "SCN-TRF-UPD",
