@@ -1,0 +1,4 @@
+scn_id,fedramp_id,assessor_name,related_vulnerability,scn_type,categorization_rationale,short_description,reason_for_change,customer_impact,plan_and_timeline,sia_reference,new_risks_summary,approver_name,approver_title,status,date_initiated,date_finished,notify_by
+SCN-TEST-001,,N/A (sole-operator self-attestation; no 3PAO engaged),,transformative,,,,,,,,,,,,,
+SCN-TEST-002,,,,transformative,,,,,,,,,,,,,
+SCN-TEST-003,,,,adaptive,,,,,,,,,,,,,
