@@ -1966,9 +1966,13 @@
     },
     {
       "frr_id": "VDR-TFR-PCD",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 3 test(s).",
+      "status": "Implemented",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources not likely to drift are therefore scanned daily, more often than the monthly SHOULD.",
       "evidence": [
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Detection gate (G7)"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
@@ -1980,28 +1984,25 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
         }
       ]
     },
     {
       "frr_id": "VDR-TFR-PDD",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 3 test(s).",
-      "evidence": [
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Reconciliation gate (fail closed on drift)"
-        },
-        {
-          "kind": "artifact",
-          "ref": ".well-known/ksi-signal-runtime.json"
-        }
-      ]
-    },
-    {
-      "frr_id": "VDR-TFR-PSD",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 5 test(s).",
+      "status": "Implemented",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources likely to drift are therefore scanned daily; ZAP, the slowest scanner, runs weekly against the live site and the build fails on a ZAP report older than 14 days.",
       "evidence": [
         {
           "kind": "step",
@@ -2009,11 +2010,70 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Reconciliation gate (fail closed on drift)"
+          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+        },
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
-          "ref": ".well-known/ksi-signal-runtime.json"
+          "ref": ".well-known/vdr-report.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_gate.py::test_a_missing_dast_report_now_blocks_the_build"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_no_workflow_loosens_the_14_day_zap_limit"
+        }
+      ]
+    },
+    {
+      "frr_id": "VDR-TFR-PSD",
+      "status": "Implemented",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. No sampling is used: every resource is scanned at least daily, which covers any representative sample more often than every 3 days (the operator's reading, 2026-12-04).",
+      "evidence": [
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Detection gate (G7)"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+        },
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-report.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
         }
       ]
     },
@@ -2126,13 +2186,9 @@
     },
     {
       "frr_id": "VER-EVA-EIR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s).",
+      "status": "Implemented",
+      "implementation": "Every finding is evaluated for internet reachability on each VDR build (every deploy and the twice-daily nightly). scripts/build-vdr-report.py gathers the facts and policies/triage.rego decides: a finding the external scan observed is reachable; one whose component or package host can't be resolved is reachable (fail-safe); otherwise the canonical inventory's declared exposure decides, and a verified not-reachable mitigation makes it not reachable. Reachability comes from declared and observed exposure, not from tracing each payload's path.",
       "evidence": [
-        {
-          "kind": "test",
-          "ref": "tests/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged"
-        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
@@ -2144,6 +2200,26 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-detail-report.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_resolution_identity.py::test_internal_bucket_child_resource_is_nirv_from_the_inventory"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_resolution_identity.py::test_package_finding_is_irv_until_its_host_is_recorded"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_resolution_identity.py::test_observed_reachability_wins"
         }
       ]
     },
@@ -2360,16 +2436,16 @@
     },
     {
       "frr_id": "VER-TFR-MAV",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s).",
+      "status": "Implemented",
+      "implementation": "policies/triage.rego reads the maximum period (192 days for Class C) from the pinned FedRAMP rules and fails closed without it. A finding not fully mitigated or remediated within that many days of its first evaluation is reported as accepted and published in the Accepted Vulnerability Info; mitigations never reset the count. A vulnerability the operator decides will not be remediated is accepted earlier through a decision record in data/decisions.json.",
       "evidence": [
-        {
-          "kind": "test",
-          "ref": "tests/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation"
-        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+        },
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2382,6 +2458,22 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-accepted-vulnerabilities.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_within_maximum_period_not_accepted"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_t36_mitigations_never_reset_the_maximum_period"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_rules_without_maximum_period_fail_closed"
         }
       ]
     },
@@ -2392,13 +2484,9 @@
     },
     {
       "frr_id": "VER-TFR-MRH",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 4 test(s).",
+      "status": "Implemented",
+      "implementation": "Each deploy and the twice-daily nightly rebuild /.well-known/vdr-history.json in FedRAMP's historical-activity schema, keeping a finding for a year after it leaves the VDR. It is public JSON, and the watchdog pages when it is more than 24 hours old, inside the 14-day SHOULD. It is published only when the vulnerability and reconciliation gates pass, so a long gate failure would also stop it; the same page makes that visible.",
       "evidence": [
-        {
-          "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_history_keeps_a_finding_that_left_the_vdr_then_drops_it_after_a_year"
-        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
@@ -2410,6 +2498,18 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-history.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_history_keeps_a_finding_that_left_the_vdr_then_drops_it_after_a_year"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_an_unreadable_previous_report_stops_the_build_rather_than_dropping_history"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
         }
       ]
     },

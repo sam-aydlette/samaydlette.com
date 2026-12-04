@@ -5176,7 +5176,7 @@
   ],
   "impact_level": "Moderate",
   "ksi_signal_ref": "/.well-known/ksi-signal.json",
-  "report_version": "2.0.0",
+  "report_version": "3.0.0",
   "risk_accepted": [
    {
     "completed_evaluation": "2026-11-03T12:00:00+00:00",

@@ -9,7 +9,7 @@ Per NIST SP 800-53 PL-4, this document records the rules of behavior the system'
 Privileged accounts in scope:
 
 - AWS root account (operator's email)
-- AWS IAM deployer principal (used by GitHub Actions; transitioning to OIDC role per POAM-001)
+- The AWS deploy role, assumed by GitHub Actions through OIDC (DEC-001, closed)
 - AWS Lambda runtime IAM role (machine identity; non-privileged on most operations)
 - GitHub repository owner (operator's GitHub account)
 - GitHub Actions workflow identity (per-run OIDC token)
@@ -23,7 +23,7 @@ By operating this system, the operator commits to the following:
 **Authentication.**
 - Multi-factor authentication is enforced via Duo on AWS root and on the GitHub account. The operator does not disable MFA.
 - Long-lived credentials (AWS access keys, GitHub PATs) are not generated unless required, and when required they are stored only in GitHub Actions encrypted secrets.
-- The deployer's long-lived AWS access key is rotated every 90 days per the procedure in the [Secure Configuration Guide](policies/secure-configuration-guide.md) as a compensating control while [POAM-001](../data/decisions.json) (OIDC migration) remains open. Each rotation event is logged in [`docs/security-review.md`](security-review.md).
+- No long-lived AWS access key exists for deploys: GitHub Actions assumes the deploy role through OIDC, so there is nothing to rotate.
 - The operator does not share credentials, sessions, or MFA devices with any other person.
 
 **Access discipline.**
