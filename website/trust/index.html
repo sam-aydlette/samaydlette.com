@@ -7,8 +7,9 @@
     <meta name="description" content="How FedRAMP CR26 works, and this system's evidence from the seat of an Authorizing Official, an assessor or the provider: what is true now, what changed, whether you are affected, and why to believe it. Computed from the signed published artifacts.">
     <link rel="stylesheet" href="/assets/css/main.css?v=1790595453206">
     <link rel="stylesheet" href="/assets/css/articles.css?v=1790595453206">
-    <link rel="stylesheet" href="/assets/css/trust.css?v=1796300000000">
+    <link rel="stylesheet" href="/assets/css/trust.css?v=1796400000000">
     <link rel="stylesheet" href="/assets/css/cr26-flow.css?v=1796300000000">
+    <link rel="stylesheet" href="/assets/css/boundary-map.css?v=1790595453206" id="__________cytoscape_stylesheet">
     <!-- Apply theme immediately to prevent flash -->
     <script src="/assets/js/theme-init.js?v=1790595453206"></script>
     <link rel="alternate" type="application/rss+xml" title="Sam Aydlette RSS Feed" href="/feed.xml">
@@ -58,6 +59,7 @@
                 <p class="tc-intro">CR26 is FedRAMP&rsquo;s 2026 rule set: a provider publishes machine-readable reports instead of a document package. Step through the figure to see how it works.</p>
 <div class="cr26fig"><figure>
   <div class="stage" id="stage" tabindex="0" aria-label="CR26 figure: use the arrow keys to step through">
+    <p class="fig-hint">The figure is wider than this screen: swipe it sideways to see all of it.</p>
     <div class="plate"><svg viewBox="0 0 1720 800" role="img" aria-label="The provider's own facts, plus evidence others publish, are evaluated and every finding lands on a component with stable IDs. Eight CR26 JSON reports publish on their own clocks; exported on Mar 5, each is on time but from a different moment. Every version accumulates in the provider's trust center, the definitive source, which serves the authorizing official and the other necessary parties. Feedback flows back to the provider. A KEV trace follows one agency's question from its portfolio down to a single package and back."><defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker>
 <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-ink"/></marker>
@@ -787,7 +789,14 @@
                         <div class="tapd">
                             <p class="tc-kicker">Authorization boundary</p><p class="tc-muted">Highlighted: the parts the chosen app uses. The signed map is at <a href="/.well-known/boundary-map.json"><code>boundary-map.json</code></a>.</p>
                             <div class="zones" data-tc="zones"></div>
-                            <p class="tc-muted" data-tc="tapline"></p>
+                            <p class="tc-muted">The interactive map: select a flow to trace it, or any component for its classification, findings and the flows through it.</p>
+                            <div class="boundary-map" data-boundary-map="/.well-known/boundary-map.json">
+                                <noscript><p>The map&rsquo;s data is published, signed, at <a href="/.well-known/boundary-map.json"><code>/.well-known/boundary-map.json</code></a>.</p></noscript>
+                            </div>
+                            <details class="bm-text-view">
+                                <summary>Text view of the map: components, data flows, leveraged services and FIPS modules</summary>
+                                <div data-boundary-map-text></div>
+                            </details>
                         </div>
                     </section>
 
@@ -851,6 +860,7 @@ scripts/verify-published.sh https://samaydlette.com</code></pre>
 
     <script type="module" src="/assets/js/main.js?v=1790595453206"></script>
     <script src="/assets/js/cr26-flow.js?v=1796300000000" defer></script>
-    <script type="module" src="/assets/js/trust.js?v=1796300000000"></script>
+    <script type="module" src="/assets/js/trust.js?v=1796400000000"></script>
+    <script type="module" src="/assets/js/boundary-map.js?v=1790595453206"></script>
 </body>
 </html>

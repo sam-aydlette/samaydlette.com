@@ -257,3 +257,11 @@ def test_the_cr26_figure_cites_only_rules_that_exist():
     assert len(cited) > 20, "the figure's citations were not found"
     missing = sorted(c for c in cited if c not in known)
     assert not missing, missing
+
+
+def test_the_trust_center_draws_the_interactive_boundary_map():
+    text = PAGE.read_text()
+    assert 'data-boundary-map="/.well-known/boundary-map.json"' in text
+    assert "data-boundary-map-text" in text
+    assert 'src="/assets/js/boundary-map.js' in text
+    assert 'id="__________cytoscape_stylesheet"' in text  # the map's own stylesheet, so Cytoscape injects none (CSP)

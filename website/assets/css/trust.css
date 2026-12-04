@@ -378,3 +378,21 @@
 .cr26fig .stage:focus-visible{outline:2px solid var(--accent-primary);outline-offset:4px;border-radius:8px}
 .ask{margin-top:1.75rem}
 .tc-code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---- Narrow screens ---- */
+/* The figure keeps its 900px minimum and scrolls (cr26-flow.css); say so where it scrolls. */
+.cr26fig .fig-hint{display:none;margin:0;font-size:.85rem;color:var(--text-secondary)}
+@media (max-width:900px){.cr26fig .fig-hint{display:block}}
+/* Step chips get their own row instead of squeezing between Back and Next. */
+@media (max-width:640px){.trust .cr26fig .steps{flex:1 1 100%;order:-1}}
+@media (hover:none){.trust .cr26fig .keys{display:none}}
+.trend .thead{flex-wrap:wrap}
+.trend .verdict{white-space:normal}
+@media (max-width:480px){
+  /* The page card, the evidence panel and each card all pad; on a phone that left a ~230px column. */
+  .article-card.trust{padding-left:12px;padding-right:12px}
+  .lens{padding:0 .25rem 1rem}
+  .counts .k,.counts .d{overflow-wrap:anywhere}
+  .fresh li{grid-template-columns:1fr}
+  .walk{grid-template-columns:1fr}
+}
