@@ -4,6 +4,8 @@ This guide describes the secure access, configuration, operation, and decommissi
 
 For this system, "top-level administrative accounts" map to two real-world accounts: the AWS root account, and the GitHub repository owner.
 
+GitHub is outside the authorization boundary. The inventory lists it as external components (`ext::github-repo`, `ext::github-oidc`), classified in the external zone of [`docs/boundary/boundary-classification.json`](../boundary/boundary-classification.json). It is covered here because its owner account controls what the pipeline deploys into the boundary, and because the deploy roles trust its OIDC identity.
+
 ## 1. AWS root account
 
 **Naming.** The root account is the operator's email address registered against the AWS account holding all production resources.
@@ -24,7 +26,12 @@ For this system, "top-level administrative accounts" map to two real-world accou
 
 **Secure configuration.** Repository settings: branch protection on `main`; required status checks (OPA gate, build); secret scanning with push protection; Dependabot enabled. GitHub Actions settings: workflow permissions are read-only by default; mutation is granted per-job. No AWS credential is stored as a secret: workflows reach AWS through GitHub OIDC.
 
-**Secure operation.** Two long-lived GitHub tokens are stored as encrypted Actions secrets: `SILK_REELING_REPO_TOKEN`, which lets the build check out the app's repository, and `DEPENDABOT_ALERTS_TOKEN`, which reads Dependabot alerts for the VDR (`GITHUB_TOKEN` cannot). Everything else uses the workflow's ephemeral `GITHUB_TOKEN` and the OIDC token for AWS and cosign. The two tokens' scopes and expiry are set in GitHub, not in this repository, so nothing here verifies them.
+**Secure operation.** Two long-lived GitHub tokens are stored as encrypted Actions secrets. Both are credentials for GitHub, outside the boundary, and neither reaches AWS:
+
+- `SILK_REELING_REPO_TOKEN` lets the build check out the app's repository. That code is then deployed into the boundary, so the token sits on the supply-chain path into it.
+- `DEPENDABOT_ALERTS_TOKEN` reads Dependabot alerts for the VDR (`GITHUB_TOKEN` cannot).
+
+Everything else uses the workflow's ephemeral `GITHUB_TOKEN` and the OIDC token for AWS and cosign. The two tokens' scopes and expiry are set in GitHub, not in this repository, so nothing here verifies them.
 
 **AWS access.** Workflows assume their AWS roles through GitHub OIDC ([DEC-001](../../data/decisions.json), closed), so there is no AWS access key to rotate.
 
