@@ -979,8 +979,10 @@ resource "aws_iam_group_policy" "operators_account_guardrails" {
 
 # CloudFront access-log delivery (cloudfront.tf, SCN-2026-013): the operator
 # applies this stack, so the operator creates and manages the delivery source,
-# destination and delivery. Scoped to those two names and to deliveries in
-# us-east-1, where the calls must be made. The vended-log actions, the Describe
+# destination and delivery. Scoped to log-delivery sources, destinations and
+# deliveries in us-east-1, where the calls must be made; not to this stack's two
+# names, so the operator can also remove ones made outside Terraform (the console
+# made a set on 2026-06-18 that blocked these). The vended-log actions, the Describe
 # calls and the bucket-policy pair are what AWS documents for delivering logs to
 # S3; the bucket-policy pair is limited to the logs bucket, whose policy already
 # allows the delivery service.
@@ -1001,8 +1003,8 @@ resource "aws_iam_group_policy" "operators_log_delivery" {
           "logs:ListTagsForResource",
         ]
         Resource = [
-          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-source:${local.domain_dashed}-cloudfront-access",
-          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-destination:${local.domain_dashed}-cloudfront-access-s3",
+          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-source:*",
+          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-destination:*",
           "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery:*",
         ]
       },

@@ -46,17 +46,23 @@ It is not Transformative:
   covers log deliveries. The first apply showed the operators group could not
   create the delivery, so a second change adds a scoped inline policy to that
   group (`aws_iam_group_policy.operators_log_delivery`): the delivery actions
-  on the two named delivery resources and on deliveries in us-east-1, the
+  on log-delivery sources, destinations and deliveries in us-east-1, the
   Describe and vended-log actions that have no resource ARN, and reading and
   writing the logs bucket's policy, which AWS may append to. Approved by the
-  operator, 2026-12-04.
+  operator, 2026-12-04. It first named only this stack's two resources; the
+  next apply found a source, destination and delivery made in the CloudFront
+  console on 2026-06-18, outside Terraform, which had delivered one file and
+  none since (the bucket policy allows only `cloudfront/`). The scope was
+  widened to all log-delivery resources in us-east-1 so the operator could
+  remove them (operator-approved, 2026-12-04).
 - **Cost:** no charge for log delivery; S3 storage only.
 
 ### Verification plan (post-implementation)
 
 1. The operator applies the bootstrap stack from a synced `main`: first the
-   operators group policy alone (`-target`), then the full stack, whose plan
-   shows only the three log-delivery additions.
+   operators group policy alone (`-target`), then deletes the console-made
+   delivery, destination and source, then applies the full stack, whose plan
+   shows only the remaining log-delivery additions.
 2. Log objects appear under `cloudfront/` in the logs bucket.
 3. After the deploy: the published VDR lists CKV_AWS_86 as a false positive
    (DEC-051) and CKV_AWS_310 under DEC-009; `make verify-published` passes.
