@@ -977,6 +977,55 @@ resource "aws_iam_group_policy" "operators_account_guardrails" {
   })
 }
 
+# CloudFront access-log delivery (cloudfront.tf, SCN-2026-013): the operator
+# applies this stack, so the operator creates and manages the delivery source,
+# destination and delivery. Scoped to those two names and to deliveries in
+# us-east-1, where the calls must be made. The vended-log actions, the Describe
+# calls and the bucket-policy pair are what AWS documents for delivering logs to
+# S3; the bucket-policy pair is limited to the logs bucket, whose policy already
+# allows the delivery service.
+resource "aws_iam_group_policy" "operators_log_delivery" {
+  name  = "cloudfront-log-delivery"
+  group = aws_iam_group.operators.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "CloudFrontLogDeliveryResources"
+        Effect = "Allow"
+        Action = [
+          "logs:PutDeliverySource", "logs:GetDeliverySource", "logs:DeleteDeliverySource",
+          "logs:PutDeliveryDestination", "logs:GetDeliveryDestination", "logs:DeleteDeliveryDestination",
+          "logs:GetDeliveryDestinationPolicy",
+          "logs:CreateDelivery", "logs:GetDelivery", "logs:DeleteDelivery", "logs:UpdateDeliveryConfiguration",
+          "logs:ListTagsForResource",
+        ]
+        Resource = [
+          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-source:${local.domain_dashed}-cloudfront-access",
+          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery-destination:${local.domain_dashed}-cloudfront-access-s3",
+          "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:delivery:*",
+        ]
+      },
+      {
+        Sid    = "VendedLogDelivery"
+        Effect = "Allow"
+        Action = [
+          "logs:DescribeDeliverySources", "logs:DescribeDeliveryDestinations", "logs:DescribeDeliveries",
+          "logs:CreateLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery",
+          "logs:DeleteLogDelivery", "logs:ListLogDeliveries",
+        ]
+        Resource = "*"
+      },
+      {
+        Sid      = "LogsBucketPolicy"
+        Effect   = "Allow"
+        Action   = ["s3:GetBucketPolicy", "s3:PutBucketPolicy"]
+        Resource = "arn:aws:s3:::${local.domain_dashed}-logs"
+      },
+    ]
+  })
+}
+
 variable "operator_user_name" {
   type        = string
   default     = "saydlette-dev"
