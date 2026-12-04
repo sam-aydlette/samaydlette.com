@@ -14,7 +14,8 @@ What this module observes, and nothing more:
   signal; `nightly` the evidence-nightly beacon (vdr-status.json); `live` the
   runtime signal. A stale beacon or runtime signal means the mechanism did not
   run there;
-- the KSI scope cuts (data/ksi-applicability.json): approved only when the
+- the KSI scope decisions (data/ksi-applicability.json), Not Applicable or
+  Impractical: approved only when the
   operator signed them.
 
 Stdlib only, fail-closed.
@@ -89,19 +90,42 @@ def load_methods(path=METHODS_PATH, known=None):
     return doc["methods"]
 
 
+IMPRACTICAL_REASONS = {"one-person", "no-budget", "no-outside-party"}
+
+
 def load_applicability(path=APPLICABILITY_PATH, known=None):
+    """The KSI scope decisions: Not Applicable (the missing trigger) or Impractical
+    (its reasons and why, plus the cost when no-budget). Approved only when the
+    operator signed them."""
     doc = _json(path, "KSI applicability")
-    if doc.get("schema") != "ksi-applicability/2" or not isinstance(doc.get("ksis"), list):
-        _fail(f"{path} is not a ksi-applicability/2 document")
+    if doc.get("schema") != "ksi-applicability/3" or not isinstance(doc.get("ksis"), list):
+        _fail(f"{path} is not a ksi-applicability/3 document")
     known = set(known if known is not None else catalog_ksis())
     out = []
     for k in doc["ksis"]:
         kid = k.get("ksi_id")
-        if kid not in known or k.get("status") != "Not Applicable" \
-                or not isinstance(k.get("not_applicable"), str) or not k["not_applicable"].strip():
-            _fail(f"{path}: {kid!r} must be a catalog KSI with status Not Applicable and its missing trigger")
-        out.append({"ksi_id": kid, "not_applicable": k["not_applicable"],
-                    "approved": (k.get("approval") or {}).get("by") == OPERATOR})
+        if kid not in known or kid in {o["ksi_id"] for o in out}:
+            _fail(f"{path}: {kid!r} must be a catalog KSI, listed once")
+        status = k.get("status")
+        if status == "Not Applicable":
+            if not isinstance(k.get("not_applicable"), str) or not k["not_applicable"].strip() or "impractical" in k:
+                _fail(f"{path}: {kid} is Not Applicable and must name its missing trigger, and nothing else")
+            entry = {"ksi_id": kid, "status": status, "not_applicable": k["not_applicable"]}
+        elif status == "Impractical":
+            imp = k.get("impractical")
+            reasons = imp.get("reasons") if isinstance(imp, dict) else None
+            if "not_applicable" in k or not isinstance(reasons, list) or not reasons \
+                    or set(reasons) - IMPRACTICAL_REASONS \
+                    or not isinstance(imp.get("why"), str) or not imp["why"].strip() \
+                    or ("no-budget" in reasons and not str(imp.get("cost") or "").strip()) \
+                    or set(imp) - {"reasons", "why", "cost", "built"}:
+                _fail(f"{path}: {kid} is Impractical and must give reasons from {sorted(IMPRACTICAL_REASONS)}, "
+                      "why, and the cost when no-budget")
+            entry = {"ksi_id": kid, "status": status, "reasons": reasons}
+        else:
+            _fail(f"{path}: {kid} status must be Not Applicable or Impractical; every other status is computed")
+        entry["approved"] = (k.get("approval") or {}).get("by") == OPERATOR
+        out.append(entry)
     return out
 
 
@@ -215,9 +239,15 @@ def facts(*, deploy_signal, vdr, beacon, runtime_signal, now=None, cfg=None, met
         "checks": check_runs(methods if methods is not None else load_methods(known=known),
                              deploy_signal=deploy_signal, vdr=vdr, beacon=beacon, runtime_signal=runtime_signal,
                              beacon_fresh=beacon_fresh, runtime_fresh=runtime_fresh),
-        "not_applicable": applicability if applicability is not None else load_applicability(known=known),
+        **_scope(applicability if applicability is not None else load_applicability(known=known)),
         "inputs": {"beacon_fresh": beacon_fresh, "runtime_fresh": runtime_fresh},
     }
+
+
+def _scope(entries):
+    """Split the scope decisions into the policy's two inputs."""
+    return {"not_applicable": [e for e in entries if e.get("status", "Not Applicable") == "Not Applicable"],
+            "impractical": [e for e in entries if e.get("status") == "Impractical"]}
 
 
 def decide(fact_doc, policy=POLICY):

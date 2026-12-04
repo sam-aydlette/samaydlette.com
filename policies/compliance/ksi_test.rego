@@ -80,6 +80,23 @@ test_only_an_approved_scope_cut_is_not_applicable if {
 	r.short == ["KSI-B", "KSI-C"]
 }
 
+test_only_an_approved_impractical_entry_is_impractical_and_it_stays_short if {
+	imp := [{"ksi_id": "KSI-A", "approved": true}, {"ksi_id": "KSI-B", "approved": false}]
+	r := run({"impractical": imp})
+	r.ksis["KSI-A"].status == "Impractical"
+	r.ksis["KSI-B"].status == "Not Demonstrated"
+	r.short == ["KSI-A", "KSI-B", "KSI-C"]
+}
+
+test_an_impractical_ksi_with_two_passing_methods_is_implemented if {
+	checks := [
+		{"key": "a", "ksis": ["KSI-A"], "stage": "deploy", "ran": true, "passed": true},
+		{"key": "b", "ksis": ["KSI-A"], "stage": "nightly", "ran": true, "passed": true},
+	]
+	r := run({"checks": checks, "impractical": [{"ksi_id": "KSI-A", "approved": true}]})
+	r.ksis["KSI-A"].status == "Implemented"
+}
+
 kinds(r) := {[f.kind, f.method, f.stage] | some f in r.findings}
 
 test_a_check_that_did_not_run_is_a_finding if {

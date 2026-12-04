@@ -123,6 +123,20 @@ def test_a_not_applicable_ksi_gives_the_missing_trigger_and_who_accepted_it():
     assert "The reason has not been accepted by a senior official." in unapproved["ksiValidation"]
 
 
+def test_an_impractical_ksi_gives_its_reasons_says_it_is_not_met_and_who_accepted_it():
+    res = {"status": "Impractical", "passing": 0, "failing": [], "methods": []}
+    cut = {"impractical": {"reasons": ["one-person"], "why": "One person."},
+           "approval": {"by": "Sam Aydlette", "on": "2026-12-04"}}
+    i = item(res, "KSI-PIY-RES", cut)
+    assert "Impractical (one-person): One person." in text(i)
+    assert "Not met: 0 of the two automated methods" in text(i)
+    assert sdr.NOT_FOLLOWED_RISK in text(i)
+    assert i["ksiImplementationStatus"] == "Not Implemented"
+    assert "Reason accepted by a senior official: Sam Aydlette, 2026-12-04." in i["ksiValidation"]
+    unapproved = item(res, "KSI-PIY-RES", {"impractical": cut["impractical"]})
+    assert "The reason has not been accepted by a senior official." in unapproved["ksiValidation"]
+
+
 def test_rule_records_no_longer_claim_the_same_verification_for_every_ksi():
     import json
     catalog = json.loads((REPO / "infrastructure" / "schemas" / "ksi-catalog.json").read_text())
