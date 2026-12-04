@@ -121,3 +121,35 @@ def test_content_sync_excludes_the_accumulating_ledger():
         "published object is the source of truth for this file and the sync "
         "would otherwise overwrite it with the committed seed."
     )
+
+
+# The summary's field set for each report_version. A change to the summary's
+# fields must add a new version here and bump report_version in
+# build-vdr-report.py, so a reader can tell the shapes apart.
+SUMMARY_FIELDS = {
+    "3.0.0": {"blocking", "by_pain", "dispositioned_findings", "kev", "lapsed_dispositions", "ledger_carried_forward",
+              "ledger_newly_detected", "open_findings", "risk_accepted_findings", "suppressed_checks", "unique_cves",
+              "unique_cves_open", "unmatched_dispositions", "unmatched_mitigations", "unresolved_components"},
+}
+
+
+def summary_mismatch(report):
+    """None when the report's summary has exactly its version's fields; else why not."""
+    want = SUMMARY_FIELDS.get(report.get("report_version"))
+    if want is None:
+        return f"report_version {report.get('report_version')!r} has no recorded summary shape"
+    got = set(report.get("summary", {}))
+    return None if got == want else f"summary differs from {report['report_version']}: {sorted(got ^ want)}"
+
+
+def test_the_summary_has_exactly_the_fields_of_its_version():
+    golden = json.loads((REPO / "tests" / "fixtures" / "triage" / "golden-report.json").read_text())["report"]
+    assert summary_mismatch(golden) is None
+
+
+def test_a_renamed_summary_field_without_a_new_version_is_caught():
+    golden = json.loads((REPO / "tests" / "fixtures" / "triage" / "golden-report.json").read_text())["report"]
+    renamed = {**golden, "summary": {("total_findings" if k == "open_findings" else k): v
+                                     for k, v in golden["summary"].items()}}
+    assert "total_findings" in summary_mismatch(renamed)
+    assert "no recorded summary shape" in summary_mismatch({**golden, "report_version": "2.0.0"})

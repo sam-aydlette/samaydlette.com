@@ -78,6 +78,9 @@ def main():
     trend = json.loads(tp.read_text()) if tp.exists() else {"points": []}
     points = merge_points(trend.get("points", []), [point], a.keep_days)
 
+    # Points keep their pre-3.0.0 names (see _open_findings and _accepted) so the
+    # series stays one shape; bump this when the point shape changes.
+    trend["schema_version"] = "1.0.0"
     trend["system_id"] = rpt.get("system_id")
     trend["control"] = "RA-5(6) — automated vulnerability trend analysis"
     trend["updated_at"] = rpt.get("emitted_at")
