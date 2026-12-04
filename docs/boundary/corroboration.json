@@ -1,18 +1,18 @@
 {
   "schema": "rampart-corroboration/2",
-  "checked_at": "2026-12-03T22:15:48+00:00",
+  "checked_at": "2026-12-04T14:24:21+00:00",
   "result": "agrees",
   "corroborated_by": {
     "name": "RAMPART on TAP (The Analogy Platform)",
     "url": "https://github.com/unified-systems-com/tap",
     "collector": "aws_core:boto3",
     "collector_version": "0.10.4",
-    "collected_at": "2026-12-03T21:51:34.020854+00:00"
+    "collected_at": "2026-12-04T14:23:26.858725+00:00"
   },
   "compared_against": {
-    "ksi_signal_id": "984d9420-a815-470b-8085-2f94de5ad38f",
-    "map_commit": "63357ba7aa6bd4fb7c5e3aa2fda1b9e171f5bc03",
-    "map_generated_at": "2026-12-03T21:53:55+00:00"
+    "ksi_signal_id": "9b1f5221-4228-421a-aed5-1dbd5de68f79",
+    "map_commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
+    "map_generated_at": "2026-12-04T12:32:54+00:00"
   },
   "summary": {
     "in_scope": 32,
@@ -152,12 +152,12 @@
       "runs_checked": [
         {
           "workflow": ".github/workflows/deploy-with-opa.yml",
-          "commit": "63357ba7aa6bd4fb7c5e3aa2fda1b9e171f5bc03",
+          "commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
           "artifacts": 16
         },
         {
           "workflow": ".github/workflows/evidence-nightly.yml",
-          "commit": "63357ba7aa6bd4fb7c5e3aa2fda1b9e171f5bc03",
+          "commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
           "artifacts": 8
         }
       ]
@@ -182,7 +182,7 @@
       "source": "AWS KMS GetPublicKey with TAP's read-only credential; published PEM; pinned key record",
       "note": "Reads the public half of the runtime signing key from KMS, compares it with the published and pinned copies, and verifies the runtime signal with the builder's own verification code.",
       "key_sha256": "4e09ff2a814c8f196dbc4f5de0ddc100a1414ee28bdc222576cb430a8bf09c90",
-      "runtime_signal_emitted_at": "2026-12-03T21:56:55Z"
+      "runtime_signal_emitted_at": "2026-12-04T12:36:26Z"
     },
     "vulnerabilities": {
       "status": "agrees",
