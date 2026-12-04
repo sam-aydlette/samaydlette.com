@@ -13,7 +13,10 @@ resource created outside Terraform, one Terraform stopped tracking, or tags that
 drifted after the deploy.
 
 What it does:
-  1. Optionally (--collect) runs TAP's aws_core collector and waits for it.
+  1. Optionally (--collect) runs TAP's aws_core and github_core collectors and waits for
+     them, each with its run configuration from the session's boot record
+     (--boot-record). TAP's collectors take their account, regions and repository from
+     that configuration, so a run without one has nothing to read.
   2. Reads TAP's latest successful collection back from the TAP database (read-only),
      keeping only the entities that run actually observed.
   3. Fetches the published inventory and map (or reads local copies) and matches TAP's
@@ -29,8 +32,11 @@ Commit the report; the next deploy signs and publishes it at
 
 Usage (from the repo root, with the TAP session up):
 
-    python3 tools/boundary-map/corroborate.py --collect
+    python3 tools/boundary-map/corroborate.py --collect \
+        --boot-record ~/tap-sessions/corroborate/boot/corroborate.boot.json
     python3 tools/boundary-map/corroborate.py --tap-container tap_corroborate-web-1
+
+tools/boundary-map/refresh-corroboration.sh runs the whole monthly refresh.
 """
 
 from __future__ import annotations
@@ -273,23 +279,24 @@ for a in M["github_core__dependabot_alert"].objects.filter(full_name="%(reposito
 print("@@GITHUB@@" + json.dumps(out, default=str))
 """
 
-# Runs inside the TAP web container: one aws_core run, awaited.
+# Runs inside the TAP web container: one collector run with its run configuration, awaited.
 COLLECT_TAP = r'''
 from tap_auth.actors import BOOTLOADER, acting_as, get_builtin_actor
 from tap_cares.models import Collector
 from tap_cares.services import fire_collector_and_await
-c = Collector.objects.get(collector_registry="%(collector)s")
+c = Collector.objects.get(collector_registry=%(collector)s)
 with acting_as(get_builtin_actor(BOOTLOADER)):
-    ok, job = fire_collector_and_await(c, manual_run_source="samaydlette-corroborate", timeout_seconds=300)
+    ok, job = fire_collector_and_await(c, run_configuration=%(run_configuration)s,
+                                       manual_run_source="samaydlette-corroborate", timeout_seconds=%(timeout)d)
 print("@@COLLECT@@", ok, job.status)
 '''
 
 
-def tap_shell(container: str, code: str) -> str:
+def tap_shell(container: str, code: str, timeout: int = 600) -> str:
     """Run Python in the TAP container's Django shell and return stdout."""
     proc = subprocess.run(
         ["podman", "exec", "-i", container, "sh", "-c", "cd /app && /app/.venv/bin/python manage.py shell 2>/dev/null"],
-        input=code, capture_output=True, text=True, timeout=600)
+        input=code, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         sys.exit(f"corroborate: TAP shell failed in {container} (exit {proc.returncode})")
     return proc.stdout
@@ -314,8 +321,32 @@ def read_tap(container: str) -> dict[str, Any]:
     return observed(json.loads(line[len("@@TAP@@"):]))
 
 
-def collect(container: str, collector: str = COLLECTOR) -> None:
-    out = tap_shell(container, COLLECT_TAP % {"collector": collector})
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def run_configurations(boot_record: dict[str, Any], collectors: tuple[str, ...]) -> dict[str, str]:
+    """Each collector's one enabled run configuration in the TAP boot record, by id.
+
+    The ids are the session's own, so they are read from its boot record and never kept
+    here. A collector with no enabled configuration, or more than one, is refused: which
+    account or repository it would read would be a guess.
+    """
+    out = {}
+    for c in collectors:
+        ids = [x.get("entity_id") for x in boot_record.get("configurations") or []
+               if x.get("collector") == c and x.get("enabled", True)]
+        if len(ids) != 1:
+            sys.exit(f"corroborate: the boot record has {len(ids)} enabled run configurations for {c}; need exactly one")
+        if not isinstance(ids[0], str) or not UUID.fullmatch(ids[0]):
+            sys.exit(f"corroborate: the boot record's run configuration for {c} has no valid id")
+        out[c] = ids[0]
+    return out
+
+
+def collect(container: str, collector: str, run_configuration: str, timeout: int = 3600) -> None:
+    out = tap_shell(container, COLLECT_TAP % {"collector": json.dumps(collector),
+                                              "run_configuration": json.dumps(run_configuration), "timeout": timeout},
+                    timeout=timeout + 120)
     if "@@COLLECT@@ True" not in out:
         sys.exit(f"corroborate: the {collector} collection did not finish successfully")
 
@@ -603,15 +634,19 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Corroborate the published evidence with RAMPART on TAP.")
     ap.add_argument("--tap-container", default="tap_corroborate-web-1")
     ap.add_argument("--collect", action="store_true", help="run TAP's aws_core and github_core collectors first")
+    ap.add_argument("--boot-record", help="the TAP session's boot record, for the collectors' run configurations (with --collect)")
     ap.add_argument("--signal", default=f"{SITE}/ksi-signal.json")
     ap.add_argument("--map", default=f"{SITE}/boundary-map.json")
     ap.add_argument("--output", default=str(OUT))
     a = ap.parse_args()
 
     if a.collect:
-        for c in (COLLECTOR, GITHUB_COLLECTOR):
+        if not a.boot_record:
+            sys.exit("corroborate: --collect needs --boot-record, for the collectors' run configurations")
+        configs = run_configurations(json.loads(Path(a.boot_record).expanduser().read_text()), (COLLECTOR, GITHUB_COLLECTOR))
+        for c, rc in configs.items():
             print(f"corroborate: running TAP's {c} collector…", file=sys.stderr)
-            collect(a.tap_container, c)
+            collect(a.tap_container, c, rc)
     bmap = fetch_json(a.map)
     signal = fetch_json(a.signal)
     tap = read_tap(a.tap_container)
