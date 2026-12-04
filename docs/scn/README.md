@@ -24,6 +24,8 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
   `scn-tag` check runs, are the audit record of SCN evaluation activity.
   The register and the per-change records here are the durable, structured complement to
   that history for Adaptive and Transformative changes (which produce a SIA).
+  Each Adaptive or Transformative change gets its own record, closed when that change is
+  verified; a later change opens a new record rather than joining an open one.
 - **Historical notifications (`SCN-CSO-HIS`):** at least **12 months** of SCNs are kept
   here with the FedRAMP Certification data. Rows are never deleted; superseded records
   are retained.
@@ -44,3 +46,6 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-004](SCN-2026-004-evidence-alerting.md) | Adaptive | Evidence SLA watchdog and operator email alerting (backfilled record) | Implemented + post-impl. verified 2026-09-25 |
 | [SCN-2026-005](SCN-2026-005-ci-identity-split.md) | Adaptive | CI identity split: read-only plan role; deploy role trusts only the prod environment | Implemented and verified 2026-09-28 |
 | [SCN-2026-006](SCN-2026-006-remove-anthropic-interconnection.md) | Adaptive | Remove the Anthropic API interconnection; LLM feedback customer-configurable, off | Implemented (2026-10-27) |
+| [SCN-2026-008](SCN-2026-008-cr26-rule-statuses.md) | Adaptive | A status for every CR26 rule and KSI, decided in Rego; claims gate on the deploy | Implemented and verified 2026-12-02 |
+| [SCN-2026-009](SCN-2026-009-finding-placement.md) | Adaptive | Every VDR finding lands on an inventory component | Closed 2026-12-03, verified |
+| [SCN-2026-010](SCN-2026-010-trust-center-phone-and-refresh.md) | Adaptive | Trust Center on a phone and the interactive map; one-command corroboration refresh | Open |

@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-009 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Initiated 2026-12-02. Later adaptive changes join this record through their pull requests (`SCN-Record: SCN-2026-009`), each verified in its own PR. |
+| **Status** | **Closed 2026-12-03, verified.** Initiated 2026-12-02. Adaptive changes joined it through their pull requests until 2026-12-03; from then on each change gets its own record (section 4). |
 | **Date initiated** | 2026-12-02 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -53,3 +53,20 @@ It is not Transformative:
 2. The published VDR names a component for every finding except the
    repository-wide `.checkov.yaml` suppressions.
 3. `make verify-published` passes.
+
+## 4. Verification and closure (2026-12-03)
+
+- **This record's own change:** verified live after the deploy of #630 and #631.
+  Every published finding names an inventory component except the repository-wide
+  `.checkov.yaml` suppressions (13 unplaced findings before, 0 after), the
+  account component is on the boundary map, and `make verify-published` passed.
+- **Changes that joined it:** #631, #632, #633, #634, #635 and #636, each verified
+  in its own pull request. The live check after the last of them (deploy of
+  baa1626) passed `verify-published` with every published artifact inside its
+  freshness window.
+- **Closed** on 2026-12-03 by the operator's decision that each adaptive or
+  transformative change gets its own record, closed when that change is verified,
+  as `docs/policies/cm-policy.md` describes. An open record that later changes
+  join never finishes, so its notice after finishing (`SCN-ADP-NTF`) could never
+  fall due. The next record is SCN-2026-010.
+
