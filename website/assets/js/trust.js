@@ -493,7 +493,6 @@ function render(doc, live) {
 
     // ---- Q3: am I affected ----
     const rank = (f) => (f.is_kev ? 0 : 10) + PAIN.indexOf(f.pain);
-    const corr = pic.corroboration;
     let appLabel = 'Whole offering', seatLabel = '';
     function drawApp(appId) {
         const app = apps.find((a) => a.id === appId);
@@ -528,7 +527,6 @@ function render(doc, live) {
             el('span', { class: 'lab', text: label }),
             ...(bmap.groups || []).filter((g) => g.zone === z).map((g) => el('div', { class: `g${!groups || groups.includes(g.key) ? ' on' : ''}` }, g.label,
                 el('small', { text: `${plural(nc[g.key] || 0, 'component')} · ${plural(fc[g.key] || 0, 'finding')}` }))))));
-        slot('tapline').textContent = corr?.as_of ? `TAP last checked ${day(corr.as_of)}: ${String(corr.detail).split(';')[0]}. Its window lapses on ${isoDay(Date.parse(corr.as_of) + (liveWin.corroboration || 720) * 36e5)}.` : 'No independent corroboration is published.';
     }
     const appHost = slot('apps');
     for (const [id, label] of [[null, 'Whole offering'], ...apps.map((a) => [a.id, appName(a).replace(/ (static website|Mirror application)$/, '')])]) {
@@ -641,4 +639,17 @@ if (ROOT) {
             status.textContent = `The trust center data could not be loaded (${err.message}). It is published at /.well-known/trust-center.json.`;
             status.classList.add('tc-error');
         });
+}
+
+// A phone brings back a tab without reloading it, and the page then shows the
+// evidence as it was when the tab was opened. Reload a page that comes back
+// after STALE_TAB_MS, so what it shows is judged against the files as they are now.
+const STALE_TAB_MS = 10 * 60 * 1000;
+if (ROOT) {
+    const loaded = Date.now();
+    const reloadIfOld = () => {
+        if (document.visibilityState === 'visible' && Date.now() - loaded > STALE_TAB_MS) location.reload();
+    };
+    document.addEventListener('visibilitychange', reloadIfOld);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) reloadIfOld(); });
 }
