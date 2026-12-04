@@ -158,6 +158,11 @@ ATTRIBUTE_PARENTS = {
     "aws_s3_bucket_public_access_block": "object_store",
     "aws_s3_bucket_policy": "object_store",
     "aws_cloudfront_response_headers_policy": "cdn_distribution",
+    # CloudFront standard logging v2 (bootstrap/cloudfront.tf): where the
+    # distribution's access logs go.
+    "aws_cloudwatch_log_delivery_source": "cdn_distribution",
+    "aws_cloudwatch_log_delivery_destination": "cdn_distribution",
+    "aws_cloudwatch_log_delivery": "cdn_distribution",
     # API Gateway sub-resources fold into the api_gateway component so a consumer
     # sees one interface with its route/integration/stage config, not four things.
     "aws_apigatewayv2_integration": "api_gateway",

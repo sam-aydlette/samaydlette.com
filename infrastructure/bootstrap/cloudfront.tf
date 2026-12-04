@@ -246,7 +246,8 @@ resource "aws_cloudfront_distribution" "website" {
   # classified here at scan-time (not silently dropped) and tracked in the POA&M
   # register. (CKV2_AWS_32, response-headers policy, is now resolved — a policy is
   # attached to the default behavior below — so its skip is removed; POAM-031 closed.)
-  # checkov:skip=CKV_AWS_310:Risk-accepted (POAM-009). The two origins serve distinct path patterns (static S3 site vs the Silk Reeling API), not a redundant failover pair, so an origin group does not apply.
+  # checkov:skip=CKV_AWS_310:Risk-accepted (DEC-009). The two origins serve different paths (the static site and the Silk Reeling API), not a redundant pair; failover would need a second region's copy of the site bucket.
+  # checkov:skip=CKV_AWS_86:False positive (DEC-051). Access logs are delivered by standard logging v2 (aws_cloudwatch_log_delivery.cloudfront_access below), which this check does not read; it looks only for the legacy logging_config block.
   # checkov:skip=CKV2_AWS_47:Risk-accepted (POAM-007/008). A WAF is intentionally declined for this system (SC-7/SC-5 met via the CloudFront + API Gateway managed interfaces, Shield Standard, and throttling); there is also no Java/Log4j runtime in scope, so the Log4j AMR rule is moot.
   # checkov:skip=CKV_AWS_374:Not applicable. This is a public personal website intended to be reachable from every geography; no control requires geo-blocking. Documented as a false positive for this system.
   enabled             = true
@@ -423,4 +424,35 @@ locals {
     for v in local.silk_reeling_mediapipe_versions :
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/"
   ])
+}
+
+# CloudFront access logs (CKV_AWS_86), through CloudFront's standard logging v2:
+# a delivery source on the distribution, a destination in the logs bucket's
+# cloudfront/ prefix, and the delivery between them. The legacy logging_config
+# block would need ACLs on the logs bucket, which has them disabled
+# (BucketOwnerEnforced). The calls must be made in us-east-1; the bucket is in
+# the primary region. The bucket policy statement CloudFrontStandardLogDelivery
+# (../logging.tf) already lets delivery.logs.amazonaws.com write to cloudfront/*
+# for this account. Logs are kept 400 days by that bucket's lifecycle rule.
+resource "aws_cloudwatch_log_delivery_source" "cloudfront_access" {
+  provider     = aws.us_east_1
+  name         = "${local.domain_dashed}-cloudfront-access"
+  log_type     = "ACCESS_LOGS"
+  resource_arn = aws_cloudfront_distribution.website.arn
+}
+
+resource "aws_cloudwatch_log_delivery_destination" "cloudfront_access" {
+  provider      = aws.us_east_1
+  name          = "${local.domain_dashed}-cloudfront-access-s3"
+  output_format = "json"
+
+  delivery_destination_configuration {
+    destination_resource_arn = "arn:aws:s3:::${local.domain_dashed}-logs/cloudfront"
+  }
+}
+
+resource "aws_cloudwatch_log_delivery" "cloudfront_access" {
+  provider                 = aws.us_east_1
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.cloudfront_access.name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.cloudfront_access.arn
 }

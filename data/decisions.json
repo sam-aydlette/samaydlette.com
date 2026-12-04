@@ -256,15 +256,14 @@
       "title": "CloudFront origin failover not configured",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Single S3 origin. No secondary origin to fail over to; multi-origin would require multi-region storage (see POAM-016).",
+      "justification": "The two origins serve different paths (the static site and the Silk Reeling API), not a redundant pair. Failover would need a second region's copy of the site bucket. Reworded 2026-12-04 (operator approved): the earlier text said there was a single S3 origin, and the record also covered CKV_AWS_86, which is CloudFront access logging (now DEC-051).",
       "controls": [
         "cp-2",
         "cp-7"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV_AWS_310",
-          "CKV_AWS_86"
+          "CKV_AWS_310"
         ],
         "vuln_ids": [],
         "resources": [
@@ -277,7 +276,7 @@
       "review_by": "2027-05-08",
       "source": {
         "detector": "Checkov",
-        "identifier": "CKV_AWS_86; CKV_AWS_310",
+        "identifier": "CKV_AWS_310",
         "original_risk_rating": "low",
         "risk_adjustment": false
       }
@@ -1508,6 +1507,35 @@
       "source": {
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
+    },
+    {
+      "id": "DEC-051",
+      "title": "CloudFront access logging reported absent by CKV_AWS_86",
+      "disposition": "false-positive",
+      "status": "in-force",
+      "justification": "CloudFront access logs are delivered by standard logging v2 (infrastructure/bootstrap/cloudfront.tf, aws_cloudwatch_log_delivery.cloudfront_access) to the logs bucket's cloudfront/ prefix, kept 400 days. Checkov's CKV_AWS_86 looks only for the legacy logging_config block, which would need ACLs on a bucket that has them disabled.",
+      "controls": [
+        "au-2",
+        "au-12"
+      ],
+      "applies_to": {
+        "check_ids": [
+          "CKV_AWS_86"
+        ],
+        "vuln_ids": [],
+        "resources": [
+          "aws-cloudfront-distribution"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-04",
+      "review_by": "2027-12-04",
+      "source": {
+        "detector": "Checkov",
+        "identifier": "CKV_AWS_86",
+        "original_risk_rating": "low",
+        "risk_adjustment": false
       }
     }
   ]

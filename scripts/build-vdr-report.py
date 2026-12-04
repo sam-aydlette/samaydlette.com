@@ -451,8 +451,6 @@ def _mitigation_state_one(mid, m, inventory, runtime, today):
 # names no resource, so it is unresolved and IRV) and LEV from Figure 7.
 SUPPRESSION_EVALUATION = {
     "CKV_AWS_68":  {"pain": "N2"},
-    "CKV_AWS_86":  {"pain": "N1"},
-    "CKV_AWS_310": {"pain": "N1"},
     "CKV_AWS_117": {"pain": "N1"},
     "CKV_AWS_35":  {"pain": "N1"},
     "CKV2_AWS_10": {"pain": "N1"},
@@ -463,8 +461,6 @@ SUPPRESSION_EVALUATION = {
 # corresponding decision records. Used to populate VER-RPT-AVI explanation field.
 SUPPRESSION_RATIONALE = {
     "CKV_AWS_68":  "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints; AWS Shield Standard is the baseline DDoS protection at zero marginal cost.",
-    "CKV_AWS_86":  "Single S3 origin. No secondary origin to fail over to; multi-origin would require multi-region storage.",
-    "CKV_AWS_310": "The two origins serve distinct path patterns (static S3 site vs the Silk Reeling API), not a redundant failover pair; an origin group would require multi-region storage.",
     "CKV_AWS_117": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway adds cost without commensurate isolation benefit.",
     "CKV_AWS_35":  "CloudTrail log files use SSE-S3, consistent with the DEC-029 decision family: service-written control-plane records about this account's own infrastructure; a CMK adds key sprawl and a decrypt dependency for every consumer without a confidentiality benefit.",
     "CKV2_AWS_10": "CloudWatch Logs integration declined: it duplicates every management event into paid log-group storage to enable metric filters this single-operator system reviews quarterly instead (KSI-MLA-RVL). Log-file validation plus the TLS-only versioned bucket carry the integrity requirement.",

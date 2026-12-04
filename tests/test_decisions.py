@@ -46,7 +46,7 @@ def _env():
 
 def test_the_committed_register_loads_and_matches_its_schema():
     reg = _decisions.load()
-    assert len(reg["decisions"]) == 49  # 37 carried over from the POA&M, 12 new
+    assert len(reg["decisions"]) == 50  # 37 carried over from the POA&M, 13 new
     jsonschema = pytest.importorskip("jsonschema")
     jsonschema.validate(json.loads(REGISTER.read_text()), json.loads(SCHEMA.read_text()))
 
@@ -130,6 +130,12 @@ POAM_TO_DISPOSITION = {"false-positive": "false-positive", "configuration": "ris
 # check ID still resolves to the same record.
 MIGRATED_ON = "2026-11-04"  # the date in poam-items-2026-11-04.json
 
+# Migrated records the operator has since corrected, and what may differ. DEC-009
+# (2026-12-04): its justification said "Single S3 origin", untrue since the API
+# origin was added, and it also covered CKV_AWS_86, which is CloudFront access
+# logging, not origin failover (now DEC-051).
+CORRECTED = {"DEC-009": {"justification": True, "check_ids": {"CKV_AWS_86"}}}
+
 
 def test_every_poam_item_landed_in_the_register_with_its_decision():
     items = json.loads((MIG / "poam-items-2026-11-04.json").read_text())["items"]
@@ -145,7 +151,9 @@ def test_every_poam_item_landed_in_the_register_with_its_decision():
         if not closed_later:
             assert r["disposition"] == POAM_TO_DISPOSITION[i["category"]], i["id"]
             assert r["status"] == ("closed" if i["category"] == "closed" else "in-force"), i["id"]
-        assert r["title"] == i["title"] and r["justification"].startswith(i["description"]), i["id"]
+        assert r["title"] == i["title"], i["id"]
+        if not CORRECTED.get(r["id"], {}).get("justification"):
+            assert r["justification"].startswith(i["description"]), i["id"]
         for k in ("decided_by", "decided_on", "review_by", "original_detection_date"):
             assert r.get(k) == i.get(k), (i["id"], k)
         migrated_resources = i.get("asset_identifiers", [])
@@ -157,12 +165,14 @@ def test_the_check_maps_are_the_ones_the_poam_held():
     reg = _decisions.load()
     migrated = {r["id"] for r in reg["decisions"] if r.get("former_id")}
     accepted, false_pos = ({c: d for c, d in m.items() if d in migrated} for m in _decisions.check_maps(reg))
-    rename = lambda m: {c: "DEC-" + p.split("-")[1] for c, p in m.items()}  # noqa: E731
+    dropped = {(c, d) for d, f in CORRECTED.items() for c in f.get("check_ids", ())}
+    rename = lambda m: {c: "DEC-" + p.split("-")[1] for c, p in m.items()  # noqa: E731
+                        if (c, "DEC-" + p.split("-")[1]) not in dropped}
     assert rename(frozen["risk_accepted"]).items() <= accepted.items()
     assert rename(frozen["false_positive"]).items() <= false_pos.items()
 
 
-def test_the_only_new_records_are_the_known_twelve():
+def test_the_only_new_records_are_the_known_thirteen():
     new = [r for r in _decisions.load()["decisions"] if not r.get("former_id")]
     assert [(r["id"], r["disposition"], r["applies_to"]["vuln_ids"]) for r in new] == [
         ("DEC-039", "false-positive", ["zap-10099"]), ("DEC-040", "false-positive", ["zap-10036-2"]),
@@ -173,7 +183,9 @@ def test_the_only_new_records_are_the_known_twelve():
         # The Security Hub triage (2026-11-23), keyed by Security Hub control ID.
         ("DEC-044", "risk-accepted", []), ("DEC-045", "risk-accepted", []), ("DEC-046", "risk-accepted", []),
         ("DEC-047", "risk-accepted", []), ("DEC-048", "risk-accepted", []), ("DEC-049", "risk-accepted", []),
-        ("DEC-050", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-23"])]
+        ("DEC-050", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-23"]),
+        # CloudFront access logs delivered by standard logging v2 (2026-12-04).
+        ("DEC-051", "false-positive", [])]
     assert all(r["decided_by"] == "Sam Aydlette" for r in new)
 
 

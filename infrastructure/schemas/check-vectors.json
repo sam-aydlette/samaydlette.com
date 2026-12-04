@@ -213,7 +213,7 @@
     },
     "CKV_AWS_86": {
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "CloudFront origin failover absent: resilience only.",
+      "rationale": "CloudFront access logging reported absent: logs are delivered by standard logging v2, which the check does not read (false positive, DEC-051).",
       "drafted_by": "AI-drafted for operator review",
       "decided_by": null,
       "decided_on": null,

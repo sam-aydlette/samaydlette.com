@@ -38,9 +38,6 @@ skip-check:
   # POAM-008 — Log4j-specific WAF rules not configured (SI-3). No Java runtime in scope.
   - CKV_AWS_174
 
-  # POAM-009 — CloudFront origin failover not configured (CP-2, CP-7). Single S3 origin.
-  - CKV_AWS_86
-
   # POAM-010 — Lambda VPC configuration absent (SC-7). Lambda has no internet egress, no sensitive data.
   - CKV_AWS_117
 

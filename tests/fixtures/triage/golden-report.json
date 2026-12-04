@@ -3940,7 +3940,7 @@
     "supplementary_info": "",
     "technical_impact": "partial",
     "title": "",
-    "tool_id": "CKV_AWS_86",
+    "tool_id": "CKV_AWS_310",
     "tracking_id": "c-ra-lapsed",
     "unresolved_component": false,
     "vector_source": null,
