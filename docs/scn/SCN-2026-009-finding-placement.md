@@ -63,7 +63,9 @@ It is not Transformative:
 - **Changes that joined it:** #631, #632, #633, #634, #635 and #636, each verified
   in its own pull request. The live check after the last of them (deploy of
   baa1626) passed `verify-published` with every published artifact inside its
-  freshness window.
+  freshness window. #638, which removes the Trust Center's Contact and duplicate
+  LinkedIn links, joined last; it deploys with the pull request that closes this
+  record and is verified with it.
 - **Closed** on 2026-12-03 by the operator's decision that each adaptive or
   transformative change gets its own record, closed when that change is verified,
   as `docs/policies/cm-policy.md` describes. An open record that later changes
