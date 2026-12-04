@@ -18,7 +18,6 @@ NS = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 # Live pages deliberately left out of the sitemap, each with its reason.
 NOT_LISTED = {
     '404.html': 'error page',
-    'pages/success.html': 'contact-form confirmation',
     'silk-reeling-mirror.html': 'app shell behind a login',
 }
 

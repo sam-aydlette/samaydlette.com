@@ -166,8 +166,8 @@
        LEGACY VARIABLE SUPPORT - DEPRECATED
        =============================================================================
        These variables are deprecated and maintained only for backwards compatibility.
-       They are currently used in articles.css and forms.css.
-       TODO: Update articles.css and forms.css to use semantic variables directly,
+       They are currently used in articles.css.
+       TODO: Update articles.css to use semantic variables directly,
        then remove this section entirely.
        ============================================================================= */
     --primary-color: var(--bg-secondary);           /* DEPRECATED: Use --bg-secondary */
@@ -1432,32 +1432,6 @@ footer {
     color: var(--text-muted);
 }
 
-/* Social links in footer */
-.social-links {
-    display: flex;
-    gap: var(--space-lg);
-    align-items: center;
-}
-
-.social-links a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: var(--font-size-base);
-    font-family: var(--font-sans);
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.social-links a:hover {
-    color: var(--accent-primary);
-    transform: translateY(-2px);
-}
-
-/* Remove SSH prefix from social links in new design */
-.footer-bottom .social-links a::before {
-    display: none;
-}
-
 @media (max-width: 768px) {
     .footer-grid {
         grid-template-columns: 1fr;
@@ -1468,10 +1442,6 @@ footer {
         flex-direction: column;
         gap: var(--space-md);
         text-align: center;
-    }
-
-    .social-links {
-        justify-content: center;
     }
 }
 
@@ -1571,125 +1541,6 @@ a[href*="linkedin.com"]::after {
     content: " 🔗";
     font-size: 0.8em;
     margin-left: 2px;
-}
-
-/* =============================================================================
-   FORMS AND INTERACTIVE ELEMENTS
-   ============================================================================= */
-/* Styling for contact forms and other user input elements */
-
-/* Contact form container */
-.contact-section {
-    /* Removed max-width to match standard content width */
-    margin: 0 auto;
-    padding: 0;
-}
-
-/* Main contact form */
-.contact-form {
-    background: var(--bg-secondary);
-    padding: var(--space-2xl);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    transition: all 0.3s ease;
-}
-
-/* Form field groups */
-.form-group {
-    margin-bottom: var(--space-lg);
-}
-
-/* Form labels */
-.form-group label {
-    display: block;
-    margin-bottom: var(--space-sm);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
-    transition: color 0.3s ease;
-}
-
-/* Add terminal prompt to form labels */
-.form-group label::before {
-    content: '> ';
-    color: var(--read-more-color);
-}
-
-/* Form inputs and text areas */
-.form-group input,
-.form-group textarea {
-    width: 100%;
-    padding: var(--space-sm);
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-sm);
-    transition: all 0.3s ease;
-}
-
-/* Focus state for form inputs */
-.form-group input:focus,
-.form-group textarea:focus {
-    outline: none;
-    border-color: var(--form-focus-color);
-    box-shadow: 0 0 0 1px var(--form-focus-color);
-}
-
-/* Submit buttons */
-.submit-button {
-    background: var(--accent-primary);
-    color: #ffffff;
-    padding: var(--space-sm) var(--space-lg);
-    border: 1px solid var(--accent-primary);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: var(--font-size-base);
-    font-family: var(--font-mono);
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-
-/* Dark mode submit button text */
-[data-theme="dark"] .submit-button {
-    color: var(--bg-primary);
-}
-
-/* Add terminal command prefix to buttons */
-.submit-button::before {
-    content: 'exec ';
-    opacity: 0.8;
-}
-
-/* Submit button hover effect */
-.submit-button:hover {
-    background: var(--bg-primary);
-    color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--shadow-strong);
-}
-
-/* Ensure links styled as buttons maintain proper contrast */
-a.submit-button {
-    color: #ffffff;
-    text-decoration: none;
-}
-
-[data-theme="dark"] a.submit-button {
-    color: var(--bg-primary);
-}
-
-a.submit-button:visited {
-    color: #ffffff;
-}
-
-[data-theme="dark"] a.submit-button:visited {
-    color: var(--bg-primary);
-}
-
-a.submit-button:hover {
-    color: var(--accent-primary);
 }
 
 /* =============================================================================
@@ -1948,16 +1799,6 @@ a.submit-button:hover {
         box-sizing: border-box;
     }
     
-    /* Form and input adjustments */
-    .contact-form { padding: var(--space-md); margin: var(--space-md) 0; }
-    .form-group input,
-    .form-group textarea {
-        font-size: 16px;            /* Prevents zoom on iOS */
-        padding: var(--space-sm);
-        width: 100%;
-        box-sizing: border-box;
-    }
-    
     /* Code block adjustments */
     .code-block,
     .code-example {
@@ -1970,12 +1811,6 @@ a.submit-button:hover {
     /* Footer adjustments */
     footer { padding: var(--space-2xl) var(--space-md); }
     
-    /* Social links adjustments */
-    .social-links a {
-        display: block;
-        margin: var(--space-sm) 0;
-    }
-
     /* Search and filter responsive adjustments */
     .category-filters {
         justify-content: center;
@@ -1987,7 +1822,6 @@ a.submit-button:hover {
     }
 
     /* Ensure buttons have proper touch targets (min 44x44px) */
-    .submit-button,
     .read-more,
     .btn {
         min-height: 44px;
@@ -2116,7 +1950,6 @@ a.submit-button:hover {
 
 .nav-button:focus,
 .read-more:focus,
-.submit-button:focus,
 .menu-toggle:focus,
 a:focus {
     outline: 2px solid var(--accent-primary);
@@ -2561,8 +2394,6 @@ a:focus {
 @media print {
     /* Hide interactive elements when printing */
     .navbar,
-    .contact-form,
-    .social-links,
     .menu-toggle {
         display: none;
     }
