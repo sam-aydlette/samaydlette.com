@@ -6,12 +6,19 @@ collector, the upstream source read directly. It needs a running local TAP
 session with the aws_core and github_core collectors configured (read-only), so
 it never runs in CI.
 
-    python3 tools/boundary-map/corroborate.py --collect
+    tools/boundary-map/refresh-corroboration.sh
 
-writes `docs/boundary/corroboration.json` (schema `rampart-corroboration/2`).
-Commit it in a PR; the next deploy signs it and publishes it at
+is the monthly refresh: it starts the TAP session, runs
+
+    python3 tools/boundary-map/corroborate.py --collect --boot-record <session>/boot/<profile>.boot.json
+
+in a new worktree of `origin/main` (each collector runs with its one run
+configuration from the boot record), and opens a PR with the new
+`docs/boundary/corroboration.json` (schema `rampart-corroboration/2`). The deploy
+after the merge signs it and publishes it at
 `/.well-known/boundary-corroboration.json`, and the trust center shows one line
-per section and asks for a new run after 30 days.
+per section. A new run is due every 30 days: this system's own rule, not a
+FedRAMP 20x requirement, and the watchdog pages when it lapses.
 
 Each section is `agrees`, `differs` or `not_checked`. A section that compared
 nothing, or could not read its source, is `not_checked`, never `agrees`. The

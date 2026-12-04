@@ -162,3 +162,51 @@ def test_the_collector_version_is_read_under_either_package_name(monkeypatch):
     monkeypatch.setattr(corr.subprocess, "run", fake_run)
     assert corr.tap_version("c") == "0.8.0"
     assert "aws-core-tap" in calls[0] and "tap-plugin-aws-core" in calls[0]
+
+
+# ---------------------------------------------------------------------------
+# --collect runs each collector with its one run configuration from the session's boot record.
+
+RC_AWS, RC_GH = "01a00000-0000-7000-8000-000000000001", "01a00000-0000-7000-8000-000000000002"
+COLLECTORS = ("aws_core:boto3", "github_core:github_core")
+
+
+def boot(*configs):
+    return {"configurations": [dict(c) for c in configs]}
+
+
+def test_each_collector_gets_its_one_enabled_run_configuration():
+    rec = boot({"entity_id": RC_AWS, "collector": "aws_core:boto3", "enabled": True},
+               {"entity_id": RC_GH, "collector": "github_core:github_core"},
+               {"entity_id": "01a00000-0000-7000-8000-000000000003", "collector": "aws_core:boto3", "enabled": False})
+    assert corr.run_configurations(rec, COLLECTORS) == {"aws_core:boto3": RC_AWS, "github_core:github_core": RC_GH}
+
+
+@pytest.mark.parametrize("rec", [
+    boot({"entity_id": RC_GH, "collector": "github_core:github_core"}),  # none for aws_core
+    boot({"entity_id": RC_AWS, "collector": "aws_core:boto3"}, {"entity_id": RC_GH, "collector": "aws_core:boto3"},
+         {"entity_id": RC_GH, "collector": "github_core:github_core"}),  # two for aws_core: which account is a guess
+    boot({"entity_id": 'x"); import os; ("', "collector": "aws_core:boto3"},
+         {"entity_id": RC_GH, "collector": "github_core:github_core"}),  # not an id: never reaches the TAP shell
+])
+def test_a_missing_ambiguous_or_malformed_run_configuration_is_refused(rec):
+    with pytest.raises(SystemExit, match="run configuration"):
+        corr.run_configurations(rec, COLLECTORS)
+
+
+def test_collect_quotes_what_it_hands_the_tap_shell(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(corr, "tap_shell", lambda container, code, timeout=600: seen.update(code=code, timeout=timeout) or "@@COLLECT@@ True complete")
+    corr.collect("c", "aws_core:boto3", RC_AWS, timeout=900)
+    assert f'run_configuration="{RC_AWS}"' in seen["code"] and 'collector_registry="aws_core:boto3"' in seen["code"]
+    assert seen["timeout"] > 900
+
+
+def test_a_rerun_that_re_observes_everything_unchanged_still_counts_it():
+    # TAP records what a run saw unchanged as "observe"; a held-over item with no event this run is still dropped.
+    raw = {"finished_at": "x", "events": {"a": ["observe"], "b": ["observe"], "e1": ["observe"], "c": []},
+           "entities": [{"id": "a"}, {"id": "b"}, {"id": "c"}],
+           "edges": [{"id": "e1", "from": "a", "to": "b"}, {"id": "e2", "from": "a", "to": "b"}]}
+    got = corr.observed(raw)
+    assert [e["id"] for e in got["entities"]] == ["a", "b"]
+    assert [e["id"] for e in got["edges"]] == ["e1"]
