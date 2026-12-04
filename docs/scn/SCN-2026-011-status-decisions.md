@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-011 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when both pull requests below are verified live. |
+| **Status** | **Closed 2026-12-04, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -59,3 +59,16 @@ It is not Transformative:
    - the published SDR's counts match the records;
    - the Trust Center shows the same counts;
    - `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-04, for #644 and #645. The pull requests were deployed together, as `b495c37`, on 2026-12-04;
+the earlier merges' deploy runs were cancelled before their deploy job, so
+this was the first deploy of each.
+
+- The published SDR counts rules as 25 Implemented, 77 Not Demonstrated, 37
+  Impractical and 15 Not Applicable, and KSIs as 9 Implemented, 2 Impractical,
+  1 Not Applicable and 34 Not Demonstrated, matching the records.
+- The Trust Center shows the same counts.
+- `make verify-published` passed, and all 26 published artifacts are inside
+  their freshness windows.
