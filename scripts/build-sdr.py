@@ -256,6 +256,16 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
     if st == "Implemented":
         item["ksiValidation"].append(f"Verification: {n} automated methods pass and none fail; Class C needs two "
                                      "(FRC-CSX-VVK).")
+    elif st == "Impractical":
+        imp = (scope_cut or {}).get("impractical") or {}
+        item["ksiImplementation"].append(
+            f"Impractical ({', '.join(imp.get('reasons', []))}): {imp.get('why', 'reason not recorded')}"
+            + (f" Cost: {imp['cost']}" if imp.get("cost") else "")
+            + (f" Built anyway: {imp['built']}" if imp.get("built") else "")
+            + f" Not met: {n} of the two automated methods Class C needs (FRC-CSX-VVK) pass. {NOT_FOLLOWED_RISK}")
+        approval = (scope_cut or {}).get("approval") or {}
+        item["ksiValidation"].append(f"Reason accepted by a senior official: {approval['by']}, {approval['on']}."
+                                     if approval.get("by") else "The reason has not been accepted by a senior official.")
     else:
         item["ksiImplementation"].append(
             f"Not Demonstrated: {n} of the two automated methods Class C needs (FRC-CSX-VVK) pass"

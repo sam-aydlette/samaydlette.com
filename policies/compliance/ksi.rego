@@ -19,6 +19,8 @@
 # Status per KSI:
 #   Not Applicable    an approved entry in data/ksi-applicability.json
 #   Implemented       two or more passing methods and none failing
+#   Impractical       otherwise, with an approved Impractical entry there; it is
+#                     not met, and it stays short of two methods (FRC-CSX-VVK)
 #   Not Demonstrated  otherwise; `failing` lists any method that ran and failed
 #
 # Entry point: data.compliance.ksi.result = {"ksis": {id: {...}}, "short": [...],
@@ -81,6 +83,12 @@ approved_na(id) if {
 	a.approved
 }
 
+approved_impractical(id) if {
+	some a in object.get(input, "impractical", [])
+	a.ksi_id == id
+	a.approved
+}
+
 methods_for(id) := sort([{"method": m.method, "stage": m.stage, "passed": m.passed} |
 	some m in methods
 	id in m.ksis
@@ -98,9 +106,16 @@ status(id) := "Implemented" if {
 	count(failing(id)) == 0
 }
 
+status(id) := "Impractical" if {
+	not approved_na(id)
+	not implemented(id)
+	approved_impractical(id)
+}
+
 status(id) := "Not Demonstrated" if {
 	not approved_na(id)
 	not implemented(id)
+	not approved_impractical(id)
 }
 
 implemented(id) if {

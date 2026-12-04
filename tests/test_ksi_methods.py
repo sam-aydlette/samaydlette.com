@@ -55,9 +55,12 @@ def test_the_committed_registers_load():
     assert {m["key"] for m in km.load_methods(known=known)} == {
         "grype", "dependabot", "checkov-tfsec", "inspector", "access-analyzer", "runtime-divergence", "reconcile",
         "plan-gate"}
-    assert km.load_applicability(known=known) == [{
-        "ksi_id": "KSI-SVC-RUD", "approved": True,
-        "not_applicable": km.load_applicability(known=known)[0]["not_applicable"]}]
+    scope = {e["ksi_id"]: e for e in km.load_applicability(known=known)}
+    assert {k: (e["status"], e["approved"]) for k, e in scope.items()} == {
+        "KSI-SVC-RUD": ("Not Applicable", True),
+        "KSI-CED-RAT": ("Impractical", True),
+        "KSI-PIY-RES": ("Impractical", True)}
+    assert scope["KSI-CED-RAT"]["reasons"] == ["one-person"]
 
 
 @pytest.mark.parametrize("bad", [
@@ -79,10 +82,37 @@ def test_known_bad_methods_fail(tmp_path, bad):
 
 def test_an_unsigned_scope_cut_is_not_approved(tmp_path):
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/2", "ksis": [
+    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
         {"ksi_id": "KSI-SVC-RUD", "status": "Not Applicable", "not_applicable": "t",
          "approval": {"by": "AI-drafted", "on": "2026-11-07"}}]}))
     assert km.load_applicability(p)[0]["approved"] is False
+
+
+@pytest.mark.parametrize("bad", [
+    {"status": "Implemented"},
+    {"impractical": {"reasons": [], "why": "w"}},
+    {"impractical": {"reasons": ["it is hard"], "why": "w"}},
+    {"impractical": {"reasons": ["one-person"]}},
+    {"impractical": {"reasons": ["no-budget"], "why": "w"}},
+    {"not_applicable": "also a trigger"},
+])
+def test_a_bad_impractical_entry_fails(tmp_path, bad):
+    e = {"ksi_id": "KSI-PIY-RES", "status": "Impractical", "impractical": {"reasons": ["one-person"], "why": "w"}}
+    e.update(bad)
+    p = tmp_path / "a.json"
+    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [e]}))
+    with pytest.raises(SystemExit):
+        km.load_applicability(p)
+
+
+def test_an_unsigned_impractical_entry_is_not_approved_and_reaches_the_policy_as_impractical(tmp_path):
+    p = tmp_path / "a.json"
+    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
+        {"ksi_id": "KSI-PIY-RES", "status": "Impractical", "impractical": {"reasons": ["one-person"], "why": "w"},
+         "approval": {"by": "AI-drafted", "on": "2026-12-04"}}]}))
+    entries = km.load_applicability(p)
+    assert entries[0]["approved"] is False
+    assert km._scope(entries) == {"not_applicable": [], "impractical": entries}
 
 
 # --- the count: a bad input changes the result --------------------------------------

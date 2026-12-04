@@ -1,6 +1,6 @@
 {
-  "schema": "ksi-applicability/2",
-  "$comment": "Key Security Indicators that do not apply to this system: the missing trigger, who proposed it and the operator's approval. Read by scripts/_ksi_methods.py; policies/compliance/ksi.rego treats only an approved entry as Not Applicable. Every other KSI's status is computed from its methods, never written here.",
+  "schema": "ksi-applicability/3",
+  "$comment": "Key Security Indicators whose status is a decision, not a count: Not Applicable (the missing trigger) or Impractical (reasons, why, and the cost when no-budget), with who proposed it and the operator's approval. Read by scripts/_ksi_methods.py; policies/compliance/ksi.rego honours only an approved entry. An Impractical KSI is not met and stays short of two methods (FRC-CSX-VVK). Every other KSI's status is computed from its methods, never written here.",
   "ksis": [
     {
       "ksi_id": "KSI-SVC-RUD",
@@ -13,6 +13,42 @@
       "approval": {
         "by": "Sam Aydlette",
         "on": "2026-11-06"
+      }
+    },
+    {
+      "ksi_id": "KSI-CED-RAT",
+      "status": "Impractical",
+      "impractical": {
+        "reasons": [
+          "one-person"
+        ],
+        "why": "The KSI reviews how effective training is across a workforce: general, role-specific, secure-delivery and incident-response training for employees. The system has one person and no workforce to train or measure."
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-04"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "ksi_id": "KSI-PIY-RES",
+      "status": "Impractical",
+      "impractical": {
+        "reasons": [
+          "one-person"
+        ],
+        "why": "The KSI reviews and demonstrates executive support for the provider's security goals. The operator is the only person, so there is no executive separate from the engineer whose support could be reviewed."
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-04"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-04"
       }
     }
   ]
