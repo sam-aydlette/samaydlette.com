@@ -200,3 +200,13 @@ def test_collect_quotes_what_it_hands_the_tap_shell(monkeypatch):
     corr.collect("c", "aws_core:boto3", RC_AWS, timeout=900)
     assert f'run_configuration="{RC_AWS}"' in seen["code"] and 'collector_registry="aws_core:boto3"' in seen["code"]
     assert seen["timeout"] > 900
+
+
+def test_a_rerun_that_re_observes_everything_unchanged_still_counts_it():
+    # TAP records what a run saw unchanged as "observe"; a held-over item with no event this run is still dropped.
+    raw = {"finished_at": "x", "events": {"a": ["observe"], "b": ["observe"], "e1": ["observe"], "c": []},
+           "entities": [{"id": "a"}, {"id": "b"}, {"id": "c"}],
+           "edges": [{"id": "e1", "from": "a", "to": "b"}, {"id": "e2", "from": "a", "to": "b"}]}
+    got = corr.observed(raw)
+    assert [e["id"] for e in got["entities"]] == ["a", "b"]
+    assert [e["id"] for e in got["edges"]] == ["e1"]

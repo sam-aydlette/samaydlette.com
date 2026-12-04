@@ -151,9 +151,10 @@ print("@@TAP@@" + json.dumps(out, default=str))
 '''
 
 # Batch events that mean "this run observed it". aws_core before 0.8 recorded
-# relationships as create/update; 0.8 and later record them as link.
-ENTITY_EVENTS = {"create", "update"}
-EDGE_EVENTS = {"create", "update", "link"}
+# relationships as create/update; 0.8 and later record them as link. TAP's grid
+# records what a run re-observed unchanged as observe, for entities and relationships.
+ENTITY_EVENTS = {"create", "update", "observe"}
+EDGE_EVENTS = {"create", "update", "link", "observe"}
 
 
 def observed(raw: dict[str, Any]) -> dict[str, Any]:
