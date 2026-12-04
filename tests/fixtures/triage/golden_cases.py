@@ -125,7 +125,7 @@ def cases():
         vuln("r-config-ignored", "CVE-0000-1036", source="checkov", resource="aws_s3_bucket.internal"),
         # Check-ID decision records
         config_finding("c-ra", "CKV_AWS_68"),
-        config_finding("c-ra-lapsed", "CKV_AWS_86"),
+        config_finding("c-ra-lapsed", "CKV_AWS_310"),
         config_finding("c-ra-tfsec", "CKV_AWS_117", resource="aws_lambda_function.app"),
         config_finding("c-fp", "CKV_AWS_144", resource="aws_s3_bucket.internal"),
         config_finding("c-fp-norecord", "CKV_AWS_23", resource="aws_s3_bucket.internal"),
