@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-010 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when both pull requests below are verified live. |
+| **Status** | **Closed 2026-12-04, verified.** |
 | **Date initiated** | 2026-12-03 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -65,3 +65,24 @@ It is not Transformative:
 2. After pull request 2 deploys: the next corroboration refresh runs with the
    new command, and its pull request and deploy publish a report inside its
    window.
+
+## 4. Verification and closure
+
+Both steps of the verification plan passed on 2026-12-04.
+
+1. **The page** (#639, with #637 and #638, deployed as `ed61193`):
+   - the live `/trust/` at 360, 390, 430 and 1280px has nothing running off
+     the screen and no console errors, and the interactive map draws;
+   - the rendered-page accessibility gate passed in the deploy;
+   - `make verify-published` passed, with all 26 published artifacts inside
+     their freshness windows.
+2. **The refresh** (#640):
+   - `tools/boundary-map/refresh-corroboration.sh` ran from `main` against the
+     live account and opened #641, which agrees on every section;
+   - #641 was deployed, and the published corroboration is inside its 30-day
+     window;
+   - `make verify-published` passed again.
+
+The end-to-end test before #640 merged found that later runs recorded what TAP
+re-observed unchanged as `observe` events, which the comparison did not count.
+#640 fixed that before it merged.
