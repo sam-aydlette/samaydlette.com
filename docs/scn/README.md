@@ -48,4 +48,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-006](SCN-2026-006-remove-anthropic-interconnection.md) | Adaptive | Remove the Anthropic API interconnection; LLM feedback customer-configurable, off | Implemented (2026-10-27) |
 | [SCN-2026-008](SCN-2026-008-cr26-rule-statuses.md) | Adaptive | A status for every CR26 rule and KSI, decided in Rego; claims gate on the deploy | Implemented and verified 2026-12-02 |
 | [SCN-2026-009](SCN-2026-009-finding-placement.md) | Adaptive | Every VDR finding lands on an inventory component | Closed 2026-12-03, verified |
-| [SCN-2026-010](SCN-2026-010-trust-center-phone-and-refresh.md) | Adaptive | Trust Center on a phone and the interactive map; one-command corroboration refresh | Open |
+| [SCN-2026-010](SCN-2026-010-trust-center-phone-and-refresh.md) | Adaptive | Trust Center on a phone and the interactive map; one-command corroboration refresh | Closed 2026-12-04, verified |
