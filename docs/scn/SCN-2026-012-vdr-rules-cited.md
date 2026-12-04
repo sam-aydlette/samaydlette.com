@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-012 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-04, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -53,3 +53,14 @@ It is not Transformative:
    - the published SDR counts six more Implemented rules than before;
    - the published VDR report carries `report_version` 3.0.0;
    - `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-04, for #646. The pull requests were deployed together, as `b495c37`, on 2026-12-04;
+the earlier merges' deploy runs were cancelled before their deploy job, so
+this was the first deploy of each.
+
+- The published SDR counts 25 Implemented rules, six more than the 19 of the
+  previous deploy (Trust Center history).
+- The published VDR report carries `report_version` 3.0.0.
+- `make verify-published` passed.
