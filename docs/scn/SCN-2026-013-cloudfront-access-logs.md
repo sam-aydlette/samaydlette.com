@@ -41,15 +41,22 @@ It is not Transformative:
 - **New capability:** a record of every request the distribution serves (AU-2,
   AU-12). Viewer IP addresses are in the logs; the bucket is private,
   public-access-blocked, TLS-only, and expires objects after 400 days.
-- **Permissions:** none added. The bucket policy already allowed the
-  log-delivery service to write under `cloudfront/`; the plan role's read-only
-  access already covers log deliveries.
+- **Permissions:** the bucket policy already allowed the log-delivery service
+  to write under `cloudfront/`, and the plan role's read-only access already
+  covers log deliveries. The first apply showed the operators group could not
+  create the delivery, so a second change adds a scoped inline policy to that
+  group (`aws_iam_group_policy.operators_log_delivery`): the delivery actions
+  on the two named delivery resources and on deliveries in us-east-1, the
+  Describe and vended-log actions that have no resource ARN, and reading and
+  writing the logs bucket's policy, which AWS may append to. Approved by the
+  operator, 2026-12-04.
 - **Cost:** no charge for log delivery; S3 storage only.
 
 ### Verification plan (post-implementation)
 
-1. The operator applies the bootstrap stack from a synced `main`; the plan
-   shows only the three additions.
+1. The operator applies the bootstrap stack from a synced `main`: first the
+   operators group policy alone (`-target`), then the full stack, whose plan
+   shows only the three log-delivery additions.
 2. Log objects appear under `cloudfront/` in the logs bucket.
 3. After the deploy: the published VDR lists CKV_AWS_86 as a false positive
    (DEC-051) and CKV_AWS_310 under DEC-009; `make verify-published` passes.
