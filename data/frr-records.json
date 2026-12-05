@@ -2184,12 +2184,32 @@
     },
     {
       "frr_id": "VER-EVA-EFA",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 1 test(s).",
+      "status": "Implemented",
+      "implementation": "scripts/build-vdr-report.py publishes, for every finding, the eight factors VER-EVA-EFA lists, each with the value used and where it came from: criticality (the asset's inventory classification, or the fail-safe when the asset is unresolved), reachability (internet reachability and its basis), exploitability (likely exploitability, its basis and EPSS), detectability (observed by an outside-in scan, else the CVSS attack vector), prevalence (resources sharing the CVE), privilege (CVSS privileges required and scope change), proximate vulnerabilities (the other findings on the same component, whatever their disposition) and known threats (CISA KEV and observed exploitation). The rating itself is decided by VER-EVA (PAIN, IRV, LEV); detectability, prevalence and proximate vulnerabilities are reported for the evaluator and do not change it.",
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+          "ref": "tests/test_clock.py::test_every_finding_reports_the_eight_factors_with_their_source"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_detectability_follows_outside_in_observation_then_attack_vector"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_prevalence_counts_the_resources_sharing_a_cve"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_proximate_lists_the_other_findings_on_the_component"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_privilege_and_known_threats_follow_their_inputs"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_an_unresolved_asset_says_its_criticality_is_the_fail_safe"
         },
         {
           "kind": "step",

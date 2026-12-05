@@ -1887,6 +1887,52 @@ def class_sla_days(pain, lev, irv):
 # =============================================================================
 
 
+_AV = {"N": "network", "A": "adjacent", "L": "local", "P": "physical"}
+_PR = {"N": "none", "L": "low", "H": "high"}
+_CRIT_KEYS = ("data_sensitivity", "mission_criticality", "agency_scope")
+
+
+def evaluation_factors(report_findings, classifications):
+    """VER-EVA-EFA: the eight factors considered for each finding, each with the
+    value used and where it came from. Reported with the evaluation; the rating
+    itself is decided by VER-EVA (PAIN, IRV, LEV) and does not read them.
+    `classifications` maps tracking_id to (classification, is_failsafe)."""
+    groups, by_component = {}, {}
+    for f in report_findings:
+        if f.get("cve"):
+            groups.setdefault(f["cve"], []).append(f)
+        if f.get("component_id"):
+            by_component.setdefault(f["component_id"], []).append(f)
+    for f in report_findings:
+        m = parse_vector(f.get("cvss_vector"))
+        cls, failsafe = classifications.get(f["tracking_id"], (None, True))
+        outside = f.get("source") == "zap" or f.get("irv_basis") == "observed"
+        members = groups.get(f.get("cve"), [f])
+        near = [g for g in by_component.get(f.get("component_id"), []) if g is not f]
+        f["evaluation_factors"] = {
+            "criticality": {"value": {k: (cls or {}).get(k) for k in _CRIT_KEYS},
+                            "source": "fail-safe classification (unresolved asset)" if failsafe
+                            else "inventory classification"},
+            "reachability": {"value": f.get("internet_reachable"), "source": f.get("irv_basis")},
+            "exploitability": {"value": f.get("likely_exploitable"), "source": f.get("lev_basis"),
+                               "epss": (f.get("epss") or {}).get("score")},
+            "detectability": {"value": "observed from outside" if outside
+                              else _AV.get(m.get("AV"), "unknown"),
+                              "source": "outside-in scan" if outside
+                              else "CVSS attack vector" if m.get("AV") else "no vector"},
+            "prevalence": {"value": len({g.get("resource") for g in members}),
+                           "source": "resources sharing the CVE" if f.get("cve") else "single finding"},
+            "privilege": {"value": {"required": _PR.get(m.get("PR"), "unknown"),
+                                    "scope_changed": m.get("S") == "C" if "S" in m else None},
+                          "source": "CVSS vector" if m else "no vector"},
+            "proximate": {"value": sorted(g["tracking_id"] for g in near),
+                          "source": "other findings on the same component, any disposition"
+                          if f.get("component_id") else "component unresolved"},
+            "known_threats": {"value": bool(f.get("is_kev")) or f.get("lev_basis") == "exploitation-observed",
+                              "source": "CISA KEV and observed exploitation"},
+        }
+
+
 def consolidate_by_cve(report_findings, risk_accepted):
     """Consolidate CVE-bearing findings into one ledger entry per CVE.
 
@@ -2075,11 +2121,14 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
                                margin_days=margin_days, lev_overrides=lev_overrides)
 
     # 3. Publish.
+    classifications = {}
     for (f, cid, mit, is_kev, kev_due, check_decision, reg, tid, clk), d in zip(prepared, decisions[:len(prepared)], strict=True):
         pain, irv, lev, sla = d["pain"], d["irv"], d["lev"], d["sla_days"]
         disposition, finding_decision_id = d["disposition"], d["decision_id"]
         is_suppressed, needs_remediation = d["closed"], d["needs_remediation"]
         fully_mitigated = d["fully_mitigated"]
+        f_cls = f.get("_classification") or resolve_classification(f, index)
+        classifications[f["tracking_id"]] = (f_cls, f_cls is _FAILSAFE_CLASSIFICATION)
         record = None
         if check_decision is not None:
             record = {"key": check_decision["decision_id"], "disposition": check_decision["disposition"],
@@ -2247,6 +2296,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "explanation": s.get("explanation", ""),
         })
 
+    evaluation_factors(report_findings, classifications)
     cve_findings = consolidate_by_cve(report_findings, risk_accepted_records)
     summary["unique_cves"] = len(cve_findings)
     summary["unique_cves_open"] = sum(1 for c in cve_findings if "open" in c["dispositions"])
