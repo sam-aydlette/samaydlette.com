@@ -2436,9 +2436,29 @@
     },
     {
       "frr_id": "VER-TFR-EVU",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 4 test(s).",
+      "status": "Implemented",
+      "implementation": "scripts/build-vdr-report.py reports, for every finding and risk-accepted record, the days from first detection to first evaluation, whether that exceeded the limit, and why. The limit (5 days for Class C) is read from the pinned FedRAMP rules. The rule is a SHOULD, so a late evaluation is reported, not gated. Late evaluations stay in the published record: when this check landed (2026-12-04), 32 findings from Security Hub and GuardDuty had been evaluated 8 to 11 days after detection, because those feeds were first ingested on 2026-12-01, after the findings were detected.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_evaluation_within_the_limit_is_on_time"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_evaluation_past_the_limit_is_reported_late"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_a_finding_first_evaluated_this_build_counts_from_its_detection"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_risk_accepted_record_reports_its_evaluation_time"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_evaluation_limit_comes_from_the_rules"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"

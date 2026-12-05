@@ -155,6 +155,38 @@ def test_maximum_period_comes_from_the_rules():
     assert vdr._rules.max_accepted_days() == 192
 
 
+# --- VER-TFR-EVU: evaluated within the rule's days of detection -----------------------------
+
+def test_evaluation_within_the_limit_is_on_time():
+    f = build([finding()], ledger={"t1": entry(iso(5), iso(0))})["findings"][0]
+    assert f["evaluation_days"] == 5 and f["evaluated_late"] is False and f["evaluation_explanation"] is None
+
+
+def test_evaluation_past_the_limit_is_reported_late():
+    f = build([finding()], ledger={"t1": entry(iso(6), iso(0))})["findings"][0]
+    assert f["evaluation_days"] == 6 and f["evaluated_late"] is True
+    assert "VER-TFR-EVU" in f["evaluation_explanation"]
+
+
+def test_a_finding_first_evaluated_this_build_counts_from_its_detection():
+    f = build([finding(detected_at=iso(8))])["findings"][0]
+    assert f["evaluation_days"] == 8 and f["evaluated_late"] is True
+
+
+def test_risk_accepted_record_reports_its_evaluation_time():
+    s = {"tracking_id": "CKV_AWS_68", "source": "checkov-suppression", "tool_id": "CKV_AWS_68",
+         "resource": ".checkov.yaml", "pain": "N2", "is_kev": False}
+    r = build([], ledger={"CKV_AWS_68": entry(iso(90), iso(80))}, suppressions=[s])["risk_accepted"][0]
+    assert r["evaluation_days"] == 10 and r["evaluated_late"] is True
+
+
+def test_evaluation_limit_comes_from_the_rules(monkeypatch):
+    assert vdr._rules.evaluation_days() == 5
+    monkeypatch.setattr(vdr._rules, "evaluation_days", lambda *a, **k: 10)
+    f = build([finding()], ledger={"t1": entry(iso(6), iso(0))})["findings"][0]
+    assert f["evaluated_late"] is False
+
+
 # --- REQ-PAI-2: rating history ---------------------------------------------------------------
 
 def test_rating_change_is_appended_with_time_and_reason():

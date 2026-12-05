@@ -1276,6 +1276,20 @@ def clock_facts(f, prior, now):
     }
 
 
+def evaluation_facts(clk, limit_days):
+    """VER-TFR-EVU: days from first detection to first evaluation, and whether
+    that exceeded the rule's limit (5 days for Class C, read from the pinned
+    rules). A SHOULD, so it is reported per finding, never a gate."""
+    elapsed = clk["first_evaluated_dt"] - _ts(clk["first_detected"], clk["first_evaluated_dt"])
+    late = elapsed > timedelta(days=limit_days)
+    return {
+        "evaluation_days": max(elapsed.days, 0),
+        "evaluated_late": late,
+        "evaluation_explanation": (f"evaluated {elapsed.days}d after first detection; VER-TFR-EVU "
+                                   f"expects {limit_days}d" if late else None),
+    }
+
+
 def rating_history(f, prior, now, pain, lev, irv, clk):
     """REQ-PAI-2: the rating history carried from the ledger, appended with the
     time and reason of each change, and the reductions completed."""
@@ -1958,6 +1972,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         decision_records = load_decision_records()
     matched_register, matched_mitigations, lapsed = set(), set(), []
     margin_days = int(config["likely_overdue_margin_days"])
+    eval_limit = _rules.evaluation_days()
     report_findings = []
     summary = {
         "by_pain": {"N1": 0, "N2": 0, "N3": 0, "N4": 0, "N5": 0},
@@ -2106,6 +2121,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "clock_start": clk["clock_start"],
             "clock_basis": clk["clock_basis"],
             "days_since_first_detected": clk["days_since_detected"],
+            **evaluation_facts(clk, eval_limit),
             "completed_evaluation": now.isoformat(),
             "pain": pain,
             "current_pain": pain,
@@ -2192,6 +2208,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "resource": s.get("resource", ""),
             "first_detected": s_clk["first_detected"],
             "first_evaluated": s_clk["first_evaluated"],
+            **evaluation_facts(s_clk, eval_limit),
             "completed_evaluation": now.isoformat(),
             "pain": s_pain,
             "component_id": s_cid,
