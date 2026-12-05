@@ -809,6 +809,50 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "known-exploited",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": true
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "irv-package"
+      ]
+     },
+     "reachability": {
+      "source": "package-host-unrecorded",
+      "value": true
+     }
+    },
     "final_disposition": "false-positive",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -885,6 +929,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -964,6 +1059,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.0,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1043,6 +1189,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1118,6 +1339,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-direct-impact",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-lapsed",
+       "c-ra-tfsec",
+       "cfg-noscore",
+       "informational",
+       "irv-inventory-true"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1194,6 +1464,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1273,6 +1618,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1352,6 +1772,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.1,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1427,6 +1922,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1506,6 +2076,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.0,
+      "source": "exploitation-observed",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": true
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1581,6 +2226,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-lapsed",
+       "c-ra-tfsec",
+       "informational",
+       "irv-inventory-true",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1653,6 +2347,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "outside-in scan",
+      "value": "observed from outside"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": []
+     },
+     "reachability": {
+      "source": "observed",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1732,6 +2468,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1811,6 +2589,50 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "kev-fp"
+      ]
+     },
+     "reachability": {
+      "source": "package-host-unrecorded",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1886,6 +2708,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -1961,6 +2858,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-lapsed",
+       "c-ra-tfsec",
+       "cfg-noscore",
+       "informational",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2040,6 +2986,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "fully-mitigated",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-nirv",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "mitigated",
     "first_detected": "2026-10-14T12:00:00+00:00",
     "first_evaluated": "2026-10-14T12:00:00+00:00",
@@ -2127,6 +3124,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "mitigation",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2217,6 +3265,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.9,
+      "source": "mitigation",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2307,6 +3430,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "known-exploited",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": true
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2404,6 +3602,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-10-04T12:00:00+00:00",
     "first_evaluated": "2026-10-04T12:00:00+00:00",
@@ -2505,6 +3754,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "fully-mitigated",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "mitigated",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2591,6 +3891,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "mitigation",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2687,6 +4062,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2772,6 +4222,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "mitigation",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2868,6 +4393,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "fully-mitigated",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "mitigated",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -2961,6 +4561,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3046,6 +4721,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3135,6 +4885,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-07-26T12:00:00+00:00",
     "first_evaluated": "2026-07-26T12:00:00+00:00",
@@ -3220,6 +5045,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3307,6 +5207,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3392,6 +5367,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3477,6 +5527,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3562,6 +5687,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3647,6 +5847,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "operational-requirement",
     "first_detected": "2025-09-29T12:00:00+00:00",
     "first_evaluated": "2025-09-29T12:00:00+00:00",
@@ -3732,6 +6007,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3817,6 +6167,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "n5-block"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "false-positive",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3899,6 +6300,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "operational-requirement",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -3974,6 +6450,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4059,6 +6610,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra-lapsed",
+       "c-ra-tfsec",
+       "cfg-noscore",
+       "informational",
+       "irv-inventory-true",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "risk-accepted",
     "first_detected": "2026-08-05T12:00:00+00:00",
     "first_evaluated": "2026-08-05T12:00:00+00:00",
@@ -4144,6 +6744,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-tfsec",
+       "cfg-noscore",
+       "informational",
+       "irv-inventory-true",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4229,6 +6878,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-lapsed",
+       "cfg-noscore",
+       "informational",
+       "irv-inventory-true",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "risk-accepted",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4314,6 +7012,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "false-positive",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4396,6 +7169,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "false-positive",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4468,6 +7316,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "likely-overdue-short",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-02T12:00:00+00:00",
     "first_evaluated": "2026-11-02T12:00:00+00:00",
@@ -4547,6 +7446,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-06-06T12:00:00+00:00",
     "first_evaluated": "2026-06-06T12:00:00+00:00",
@@ -4626,6 +7600,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-04-17T12:00:00+00:00",
     "first_evaluated": "2026-04-17T12:00:00+00:00",
@@ -4705,6 +7754,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.01,
+      "source": "prediction",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-04-29T12:00:00+00:00",
     "first_evaluated": "2026-04-29T12:00:00+00:00",
@@ -4780,6 +7904,57 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "floor",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "floor",
+       "floor-v4",
+       "fm-flag",
+       "m-full",
+       "m-nirv",
+       "m-void",
+       "n5-block",
+       "r-fp"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-10-20T12:00:00+00:00",
     "first_evaluated": "2026-10-20T12:00:00+00:00",
@@ -4855,6 +8030,55 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "no vector",
+      "value": "unknown"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "single finding",
+      "value": 1
+     },
+     "privilege": {
+      "source": "no vector",
+      "value": {
+       "required": "unknown",
+       "scope_changed": null
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-ra",
+       "c-ra-lapsed",
+       "c-ra-tfsec",
+       "cfg-noscore",
+       "irv-inventory-true",
+       "no-impact"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -4927,6 +8151,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-09-04T12:00:00+00:00",
     "first_evaluated": "2026-09-04T12:00:00+00:00",
@@ -5002,6 +8301,81 @@
     "evaluated_late": true,
     "evaluation_days": 40,
     "evaluation_explanation": "evaluated 40d after first detection; VER-TFR-EVU expects 5d",
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": null,
+      "source": "no-score",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "ovr-selector-miss",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-09-24T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5081,6 +8455,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "override",
+      "value": false
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 3
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5160,6 +8576,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5239,6 +8697,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 3
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5318,6 +8818,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "known-exploited",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": true
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5397,6 +8939,81 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "inventory classification",
+      "value": {
+       "agency_scope": "single",
+       "data_sensitivity": "public",
+       "mission_criticality": "low"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "local"
+     },
+     "exploitability": {
+      "epss": 0.5,
+      "source": "prediction",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 3
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "high",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "other findings on the same component, any disposition",
+      "value": [
+       "c-fp",
+       "c-fp-norecord",
+       "detected-earlier",
+       "floor-nirv",
+       "irv-inventory-false",
+       "legacy-id",
+       "likely-overdue",
+       "m-nlev",
+       "m-nlev-kev",
+       "mav",
+       "no-score",
+       "observed",
+       "overdue",
+       "pred-at",
+       "pred-hi",
+       "pred-lo",
+       "r-accepted-noref",
+       "r-bad-date",
+       "r-config-ignored",
+       "r-fp-control",
+       "r-investigating",
+       "r-lapsed",
+       "r-mitigated-full",
+       "r-mitigated-none",
+       "r-mitigated-ok",
+       "r-mitigated-other",
+       "r-no-review-by",
+       "r-oprq",
+       "r-unknown-term",
+       "r-vendor-fixed",
+       "r-vendor-ok",
+       "r-vendor-unknown"
+      ]
+     },
+     "reachability": {
+      "source": "inventory",
+      "value": false
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",
@@ -5476,6 +9093,48 @@
     "evaluated_late": false,
     "evaluation_days": 0,
     "evaluation_explanation": null,
+    "evaluation_factors": {
+     "criticality": {
+      "source": "fail-safe classification (unresolved asset)",
+      "value": {
+       "agency_scope": "multi",
+       "data_sensitivity": "cui",
+       "mission_criticality": "high"
+      }
+     },
+     "detectability": {
+      "source": "CVSS attack vector",
+      "value": "network"
+     },
+     "exploitability": {
+      "epss": 0.0,
+      "source": "override",
+      "value": true
+     },
+     "known_threats": {
+      "source": "CISA KEV and observed exploitation",
+      "value": false
+     },
+     "prevalence": {
+      "source": "resources sharing the CVE",
+      "value": 1
+     },
+     "privilege": {
+      "source": "CVSS vector",
+      "value": {
+       "required": "none",
+       "scope_changed": false
+      }
+     },
+     "proximate": {
+      "source": "component unresolved",
+      "value": []
+     },
+     "reachability": {
+      "source": "unresolved",
+      "value": true
+     }
+    },
     "final_disposition": "open",
     "first_detected": "2026-11-03T12:00:00+00:00",
     "first_evaluated": "2026-11-03T12:00:00+00:00",

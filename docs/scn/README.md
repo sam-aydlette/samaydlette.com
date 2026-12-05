@@ -58,3 +58,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-017](SCN-2026-017-vulnerability-detail-items.md) | Adaptive | Vulnerability detail report completed; VER-RPT-VDT Implemented | Closed 2026-12-04, verified |
 | [SCN-2026-018](SCN-2026-018-class-from-profile.md) | Adaptive | FedRAMP class read from the system profile (FRC-CSO-FCP) | Closed 2026-12-04, verified |
 | [SCN-2026-019](SCN-2026-019-vulnerability-groups.md) | Adaptive | Vulnerability groups share one deadline; VER-EVA-GRV Implemented | Open |
+| [SCN-2026-020](SCN-2026-020-evaluation-factors.md) | Adaptive | Eight evaluation factors reported per finding; VER-EVA-EFA Implemented | Open |

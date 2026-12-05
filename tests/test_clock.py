@@ -309,3 +309,62 @@ def test_different_cves_keep_their_own_deadlines():
     rep = build([a, b], ledger={"a": entry(iso(10), iso(10)), "b": entry(iso(1), iso(1))})
     fa, fb = rep["findings"]
     assert fb["remediation_due_at"] > fa["remediation_due_at"] and fb["group_deadline"] is False
+
+
+# --- VER-EVA-EFA: the eight evaluation factors -----------------------------------------------
+
+EFA = {"criticality", "reachability", "exploitability", "detectability", "prevalence", "privilege",
+       "proximate", "known_threats"}
+
+
+def test_every_finding_reports_the_eight_factors_with_their_source():
+    rep = build([finding(tracking_id="a"), finding(tracking_id="b", cve=None, cvss_vector=None, severity="LOW")])
+    for f in rep["findings"]:
+        assert set(f["evaluation_factors"]) == EFA
+        assert all(v.get("source") for v in f["evaluation_factors"].values())
+
+
+def _factors(**kw):
+    base = {"tracking_id": "x", "cve": "CVE-1", "resource": "r1", "component_id": "c1",
+            "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N", "source": "grype",
+            "irv_basis": "inventory", "internet_reachable": True, "likely_exploitable": False,
+            "lev_basis": "prediction", "is_kev": False}
+    return {**base, **kw}
+
+
+def run_factors(findings, failsafe=False):
+    vdr.evaluation_factors(findings, {f["tracking_id"]: ({"data_sensitivity": "public"}, failsafe)
+                                      for f in findings})
+    return [f["evaluation_factors"] for f in findings]
+
+
+def test_detectability_follows_outside_in_observation_then_attack_vector():
+    zap, net, local, none = run_factors([
+        _factors(tracking_id="z", source="zap"), _factors(tracking_id="n"),
+        _factors(tracking_id="l", cvss_vector="CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:N/A:N"),
+        _factors(tracking_id="u", cvss_vector=None)])
+    assert [x["detectability"]["value"] for x in (zap, net, local, none)] == \
+        ["observed from outside", "network", "local", "unknown"]
+
+
+def test_prevalence_counts_the_resources_sharing_a_cve():
+    a, b, c = run_factors([_factors(tracking_id="a"), _factors(tracking_id="b", resource="r2"),
+                           _factors(tracking_id="c", cve="CVE-2", resource="r3", component_id="c3")])
+    assert (a["prevalence"]["value"], b["prevalence"]["value"], c["prevalence"]["value"]) == (2, 2, 1)
+
+
+def test_proximate_lists_the_other_findings_on_the_component():
+    a, b, c = run_factors([_factors(tracking_id="a"), _factors(tracking_id="b", cve="CVE-2"),
+                           _factors(tracking_id="c", component_id="c9")])
+    assert (a["proximate"]["value"], b["proximate"]["value"], c["proximate"]["value"]) == (["b"], ["a"], [])
+
+
+def test_privilege_and_known_threats_follow_their_inputs():
+    plain, kev = run_factors([_factors(tracking_id="p"), _factors(tracking_id="k", is_kev=True)])
+    assert plain["privilege"]["value"] == {"required": "low", "scope_changed": True}
+    assert (plain["known_threats"]["value"], kev["known_threats"]["value"]) == (False, True)
+
+
+def test_an_unresolved_asset_says_its_criticality_is_the_fail_safe():
+    (x,) = run_factors([_factors()], failsafe=True)
+    assert x["criticality"]["source"].startswith("fail-safe")
