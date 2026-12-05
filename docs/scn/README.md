@@ -56,3 +56,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-015](SCN-2026-015-evaluation-timeliness.md) | Adaptive | Evaluation timeliness reported; VER-TFR-EVU Implemented | Open |
 | [SCN-2026-016](SCN-2026-016-kev-due-dates.md) | Adaptive | CISA KEV due dates set deadlines; VDR-TFR-KEV Implemented | Open |
 | [SCN-2026-017](SCN-2026-017-vulnerability-detail-items.md) | Adaptive | Vulnerability detail report completed; VER-RPT-VDT Implemented | Open |
+| [SCN-2026-018](SCN-2026-018-class-from-profile.md) | Adaptive | FedRAMP class read from the system profile (FRC-CSO-FCP) | Open |

@@ -1044,8 +1044,32 @@
     {
       "frr_id": "FRC-CSO-FCP",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s).",
+      "not_demonstrated": "The profile is identified: data/system-profile.json names the class, and scripts/_rules.py and policies/triage.rego take the applicable rules, timeframes and windows from it, with nothing naming a class in code. Applying all relevant practices is not met: the SDR lists the applicable rules that are still Not Demonstrated or Impractical.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_rules_as_data.py::test_the_class_is_read_from_the_system_profile"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_rules_as_data.py::test_a_profile_class_that_is_not_a_fedramp_class_stops_the_build"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_rules_as_data.py::test_another_class_changes_the_timeframes_and_windows"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_rules_as_data.py::test_another_class_changes_the_rules_that_apply"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_rules_as_data.py::test_the_triage_policy_takes_the_class_from_the_profile"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_frr_records.py::test_a_rule_added_to_the_corpus_needs_a_record"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Gates for the post-apply stage (make gates STAGE=post-apply)"

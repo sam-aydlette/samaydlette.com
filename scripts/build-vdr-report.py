@@ -1872,11 +1872,12 @@ def technical_impact(finding):
     return "partial" if finding.get("severity") else "total"
 
 
-def class_c_sla_days(pain, lev, irv):
-    """Class C remediation timeframe from VDR-TFR-PVR, as the triage policy reads it
-    from the pinned rules (data.rules)."""
+def class_sla_days(pain, lev, irv):
+    """The profile's class remediation timeframe from VDR-TFR-PVR, as the triage
+    policy reads it from the pinned rules (data.rules)."""
     return _triage.evaluate("data.vdr.triage.timeframe(input.p, input.l, input.i)",
-                            {"p": pain, "l": bool(lev), "i": bool(irv), "items": []})
+                            {"cert_class": _rules.cert_class(), "p": pain, "l": bool(lev), "i": bool(irv),
+                             "items": []})
 
 
 # =============================================================================
@@ -1985,6 +1986,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
     matched_register, matched_mitigations, lapsed = set(), set(), []
     margin_days = int(config["likely_overdue_margin_days"])
     eval_limit = _rules.evaluation_days()
+    cls = _rules.cert_class().upper()  # FRC-CSO-FCP: from data/system-profile.json
     report_findings = []
     summary = {
         "by_pain": {"N1": 0, "N2": 0, "N3": 0, "N4": 0, "N5": 0},
@@ -2103,8 +2105,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         block_this = d["blocking"]
         block_reason = {
             "kev": "KEV (CISA Known Exploited Vulnerability)" + (f"; CISA due date {kev_due}" if kev_due else ""),
-            "top-impact-lev-irv": f"{pain}+LEV+IRV (most-severe Class C tier)",
-            "past-deadline": (f"past Class C SLA ({days_since_detected}d > {sla}d from {clk['clock_start']} "
+            "top-impact-lev-irv": f"{pain}+LEV+IRV (most-severe Class {cls} tier)",
+            "past-deadline": (f"past Class {cls} SLA ({days_since_detected}d > {sla}d from {clk['clock_start']} "
                               f"for PAIN={pain}, LEV={lev}, IRV={irv})"),
         }.get(d["block_rule"]) if block_this else None
 
@@ -2114,7 +2116,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         next_reduction = ({"estimated_time": due_at, "target_pain": "remediated"}
                           if due_at is not None else None)
         overdue_explanation = (block_reason if block_this
-                               else f"within Class C SLA: {days_since_detected}d of {sla}d allowed"
+                               else f"within Class {cls} SLA: {days_since_detected}d of {sla}d allowed"
                                if sla is not None
                                else "informational severity; no remediation SLA applies")
         report_findings.append({
@@ -2252,7 +2254,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         "system_id": "urn:samaydlette:website-prod",
         "ksi_signal_ref": "/.well-known/ksi-signal.json",
         "decision_register": "data/decisions.json",
-        "class": "C",
+        "class": cls,
         "impact_level": _profile["impact_level"],
         "summary": summary,
         "findings": report_findings,
@@ -2260,8 +2262,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         "risk_accepted": risk_accepted_records,
         "rules_reference": {
             "evaluation": "FedRAMP 20x VER-EVA-* (PAIN, IRV, LEV)",
-            "timeframes": ("FedRAMP 20x VDR-TFR-PVR Class C remediation; "
-                           "VDR-TFR-PDD 14-day drift detection; VER-TFR-EVU 5-day evaluation; "
+            "timeframes": (f"FedRAMP 20x VDR-TFR-PVR Class {cls} remediation; "
+                           f"VDR-TFR-PDD 14-day drift detection; VER-TFR-EVU {eval_limit}-day evaluation; "
                            "VDR-TFR-MVX 3-day machine V&V"),
             "reporting": ("FedRAMP 20x VER-RPT-VDT (per-vulnerability), VER-RPT-AVI (accepted); "
                           "human-readable rendering published per VER-TFR-MHR"),
@@ -2335,7 +2337,7 @@ def render_markdown(report):
     else:
         out.append("_None._")
     out += ["", "---",
-            "_Rules: VER-EVA-* (evaluation); VDR-TFR-PVR (Class C remediation timeframes); "
+            f"_Rules: VER-EVA-* (evaluation); VDR-TFR-PVR (Class {report.get('class')} remediation timeframes); "
             "VER-RPT-VDT / VER-RPT-AVI (reporting); VDR-TFR-KEV / CISA BOD 26-04 (KEV)._", ""]
     return "\n".join(out)
 
@@ -2530,7 +2532,7 @@ def main():
     # A blocking finding stops the build only if its gate check runs in block
     # mode; a recorded detect-and-recover mode published it above.
     if hard:
-        print(f"::error::VDR build-block: {len(hard)} finding(s) exceed Class C tolerance: {', '.join(hard)}", file=sys.stderr)
+        print(f"::error::VDR build-block: {len(hard)} finding(s) exceed Class {report['class']} tolerance: {', '.join(hard)}", file=sys.stderr)
         return 1
     return 0
 

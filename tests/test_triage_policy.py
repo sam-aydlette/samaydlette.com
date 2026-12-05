@@ -94,8 +94,8 @@ def test_maximum_period_and_scale_come_from_data_rules():
 
 
 def test_policy_table_equals_the_builders_rules_reader():
-    for (pain, lev, irv), days in _triage._rules.class_c_timeframes().items():
-        assert vdr.class_c_sla_days(pain, lev, irv) == days
+    for (pain, lev, irv), days in _triage._rules.class_timeframes().items():
+        assert vdr.class_sla_days(pain, lev, irv) == days
 
 
 # --- fail closed (known-bad fixtures) ---------------------------------------------------------

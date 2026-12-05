@@ -42,7 +42,7 @@ no_impact := {"AV": "N", "PR": "N", "UI": "N", "C": "N", "I": "N", "A": "N"}
 run(items, overrides) := ds if {
 	ds := triage.decisions with data.rules as rules
 		with input as {
-			"now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5,
+			"cert_class": "c", "now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5,
 			"lev_overrides": overrides, "items": items,
 		}
 }
@@ -51,7 +51,7 @@ one(patch) := run([object.union(base, patch)], {})[0]
 
 errs(items) := es if {
 	es := triage.errors with data.rules as rules
-		with input as {"now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5, "items": items}
+		with input as {"cert_class": "c", "now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5, "items": items}
 }
 
 # ---- Figure 7, first match decides -------------------------------------------------
@@ -253,6 +253,36 @@ test_dispositioned_finding_still_has_a_deadline if {
 	d := one({"register": reg({"disposition": "operational-requirement", "decision_id": "P1"})})
 	d.sla_days == 48
 	d.needs_remediation == true
+}
+
+# ---- FRC-CSO-FCP: the class comes from the input, never from this policy ------------------
+class_b_rules := object.union(rules, {"FRR": {"VDR": {"data": {"all": {"TFR": {"VDR-TFR-PVR": {"varies_by_class": {"b": {"pain_timeframes": {
+	"1": {},
+	"2": cells(96, 192, 256),
+	"3": cells(32, 64, 192),
+	"4": cells(8, 16, 128),
+	"5": cells(4, 8, 32),
+}}}}}}}}}})
+
+test_another_class_changes_the_timeframe if {
+	d := triage.decisions with data.rules as class_b_rules
+		with input as {
+			"cert_class": "b", "now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5,
+			"lev_overrides": {}, "items": [base],
+		}
+	d[0].sla_days == 96
+}
+
+test_a_missing_class_is_an_error if {
+	es := triage.errors with data.rules as rules
+		with input as {"now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5, "items": [base]}
+	count(es) > 0
+}
+
+test_a_class_the_rules_lack_is_an_error if {
+	es := triage.errors with data.rules as rules
+		with input as {"cert_class": "d", "now_ns": now, "today": "2026-11-03", "epss_threshold": 0.1, "margin_days": 5, "items": [base]}
+	count(es) > 0
 }
 
 # ---- fail closed ---------------------------------------------------------------------------

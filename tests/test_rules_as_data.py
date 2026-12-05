@@ -39,11 +39,11 @@ def _independent_matrix():
 
 
 def test_t19_timeframes_equal_the_pinned_rules():
-    assert rules.class_c_timeframes(RULES_DIR) == _independent_matrix()
+    assert rules.class_timeframes(RULES_DIR) == _independent_matrix()
 
 
 def test_t19_n1_has_no_timeframe():
-    m = rules.class_c_timeframes(RULES_DIR)
+    m = rules.class_timeframes(RULES_DIR)
     assert not any(k[0] == "N1" for k in m)
 
 
@@ -61,7 +61,7 @@ def test_max_accepted_and_evaluation_windows_come_from_rules():
 
 def test_missing_class_c_matrix_fails_closed():
     with pytest.raises(SystemExit):
-        rules.class_c_timeframes(BAD / "missing-class-c")
+        rules.class_timeframes(BAD / "missing-class-c")
 
 
 def test_hash_mismatch_fails_closed():
@@ -80,8 +80,8 @@ def test_pin_is_published_by_the_builder():
 def test_builder_lookup_uses_the_rules():
     vdr = _load("vdr", "scripts/build-vdr-report.py")
     for (pain, lev, irv), days in _independent_matrix().items():
-        assert vdr.class_c_sla_days(pain, lev, irv) == days
-    assert vdr.class_c_sla_days("N1", True, True) is None
+        assert vdr.class_sla_days(pain, lev, irv) == days
+    assert vdr.class_sla_days("N1", True, True) is None
 
 
 def test_triage_rego_reads_the_rules_and_restates_none():
@@ -90,3 +90,45 @@ def test_triage_rego_reads_the_rules_and_restates_none():
     assert not re.findall(r'"N[1-5]\|', src)
     assert 'data.rules.FRR.VDR.data.all.TFR["VDR-TFR-PVR"]' in src
     assert 'data.rules.FRR.VER.data.all.TFR["VER-TFR-MAV"]' in src
+
+
+# --- FRC-CSO-FCP: the class comes from the system profile ----------------------------------
+
+def _profile(tmp_path, value):
+    p = tmp_path / "system-profile.json"
+    p.write_text(json.dumps({"fedramp_class": value}))
+    return p
+
+
+def test_the_class_is_read_from_the_system_profile():
+    profile = json.loads((REPO / "data" / "system-profile.json").read_text())
+    assert rules.cert_class() == profile["fedramp_class"].removeprefix("Class ").lower()
+
+
+@pytest.mark.parametrize("value", ["Class E", "C", "class c", "", None])
+def test_a_profile_class_that_is_not_a_fedramp_class_stops_the_build(tmp_path, value):
+    with pytest.raises(SystemExit, match="fedramp_class"):
+        rules.cert_class(_profile(tmp_path, value))
+
+
+def test_another_class_changes_the_timeframes_and_windows(monkeypatch, tmp_path):
+    c = rules.class_timeframes(RULES_DIR)
+    b = rules.class_timeframes(RULES_DIR, cls="b")
+    assert b != c and set(b) == set(c)
+    monkeypatch.setattr(rules, "PROFILE", _profile(tmp_path, "Class B"))
+    assert rules.class_timeframes(RULES_DIR) == b
+    assert rules.evaluation_days(RULES_DIR) == 7
+
+
+def test_another_class_changes_the_rules_that_apply():
+    c = set(rules.applicable_provider_rules(RULES_DIR, cls="c"))
+    a = set(rules.applicable_provider_rules(RULES_DIR, cls="a"))
+    assert a and a != c
+
+
+def test_the_triage_policy_takes_the_class_from_the_profile(monkeypatch, tmp_path):
+    vdr = _load("vdr_fcp", "scripts/build-vdr-report.py")
+    c = vdr.class_sla_days("N2", True, True)
+    monkeypatch.setattr(vdr._rules, "PROFILE", _profile(tmp_path, "Class B"))
+    b = vdr.class_sla_days("N2", True, True)
+    assert b == rules.class_timeframes(RULES_DIR, cls="b")[("N2", True, True)] and b != c
