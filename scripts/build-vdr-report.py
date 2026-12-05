@@ -1106,14 +1106,25 @@ def zap_report_age_days(path, now):
 
 
 def ingest_kev(path):
-    """Load CISA KEV catalog and return the set of CVE IDs."""
+    """Load the CISA KEV catalog: {cve: CISA due date or None} (VDR-TFR-KEV).
+    A due date that is not YYYY-MM-DD stops the build."""
     if not path or not Path(path).exists():
-        return set()
+        return {}
     try:
         doc = json.loads(Path(path).read_text())
     except json.JSONDecodeError:
-        return set()
-    return {v.get("cveID") for v in (doc.get("vulnerabilities") or []) if v.get("cveID")}
+        return {}
+    return {v["cveID"]: (_parse_day(v["dueDate"], f"KEV {v['cveID']} dueDate").isoformat()
+                         if v.get("dueDate") else None)
+            for v in (doc.get("vulnerabilities") or []) if v.get("cveID")}
+
+
+def kev_due_ns(due_date):
+    """The end of CISA's due date (UTC), as the triage policy reads deadlines."""
+    if not due_date:
+        return None
+    end = datetime.combine(date.fromisoformat(due_date), datetime.min.time(), tzinfo=timezone.utc)
+    return _triage.to_ns(end + timedelta(days=1))
 
 
 class EpssScores(dict):
@@ -1401,7 +1412,7 @@ PAIN_CLASSIFIER_DEVIATION = (
 
 
 def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
-                check_decision=None, register=None, clock=None):
+                check_decision=None, register=None, clock=None, kev_due=None):
     """The facts the triage policy decides one finding from."""
     cve = f.get("cve")
     scores = epss_scores or {}
@@ -1410,6 +1421,7 @@ def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
         "kind": kind,
         "pain": pain,
         "is_kev": bool(is_kev),
+        "kev_due_ns": kev_due_ns(kev_due) if is_kev else None,
         "exploitation": f.get("exploitation"),
         "metrics": parse_vector(f.get("cvss_vector")),
         "epss": scores[cve] if cve and cve in scores else None,
@@ -2008,6 +2020,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         if cid is None:
             summary["unresolved_components"] += 1
         is_kev = bool(f.get("cve") and f["cve"] in kev_cves)
+        kev_due = kev_cves.get(f["cve"]) if is_kev and isinstance(kev_cves, dict) else None
 
         # Disposition facts. A config finding whose check is a documented
         # suppression (centralized .checkov.yaml, inline #checkov:skip=, or a
@@ -2035,11 +2048,11 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         clk = clock_facts(f, ledger.get(tid), now)
         items.append(triage_item(
             f, "finding", pain=assign_pain(f, index, config), is_kev=is_kev, epss_scores=epss_scores,
-            reach=reach_facts(f, cid, inv), mitigation=mit, check_decision=check_decision,
+            reach=reach_facts(f, cid, inv), mitigation=mit, check_decision=check_decision, kev_due=kev_due,
             register=({"key": reg[0], "entry": reg[1]} if reg else None),
             clock={"start_ns": _triage.to_ns(clk["start_dt"]),
                    "first_evaluated_ns": _triage.to_ns(clk["first_evaluated_dt"])}))
-        prepared.append((f, cid, mit, is_kev, check_decision, reg, tid, clk))
+        prepared.append((f, cid, mit, is_kev, kev_due, check_decision, reg, tid, clk))
 
     # Risk-accepted entries (.checkov.yaml suppressions) are decided for
     # reachability and exploitability only: they carry no deadline.
@@ -2058,7 +2071,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
                                margin_days=margin_days, lev_overrides=lev_overrides)
 
     # 3. Publish.
-    for (f, cid, mit, is_kev, check_decision, reg, tid, clk), d in zip(prepared, decisions[:len(prepared)], strict=True):
+    for (f, cid, mit, is_kev, kev_due, check_decision, reg, tid, clk), d in zip(prepared, decisions[:len(prepared)], strict=True):
         pain, irv, lev, sla = d["pain"], d["irv"], d["lev"], d["sla_days"]
         disposition, finding_decision_id = d["disposition"], d["decision_id"]
         is_suppressed, needs_remediation = d["closed"], d["needs_remediation"]
@@ -2089,7 +2102,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
 
         block_this = d["blocking"]
         block_reason = {
-            "kev": "KEV (CISA Known Exploited Vulnerability)",
+            "kev": "KEV (CISA Known Exploited Vulnerability)" + (f"; CISA due date {kev_due}" if kev_due else ""),
             "top-impact-lev-irv": f"{pain}+LEV+IRV (most-severe Class C tier)",
             "past-deadline": (f"past Class C SLA ({days_since_detected}d > {sla}d from {clk['clock_start']} "
                               f"for PAIN={pain}, LEV={lev}, IRV={irv})"),
@@ -2099,7 +2112,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         # from the ledger (REQ-PAI-2); the deadline runs whatever the disposition.
         is_overdue = d["is_overdue"]
         next_reduction = ({"estimated_time": due_at, "target_pain": "remediated"}
-                          if sla is not None else None)
+                          if due_at is not None else None)
         overdue_explanation = (block_reason if block_this
                                else f"within Class C SLA: {days_since_detected}d of {sla}d allowed"
                                if sla is not None
@@ -2139,6 +2152,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "vector_source": f.get("vector_source") or ("scanner" if f.get("cvss_vector") else None),
             "technical_impact": technical_impact(f),
             "is_kev": is_kev,
+            "kev_due_date": kev_due,
             "completed_reductions": hist["completed_reductions"],
             "next_reduction": next_reduction if needs_remediation else None,
             "current_disposition": d["label"] or "open",
@@ -2150,7 +2164,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "fix_state": f.get("fix_state"),
             "fix_versions": f.get("fix_versions"),
             "remediation_sla_days": sla if needs_remediation else None,
-            "remediation_due_at": due_at if needs_remediation else None,
+            "remediation_due_at": due_at if d["deadline_applies"] else None,
             "occurrences": f.get("occurrences", 1),
             "is_overdue": is_overdue,
             "will_be_overdue": d["will_be_overdue"],

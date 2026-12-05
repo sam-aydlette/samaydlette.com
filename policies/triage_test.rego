@@ -212,6 +212,43 @@ test_kev_blocks_through_a_false_positive if {
 	d.block_rule == "kev"
 }
 
+# VDR-TFR-KEV: the deadline is the earlier of the Class C timeframe and CISA's due date.
+test_kev_timeframe_earlier_than_the_due_date_keeps_the_timeframe if {
+	d := one({"is_kev": true, "kev_due_ns": now + (100 * day)})
+	d.sla_days == 48
+	d.due_ns == now + (48 * day)
+}
+
+test_kev_due_date_earlier_than_the_timeframe_sets_the_deadline if {
+	d := one({"is_kev": true, "kev_due_ns": now + (10 * day)})
+	d.sla_days == 48
+	d.due_ns == now + (10 * day)
+}
+
+test_kev_without_a_due_date_keeps_the_timeframe if one({"is_kev": true, "kev_due_ns": null}).due_ns == now + (48 * day)
+
+test_kev_past_its_due_date_is_overdue if {
+	d := one({"is_kev": true, "kev_due_ns": now - day})
+	d.is_overdue == true
+	d.block_rule == "kev"
+}
+
+test_kev_due_date_applies_when_fully_mitigated if {
+	d := one({"is_kev": true, "fully_mitigated": true, "kev_due_ns": now - day})
+	d.needs_remediation == false
+	d.deadline_applies == true
+	d.due_ns == now - day
+	d.is_overdue == true
+}
+
+test_kev_due_date_is_ignored_for_a_non_kev if one({"kev_due_ns": now + day}).due_ns == now + (48 * day)
+
+test_kev_false_positive_has_no_deadline if {
+	d := one({"is_kev": true, "kev_due_ns": now - day, "register": reg({"disposition": "false-positive", "decision_id": "P1"})})
+	d.deadline_applies == false
+	d.is_overdue == false
+}
+
 test_dispositioned_finding_still_has_a_deadline if {
 	d := one({"register": reg({"disposition": "operational-requirement", "decision_id": "P1"})})
 	d.sla_days == 48
