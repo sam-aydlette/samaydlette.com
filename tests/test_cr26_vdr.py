@@ -291,3 +291,66 @@ def test_an_unreadable_previous_report_stops_the_build_rather_than_dropping_hist
                         "--out-dir", str(tmp_path)], capture_output=True, text=True)
     assert r.returncode != 0 and "unreadable" in r.stderr
     assert not list(tmp_path.glob("vdr-*"))
+
+
+# --- VER-RPT-VDT: every item on every detected, not-accepted record ---------------------------
+
+def vdt_gaps(rec):
+    """The VER-RPT-VDT items a VDT record lacks. Next reduction and final
+    disposition are "if applicable": one of them, or a past reduction to N0,
+    must be present; supplementary information is the provider's call."""
+    ext = rec.get("providerExtensions") or {}
+    over = rec.get("overdueStatus") or {}
+    need = {
+        "tracking id": rec.get("providerTrackingId"),
+        "detection time": (rec.get("detection") or {}).get("detectedAt"),
+        "detection source": (rec.get("detection") or {}).get("detectionSource"),
+        "evaluation time": rec.get("evaluationCompletedAt"),
+        "internet reachable": isinstance(rec.get("isInternetReachable"), bool),
+        "likely exploitable": isinstance(rec.get("isLikelyExploitable"), bool),
+        "current rating": isinstance(rec.get("currentRating"), int),
+        "historical rating": isinstance(ext.get("historicalRating"), int),
+        "overdue": isinstance(over.get("isOverdue"), bool),
+        "likely overdue": isinstance(ext.get("likelyOverdue"), bool),
+        "overdue explanation": over.get("explanation") or not (over.get("isOverdue") or ext.get("likelyOverdue")),
+        "next reduction or disposition": rec.get("projectedNextReduction") or rec.get("finalDisposition"),
+    }
+    return [k for k, v in need.items() if not v]
+
+
+def test_every_detected_record_carries_the_vdt_information():
+    vdt, _, _ = _build()
+    assert vdt["vulnerabilities"]
+    assert {r["providerTrackingId"]: vdt_gaps(r) for r in vdt["vulnerabilities"]} == \
+        {r["providerTrackingId"]: [] for r in vdt["vulnerabilities"]}
+
+
+def test_the_vdt_check_catches_a_record_missing_an_item():
+    vdt, _, _ = _build()
+    rec = json.loads(json.dumps(vdt["vulnerabilities"][0]))
+    del rec["providerExtensions"]["historicalRating"]
+    rec["overdueStatus"] = {"isOverdue": True}
+    assert vdt_gaps(rec) == ["historical rating", "overdue explanation"]
+
+
+def test_the_vdt_publishes_the_historical_and_current_rating():
+    vdt, _, _ = _build()
+    rec = next(r for r in vdt["vulnerabilities"] if r["providerTrackingId"] == "grype-CVE-2099-0001-thumbnailer")
+    assert (rec["providerExtensions"]["historicalRating"], rec["currentRating"]) == (4, 3)
+    assert "Initially estimated N4" in rec["potentialAgencyImpact"]
+    assert [e["rating"] for e in rec["painReductionEvents"]] == [3]
+
+
+def test_a_finding_likely_to_become_overdue_says_so():
+    vdt, _, _ = _build()
+    rec = next(r for r in vdt["vulnerabilities"] if r["providerTrackingId"] == "grype-CVE-2099-0001-thumbnailer")
+    assert rec["overdueStatus"]["isOverdue"] is False and rec["providerExtensions"]["likelyOverdue"] is True
+    assert rec["overdueStatus"]["explanation"].startswith("Likely to become overdue: remediation due 2026-11-20")
+
+
+@pytest.mark.parametrize("key", ["historical_pain", "will_be_overdue"])
+def test_a_missing_vdt_value_stops_the_build(key):
+    vdr = json.loads(json.dumps(VDR))
+    vdr["findings"][0].pop(key)
+    with pytest.raises(SystemExit, match="historical rating" if key == "historical_pain" else "will_be_overdue"):
+        _build(vdr)

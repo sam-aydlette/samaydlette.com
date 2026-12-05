@@ -43,7 +43,9 @@
       "accepted_at": null,
       "acceptance_explanation": null,
       "overdue_explanation": "within Class C SLA",
-      "supplementary_info": "File preview is turned off until the fix ships."
+      "supplementary_info": "File preview is turned off until the fix ships.",
+      "historical_pain": "N4",
+      "will_be_overdue": true
     },
     {
       "tracking_id": "checkov-CKV_AWS_310-website",
@@ -75,7 +77,9 @@
       "accepted_at": null,
       "acceptance_explanation": null,
       "overdue_explanation": "documented suppression (risk-accepted); tracked as DEC-101",
-      "supplementary_info": ""
+      "supplementary_info": "",
+      "historical_pain": "N2",
+      "will_be_overdue": false
     },
     {
       "tracking_id": "checkov-CKV_AWS_20-site",
@@ -107,7 +111,9 @@
       "accepted_at": null,
       "acceptance_explanation": null,
       "overdue_explanation": "within Class C SLA",
-      "supplementary_info": ""
+      "supplementary_info": "",
+      "historical_pain": "N2",
+      "will_be_overdue": false
     },
     {
       "tracking_id": "zap-10099-article",
@@ -139,7 +145,9 @@
       "accepted_at": null,
       "acceptance_explanation": null,
       "overdue_explanation": "within Class C SLA",
-      "supplementary_info": ""
+      "supplementary_info": "",
+      "historical_pain": "N1",
+      "will_be_overdue": false
     },
     {
       "tracking_id": "grype-CVE-2099-0002-api",
@@ -171,7 +179,9 @@
       "accepted_at": null,
       "acceptance_explanation": null,
       "overdue_explanation": "within Class C SLA",
-      "supplementary_info": ""
+      "supplementary_info": "",
+      "historical_pain": "N2",
+      "will_be_overdue": false
     },
     {
       "tracking_id": "dependabot-GHSA-xxxx-yyyy-zzzz",
@@ -203,7 +213,9 @@
       "accepted_at": "2026-09-09T00:00:00+00:00",
       "acceptance_explanation": "Not remediated within 192 days of evaluation (VER-TFR-MAV); no upstream fix released.",
       "overdue_explanation": "past VER-TFR-MAV (192 days from evaluation)",
-      "supplementary_info": ""
+      "supplementary_info": "",
+      "historical_pain": "N3",
+      "will_be_overdue": false
     }
   ],
   "risk_accepted": [

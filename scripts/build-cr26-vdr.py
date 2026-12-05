@@ -183,6 +183,28 @@ def detail(f):
     return rec
 
 
+def vdt_detail(f):
+    """A detected vulnerability that is not accepted (VER-RPT-VDT): the shared
+    record plus its first estimated rating and whether it is likely to become
+    overdue. A missing value stops the build rather than publishing a gap."""
+    rec = detail(f)
+    tid = rec["providerTrackingId"]
+    if not f.get("historical_pain"):
+        _fail(f"{tid}: no historical rating")
+    first = _rating(f["historical_pain"])
+    likely = f.get("will_be_overdue")
+    if not isinstance(likely, bool):
+        _fail(f"{tid}: will_be_overdue is {likely!r}, not true or false")
+    rec["potentialAgencyImpact"] += f" Initially estimated N{first}."
+    rec["providerExtensions"]["historicalRating"] = first
+    rec["providerExtensions"]["likelyOverdue"] = likely
+    over = rec["overdueStatus"]
+    if likely and not over["isOverdue"]:
+        why = f"Likely to become overdue: remediation due {f.get('remediation_due_at') or 'not recorded'}"
+        over["explanation"] = f"{why} ({over['explanation']})." if over.get("explanation") else f"{why}."
+    return rec
+
+
 def accepted_info(f, justifications):
     did = f.get("decision_id")
     why = justifications.get(did, "") if did else ""
@@ -225,7 +247,7 @@ def build(vdr, register, previous_vdt, previous_avi, previous_mrh, now):
     scanner = list(vdr["findings"])
     # Suppressed checks the VDR lists as risk-accepted are accepted vulnerabilities too.
     suppressed = [dict(r, final_disposition="risk-accepted") for r in vdr.get("risk_accepted") or []]
-    active = [detail(f) for f in scanner if not is_accepted(f)]
+    active = [vdt_detail(f) for f in scanner if not is_accepted(f)]
     accepted = [accepted_info(f, just) for f in scanner + suppressed if is_accepted(f)]
     times = [r["detection"]["detectedAt"] for r in active] + \
             [a["vulnerabilityDetail"]["detection"]["detectedAt"] for a in accepted]
