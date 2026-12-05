@@ -53,8 +53,8 @@
       "upstream_offering": null,
       "upstream_component_id": null,
       "responsibility_split": null,
-      "evidence": ["scripts/build-ksi-signal.py (ext::duo-mfa: tenant identifier intentionally not published)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03; the repository does not show the Duo edition, its identifier, or how it is configured, so nothing is drafted",
+      "evidence": ["scripts/build-ksi-signal.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03; updated 2026-12-04 from the operator's statement that it is the free Duo Mobile app with no Duo tenant, used for GitHub only (AWS root uses a hardware MFA device). No upstream offering or responsibility split is drafted",
       "decided_by": null,
       "decided_on": null
     },
