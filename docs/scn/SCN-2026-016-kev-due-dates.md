@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-016 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-04, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -52,3 +52,11 @@ It is not Transformative:
    - the published SDR counts one more Implemented rule than before;
    - every finding in the published VDR carries `kev_due_date`;
    - `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-04, for #656. The pull requests were deployed together, as `182c15e` (with the dependency updates #651, #652 and #653), on 2026-12-04; the earlier merges' deploy runs were cancelled before their deploy job, so this was the first deploy of each. A first attempt at `e30f7b1` stopped at the pre-apply detection gate because the Dependabot alerts token had expired; nothing was applied or published, and the operator replaced the token.
+
+1. VDR-TFR-KEV is Implemented in the published SDR.
+2. Every finding in the published VDR carries `kev_due_date`; there are no KEV findings live.
+3. `make verify-published` passed.
