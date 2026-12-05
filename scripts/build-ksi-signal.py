@@ -1636,8 +1636,8 @@ def build_external_components(third_party_path=THIRD_PARTY_PATH):
     These services aren't in Terraform state (they're upstream public services
     or operator-account scaffolding); they're declared here so the canonical
     inventory matches the Authorization Boundary Diagram. Identifiers are the
-    public service URLs where applicable; for Duo specifically the identifier
-    is opaque (no tenant ID exposed).
+    public service URLs where applicable; Duo has none (it is the free
+    authenticator app, with no Duo tenant).
     """
     services = [
         {
@@ -1680,9 +1680,9 @@ def build_external_components(third_party_path=THIRD_PARTY_PATH):
             "id": "ext::duo-mfa",
             "native_id": "duo:operator-mfa",
             "name": "Duo (operator MFA)",
-            "purpose": "Multi-factor authentication for AWS root and the GitHub account",
+            "purpose": "Authenticator app (TOTP) for the GitHub account's multi-factor authentication",
             "cia_impact": "privileged-account authentication",
-            "verification": "Operator-side configuration; tenant identifier intentionally not published in this inventory.",
+            "verification": "Operator-side configuration on the operator's phone; the free app has no tenant or admin API to read.",
             "fedramp_status": "external; no separate FedRAMP authorization",
         },
         {

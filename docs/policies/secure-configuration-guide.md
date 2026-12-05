@@ -10,7 +10,7 @@ GitHub is outside the authorization boundary. The inventory lists it as external
 
 **Naming.** The root account is the operator's email address registered against the AWS account holding all production resources.
 
-**Secure access.** MFA enforced via Duo. Access is interactive only — there are no API keys generated for root. Sessions are minimal: root is used only for billing, service quotas, and IAM-policy-of-last-resort actions. Deploys run in GitHub Actions through a role assumed with GitHub OIDC, not root, and no long-lived AWS key exists for them.
+**Secure access.** MFA enforced with a hardware MFA device. Access is interactive only — there are no API keys generated for root. Sessions are minimal: root is used only for billing, service quotas, and IAM-policy-of-last-resort actions. Deploys run in GitHub Actions through a role assumed with GitHub OIDC, not root, and no long-lived AWS key exists for them.
 
 **Secure configuration.** AWS-default secure settings are kept. CloudTrail is account-wide and management-event logging is enabled. The S3 bucket public-access block is on at the account level.
 
@@ -22,7 +22,7 @@ GitHub is outside the authorization boundary. The inventory lists it as external
 
 **Naming.** The operator's GitHub account, which is the owner of the `samaydlette.com` repository.
 
-**Secure access.** MFA enforced via Duo. All pushes to `main` require an authenticated session; `main` has branch protection requiring PR review and OPA-gate passage.
+**Secure access.** MFA enforced with the Duo authenticator app. All pushes to `main` require an authenticated session; `main` has branch protection requiring PR review and OPA-gate passage.
 
 **Secure configuration.** Repository settings: branch protection on `main`; required status checks (OPA gate, build); secret scanning with push protection; Dependabot enabled. GitHub Actions settings: workflow permissions are read-only by default; mutation is granted per-job. No AWS credential is stored as a secret: workflows reach AWS through GitHub OIDC.
 

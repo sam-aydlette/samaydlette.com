@@ -21,7 +21,7 @@ The Lambda runtime role and the per-run GitHub OIDC token are machine identities
 By operating this system, the operator commits to the following:
 
 **Authentication.**
-- Multi-factor authentication is enforced via Duo on AWS root and on the GitHub account. The operator does not disable MFA.
+- Multi-factor authentication is enforced on AWS root with a hardware MFA device, and on the GitHub account with the Duo authenticator app. The operator does not disable MFA.
 - Long-lived credentials (AWS access keys, GitHub PATs) are not generated unless required, and when required they are stored only in GitHub Actions encrypted secrets.
 - No long-lived AWS access key exists for deploys: GitHub Actions assumes the deploy role through OIDC, so there is nothing to rotate.
 - The operator does not share credentials, sessions, or MFA devices with any other person.
