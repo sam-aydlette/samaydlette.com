@@ -1995,8 +1995,24 @@
     {
       "frr_id": "VDR-TFR-MVX",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 5 test(s).",
+      "not_demonstrated": "Partly built. Checked at least every 3 days today: published pages (the nightly compares each page's served SHA-256 with the inventory, scripts/check-page-hashes.py), packages (nightly Grype), S3 buckets, the CloudFront distribution and secrets (the daily runtime Lambda), and Inspector, Access Analyzer, GuardDuty and Security Hub (nightly). Missing: live status reads for Lambda functions, log groups, alarms, EventBridge rules, SNS, SQS, DynamoDB, API Gateway and Cognito; KMS, ACM, Route 53 and DNSSEC, and CloudTrail; IAM principals and policies, the OIDC provider and account settings; and the GitHub repository settings. Third-party public services (Sigstore, GitHub's OIDC issuer and Advisory Database, the CISA KEV catalog) are outside this rule: they are not the provider's resources, and the pipeline fails closed when they do not answer (operator decision, 2026-12-04).",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_page_hashes.py::test_pages_that_match_pass"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_page_hashes.py::test_a_changed_page_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_page_hashes.py::test_a_missing_page_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_page_hashes.py::test_a_page_path_outside_the_site_fails_closed"
+        },
         {
           "kind": "step",
           "ref": "evidence-nightly.yml#Reconciliation gate (fail closed on drift)"

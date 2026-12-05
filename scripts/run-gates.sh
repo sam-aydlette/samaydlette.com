@@ -9,6 +9,7 @@
 #   run-gates.sh redaction [FILES...]   (from infrastructure/)
 #   run-gates.sh fedrampid [FILES...]   (from infrastructure/)
 #   run-gates.sh accessibility [SITE_DIR]   (from infrastructure/)
+#   run-gates.sh pages              (from infrastructure/)
 #
 # `stage` runs every gate the gate register (infrastructure/schemas/gate-modes.json)
 # lists for STAGE with a `run` script, from infrastructure/ (where the workflows
@@ -31,6 +32,8 @@
 # fedrampid is a pre-publish and nightly gate: every certification-data report
 # built here carries the offering's FedRAMP ID (CDS-CSO-FID).
 # freshness is the nightly's: the served VDR is the one this run built.
+# pages is the nightly's too: every page the verified inventory lists is served
+# with the hash the inventory recorded (VDR-TFR-MVX).
 # accessibility is a pre-publish gate over the Trust Center as a visitor sees it, which
 # the static scan in scripts/terraform-plan.sh cannot: the page renders from
 # data. It serves the site with this run's built artifacts under /.well-known/
@@ -48,7 +51,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir]" >&2
+  echo "usage: $0 stage STAGE | detection | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages" >&2
   exit 2
 fi
 cmd="$1"
@@ -64,7 +67,7 @@ record() {
     >> "$GATE_RESULTS_FILE"
 }
 case "$cmd" in
-  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility)
+  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages)
     trap 'record "scripts/run-gates.sh $cmd" $?' EXIT ;;
 esac
 
@@ -221,6 +224,10 @@ case "$cmd" in
     "${PYTHON:-python3}" "$here/check-evidence-freshness.py" \
       --url "${SITE_ORIGIN:-https://samaydlette.com}/.well-known/vdr-report.json" \
       --expect-sha256 "$built" --retries 12 --retry-delay 20
+    ;;
+  pages)
+    "${PYTHON:-python3}" "$here/check-page-hashes.py" --inventory ksi-signal.json \
+      --origin "${SITE_ORIGIN:-https://samaydlette.com}"
     ;;
   *)
     echo "run-gates: unknown command $cmd" >&2
