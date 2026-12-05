@@ -9,12 +9,13 @@ no build.
 
 import hashlib
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
 RULES_DIR = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "fedramp-rules"
 RULES_FILE = "fedramp-consolidated-rules.json"
-CERT_CLASS = "c"
+PROFILE = Path(__file__).resolve().parent.parent / "data" / "system-profile.json"
 
 # FedRAMP's cell names → (likely exploitable, internet reachable). "nlev" applies
 # whatever the reachability, so it fills both IRV and NIRV.
@@ -23,6 +24,20 @@ _CELLS = {"irv_lev": ((True, True),), "nirv_lev": ((True, False),), "nlev": ((Fa
 
 def _fail(msg):
     raise SystemExit(f"::error::FedRAMP rules: {msg} (fail-closed)")
+
+
+def cert_class(profile=None):
+    """The FedRAMP class the system profile targets (FRC-CSO-FCP), as the rules
+    key it ("a".."d"). Anything but "Class A".."Class D" stops the build."""
+    profile = profile or PROFILE
+    try:
+        value = json.loads(Path(profile).read_text()).get("fedramp_class")
+    except (OSError, json.JSONDecodeError, AttributeError) as exc:
+        _fail(f"cannot read fedramp_class from {profile}: {exc}")
+    m = re.fullmatch(r"Class ([A-D])", value) if isinstance(value, str) else None
+    if not m:
+        _fail(f"fedramp_class {value!r} in {profile} is not Class A, B, C or D")
+    return m.group(1).lower()
 
 
 @lru_cache(maxsize=8)
@@ -74,65 +89,70 @@ def _days(cell, where):
     return cell["timeframe_num"]
 
 
-def class_c_timeframes(rules_dir=RULES_DIR):
-    """{(pain "N1".."N5", lev, irv): days} from VDR-TFR-PVR, Class C. N1 has no
-    timeframe (mitigated during routine operations) and so no key."""
+def class_timeframes(rules_dir=RULES_DIR, cls=None):
+    """{(pain "N1".."N5", lev, irv): days} from VDR-TFR-PVR for the profile's
+    class. N1 has no timeframe (mitigated during routine operations) and so no key."""
+    cls = cls or cert_class()
+    where = f"VDR-TFR-PVR Class {cls.upper()}"
     rules, _ = load_rules(rules_dir)
     pvr = _rule(rules, "VDR", "VDR-TFR-PVR")
     try:
-        table = pvr["varies_by_class"][CERT_CLASS]["pain_timeframes"]
+        table = pvr["varies_by_class"][cls]["pain_timeframes"]
     except (KeyError, TypeError):
-        _fail(f"VDR-TFR-PVR has no Class {CERT_CLASS.upper()} pain_timeframes")
+        _fail(f"{where} has no pain_timeframes")
     out = {}
     for n in ("1", "2", "3", "4", "5"):
         if n not in table:
-            _fail(f"VDR-TFR-PVR Class C has no N{n} row")
+            _fail(f"{where} has no N{n} row")
         row = table[n]
         if n == "1":
             if row:
-                _fail("VDR-TFR-PVR Class C N1 unexpectedly carries timeframes; review before trusting")
+                _fail(f"{where} N1 unexpectedly carries timeframes; review before trusting")
             continue
         if set(row) != set(_CELLS):
-            _fail(f"VDR-TFR-PVR Class C N{n} cells are {sorted(row)}, expected {sorted(_CELLS)}")
+            _fail(f"{where} N{n} cells are {sorted(row)}, expected {sorted(_CELLS)}")
         for name, keys in _CELLS.items():
-            days = _days(row[name], f"VDR-TFR-PVR Class C N{n} {name}")
+            days = _days(row[name], f"{where} N{n} {name}")
             for lev, irv in keys:
                 out[(f"N{n}", lev, irv)] = days
     return out
 
 
-def impact_levels(rules_dir=RULES_DIR):
+def impact_levels(rules_dir=RULES_DIR, cls=None):
     """The impact scale the rules define, lowest first ("N1".."N5"). A fully
     mitigated finding takes the first (REQ-PAI-1)."""
+    cls = cls or cert_class()
     rules, _ = load_rules(rules_dir)
     try:
-        table = _rule(rules, "VDR", "VDR-TFR-PVR")["varies_by_class"][CERT_CLASS]["pain_timeframes"]
+        table = _rule(rules, "VDR", "VDR-TFR-PVR")["varies_by_class"][cls]["pain_timeframes"]
         levels = sorted(table, key=int)
     except (KeyError, TypeError, ValueError):
-        _fail(f"VDR-TFR-PVR has no Class {CERT_CLASS.upper()} impact scale")
+        _fail(f"VDR-TFR-PVR has no Class {cls.upper()} impact scale")
     if not levels:
-        _fail("VDR-TFR-PVR Class C impact scale is empty")
+        _fail(f"VDR-TFR-PVR Class {cls.upper()} impact scale is empty")
     return [f"N{n}" for n in levels]
 
 
-def _class_c_or_flat(rule, rule_id):
-    cell = (rule.get("varies_by_class") or {}).get(CERT_CLASS, rule)
-    return _days(cell, f"{rule_id} Class C")
+def _class_or_flat(rule, rule_id, cls):
+    cls = cls or cert_class()
+    cell = (rule.get("varies_by_class") or {}).get(cls, rule)
+    return _days(cell, f"{rule_id} Class {cls.upper()}")
 
 
-def max_accepted_days(rules_dir=RULES_DIR):
+def max_accepted_days(rules_dir=RULES_DIR, cls=None):
     """VER-TFR-MAV: days from evaluation after which an unremediated vulnerability is accepted."""
     rules, _ = load_rules(rules_dir)
-    return _class_c_or_flat(_rule(rules, "VER", "VER-TFR-MAV"), "VER-TFR-MAV")
+    return _class_or_flat(_rule(rules, "VER", "VER-TFR-MAV"), "VER-TFR-MAV", cls)
 
 
-def evaluation_days(rules_dir=RULES_DIR):
+def evaluation_days(rules_dir=RULES_DIR, cls=None):
     """VER-TFR-EVU: days from detection within which every vulnerability is evaluated."""
     rules, _ = load_rules(rules_dir)
-    return _class_c_or_flat(_rule(rules, "VER", "VER-TFR-EVU"), "VER-TFR-EVU")
+    return _class_or_flat(_rule(rules, "VER", "VER-TFR-EVU"), "VER-TFR-EVU", cls)
 
 
-# The certification this system builds toward: FedRAMP 20x, Program path, Class C.
+# The certification this system builds toward: FedRAMP 20x, Program path, and
+# the class data/system-profile.json names.
 CERT_TYPE = "20x"
 CERT_PATH = "Program"
 _SCOPES = ("all", "20x")  # rule sections that can apply to a 20x certification
@@ -151,14 +171,16 @@ def _subset_applicability(family, scope, subset):
     return None
 
 
-def applicable_provider_rules(rules_dir=RULES_DIR):
+def applicable_provider_rules(rules_dir=RULES_DIR, cls=None):
     """{rule ID: {"family", "name", "statement", "force"}} for every FedRAMP rule
-    a provider must address for a 20x Program Class C certification (SDR-CSO-FRR).
+    a provider must address for a 20x Program certification in the profile's
+    class (SDR-CSO-FRR, FRC-CSO-FCP).
 
     Applicability is read from the corpus's own subset metadata (types, paths,
     classes, affects), never from a list kept here, so a re-pinned corpus that
     adds or retires a rule changes the set. A subset in a 20x-relevant section
     with no applicability block fails closed: it can't be decided either way."""
+    cls = cls or cert_class()
     rules, _ = load_rules(rules_dir)
     frr = rules.get("FRR")
     if not isinstance(frr, dict) or not frr:
@@ -171,16 +193,16 @@ def applicable_provider_rules(rules_dir=RULES_DIR):
                 if app is None:
                     _fail(f"FRR/{fam_id}/{scope}/{subset} has no applicability metadata")
                 if not (CERT_TYPE in app.get("types", []) and CERT_PATH in app.get("paths", [])
-                        and CERT_CLASS.upper() in app.get("classes", [])
+                        and cls.upper() in app.get("classes", [])
                         and "Providers" in app.get("affects", [])):
                     continue
                 for rid, rule in members.items():
                     if "Providers" not in (rule.get("affects") or []):
                         continue
-                    cell = (rule.get("varies_by_class") or {}).get(CERT_CLASS, rule)
+                    cell = (rule.get("varies_by_class") or {}).get(cls, rule)
                     force, statement = cell.get("force"), cell.get("statement")
                     if not isinstance(force, str) or not isinstance(statement, str):
-                        _fail(f"{rid} has no Class {CERT_CLASS.upper()} statement and force")
+                        _fail(f"{rid} has no Class {cls.upper()} statement and force")
                     if rid in out:
                         _fail(f"{rid} appears twice in the corpus")
                     out[rid] = {"family": fam_id, "subset": subset, "name": rule.get("name", ""),

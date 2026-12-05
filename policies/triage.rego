@@ -28,7 +28,7 @@
 #                        observed exploitation.
 #   5. disposition       check-ID decision record, else the register entry;
 #                        a lapsed or invalid record is absent (REQ-DSP-2)
-#   6. deadline          clock start + Class C timeframe, or CISA's KEV due
+#   6. deadline          clock start + the class's timeframe, or CISA's KEV due
 #                        date when earlier (VDR-TFR-KEV, even when fully
 #                        mitigated); likely overdue inside the governed
 #                        margin; accepted past VER-TFR-MAV
@@ -59,7 +59,9 @@ vocabulary := {
 }
 
 # ---- FedRAMP rules (data.rules) -----------------------------------------------
-pvr := data.rules.FRR.VDR.data.all.TFR["VDR-TFR-PVR"].varies_by_class.c.pain_timeframes
+# The class comes from the system profile (FRC-CSO-FCP): the builder passes it
+# as input.cert_class ("a".."d"); nothing here names one.
+pvr := data.rules.FRR.VDR.data.all.TFR["VDR-TFR-PVR"].varies_by_class[input.cert_class].pain_timeframes
 
 levels := [sprintf("N%d", [n]) | some n in sort([to_number(k) | some k, _ in pvr])]
 
@@ -70,7 +72,7 @@ top_level := levels[count(levels) - 1]
 mav_rule := data.rules.FRR.VER.data.all.TFR["VER-TFR-MAV"]
 
 mav_cell := c if {
-	c := mav_rule.varies_by_class.c
+	c := mav_rule.varies_by_class[input.cert_class]
 } else := mav_rule
 
 mav_days := mav_cell.timeframe_num if {
@@ -93,7 +95,15 @@ timeframe(pain, lev, irv) := d if {
 } else := null
 
 # ---- fail closed -------------------------------------------------------------
-errors contains "VDR-TFR-PVR Class C impact scale missing from data.rules" if count(levels) == 0
+errors contains msg if {
+	not input.cert_class in {"a", "b", "c", "d"}
+	msg := sprintf("input.cert_class %v is not a FedRAMP class", [object.get(input, "cert_class", null)])
+}
+
+errors contains msg if {
+	not count(levels) > 0
+	msg := sprintf("VDR-TFR-PVR Class %v impact scale missing from data.rules", [upper(object.get(input, "cert_class", "?"))])
+}
 
 errors contains "VER-TFR-MAV missing or not a positive number of days in data.rules" if not mav_days
 
@@ -108,7 +118,7 @@ errors contains msg if {
 	d := decisions[i]
 	d.pain != lowest_level
 	d.sla_days == null
-	msg := sprintf("%v: no Class C timeframe for %v/%v/%v in data.rules", [d.id, d.pain, d.lev, d.irv])
+	msg := sprintf("%v: no Class %v timeframe for %v/%v/%v in data.rules", [d.id, upper(input.cert_class), d.pain, d.lev, d.irv])
 }
 
 errors contains msg if {

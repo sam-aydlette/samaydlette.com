@@ -72,7 +72,8 @@ def evaluate(query, input_doc, rules_dir=_rules.RULES_DIR, policy=POLICY):
 
 def decide(items, *, now, epss_threshold, margin_days, lev_overrides, rules_dir=_rules.RULES_DIR):
     """One decision per item, in order."""
-    doc = {"now_ns": to_ns(now), "today": now.date().isoformat(), "epss_threshold": epss_threshold,
+    doc = {"cert_class": _rules.cert_class(), "now_ns": to_ns(now), "today": now.date().isoformat(),
+           "epss_threshold": epss_threshold,
            "margin_days": margin_days, "lev_overrides": lev_overrides or {}, "items": items}
     out = evaluate('{"decisions": data.vdr.triage.decisions, "errors": data.vdr.triage.errors}',
                    doc, rules_dir)
