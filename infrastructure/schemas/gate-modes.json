@@ -171,6 +171,9 @@
      "stages": ["pre-publish"], "owner": "role:website-owner", "fixture": "tests/fixtures/gates/a11y-rendered", "run": "scripts/run-gates.sh accessibility"},
     {"check": "freshness.published", "gate": "pipeline", "mode": "block", "method_default": "block",
      "decided_by": "Sam Aydlette", "decided_on": "2026-11-13", "review_by": "2027-11-13",
-     "stages": ["nightly"], "owner": "role:observability-owner", "fixture": "tests/fixtures/freshness/stale", "run": "scripts/run-gates.sh freshness"}
+     "stages": ["nightly"], "owner": "role:observability-owner", "fixture": "tests/fixtures/freshness/stale", "run": "scripts/run-gates.sh freshness"},
+    {"check": "pages.hash", "gate": "pipeline", "mode": "block", "method_default": "block",
+     "decided_by": "Sam Aydlette", "decided_on": "2026-12-04", "review_by": "2027-12-04",
+     "stages": ["nightly"], "owner": "role:platform-owner", "fixture": "tests/fixtures/pages/changed", "run": "scripts/run-gates.sh pages"}
   ]
 }

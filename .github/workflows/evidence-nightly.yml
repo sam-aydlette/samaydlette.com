@@ -780,6 +780,14 @@ jobs:
         # The served VDR is the one this run built (scripts/run-gates.sh freshness).
         bash ../scripts/run-gates.sh freshness
 
+    # VDR-TFR-MVX: every page the verified inventory lists is still served with
+    # the hash the deploy recorded. After publishing, so a changed page fails
+    # the run (and opens its alert) without holding back the VDR refresh.
+    - name: Published pages match the inventory (VDR-TFR-MVX)
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      working-directory: infrastructure
+      run: bash ../scripts/run-gates.sh pages
+
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
     # -------------------------------------------------------------------------

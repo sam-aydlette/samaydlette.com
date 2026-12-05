@@ -1,0 +1,15 @@
+{
+  "_note": "Broken fixture for pages.hash: the inventory records a hash the served page does not have.",
+  "components": [
+    {
+      "component_id": "html::index.html",
+      "type": "html_artifact",
+      "global_id": {
+        "sha256": "128b75a3a9a96eb0f2afcf6072f1de2fadafbe412ff2c1cf437c9240b6831ec8"
+      },
+      "attributes": {
+        "path": "index.html"
+      }
+    }
+  ]
+}
