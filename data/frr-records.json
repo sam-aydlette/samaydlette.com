@@ -2294,12 +2294,35 @@
     },
     {
       "frr_id": "VER-RPT-AVI",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 1 test(s).",
+      "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
           "ref": "tests/test_cr26_vdr.py::test_outputs_validate_and_name_their_schema"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_an_accepted_finding_without_a_justification_writes_nothing"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_the_rationale_is_the_decision_justification"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_a_missing_reachability_or_exploitability_stops_the_build"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_a_not_recorded_explanation_stops_the_build"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_the_avi_check_catches_a_record_missing_an_item"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_cr26_vdr.py::test_every_accepted_record_carries_the_avi_information"
         },
         {
           "kind": "step",
@@ -2317,7 +2340,8 @@
           "kind": "decision",
           "ref": "DEC-010"
         }
-      ]
+      ],
+      "implementation": "Every deploy and the twice-daily nightly build vdr-accepted-vulnerabilities.json from the VDR, in the FedRAMP Accepted Vulnerability Info schema, and validate it against that schema before writing it. Each accepted vulnerability carries the provider's tracking identifier, the time and source of detection, the time of completed evaluation, whether it is internet-reachable and likely exploitable, its Potential Agency Impact N-rating, and the explanation of why it is accepted, taken from the decision record's justification in data/decisions.json (or, past the 192-day period, the VDR's acceptance explanation). The build stops rather than publish a record whose explanation is empty or the placeholder \"not recorded\", or whose reachability or exploitability is unknown. Supplementary information is added where a finding has it; the rule leaves it to the provider."
     },
     {
       "frr_id": "VER-RPT-HLO",

@@ -83,6 +83,61 @@ def test_an_accepted_finding_without_a_justification_writes_nothing(tmp_path):
     assert not list(tmp_path.glob("vdr-*"))
 
 
+# --- VER-RPT-AVI: the information each accepted vulnerability must carry ---
+
+def avi_gaps(record):
+    """The VER-RPT-AVI items an accepted record lacks. Supplementary information is
+    the provider's call, so it is not required."""
+    d = record.get("vulnerabilityDetail") or {}
+    det = d.get("detection") or {}
+    present = {
+        "tracking identifier": d.get("providerTrackingId"),
+        "time of detection": det.get("detectedAt"),
+        "source of detection": det.get("detectionSource") not in (None, "", "unknown"),
+        "time of completed evaluation": d.get("evaluationCompletedAt"),
+        "internet-reachable": isinstance(d.get("isInternetReachable"), bool),
+        "likely exploitable": isinstance(d.get("isLikelyExploitable"), bool),
+        "PAIN N-rating": d.get("currentRating") in range(6) and d.get("potentialAgencyImpact"),
+        "explanation": (record.get("acceptanceRationale") or "").strip().lower() not in mod.PLACEHOLDERS,
+    }
+    return [item for item, ok in present.items() if not ok]
+
+
+def test_every_accepted_record_carries_the_avi_information():
+    _, avi, _ = _build()
+    assert avi["acceptedVulnerabilities"]
+    gaps = {a["vulnerabilityDetail"]["providerTrackingId"]: avi_gaps(a) for a in avi["acceptedVulnerabilities"]}
+    assert {tid: g for tid, g in gaps.items() if g} == {}
+
+
+def test_the_avi_check_catches_a_record_missing_an_item():
+    _, avi, _ = _build()
+    bad = json.loads(json.dumps(avi["acceptedVulnerabilities"][0]))
+    del bad["vulnerabilityDetail"]["isLikelyExploitable"]
+    bad["acceptanceRationale"] = "not recorded"
+    assert avi_gaps(bad) == ["likely exploitable", "explanation"]
+
+
+def test_a_not_recorded_explanation_stops_the_build():
+    # The VDR writes "not recorded" for an acceptance whose decision has no
+    # justification; that must not reach the AVI as the explanation (VER-RPT-AVI).
+    vdr = json.loads(json.dumps(VDR))
+    past = next(f for f in vdr["findings"] if f.get("accepted"))
+    past["acceptance_explanation"] = "not recorded"
+    past["decision_id"] = None
+    with pytest.raises(SystemExit, match="no decision justification"):
+        _build(vdr=vdr)
+
+
+@pytest.mark.parametrize("key", ["internet_reachable", "likely_exploitable"])
+def test_a_missing_reachability_or_exploitability_stops_the_build(key):
+    # Published as "no" it would understate the risk (VER-RPT-AVI, VER-RPT-VDT).
+    vdr = json.loads(json.dumps(VDR))
+    vdr["risk_accepted"][0].pop(key, None)
+    with pytest.raises(SystemExit, match=f"{key} is None"):
+        _build(vdr=vdr)
+
+
 def test_dispositions_map_to_fedramp_final_dispositions():
     vdt, _, _ = _build()
     by = {r["providerTrackingId"]: r for r in vdt["vulnerabilities"]}
