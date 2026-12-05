@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-020 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-04, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -48,3 +48,11 @@ It is not Transformative:
    - the published SDR counts one more Implemented rule than before;
    - every finding in the published VDR carries all eight factors;
    - `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-04, for #662. The pull requests were deployed together, as `cf94d49`, on 2026-12-04; the earlier merge's deploy run was cancelled before its deploy job, so this was the first deploy of each.
+
+1. VER-EVA-EFA is Implemented in the published SDR.
+2. Every finding in the published VDR carries all eight evaluation factors.
+3. `make verify-published` passed.
