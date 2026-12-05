@@ -10,6 +10,8 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
@@ -246,3 +248,44 @@ def test_identical_scanner_results_collapse_with_a_count():
     a = {"tracking_id": "x", "source": "checkov", "tool_id": "C", "resource": "r"}
     out = vdr.dedupe_findings([dict(a), dict(a), {**a, "tracking_id": "y"}])
     assert [f["tracking_id"] for f in out] == ["x", "y"] and out[0]["occurrences"] == 2
+
+
+# --- VDR-TFR-KEV: CISA's due date ------------------------------------------------------------
+
+def _kev(tmp_path, due):
+    p = tmp_path / "kev.json"
+    p.write_text(json.dumps({"vulnerabilities": [{"cveID": "CVE-0000-0100", "dueDate": due}]}))
+    return vdr.ingest_kev(str(p))
+
+
+def test_kev_catalog_keeps_cisa_due_dates(tmp_path):
+    assert _kev(tmp_path, "2026-11-05") == {"CVE-0000-0100": "2026-11-05"}
+
+
+def test_a_malformed_kev_due_date_stops_the_build(tmp_path):
+    with pytest.raises(SystemExit, match="dueDate"):
+        _kev(tmp_path, "11/05/2026")
+
+
+def kev_build(kev, **kw):
+    report, _ = vdr.build_report([finding(**kw)], [], kev, {}, config=CFG, now=NOW)
+    return report["findings"][0]
+
+
+def test_cisa_due_date_earlier_than_the_timeframe_is_the_deadline():
+    timeframe = kev_build({"CVE-0000-0100": None})["remediation_due_at"]
+    f = kev_build({"CVE-0000-0100": "2026-11-04"})
+    assert f["kev_due_date"] == "2026-11-04"
+    assert f["remediation_due_at"] == "2026-11-05T00:00:00+00:00" < timeframe
+    assert "CISA due date 2026-11-04" in f["block_reason"]
+
+
+def test_timeframe_earlier_than_the_cisa_due_date_is_the_deadline():
+    later = kev_build({"CVE-0000-0100": "2027-12-31"})
+    assert later["remediation_due_at"] == kev_build({"CVE-0000-0100": None})["remediation_due_at"]
+    assert later["remediation_due_at"] < "2027-12-31"
+
+
+def test_a_fully_mitigated_kev_still_has_its_cisa_due_date():
+    f = kev_build({"CVE-0000-0100": "2026-11-01"}, fully_mitigated=True)
+    assert f["remediation_due_at"] == "2026-11-02T00:00:00+00:00" and f["is_overdue"] is True

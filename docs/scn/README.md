@@ -54,3 +54,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-013](SCN-2026-013-cloudfront-access-logs.md) | Adaptive | CloudFront access logs; true decisions for CKV_AWS_86 and CKV_AWS_310 | Closed 2026-12-04, verified |
 | [SCN-2026-014](SCN-2026-014-accepted-vulnerability-info.md) | Adaptive | Accepted vulnerability info enforced; VER-RPT-AVI Implemented | Open |
 | [SCN-2026-015](SCN-2026-015-evaluation-timeliness.md) | Adaptive | Evaluation timeliness reported; VER-TFR-EVU Implemented | Open |
+| [SCN-2026-016](SCN-2026-016-kev-due-dates.md) | Adaptive | CISA KEV due dates set deadlines; VDR-TFR-KEV Implemented | Open |

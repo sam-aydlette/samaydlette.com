@@ -28,8 +28,10 @@
 #                        observed exploitation.
 #   5. disposition       check-ID decision record, else the register entry;
 #                        a lapsed or invalid record is absent (REQ-DSP-2)
-#   6. deadline          clock start + Class C timeframe; likely overdue
-#                        inside the governed margin; accepted past VER-TFR-MAV
+#   6. deadline          clock start + Class C timeframe, or CISA's KEV due
+#                        date when earlier (VDR-TFR-KEV, even when fully
+#                        mitigated); likely overdue inside the governed
+#                        margin; accepted past VER-TFR-MAV
 #   7. blocking          KEV (even when dispositioned) > closed > top impact
 #                        level + LEV + IRV > past the deadline
 # =============================================================================
@@ -360,12 +362,44 @@ will_be_overdue(needs, due, sla) if {
 	within_margin(due, sla)
 } else := false
 
-deadline(item, sla, needs) := {"due_ns": null, "is_overdue": false, "will_be_overdue": false} if {
-	item.kind != "finding"
-} else := {"due_ns": null, "is_overdue": false, "will_be_overdue": false} if {
-	sla == null
-} else := {"due_ns": due, "is_overdue": overdue(needs, due), "will_be_overdue": will_be_overdue(needs, due, sla)} if {
-	due := item.clock.start_ns + (sla * day_ns)
+# VDR-TFR-KEV: CISA's due date, for a finding in the KEV catalog that has one.
+kev_due_ns(item) := n if {
+	item.kind == "finding"
+	item.is_kev == true
+	n := object.get(item, "kev_due_ns", null)
+	is_number(n)
+} else := null
+
+class_due_ns(item, sla) := item.clock.start_ns + (sla * day_ns) if {
+	item.kind == "finding"
+	sla != null
+} else := null
+
+earliest(a, b) := b if {
+	a == null
+} else := a if {
+	b == null
+} else := min([a, b])
+
+# A KEV is remediated by CISA's date even when fully mitigated (VDR-TFR-KEV).
+# A false positive is not a vulnerability, so it has no date.
+deadline_applies(item, d, needs) if {
+	needs == true
+} else if {
+	kev_due_ns(item) != null
+	d != "false-positive"
+} else := false
+
+# The margin is capped at half the timeframe; a deadline set only by CISA's
+# date uses the governed margin.
+margin_span(sla) := sla if {
+	sla != null
+} else := 2 * input.margin_days
+
+deadline(item, sla, applies) := {"due_ns": null, "is_overdue": false, "will_be_overdue": false} if {
+	earliest(class_due_ns(item, sla), kev_due_ns(item)) == null
+} else := {"due_ns": due, "is_overdue": overdue(applies, due), "will_be_overdue": will_be_overdue(applies, due, margin_span(sla))} if {
+	due := earliest(class_due_ns(item, sla), kev_due_ns(item))
 }
 
 # VER-TFR-MAV: counted from the first evaluation; no mitigation resets it.
@@ -421,6 +455,7 @@ decide(item) := {
 	"needs_remediation": needs,
 	"sla_days": sla,
 	"due_ns": dl.due_ns,
+	"deadline_applies": applies,
 	"is_overdue": dl.is_overdue,
 	"will_be_overdue": dl.will_be_overdue,
 	"accepted": accepted_now(needs, acc),
@@ -438,7 +473,8 @@ decide(item) := {
 	closed := closed_bool(disposition, fm)
 	needs := needs_remediation(disposition, fm)
 	sla := timeframe(pain, l[0], r[0])
-	dl := deadline(item, sla, needs)
+	applies := deadline_applies(item, disposition, needs)
+	dl := deadline(item, sla, applies)
 	acc := accepted_ns(item)
 	rule := block_rule(item.is_kev == true, closed, pain, l[0], r[0], dl.is_overdue)
 }
