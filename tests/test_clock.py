@@ -289,3 +289,23 @@ def test_timeframe_earlier_than_the_cisa_due_date_is_the_deadline():
 def test_a_fully_mitigated_kev_still_has_its_cisa_due_date():
     f = kev_build({"CVE-0000-0100": "2026-11-01"}, fully_mitigated=True)
     assert f["remediation_due_at"] == "2026-11-02T00:00:00+00:00" and f["is_overdue"] is True
+
+
+# --- VER-EVA-GRV: one CVE across resources is one group with one deadline ---------------------
+
+def test_findings_of_one_cve_share_the_earliest_deadline():
+    a = finding(tracking_id="a", resource="pkg:npm/a@1")
+    b = finding(tracking_id="b", resource="pkg:npm/b@1")
+    rep = build([a, b], ledger={"a": entry(iso(10), iso(10)), "b": entry(iso(1), iso(1))})
+    fa, fb = rep["findings"]
+    assert fa["group"] == fb["group"] == "CVE-0000-0100"
+    assert fb["remediation_due_at"] == fa["remediation_due_at"]
+    assert fb["group_deadline"] is True and fa["group_deadline"] is False
+
+
+def test_different_cves_keep_their_own_deadlines():
+    a = finding(tracking_id="a")
+    b = finding(tracking_id="b", cve="CVE-0000-0101")
+    rep = build([a, b], ledger={"a": entry(iso(10), iso(10)), "b": entry(iso(1), iso(1))})
+    fa, fb = rep["findings"]
+    assert fb["remediation_due_at"] > fa["remediation_due_at"] and fb["group_deadline"] is False

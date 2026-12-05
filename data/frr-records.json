@@ -2323,9 +2323,21 @@
     },
     {
       "frr_id": "VER-EVA-GRV",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 4 test(s).",
+      "status": "Implemented",
+      "implementation": "scripts/build-vdr-report.py groups findings by CVE: the same vulnerability reported for several resources or by several scanners is one group, consolidated in the VDR's cve_findings with its assets, scanners, worst rating and KEV status. policies/triage.rego applies the deadline rules to the group: every member that needs a deadline takes the earliest deadline of any member, and is overdue and blocks when the group is. A group only ever moves a deadline earlier. Each finding publishes its group and whether the group set its deadline. Rego unit tests in policies/triage_test.rego cover shared, overdue, separate, false-positive and never-loosened cases. Configuration findings, which carry no CVE, are not grouped.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_findings_of_one_cve_share_the_earliest_deadline"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_clock.py::test_different_cves_keep_their_own_deadlines"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"

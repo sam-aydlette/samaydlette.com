@@ -34,6 +34,8 @@
 #                        margin; accepted past VER-TFR-MAV
 #   7. blocking          KEV (even when dispositioned) > closed > top impact
 #                        level + LEV + IRV > past the deadline
+#   8. groups            members of a group (one CVE) share the earliest
+#                        member deadline (VER-EVA-GRV)
 # =============================================================================
 package vdr.triage
 
@@ -489,4 +491,51 @@ decide(item) := {
 	rule := block_rule(item.is_kev == true, closed, pain, l[0], r[0], dl.is_overdue)
 }
 
-decisions := [decide(item) | some item in input.items]
+# ---- 8. groups (VER-EVA-GRV) -----------------------------------------------------------------
+# Findings that share a group key (the builder passes the CVE) are one
+# vulnerability across several resources, and the deadline rules apply to the
+# group: every member that needs a deadline takes the earliest deadline of any
+# member. A group only ever moves a member's deadline earlier.
+own := [decide(item) | some item in input.items]
+
+group_of(item) := g if {
+	g := object.get(item, "group", null)
+	g != null
+	item.kind == "finding"
+}
+
+group_due(item) := min(dues) if {
+	g := group_of(item)
+	dues := [own[j].due_ns |
+		some j, other in input.items
+		group_of(other) == g
+		own[j].deadline_applies == true
+		own[j].due_ns != null
+	]
+	count(dues) > 0
+}
+
+earlier(_, null) := true
+
+earlier(due, own_due) if {
+	own_due != null
+	due < own_due
+}
+
+grouped(i, item) := object.union(d0, {
+	"due_ns": due,
+	"is_overdue": ov,
+	"will_be_overdue": will_be_overdue(true, due, margin_span(d0.sla_days)),
+	"group_deadline": true,
+	"blocking": rule != null,
+	"block_rule": rule,
+}) if {
+	d0 := own[i]
+	d0.deadline_applies == true
+	due := group_due(item)
+	earlier(due, d0.due_ns)
+	ov := overdue(true, due)
+	rule := block_rule(item.is_kev == true, d0.closed, d0.pain, d0.lev, d0.irv, ov)
+} else := object.union(own[i], {"group_deadline": false})
+
+decisions := [grouped(i, item) | some i, item in input.items]
