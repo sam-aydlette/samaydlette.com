@@ -1435,6 +1435,8 @@ def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
         "resource": str(f.get("resource") or ""),
         "fix_state": f.get("fix_state"),
         "clock": clock,
+        # VER-EVA-GRV: findings of one CVE are one vulnerability across resources.
+        "group": f.get("cve") if kind == "finding" else None,
     }
 
 
@@ -2106,7 +2108,9 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         block_reason = {
             "kev": "KEV (CISA Known Exploited Vulnerability)" + (f"; CISA due date {kev_due}" if kev_due else ""),
             "top-impact-lev-irv": f"{pain}+LEV+IRV (most-severe Class {cls} tier)",
-            "past-deadline": (f"past Class {cls} SLA ({days_since_detected}d > {sla}d from {clk['clock_start']} "
+            "past-deadline": (f"past the {f.get('cve')} group deadline ({due_at}), the earliest of its members"
+                              if d["group_deadline"] else
+                              f"past Class {cls} SLA ({days_since_detected}d > {sla}d from {clk['clock_start']} "
                               f"for PAIN={pain}, LEV={lev}, IRV={irv})"),
         }.get(d["block_rule"]) if block_this else None
 
@@ -2116,6 +2120,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         next_reduction = ({"estimated_time": due_at, "target_pain": "remediated"}
                           if due_at is not None else None)
         overdue_explanation = (block_reason if block_this
+                               else f"within the {f.get('cve')} group deadline ({due_at}), the earliest of its members"
+                               if d["group_deadline"]
                                else f"within Class {cls} SLA: {days_since_detected}d of {sla}d allowed"
                                if sla is not None
                                else "informational severity; no remediation SLA applies")
@@ -2154,6 +2160,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "vector_source": f.get("vector_source") or ("scanner" if f.get("cvss_vector") else None),
             "technical_impact": technical_impact(f),
             "is_kev": is_kev,
+            "group": f.get("cve"),
+            "group_deadline": d["group_deadline"],
             "kev_due_date": kev_due,
             "completed_reductions": hist["completed_reductions"],
             "next_reduction": next_reduction if needs_remediation else None,

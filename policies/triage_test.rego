@@ -285,6 +285,45 @@ test_a_class_the_rules_lack_is_an_error if {
 	count(es) > 0
 }
 
+# ---- VER-EVA-GRV: a group shares its earliest member deadline -----------------------------
+older := object.union(base, {"id": "f2", "group": "CVE-1", "clock": {"start_ns": now - (40 * day), "first_evaluated_ns": now - (40 * day)}})
+
+newer := object.union(base, {"id": "f1", "group": "CVE-1"})
+
+test_group_members_share_the_earliest_deadline if {
+	ds := run([newer, older], {})
+	ds[1].due_ns == now + (8 * day)
+	ds[0].due_ns == now + (8 * day)
+	ds[0].group_deadline == true
+	ds[1].group_deadline == false
+}
+
+test_a_group_past_its_deadline_blocks_every_member if {
+	late := object.union(older, {"clock": {"start_ns": now - (49 * day), "first_evaluated_ns": now - (49 * day)}})
+	ds := run([newer, late], {})
+	ds[0].is_overdue == true
+	ds[0].block_rule == "past-deadline"
+}
+
+test_different_groups_keep_their_own_deadlines if {
+	ds := run([object.union(newer, {"group": "CVE-2"}), older], {})
+	ds[0].due_ns == now + (48 * day)
+	ds[0].group_deadline == false
+}
+
+test_a_false_positive_member_takes_no_group_deadline if {
+	fp := object.union(newer, {"register": reg({"disposition": "false-positive", "decision_id": "P1"})})
+	ds := run([fp, older], {})
+	ds[0].group_deadline == false
+	ds[0].is_overdue == false
+}
+
+test_a_group_never_loosens_a_deadline if {
+	ds := run([newer, object.union(older, {"clock": {"start_ns": now + (10 * day), "first_evaluated_ns": now}})], {})
+	ds[0].due_ns == now + (48 * day)
+	ds[0].group_deadline == false
+}
+
 # ---- fail closed ---------------------------------------------------------------------------
 test_off_scale_impact_is_an_error if count(errs([object.union(base, {"pain": "N7"})])) > 0
 
