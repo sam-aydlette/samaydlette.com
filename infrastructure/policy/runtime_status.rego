@@ -1,10 +1,12 @@
 # =============================================================================
-# LIVE STATUS OF COMPUTE AND OPERATIONS RESOURCES (VDR-TFR-MVX)
+# LIVE STATUS OF INVENTORIED RESOURCES (VDR-TFR-MVX)
 # =============================================================================
 # The runtime Lambda reads the live status of every function, log group,
-# alarm, schedule, topic, queue, table, API and user pool the inventory lists
+# alarm, schedule, topic, queue, table, API, user pool, KMS key, certificate,
+# hosted zone and trail the inventory lists
 # (infrastructure/lambda/status.js) and evaluates each as {resource: ...}.
-# These rules decide pass or fail on those facts.
+# These rules decide pass or fail on those facts; the key, certificate,
+# DNSSEC and trail rules are in runtime_status_security.rego.
 #
 # Runtime only: a Terraform plan carries intended configuration, not status,
 # so every rule here requires a live resource input (gate.is_resource_input).

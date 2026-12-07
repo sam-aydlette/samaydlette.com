@@ -3,7 +3,8 @@
 // =============================================================================
 // LIVE STATUS READERS (VDR-TFR-MVX)
 // =============================================================================
-// One reader per inventory component type. Each reads the resource's live
+// One reader per inventory component type (compute and operations resources,
+// KMS keys, the TLS certificate, the hosted zone's DNSSEC and the trail). Each reads the resource's live
 // status through `call(service, operation, params)` and returns the
 // {type, name, ...facts} object the Rego rules in
 // infrastructure/policy/runtime_status.rego evaluate. Resources are discovered
@@ -32,7 +33,20 @@ const TF_TYPES = {
     kv_table: 'aws_dynamodb_table',
     api_gateway: 'aws_apigatewayv2_api',
     identity_provider: 'aws_cognito_user_pool',
+    kms_key: 'aws_kms_key',
+    tls_certificate: 'aws_acm_certificate',
+    dns_zone: 'aws_route53_zone',
+    audit_log_trail: 'aws_cloudtrail',
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Whole days from `from` to `to`; null when either date is missing.
+function daysBetween(from, to) {
+    if (!from || !to) return null;
+    const ms = new Date(to).getTime() - new Date(from).getTime();
+    return Number.isFinite(ms) ? Math.floor(ms / DAY_MS) : null;
+}
 
 // Functions are read first: a queue is a dead-letter queue when a function
 // names it, and the queue reader needs that answer.
@@ -182,12 +196,78 @@ const READERS = {
             facts.tags = tagMap(p.UserPoolTags);
         });
     },
+
+    async kms_key(c, call, ctx, facts) {
+        const arn = withAccount(c.native_id, ctx.account);
+        await attempt(facts, ['state'], 'DescribeKey', async () => {
+            const m = (await call('kms', 'DescribeKey', { KeyId: arn })).KeyMetadata || {};
+            facts.key_state = m.KeyState ?? null;
+            facts.key_spec = m.KeySpec ?? null;
+            facts.age_days = daysBetween(m.CreationDate, ctx.now);
+        });
+        // KMS rotates only symmetric keys; asking about any other key errors.
+        if (facts.key_spec === 'SYMMETRIC_DEFAULT') {
+            await attempt(facts, ['rotation'], 'GetKeyRotationStatus', async () => {
+                facts.rotation_enabled = (await call('kms', 'GetKeyRotationStatus', { KeyId: arn }))
+                    .KeyRotationEnabled === true;
+            });
+        }
+        await attempt(facts, ['tags'], 'kms ListResourceTags', async () => {
+            const tags = (await call('kms', 'ListResourceTags', { KeyId: arn })).Tags || [];
+            facts.tags = Object.fromEntries(tags.map((t) => [t.TagKey, t.TagValue]));
+        });
+    },
+
+    async tls_certificate(c, call, ctx, facts) {
+        const arn = withAccount(c.native_id, ctx.account);
+        await attempt(facts, ['certificate'], 'DescribeCertificate', async () => {
+            const cert = (await call('acm', 'DescribeCertificate', { CertificateArn: arn })).Certificate || {};
+            facts.status = cert.Status ?? null;
+            facts.renewal_eligibility = cert.RenewalEligibility ?? null;
+            facts.days_to_expiry = daysBetween(ctx.now, cert.NotAfter);
+        });
+        await attempt(facts, ['tags'], 'ListTagsForCertificate', async () => {
+            facts.tags = tagMap((await call('acm', 'ListTagsForCertificate', { CertificateArn: arn })).Tags);
+        });
+    },
+
+    async dns_zone(c, call, ctx, facts) {
+        const id = c.attributes?.id;
+        await attempt(facts, ['dnssec'], 'GetDNSSEC', async () => {
+            const d = await call('route53', 'GetDNSSEC', { HostedZoneId: id });
+            facts.serve_signature = d.Status?.ServeSignature ?? null;
+            facts.ksk_statuses = (d.KeySigningKeys || []).map((k) => k.Status);
+        });
+        await attempt(facts, ['tags'], 'route53 ListTagsForResource', async () => {
+            const out = await call('route53', 'ListTagsForResource', { ResourceType: 'hostedzone', ResourceId: id });
+            facts.tags = tagMap(out.ResourceTagSet?.Tags);
+        });
+    },
+
+    async audit_log_trail(c, call, ctx, facts) {
+        const arn = withAccount(c.native_id, ctx.account);
+        await attempt(facts, ['status'], 'GetTrailStatus', async () => {
+            const st = await call('cloudtrail', 'GetTrailStatus', { Name: arn });
+            facts.is_logging = st.IsLogging === true;
+            facts.latest_delivery_error = st.LatestDeliveryError ?? '';
+        });
+        await attempt(facts, ['config'], 'GetTrail', async () => {
+            const t = (await call('cloudtrail', 'GetTrail', { Name: arn })).Trail || {};
+            facts.multi_region = t.IsMultiRegionTrail === true;
+            facts.log_file_validation = t.LogFileValidationEnabled === true;
+        });
+        await attempt(facts, ['tags'], 'cloudtrail ListTags', async () => {
+            const list = (await call('cloudtrail', 'ListTags', { ResourceIdList: [arn] })).ResourceTagList || [];
+            facts.tags = tagMap(list[0]?.TagsList);
+        });
+    },
 };
 
 // [{component, region, input}] for every inventory component with a reader,
-// functions first. `call(region, service, operation, params)` performs one read.
-async function readStatuses(components, call, account) {
-    const ctx = { account, deadLetters: {} };
+// functions first. `call(region, service, operation, params)` performs one read;
+// `now` dates key ages and certificate expiry.
+async function readStatuses(components, call, account, now = new Date()) {
+    const ctx = { account, deadLetters: {}, now };
     const out = [];
     const wanted = components
         .filter((c) => READERS[c.type])

@@ -41,6 +41,9 @@ const {
     KMSClient,
     SignCommand,
     GetPublicKeyCommand,
+    DescribeKeyCommand,
+    GetKeyRotationStatusCommand,
+    ListResourceTagsCommand,
 } = require('@aws-sdk/client-kms');
 const {
     SecretsManagerClient,
@@ -59,6 +62,11 @@ const { SQSClient, GetQueueAttributesCommand, ListQueueTagsCommand } = require('
 const { DynamoDBClient, DescribeTableCommand, DescribeContinuousBackupsCommand } = require('@aws-sdk/client-dynamodb');
 const { ApiGatewayV2Client, GetApiCommand, GetStagesCommand } = require('@aws-sdk/client-apigatewayv2');
 const { CognitoIdentityProviderClient, DescribeUserPoolCommand } = require('@aws-sdk/client-cognito-identity-provider');
+const { ACMClient, DescribeCertificateCommand, ListTagsForCertificateCommand } = require('@aws-sdk/client-acm');
+const { Route53Client, GetDNSSECCommand, ListTagsForResourceCommand: Route53ListTagsCommand } =
+    require('@aws-sdk/client-route-53');
+const { CloudTrailClient, GetTrailCommand, GetTrailStatusCommand, ListTagsCommand: TrailListTagsCommand } =
+    require('@aws-sdk/client-cloudtrail');
 const { canonicalize } = require('./canonical');
 const { readStatuses } = require('./status');
 const { computeDivergence } = require('./divergence');
@@ -79,6 +87,17 @@ const STATUS_OPERATIONS = {
     }],
     apigatewayv2: [ApiGatewayV2Client, { GetApi: GetApiCommand, GetStages: GetStagesCommand }],
     cognito: [CognitoIdentityProviderClient, { DescribeUserPool: DescribeUserPoolCommand }],
+    kms: [KMSClient, {
+        DescribeKey: DescribeKeyCommand, GetKeyRotationStatus: GetKeyRotationStatusCommand,
+        ListResourceTags: ListResourceTagsCommand,
+    }],
+    acm: [ACMClient, {
+        DescribeCertificate: DescribeCertificateCommand, ListTagsForCertificate: ListTagsForCertificateCommand,
+    }],
+    route53: [Route53Client, { GetDNSSEC: GetDNSSECCommand, ListTagsForResource: Route53ListTagsCommand }],
+    cloudtrail: [CloudTrailClient, {
+        GetTrail: GetTrailCommand, GetTrailStatus: GetTrailStatusCommand, ListTags: TrailListTagsCommand,
+    }],
 };
 
 // call(region, service, operation, params) for status.js, one client per

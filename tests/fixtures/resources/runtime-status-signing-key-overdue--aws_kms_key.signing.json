@@ -1,0 +1,27 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_kms_key",
+    "name": "signing",
+    "address": "aws_kms_key.signing",
+    "tags": {
+      "Environment": "production",
+      "CostCenter": "website-ops",
+      "DataClassification": "internal",
+      "Owner": "x",
+      "AgencyScope": "single",
+      "Archetype": "a",
+      "DataSensitivity": "low",
+      "InternetReachable": "false",
+      "MissionCriticality": "low",
+      "OwnerRole": "r"
+    },
+    "read_errors": [],
+    "key_state": "PendingDeletion",
+    "key_spec": "ECC_NIST_P256",
+    "age_days": 400
+  }
+}
