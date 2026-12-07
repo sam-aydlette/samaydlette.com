@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-023 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-07, verified.** |
 | **Date initiated** | 2026-12-07 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -72,3 +72,20 @@ It is not Transformative:
 3. The SDR shows KSI-MLA-EVC Implemented and no other KSI status change. A
    change in KSI-PIY-GIV would mean a live resource lacks its tags.
 4. `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-07, for #667, deployed as `a913300`.
+
+1. The apply changed the Lambda role policy, the Lambda package and the user
+   pool, whose deletion protection now reads ACTIVE. It also rewrote the
+   environment block of two other Lambda functions. That diff predates this
+   change: an earlier deploy shows it too.
+2. The runtime signal after the deploy carries 24 validations, all passing,
+   with divergence `converged` and no regressions.
+3. The SDR is built at deploy, before the Lambda's first run, so the SDR of
+   `a913300` still used the earlier runtime signal. KSI statuses recomputed
+   from the live inputs show KSI-MLA-EVC Implemented (9 passing methods) and
+   no other change; KSI-PIY-GIV holds. The deploy of this closure record
+   publishes an SDR built from that signal.
+4. `make verify-published` passed.
