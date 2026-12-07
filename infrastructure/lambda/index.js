@@ -46,9 +46,54 @@ const {
     SecretsManagerClient,
     DescribeSecretCommand,
 } = require('@aws-sdk/client-secrets-manager');
+const { LambdaClient, GetFunctionConfigurationCommand, ListTagsCommand } = require('@aws-sdk/client-lambda');
+const { CloudWatchLogsClient, DescribeLogGroupsCommand, ListTagsForResourceCommand: LogsListTagsCommand } =
+    require('@aws-sdk/client-cloudwatch-logs');
+const { CloudWatchClient, DescribeAlarmsCommand, ListTagsForResourceCommand: CwListTagsCommand } =
+    require('@aws-sdk/client-cloudwatch');
+const { EventBridgeClient, DescribeRuleCommand, ListTagsForResourceCommand: EventsListTagsCommand } =
+    require('@aws-sdk/client-eventbridge');
+const { SNSClient, GetTopicAttributesCommand, ListTagsForResourceCommand: SnsListTagsCommand } =
+    require('@aws-sdk/client-sns');
+const { SQSClient, GetQueueAttributesCommand, ListQueueTagsCommand } = require('@aws-sdk/client-sqs');
+const { DynamoDBClient, DescribeTableCommand, DescribeContinuousBackupsCommand } = require('@aws-sdk/client-dynamodb');
+const { ApiGatewayV2Client, GetApiCommand, GetStagesCommand } = require('@aws-sdk/client-apigatewayv2');
+const { CognitoIdentityProviderClient, DescribeUserPoolCommand } = require('@aws-sdk/client-cognito-identity-provider');
 const { canonicalize } = require('./canonical');
+const { readStatuses } = require('./status');
 const { computeDivergence } = require('./divergence');
 const { accountOf, withAccount } = require('./account');
+
+// The read-only operations status.js may perform: (service, operation) -> the
+// SDK client and command. Nothing outside this table can be called, and the
+// Lambda role grants exactly these actions (tests/test_runtime_status_readers.py).
+const STATUS_OPERATIONS = {
+    lambda: [LambdaClient, { GetFunctionConfiguration: GetFunctionConfigurationCommand, ListTags: ListTagsCommand }],
+    logs: [CloudWatchLogsClient, { DescribeLogGroups: DescribeLogGroupsCommand, ListTagsForResource: LogsListTagsCommand }],
+    cloudwatch: [CloudWatchClient, { DescribeAlarms: DescribeAlarmsCommand, ListTagsForResource: CwListTagsCommand }],
+    events: [EventBridgeClient, { DescribeRule: DescribeRuleCommand, ListTagsForResource: EventsListTagsCommand }],
+    sns: [SNSClient, { GetTopicAttributes: GetTopicAttributesCommand, ListTagsForResource: SnsListTagsCommand }],
+    sqs: [SQSClient, { GetQueueAttributes: GetQueueAttributesCommand, ListQueueTags: ListQueueTagsCommand }],
+    dynamodb: [DynamoDBClient, {
+        DescribeTable: DescribeTableCommand, DescribeContinuousBackups: DescribeContinuousBackupsCommand,
+    }],
+    apigatewayv2: [ApiGatewayV2Client, { GetApi: GetApiCommand, GetStages: GetStagesCommand }],
+    cognito: [CognitoIdentityProviderClient, { DescribeUserPool: DescribeUserPoolCommand }],
+};
+
+// call(region, service, operation, params) for status.js, one client per
+// service and region.
+function statusCaller(defaultRegion) {
+    const clients = new Map();
+    return async (region, service, operation, params) => {
+        const [Client, commands] = STATUS_OPERATIONS[service] || [];
+        const Command = commands?.[operation];
+        if (!Command) throw Object.assign(new Error('operation not allowed'), { name: 'OperationNotAllowed' });
+        const key = `${service}@${region || defaultRegion}`;
+        if (!clients.has(key)) clients.set(key, new Client({ region: region || defaultRegion }));
+        return clients.get(key).send(new Command(params));
+    };
+}
 
 const SIGNAL_VERSION = '1.0.0';
 const SCHEMA_URL = 'https://samaydlette.com/.well-known/ksi-signal.schema.json';
@@ -297,7 +342,7 @@ async function evaluateSecretRotation(sm, secretArn) {
     }
 }
 
-async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion, invokedFunctionArn) {
+async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion, invokedFunctionArn, statusCall) {
     const components = deploySignal.components ?? [];
     const validations = [];
     let validationIdx = 0;
@@ -356,6 +401,22 @@ async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersio
             component_refs: [secret.component_id],
             violations: result.violations,
         });
+    }
+
+    // Compute and operations resources (VDR-TFR-MVX): the live status of every
+    // function, log group, alarm, schedule, topic, queue, table, API and user
+    // pool the inventory lists, evaluated by runtime_status.rego.
+    if (statusCall) {
+        for (const { component, input } of await readStatuses(components, statusCall, accountOf(invokedFunctionArn))) {
+            const result = await evaluateResource(policy, input);
+            validations.push({
+                validation_id: `r-${String(validationIdx++).padStart(4, '0')}`,
+                policy: { id: 'terraform.compliance', version: `wasm-${policyVersion}` },
+                result: result.compliant ? 'pass' : 'fail',
+                component_refs: [component.component_id],
+                violations: result.violations,
+            });
+        }
     }
 
     const provenance = {
@@ -491,7 +552,7 @@ exports.handler = async (event, context) => {
     // The inventory names resources with ACCOUNT in place of the account ID;
     // this Lambda's own ARN supplies it wherever a callable ARN is needed (account.js).
     let runtimeSignal = await buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion,
-        context?.invokedFunctionArn);
+        context?.invokedFunctionArn, statusCaller(region));
 
     // Sign the signal (POAM-002) and publish the verifying public key. The signing
     // key is resolved by its stable alias, derived from the bucket/domain
