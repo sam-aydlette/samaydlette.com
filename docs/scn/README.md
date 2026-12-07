@@ -59,5 +59,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-018](SCN-2026-018-class-from-profile.md) | Adaptive | FedRAMP class read from the system profile (FRC-CSO-FCP) | Closed 2026-12-04, verified |
 | [SCN-2026-019](SCN-2026-019-vulnerability-groups.md) | Adaptive | Vulnerability groups share one deadline; VER-EVA-GRV Implemented | Closed 2026-12-04, verified |
 | [SCN-2026-020](SCN-2026-020-evaluation-factors.md) | Adaptive | Eight evaluation factors reported per finding; VER-EVA-EFA Implemented | Closed 2026-12-04, verified |
-| [SCN-2026-021](SCN-2026-021-root-mfa-hardware.md) | Adaptive | AWS root MFA moved from Duo to a hardware device; Duo now protects GitHub only | Open |
-| [SCN-2026-022](SCN-2026-022-page-hash-check.md) | Adaptive | Nightly check that published pages match the inventory (VDR-TFR-MVX, part 1) | Open |
+| [SCN-2026-021](SCN-2026-021-root-mfa-hardware.md) | Adaptive | AWS root MFA moved from Duo to a hardware device; Duo now protects GitHub only | Closed 2026-12-07, verified |
+| [SCN-2026-022](SCN-2026-022-page-hash-check.md) | Adaptive | Nightly check that published pages match the inventory (VDR-TFR-MVX, part 1) | Closed 2026-12-07, verified |

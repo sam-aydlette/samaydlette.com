@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-022 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-07, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -50,3 +50,11 @@ It is not Transformative:
 1. The next nightly run passes the new step, with every page matching.
 2. The published SDR's counts are unchanged.
 3. `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-07, for #665. It was deployed with #664 as `f3a6252` on 2026-12-07.
+
+1. The nightly run after the deploy passed the new step: all 48 pages match the inventory.
+2. The published SDR's counts are unchanged (31 Implemented).
+3. `make verify-published` passed.
