@@ -108,6 +108,7 @@ CHECKS = {
     "redaction.published": PIPELINE,
     "fedramp-id.published": PIPELINE,
     "freshness.published": PIPELINE,
+    "pages.hash": PIPELINE,
     "a11y.rendered": PIPELINE,
 }
 
