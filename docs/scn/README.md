@@ -61,4 +61,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-020](SCN-2026-020-evaluation-factors.md) | Adaptive | Eight evaluation factors reported per finding; VER-EVA-EFA Implemented | Closed 2026-12-04, verified |
 | [SCN-2026-021](SCN-2026-021-root-mfa-hardware.md) | Adaptive | AWS root MFA moved from Duo to a hardware device; Duo now protects GitHub only | Closed 2026-12-07, verified |
 | [SCN-2026-022](SCN-2026-022-page-hash-check.md) | Adaptive | Nightly check that published pages match the inventory (VDR-TFR-MVX, part 1) | Closed 2026-12-07, verified |
-| [SCN-2026-023](SCN-2026-023-runtime-status.md) | Adaptive | Daily live-status checks of compute and operations resources (VDR-TFR-MVX, part 2) | Open |
+| [SCN-2026-023](SCN-2026-023-runtime-status.md) | Adaptive | Daily live-status checks of compute and operations resources (VDR-TFR-MVX, part 2) | Closed 2026-12-07, verified |
