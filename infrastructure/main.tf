@@ -432,7 +432,7 @@ resource "aws_iam_role_policy" "lambda_opa" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [
+    Statement = concat([
       {
         Effect = "Allow"
         Action = [
@@ -539,8 +539,67 @@ resource "aws_iam_role_policy" "lambda_opa" {
         ]
         Resource = data.aws_cloudfront_distribution.website.arn
       },
-    ]
+      {
+        # Live status of the compute and operations resources the inventory
+        # lists (VDR-TFR-MVX; lambda/status.js, policy/runtime_status.rego).
+        # Read-only, and scoped to this system's name prefix in this account
+        # and region. DescribeLogGroups authorizes against the account's
+        # log-group list, so it alone carries the log-group wildcard.
+        Effect = "Allow"
+        Action = [
+          "lambda:GetFunctionConfiguration",
+          "lambda:ListTags",
+          "logs:ListTagsForResource",
+          "cloudwatch:DescribeAlarms",
+          "cloudwatch:ListTagsForResource",
+          "events:DescribeRule",
+          "events:ListTagsForResource",
+          "sns:GetTopicAttributes",
+          "sns:ListTagsForResource",
+          "sqs:GetQueueAttributes",
+          "sqs:ListQueueTags",
+          "dynamodb:DescribeTable",
+          "dynamodb:DescribeContinuousBackups",
+        ]
+        Resource = [
+          "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${local.status_prefix}-*",
+          "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/lambda/${local.status_prefix}-*",
+          "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/apigateway/${local.status_prefix}-*",
+          "arn:aws:cloudwatch:${var.aws_region}:${data.aws_caller_identity.current.account_id}:alarm:${local.status_prefix}-*",
+          "arn:aws:events:${var.aws_region}:${data.aws_caller_identity.current.account_id}:rule/${local.status_prefix}-*",
+          "arn:aws:sns:${var.aws_region}:${data.aws_caller_identity.current.account_id}:${local.status_prefix}-*",
+          "arn:aws:sqs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:${local.status_prefix}-*",
+          "arn:aws:dynamodb:${var.aws_region}:${data.aws_caller_identity.current.account_id}:table/${local.status_prefix}-*",
+        ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["logs:DescribeLogGroups"]
+        Resource = "arn:aws:logs:${var.aws_region}:${data.aws_caller_identity.current.account_id}:log-group:*"
+      },
+      ],
+      # The app's user pool and API have generated IDs, so they are named
+      # exactly, and only when the app is deployed.
+      [for pool in aws_cognito_user_pool.silk_reeling : {
+        Effect   = "Allow"
+        Action   = ["cognito-idp:DescribeUserPool"]
+        Resource = pool.arn
+      }],
+      [for api in aws_apigatewayv2_api.silk_reeling : {
+        Effect = "Allow"
+        Action = ["apigateway:GET"]
+        Resource = [
+          "arn:aws:apigateway:${var.aws_region}::/apis/${api.id}",
+          "arn:aws:apigateway:${var.aws_region}::/apis/${api.id}/stages",
+        ]
+      }],
+    )
   })
+}
+
+locals {
+  # The name prefix every resource the runtime status reader may read carries.
+  status_prefix = replace(var.domain_name, ".", "-")
 }
 
 # =============================================================================

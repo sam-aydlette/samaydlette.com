@@ -1,0 +1,32 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_sqs_queue",
+    "name": "dlq",
+    "address": "aws_sqs_queue.dlq",
+    "tags": {
+      "Environment": "production",
+      "CostCenter": "website-ops",
+      "DataClassification": "internal",
+      "Owner": "x",
+      "AgencyScope": "single",
+      "Archetype": "a",
+      "DataSensitivity": "low",
+      "InternetReachable": "false",
+      "MissionCriticality": "low",
+      "OwnerRole": "r"
+    },
+    "read_errors": [
+      "encryption"
+    ],
+    "encrypted": false,
+    "dead_letter_for": [
+      "fn-a",
+      "fn-b"
+    ],
+    "messages": 4
+  }
+}

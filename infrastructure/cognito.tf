@@ -12,6 +12,10 @@ resource "aws_cognito_user_pool" "silk_reeling" {
   count = local.silk_create
   name  = "${local.silk_name}-users"
 
+  # A deleted pool takes every account with it; deletion must be switched off
+  # deliberately first (checked live by runtime_status.rego).
+  deletion_protection = "ACTIVE"
+
   # Operator-managed accounts only — no open self-registration.
   admin_create_user_config {
     allow_admin_create_user_only = true

@@ -1,0 +1,26 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_cognito_user_pool",
+    "name": "pool",
+    "address": "aws_cognito_user_pool.pool",
+    "tags": {
+      "Environment": "production",
+      "CostCenter": "website-ops",
+      "DataClassification": "internal",
+      "Owner": "x",
+      "AgencyScope": "single",
+      "Archetype": "a",
+      "DataSensitivity": "low",
+      "InternetReachable": "false",
+      "MissionCriticality": "low",
+      "OwnerRole": "r"
+    },
+    "read_errors": [],
+    "mfa_configuration": "OPTIONAL",
+    "deletion_protection": "INACTIVE"
+  }
+}
