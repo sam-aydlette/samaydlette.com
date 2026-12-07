@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-021 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-07, verified.** |
 | **Date initiated** | 2026-12-04 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -52,3 +52,11 @@ It is not Transformative:
    authenticator only.
 2. Read-only IAM calls still show root MFA on, no virtual device, no access keys.
 3. `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-07, for #664. It was deployed with #665 as `f3a6252` on 2026-12-07; its own deploy run was cancelled before its deploy job.
+
+1. The published inventory's Duo entry describes the GitHub authenticator app only.
+2. Read-only IAM calls show root MFA enabled, no virtual MFA device on root and no root access keys.
+3. `make verify-published` passed.
