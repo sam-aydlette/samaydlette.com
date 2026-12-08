@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-024 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the pull request is verified live. |
+| **Status** | **Closed 2026-12-08, verified.** |
 | **Date initiated** | 2026-12-07 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -71,3 +71,19 @@ It is not Transformative:
 3. KSI statuses recomputed from that signal change only KSI-SVC-ASM, to
    Implemented. The SDR built at the next deploy shows it.
 4. `make verify-published` passes.
+
+## 4. Verification and closure
+
+The verification plan passed on 2026-12-08, for #669, deployed as `672ee72`.
+
+1. The apply changed the Lambda role policy and the Lambda package. It also
+   rewrote the environment block of two other Lambda functions, the diff every
+   deploy shows.
+2. The runtime signal after the deploy carries 31 validations, all passing,
+   including one for each of the seven new components (four keys, the
+   certificate, the zone and the trail), with divergence `converged`.
+3. KSI statuses recomputed from the live inputs change only KSI-SVC-ASM, from
+   Not Demonstrated to Implemented (6 passing methods). Passing-method counts
+   also rise for KSI-MLA-EVC, KSI-MLA-OSM and KSI-SVC-SIN with no status change.
+   The deploy of this closure record publishes an SDR built from that signal.
+4. `make verify-published` passed.
