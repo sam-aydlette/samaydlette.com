@@ -1,0 +1,27 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_acm_certificate",
+    "name": "website",
+    "address": "aws_acm_certificate.website",
+    "tags": {
+      "Environment": "production",
+      "CostCenter": "website-ops",
+      "DataClassification": "internal",
+      "Owner": "x",
+      "AgencyScope": "single",
+      "Archetype": "a",
+      "DataSensitivity": "low",
+      "InternetReachable": "false",
+      "MissionCriticality": "low",
+      "OwnerRole": "r"
+    },
+    "read_errors": [],
+    "status": "ISSUED",
+    "days_to_expiry": 12,
+    "renewal_eligibility": "INELIGIBLE"
+  }
+}

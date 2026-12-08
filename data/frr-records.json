@@ -1995,7 +1995,7 @@
     {
       "frr_id": "VDR-TFR-MVX",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Partly built. Checked at least every 3 days today: published pages (the nightly compares each page's served SHA-256 with the inventory, scripts/check-page-hashes.py), packages (nightly Grype), S3 buckets, the CloudFront distribution and secrets, and the live status of every Lambda function, log group, alarm, EventBridge rule, SNS topic, SQS queue, DynamoDB table, API Gateway and Cognito user pool (the daily runtime Lambda: infrastructure/lambda/status.js, judged by infrastructure/policy/runtime_status.rego), and Inspector, Access Analyzer, GuardDuty and Security Hub (nightly). Missing: KMS, ACM, Route 53 and DNSSEC, and CloudTrail; IAM principals and policies, the OIDC provider and account settings; and the GitHub repository settings. Third-party public services (Sigstore, GitHub's OIDC issuer and Advisory Database, the CISA KEV catalog) are outside this rule: they are not the provider's resources, and the pipeline fails closed when they do not answer (operator decision, 2026-12-04).",
+      "not_demonstrated": "Partly built. Checked at least every 3 days today: published pages (the nightly compares each page's served SHA-256 with the inventory, scripts/check-page-hashes.py), packages (nightly Grype), S3 buckets, the CloudFront distribution and secrets, the live status of every Lambda function, log group, alarm, EventBridge rule, SNS topic, SQS queue, DynamoDB table, API Gateway and Cognito user pool, and of every KMS key (state, rotation, signing-key age), the ACM certificate, the hosted zone's DNSSEC signing and the CloudTrail trail (the daily runtime Lambda: infrastructure/lambda/status.js, judged by infrastructure/policy/runtime_status.rego and runtime_status_security.rego), and Inspector, Access Analyzer, GuardDuty and Security Hub (nightly). Missing: IAM principals and policies, the OIDC provider and account settings; and the GitHub repository settings. Third-party public services (Sigstore, GitHub's OIDC issuer and Advisory Database, the CISA KEV catalog) are outside this rule: they are not the provider's resources, and the pipeline fails closed when they do not answer (operator decision, 2026-12-04).",
       "evidence": [
         {
           "kind": "test",
@@ -2024,6 +2024,10 @@
         {
           "kind": "test",
           "ref": "tests/test_runtime_status_readers.py::test_every_status_operation_is_granted"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_runtime_status_readers.py::test_keys_certificate_zone_and_trail_read_as_facts"
         },
         {
           "kind": "step",

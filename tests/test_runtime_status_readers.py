@@ -1,9 +1,10 @@
-"""Live status readers for compute and operations resources (VDR-TFR-MVX).
+"""Live status readers for inventoried resources (VDR-TFR-MVX).
 
 infrastructure/lambda/status.js reads each inventoried function, log group,
-alarm, schedule, topic, queue, table, API and user pool through an injected
-`call`, so it runs here under plain node with a fake AWS. The rules that judge
-the facts are tested in infrastructure/policy/runtime_status_test.rego.
+alarm, schedule, topic, queue, table, API, user pool, KMS key, certificate,
+hosted zone and trail through an injected `call`, so it runs here under plain
+node with a fake AWS. The rules that judge the facts are tested in
+infrastructure/policy/runtime_status_test.rego.
 
 The second half keeps the Lambda role and the reader in step: every operation
 index.js may perform is granted, and the status grant holds nothing else.
@@ -39,6 +40,33 @@ INVENTORY = [
     comp("object_store", "bucket", "arn:aws:s3:::bucket"),
 ]
 
+NOW = "2026-12-07T00:00:00Z"
+
+SECURITY = [
+    comp("kms_key", "k-sym", "arn:aws:kms:us-east-2:ACCOUNT:key/k-sym", tf_type="aws_kms_key"),
+    comp("kms_key", "k-sign", "arn:aws:kms:us-east-1:ACCOUNT:key/k-sign", tf_type="aws_kms_key", region="us-east-1"),
+    comp("tls_certificate", "cert", "arn:aws:acm:us-east-1:ACCOUNT:certificate/cert",
+         tf_type="aws_acm_certificate", region="us-east-1"),
+    {"component_id": "dns_zone::Z1", "type": "dns_zone", "native_id": "arn:aws:route53:::hostedzone/Z1",
+     "attributes": {"id": "Z1", "tf_type": "aws_route53_zone", "tf_name": "website"}},
+    comp("audit_log_trail", "trail", "arn:aws:cloudtrail:us-east-2:ACCOUNT:trail/app-trail", tf_type="aws_cloudtrail"),
+]
+
+SECURITY_RESPONSES = {
+    "kms.DescribeKey": {"KeyMetadata": {"KeyState": "Enabled", "KeySpec": "SYMMETRIC_DEFAULT",
+                                        "CreationDate": "2026-06-10T00:00:00Z"}},
+    "kms.GetKeyRotationStatus": {"KeyRotationEnabled": True},
+    "kms.ListResourceTags": {"Tags": [{"TagKey": "Owner", "TagValue": "x"}]},
+    "acm.DescribeCertificate": {"Certificate": {"Status": "ISSUED", "RenewalEligibility": "ELIGIBLE",
+                                                "NotAfter": "2027-04-29T23:59:59Z"}},
+    "acm.ListTagsForCertificate": {"Tags": [{"Key": "Owner", "Value": "x"}]},
+    "route53.GetDNSSEC": {"Status": {"ServeSignature": "SIGNING"}, "KeySigningKeys": [{"Status": "ACTIVE"}]},
+    "route53.ListTagsForResource": {"ResourceTagSet": {"Tags": [{"Key": "Owner", "Value": "x"}]}},
+    "cloudtrail.GetTrailStatus": {"IsLogging": True},
+    "cloudtrail.GetTrail": {"Trail": {"IsMultiRegionTrail": True, "LogFileValidationEnabled": True}},
+    "cloudtrail.ListTags": {"ResourceTagList": [{"TagsList": [{"Key": "Owner", "Value": "x"}]}]},
+}
+
 # The fake AWS: {"service.Operation": response}; a missing key raises AccessDenied.
 HEALTHY = {
     "lambda.GetFunctionConfiguration": {"FunctionName": "app-fn", "State": "Active", "LastUpdateStatus": "Successful",
@@ -56,7 +84,7 @@ HEALTHY = {
 
 RUNNER = """
 const { readStatuses } = require(process.argv[1]);
-const [inv, responses, account] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const [inv, responses, account, now] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const calls = [];
 console.warn = () => {};
 readStatuses(inv, async (region, svc, op, params) => {
@@ -64,15 +92,19 @@ readStatuses(inv, async (region, svc, op, params) => {
   const r = responses[`${svc}.${op}`];
   if (!r) throw Object.assign(new Error('denied'), { name: 'AccessDenied' });
   return r;
-}, account).then((out) => console.log(JSON.stringify({ inputs: out.map((o) => o.input), calls })));
+}, account, new Date(now)).then((out) => console.log(JSON.stringify({ inputs: out.map((o) => o.input), calls })));
 """
 
 
-def read(responses, inventory=INVENTORY):
+def run(responses, inventory):
     r = subprocess.run(["node", "-e", RUNNER, str(LAMBDA / "status.js")],
-                       input=json.dumps([inventory, responses, ACCOUNT]),
+                       input=json.dumps([inventory, responses, ACCOUNT, NOW]),
                        capture_output=True, text=True, check=True)
-    out = json.loads(r.stdout)
+    return json.loads(r.stdout)
+
+
+def read(responses, inventory=INVENTORY):
+    out = run(responses, inventory)
     return {i["type"]: i for i in out["inputs"]}, out["calls"]
 
 
@@ -121,10 +153,49 @@ def test_components_without_a_reader_are_skipped():
     assert "aws_s3_bucket" not in inputs and not any(c["svc"] == "s3" for c in calls)
 
 
+@node
+def test_keys_certificate_zone_and_trail_read_as_facts():
+    out = run(SECURITY_RESPONSES, SECURITY)
+    by = {i["name"]: i for i in out["inputs"]}
+    assert (by["k-sym"]["key_state"], by["k-sym"]["rotation_enabled"], by["k-sym"]["age_days"]) == \
+        ("Enabled", True, 180)
+    assert by["k-sym"]["tags"] == {"Owner": "x"}
+    assert (by["cert"]["status"], by["cert"]["days_to_expiry"], by["cert"]["renewal_eligibility"]) == \
+        ("ISSUED", 143, "ELIGIBLE")
+    assert (by["website"]["serve_signature"], by["website"]["ksk_statuses"]) == ("SIGNING", ["ACTIVE"])
+    trail = by["trail"]
+    assert (trail["is_logging"], trail["latest_delivery_error"], trail["multi_region"],
+            trail["log_file_validation"], trail["read_errors"]) == (True, "", True, True, [])
+    regions = {(c["svc"], c["region"]) for c in out["calls"]}
+    assert ("acm", "us-east-1") in regions and ("cloudtrail", "us-east-2") in regions
+
+
+@node
+def test_an_asymmetric_key_is_not_asked_about_rotation():
+    responses = dict(SECURITY_RESPONSES)
+    responses["kms.DescribeKey"] = {"KeyMetadata": {"KeyState": "Enabled", "KeySpec": "ECC_NIST_P256",
+                                                    "CreationDate": "2025-12-01T00:00:00Z"}}
+    responses.pop("kms.GetKeyRotationStatus")
+    out = run(responses, SECURITY[1:2])
+    key = out["inputs"][0]
+    assert (key["key_spec"], key["age_days"], key["read_errors"]) == ("ECC_NIST_P256", 371, [])
+    assert "rotation_enabled" not in key
+    assert not any(c["op"] == "GetKeyRotationStatus" for c in out["calls"])
+
+
+@node
+def test_an_unreadable_trail_is_unassessed():
+    responses = {k: v for k, v in SECURITY_RESPONSES.items() if not k.startswith("cloudtrail.")}
+    trail = run(responses, SECURITY[4:])["inputs"][0]
+    assert trail["read_errors"] == ["status", "config", "tags"]
+    assert "is_logging" not in trail
+
+
 # --- the role grants what the reader calls, and nothing more -----------------
 
 IAM_SERVICE = {"lambda": "lambda", "logs": "logs", "cloudwatch": "cloudwatch", "events": "events", "sns": "sns",
-               "sqs": "sqs", "dynamodb": "dynamodb", "cognito": "cognito-idp"}
+               "sqs": "sqs", "dynamodb": "dynamodb", "cognito": "cognito-idp", "kms": "kms", "acm": "acm",
+               "route53": "route53", "cloudtrail": "cloudtrail"}
 
 
 def _operations():

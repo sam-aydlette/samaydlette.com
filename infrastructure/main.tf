@@ -593,6 +593,34 @@ resource "aws_iam_role_policy" "lambda_opa" {
           "arn:aws:apigateway:${var.aws_region}::/apis/${api.id}/stages",
         ]
       }],
+      # Keys, the certificate, DNSSEC and the trail (lambda/status.js,
+      # policy/runtime_status_security.rego): read-only, each named exactly.
+      [
+        {
+          Effect = "Allow"
+          Action = ["kms:DescribeKey", "kms:GetKeyRotationStatus", "kms:ListResourceTags"]
+          Resource = concat(
+            [aws_kms_key.at_rest.arn, aws_kms_key.runtime_signing.arn],
+            aws_kms_key.dnssec_ksk[*].arn,
+            aws_kms_key.silk_reeling[*].arn,
+          )
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["acm:DescribeCertificate", "acm:ListTagsForCertificate"]
+          Resource = data.aws_acm_certificate.website.arn
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["cloudtrail:GetTrail", "cloudtrail:GetTrailStatus", "cloudtrail:ListTags"]
+          Resource = aws_cloudtrail.management.arn
+        },
+      ],
+      [for zone in data.aws_route53_zone.website : {
+        Effect   = "Allow"
+        Action   = ["route53:GetDNSSEC", "route53:ListTagsForResource"]
+        Resource = zone.arn
+      }],
     )
   })
 }
