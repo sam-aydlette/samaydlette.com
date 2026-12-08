@@ -729,7 +729,7 @@
       "title": "Operator IAM group holds broad IAM administration privileges",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "The operators IAM group (the sole human-principal group) carries IAM administration privileges (it manages users, groups, and policies). Surfaced by Checkov CKV2_AWS_56 against infrastructure/bootstrap/main.tf. At this system's Moderate categorization a single principal holding IAM admin is a real least-privilege/separation-of-duties weakness (AC-5/AC-6), accepted on the operating model rather than the categorization: the system is a single-operator PoC with no second human to separate duties against, so IAM administration cannot be delegated to a distinct role. Compensating controls: the operator authenticates with MFA (see POAM-025), all IAM changes flow through version-controlled Terraform reviewed in GitHub, and CloudTrail records every IAM action.",
+      "justification": "The operators IAM group (the sole human-principal group) carries IAM administration privileges (it manages users, groups, and policies). Surfaced by Checkov CKV2_AWS_56 against infrastructure/bootstrap/main.tf. At this system's Moderate categorization a single principal holding IAM admin is a real least-privilege/separation-of-duties weakness (AC-5/AC-6), accepted on the operating model rather than the categorization: the system is a single-operator PoC with no second human to separate duties against, so IAM administration cannot be delegated to a distinct role. Compensating controls: the operator authenticates with MFA (see POAM-025), all IAM changes flow through version-controlled Terraform reviewed in GitHub, and CloudTrail records every IAM action. Update 2026-12-08 (SCN-2026-026): the operators group's standing access is now read-only and the IAM administration moved to the operator-admin role, which only the operator's user can assume, only with MFA used within the hour, for at most an hour; its IAM writes are limited to the principals and policy the bootstrap stack manages, and it may attach only the managed policies the stack attaches. The residual stands on the role: an inline policy it writes on one of those principals can grant anything. CKV2_AWS_56 no longer fires on the group; this record stays in force for the role.",
       "controls": [
         "ac-5",
         "ac-6",
@@ -741,7 +741,8 @@
         ],
         "vuln_ids": [],
         "resources": [
-          "aws-iam-group::operators"
+          "aws-iam-group::operators",
+          "aws-iam-role::operator-admin"
         ]
       },
       "decided_by": "Sam Aydlette",
