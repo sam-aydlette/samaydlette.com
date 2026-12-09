@@ -616,10 +616,10 @@ IIW_DEFAULTS = {
         "iiw_asset_type": "Identity Provider (Cognito user pool)",
     },
     "iam_group": {
-        "function": "IAM group for the human operator(s); holds IAM administration privileges (POAM-026)",
+        "function": "IAM group for the human operator(s); read-only standing access, writes only through the MFA-gated operator-admin role (DEC-026)",
         "diagram_label": "IAM — operators group",
         "public": False,
-        "baseline_configuration": "Bootstrap module; group-attached managed policies; human members (console password) authenticate with MFA (POAM-025); machine members authenticate with access keys and have no console password. Broad IAM admin tracked as POAM-026.",
+        "baseline_configuration": "Bootstrap module; group-attached managed policies; human members (console password) authenticate with MFA (POAM-025); machine members authenticate with access keys and have no console password. IAM administration sits on the operator-admin role, assumed with MFA (DEC-026).",
         "iiw_asset_type": "IAM Group",
     },
     "iam_user": {

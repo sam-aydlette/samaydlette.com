@@ -784,33 +784,281 @@ resource "aws_iam_account_password_policy" "fsbp" {
 
 # Operators group. IAM best practice attaches policies to a group, not directly to
 # a user (AC-2(1)/AC-6; clears Prowler iam_policy_attached_only_to_group_or_roles).
-# NOTE: these reuse the operator's existing privilege as-is (relocated from the
-# user, not broadened). Scoping the *FullAccess set down to least privilege is a
-# tracked follow-up (Task 12-adjacent), same posture as legacy_deploy_policy_names.
+# The group's standing access is read-only: every write the operator makes goes
+# through the operator-admin role below, assumed with MFA for at most an hour
+# (AC-6, AC-6(2); docs/runbooks/operator-elevation.md). The *FullAccess managed
+# policies the group used to carry were removed on that change (SCN-2026-026).
 resource "aws_iam_group" "operators" {
   name = "operators"
 }
 
 locals {
   operators_managed_policy_arns = [
-    "arn:aws:iam::aws:policy/AmazonRoute53FullAccess",
-    "arn:aws:iam::aws:policy/CloudFrontFullAccess",
-    "arn:aws:iam::aws:policy/AWSCertificateManagerFullAccess",
-    "arn:aws:iam::aws:policy/IAMFullAccess",
-    "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-    "arn:aws:iam::aws:policy/AWSLambda_FullAccess",
     "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/SteampipeS3ReadOnly",
   ]
 }
 
 resource "aws_iam_group_policy_attachment" "operators" {
-  # checkov:skip=CKV2_AWS_56:Risk-accepted. The operator performs IAM administration
-  # (creating roles/policies/the deploy role itself), so the admin group needs IAM
-  # management. This is the operator's existing privilege relocated from the user, not
-  # broadened; consolidating to least privilege is a tracked follow-up (Task 12-adjacent).
   for_each   = toset(local.operators_managed_policy_arns)
   group      = aws_iam_group.operators.name
   policy_arn = each.value
+}
+
+# What the operator reads day to day, and the operator-admin session reads while
+# it applies this stack: the services the removed *FullAccess policies covered,
+# read verbs only, plus the site bucket and the account guardrails. Reads of
+# account-wide listings have no resource ARN.
+data "aws_iam_policy_document" "operator_read" {
+  # checkov:skip=CKV_AWS_356:Get/List/Describe only, no write; account-wide listings have no resource ARN, so Resource "*" is required by AWS. The site-bucket reads are ARN-scoped.
+  statement {
+    sid    = "ServiceReads"
+    effect = "Allow"
+    actions = [
+      "cloudfront:Get*", "cloudfront:List*", "cloudfront:Describe*",
+      "route53:Get*", "route53:List*",
+      "acm:Describe*", "acm:List*", "acm:GetCertificate",
+      "iam:Get*", "iam:List*", "iam:SimulatePrincipalPolicy",
+      "iam:GenerateCredentialReport", "iam:GenerateServiceLastAccessedDetails",
+      "events:Describe*", "events:List*",
+      "lambda:Get*", "lambda:List*",
+      "s3:GetAccountPublicAccessBlock", "ec2:GetEbsEncryptionByDefault",
+    ]
+    resources = ["*"]
+  }
+  statement {
+    sid       = "SiteBucketRead"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket", "s3:GetBucket*", "s3:GetObject"]
+    resources = ["arn:aws:s3:::${var.domain_name}", "arn:aws:s3:::${var.domain_name}/*"]
+  }
+}
+
+resource "aws_iam_group_policy" "operators_read" {
+  # checkov:skip=CKV_AWS_355:Get/List/Describe only; account-wide listings have no resource ARN, so Resource "*" is required by AWS.
+  name   = "operator-read"
+  group  = aws_iam_group.operators.name
+  policy = data.aws_iam_policy_document.operator_read.json
+}
+
+# The operator's way to write: assume operator-admin. Its trust policy requires
+# MFA, so standing access keys alone cannot.
+resource "aws_iam_group_policy" "operators_assume_admin" {
+  name  = "assume-operator-admin"
+  group = aws_iam_group.operators.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "AssumeOperatorAdmin"
+      Effect   = "Allow"
+      Action   = "sts:AssumeRole"
+      Resource = aws_iam_role.operator_admin.arn
+    }]
+  })
+}
+
+# Local plans of either stack read their state and take the lock. Lock items
+# are lock metadata only; changing the bucket or table is operator-admin's.
+resource "aws_iam_group_policy" "operators_state_read" {
+  name  = "state-read"
+  group = aws_iam_group.operators.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "StateRead"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetObject"]
+        Resource = [aws_s3_bucket.tfstate.arn, "${aws_s3_bucket.tfstate.arn}/${local.tfstate_key}", "${aws_s3_bucket.tfstate.arn}/${local.bootstrap_tfstate_key}"]
+      },
+      {
+        Sid      = "StateLockItems"
+        Effect   = "Allow"
+        Action   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem", "dynamodb:DescribeTable"]
+        Resource = aws_dynamodb_table.tflock.arn
+      },
+    ]
+  })
+}
+
+# -----------------------------------------------------------------------------
+# operator-admin: the operator's only write path
+# -----------------------------------------------------------------------------
+# Only the operator's user may assume it, only with MFA used within the hour,
+# and a session lasts at most an hour. It holds what applying this stack needs,
+# scoped to this stack's resources wherever IAM allows. It is still IAM
+# administration of the trust root: an inline policy it writes on a CI role can
+# grant anything (DEC-026). What changes is that no standing credential can.
+data "aws_iam_policy_document" "operator_admin_trust" {
+  statement {
+    sid     = "OperatorWithMfa"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "AWS"
+      identifiers = [aws_iam_user.operator.arn]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:MultiFactorAuthPresent"
+      values   = ["true"]
+    }
+    condition {
+      test     = "NumericLessThan"
+      variable = "aws:MultiFactorAuthAge"
+      values   = ["3600"]
+    }
+  }
+}
+
+resource "aws_iam_role" "operator_admin" {
+  name                 = "operator-admin"
+  description          = "The operator's MFA-gated write path for the bootstrap stack (SCN-2026-026)."
+  assume_role_policy   = data.aws_iam_policy_document.operator_admin_trust.json
+  max_session_duration = 3600
+  tags                 = merge(local.bootstrap_tags, local.bootstrap_cls.identity_secrets_internal, { Name = "operator-admin" })
+}
+
+locals {
+  iam_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}"
+  # Every role this stack manages, by name, so a role being created is covered.
+  bootstrap_role_arns = [
+    "${local.iam_arn}:role/github-actions-deploy-oidc",
+    "${local.iam_arn}:role/github-actions-plan-oidc",
+    "${local.iam_arn}:role/github-actions-evidence-nightly-oidc",
+    "${local.iam_arn}:role/operator-admin",
+  ]
+  bootstrap_group_arns = [aws_iam_group.operators.arn, aws_iam_group.read_only.arn, aws_iam_group.corroboration.arn]
+  bootstrap_user_arns  = [aws_iam_user.operator.arn, aws_iam_user.read_only.arn, aws_iam_user.corroboration_collector.arn]
+  # The only managed policies operator-admin may attach: those this stack attaches.
+  attachable_policy_arns = concat(
+    ["arn:aws:iam::aws:policy/ReadOnlyAccess", "arn:aws:iam::aws:policy/SecurityAudit", "${local.iam_arn}:policy/SteampipeS3ReadOnly"],
+    [for n in var.legacy_deploy_policy_names : "${local.iam_arn}:policy/${n}"],
+    [aws_iam_policy.security_services_management.arn],
+  )
+  cloudfront_arn = "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}"
+}
+
+data "aws_iam_policy_document" "operator_admin_write" {
+  statement {
+    sid    = "BootstrapRoles"
+    effect = "Allow"
+    actions = [
+      "iam:CreateRole", "iam:DeleteRole", "iam:UpdateRole", "iam:UpdateRoleDescription",
+      "iam:UpdateAssumeRolePolicy", "iam:TagRole", "iam:UntagRole",
+      "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:DetachRolePolicy",
+    ]
+    resources = local.bootstrap_role_arns
+  }
+  statement {
+    sid    = "BootstrapGroups"
+    effect = "Allow"
+    actions = [
+      "iam:CreateGroup", "iam:DeleteGroup", "iam:PutGroupPolicy", "iam:DeleteGroupPolicy",
+      "iam:DetachGroupPolicy", "iam:AddUserToGroup", "iam:RemoveUserFromGroup",
+    ]
+    resources = local.bootstrap_group_arns
+  }
+  statement {
+    sid       = "AttachOnlyThisStacksPolicies"
+    effect    = "Allow"
+    actions   = ["iam:AttachRolePolicy", "iam:AttachGroupPolicy"]
+    resources = concat(local.bootstrap_role_arns, local.bootstrap_group_arns)
+    condition {
+      test     = "ArnEquals"
+      variable = "iam:PolicyARN"
+      values   = local.attachable_policy_arns
+    }
+  }
+  statement {
+    # Users and their access keys; no console password can be created (DEC-042).
+    sid    = "BootstrapUsers"
+    effect = "Allow"
+    actions = [
+      "iam:CreateUser", "iam:DeleteUser", "iam:TagUser", "iam:UntagUser",
+      "iam:CreateAccessKey", "iam:UpdateAccessKey", "iam:DeleteAccessKey", "iam:DeleteLoginProfile",
+    ]
+    resources = local.bootstrap_user_arns
+  }
+  statement {
+    sid    = "BootstrapManagedPolicy"
+    effect = "Allow"
+    actions = [
+      "iam:CreatePolicy", "iam:DeletePolicy", "iam:CreatePolicyVersion", "iam:DeletePolicyVersion",
+      "iam:SetDefaultPolicyVersion", "iam:TagPolicy", "iam:UntagPolicy",
+    ]
+    resources = ["${local.iam_arn}:policy/${local.domain_dashed}-*"]
+  }
+  statement {
+    sid    = "GitHubOidcProvider"
+    effect = "Allow"
+    actions = [
+      "iam:CreateOpenIDConnectProvider", "iam:DeleteOpenIDConnectProvider",
+      "iam:UpdateOpenIDConnectProviderThumbprint", "iam:AddClientIDToOpenIDConnectProvider",
+      "iam:RemoveClientIDFromOpenIDConnectProvider", "iam:TagOpenIDConnectProvider", "iam:UntagOpenIDConnectProvider",
+    ]
+    resources = ["${local.iam_arn}:oidc-provider/token.actions.githubusercontent.com"]
+  }
+  statement {
+    sid       = "ConfigServiceLinkedRole"
+    effect    = "Allow"
+    actions   = ["iam:CreateServiceLinkedRole", "iam:DeleteServiceLinkedRole", "iam:GetServiceLinkedRoleDeletionStatus"]
+    resources = ["${local.iam_arn}:role/aws-service-role/config.amazonaws.com/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:AWSServiceName"
+      values   = ["config.amazonaws.com"]
+    }
+  }
+  statement {
+    # Account password policy: no resource ARN. Setting it only; never deleting it.
+    sid       = "PasswordPolicy"
+    effect    = "Allow"
+    actions   = ["iam:UpdateAccountPasswordPolicy"]
+    resources = ["*"]
+  }
+  statement {
+    sid       = "Distribution"
+    effect    = "Allow"
+    actions   = ["cloudfront:UpdateDistribution", "cloudfront:CreateInvalidation", "cloudfront:TagResource", "cloudfront:UntagResource"]
+    resources = [aws_cloudfront_distribution.website.arn]
+  }
+  statement {
+    sid    = "EdgeFunctionAndPolicies"
+    effect = "Allow"
+    actions = [
+      "cloudfront:CreateFunction", "cloudfront:UpdateFunction", "cloudfront:PublishFunction", "cloudfront:DeleteFunction",
+      "cloudfront:CreateOriginAccessControl", "cloudfront:UpdateOriginAccessControl", "cloudfront:DeleteOriginAccessControl",
+      "cloudfront:CreateResponseHeadersPolicy", "cloudfront:UpdateResponseHeadersPolicy", "cloudfront:DeleteResponseHeadersPolicy",
+    ]
+    resources = [
+      "${local.cloudfront_arn}:function/${aws_cloudfront_function.directory_index.name}",
+      "${local.cloudfront_arn}:origin-access-control/*",
+      "${local.cloudfront_arn}:response-headers-policy/*",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "operator_admin_read" {
+  # checkov:skip=CKV_AWS_355:Get/List/Describe only; account-wide listings have no resource ARN, so Resource "*" is required by AWS.
+  name   = "operator-read"
+  role   = aws_iam_role.operator_admin.id
+  policy = data.aws_iam_policy_document.operator_read.json
+}
+
+resource "aws_iam_role_policy" "operator_admin_assessment_read" {
+  # checkov:skip=CKV_AWS_355:The group's assessment reads, unchanged; account-level List/Describe/Get have no resource ARN.
+  # checkov:skip=CKV_AWS_287:Metadata-only reads (no GetSecretValue, no credential retrieval), as on the group.
+  name   = "assessment-readonly-2026-06"
+  role   = aws_iam_role.operator_admin.id
+  policy = aws_iam_group_policy.operators_assessment_readonly.policy
+}
+
+resource "aws_iam_role_policy" "operator_admin_write" {
+  # checkov:skip=CKV_AWS_355:The one Resource "*" statement is iam:UpdateAccountPasswordPolicy, which has no resource ARN.
+  # checkov:skip=CKV_AWS_290:The one unconstrained write is iam:UpdateAccountPasswordPolicy, which has no resource ARN; every other write is scoped to this stack's resources.
+  name   = "bootstrap-write"
+  role   = aws_iam_role.operator_admin.id
+  policy = data.aws_iam_policy_document.operator_admin_write.json
 }
 
 # The two former user-inline policies, relocated to the group (same documents).
@@ -851,15 +1099,16 @@ resource "aws_iam_group_policy" "operators_assessment_readonly" {
   })
 }
 
-# Operators manage their own paging for the evidence SLA watchdog
+# Operators manage their own paging for the evidence SLA watchdog, through
+# operator-admin
 # (infrastructure/watchdog.tf; docs/runbooks/evidence-sla-alarm.md): subscribe
 # an address to the alert topic, confirm it works by forcing an alarm, and
 # silence alarm actions during planned work. Scoped to that one topic and those
 # alarms. No sns:Publish (only the alarms page) and no alarm create/delete (that
 # is the deploy role's job, through Terraform).
-resource "aws_iam_group_policy" "operators_evidence_alerts" {
-  name  = "evidence-alerts-operator"
-  group = aws_iam_group.operators.name
+resource "aws_iam_role_policy" "operators_evidence_alerts" {
+  name = "evidence-alerts-operator"
+  role = aws_iam_role.operator_admin.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -885,11 +1134,11 @@ resource "aws_iam_group_policy" "operators_evidence_alerts" {
   })
 }
 
-resource "aws_iam_group_policy" "operators_s3_bucket" {
+resource "aws_iam_role_policy" "operators_s3_bucket" {
   # checkov:skip=CKV_AWS_355:The ListAllMyBuckets/GetBucketLocation statement requires
   # Resource:* by AWS design; the s3:* grant is scoped to the single site bucket. Risk-accepted.
-  name  = "s3-bucket-policy"
-  group = aws_iam_group.operators.name
+  name = "s3-bucket-policy"
+  role = aws_iam_role.operator_admin.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -908,13 +1157,14 @@ resource "aws_iam_group_policy" "operators_s3_bucket" {
 }
 
 # State backend access for the operator: the third former user-inline policy
-# (tfstate-bootstrap), relocated to the group like the two above, and scoped down.
+# (tfstate-bootstrap), relocated to the group and scoped down, then moved to
+# operator-admin (SCN-2026-026); the group keeps state-read for local plans.
 # The hand-made original granted s3:* on the whole state bucket and the lock
 # table's management actions, but none of the lock-ITEM actions, which only
 # mattered once this stack's own state moved to the backend (backend.tf).
-resource "aws_iam_group_policy" "operators_state_backend" {
-  name  = "state-backend"
-  group = aws_iam_group.operators.name
+resource "aws_iam_role_policy" "operators_state_backend" {
+  name = "state-backend"
+  role = aws_iam_role.operator_admin.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -959,10 +1209,10 @@ resource "aws_iam_group_policy" "operators_state_backend" {
 # Turning them off is not granted: that is a change to make deliberately, with
 # a policy change first. Neither action supports a resource ARN, so Resource is
 # "*" by AWS design; the actions are named one by one.
-resource "aws_iam_group_policy" "operators_account_guardrails" {
+resource "aws_iam_role_policy" "operators_account_guardrails" {
   # checkov:skip=CKV_AWS_355:Account-level settings have no resource ARN; Resource "*" is required by AWS and the four actions are named explicitly.
-  name  = "account-guardrails"
-  group = aws_iam_group.operators.name
+  name = "account-guardrails"
+  role = aws_iam_role.operator_admin.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -986,9 +1236,9 @@ resource "aws_iam_group_policy" "operators_account_guardrails" {
 # calls and the bucket-policy pair are what AWS documents for delivering logs to
 # S3; the bucket-policy pair is limited to the logs bucket, whose policy already
 # allows the delivery service.
-resource "aws_iam_group_policy" "operators_log_delivery" {
-  name  = "cloudfront-log-delivery"
-  group = aws_iam_group.operators.name
+resource "aws_iam_role_policy" "operators_log_delivery" {
+  name = "cloudfront-log-delivery"
+  role = aws_iam_role.operator_admin.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
