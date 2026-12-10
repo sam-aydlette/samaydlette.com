@@ -22,19 +22,25 @@ OIDC roles.
 
 ## Set up the CLI profile (once)
 
-Add to `~/.aws/config`, with the account ID and the ARN of your MFA device
-(`aws iam list-mfa-devices`):
+The role needs a 6-digit MFA code from an authenticator app (a virtual MFA
+device; the operator uses Duo Mobile). AWS accepts only such a code when the CLI
+assumes a role: a FIDO security key or passkey works in the console only. A
+6-digit code can be phished, so this MFA is not phishing-resistant.
+
+Add to `~/.aws/config`, with the account ID, the ARN of your MFA device
+(`aws iam list-mfa-devices`), and as `source_profile` the profile that holds
+your access keys:
 
 ```
 [profile operator-admin]
-source_profile   = default
+source_profile   = <profile with your access keys>
 role_arn         = arn:aws:iam::<account-id>:role/operator-admin
 mfa_serial       = <your MFA device ARN>
 duration_seconds = 3600
 ```
 
-The CLI and Terraform ask for the MFA code when a session starts and cache the
-session until it expires.
+The CLI asks for the MFA code when a session starts and caches the session
+until it expires.
 
 ## Write something
 
@@ -43,55 +49,36 @@ export AWS_PROFILE=operator-admin
 aws sts get-caller-identity          # prompts for the code; shows the operator-admin role
 ```
 
-Then follow the bootstrap stack's README (`infrastructure/bootstrap/README.md`)
-as before. Unset `AWS_PROFILE` when done; the session ends on its own within the
-hour.
+Terraform cannot prompt for an MFA code. Before running it, export the role's
+session into the environment, and clear it when done:
+
+```
+unset AWS_PROFILE
+eval "$(aws configure export-credentials --profile operator-admin --format env)"
+aws sts get-caller-identity          # shows the operator-admin role
+# ... terraform plan / apply, following infrastructure/bootstrap/README.md ...
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION
+```
+
+Run every bootstrap `terraform plan` this way too. The standing credentials
+cannot read everything the stack manages (the log delivery and the state
+bucket's and lock table's settings), so a plan run with them fails partway.
 
 Rotating an access key is also a write: run `aws iam create-access-key` and
 `aws iam delete-access-key` under the profile.
 
 ## Break-glass
 
-If the role is broken (a bad trust policy, a lost MFA device), sign in as the
-root user, which has a hardware MFA device (SCN-2026-021). Repair the role,
-then sign out. Root has no access keys.
+If the role is broken (a bad trust policy) or the MFA device is lost, sign in
+as the root user, which has a hardware MFA device (SCN-2026-021). Repair the
+role, or remove the lost device from the operator's user and assign a new one,
+then sign out. Root has no access keys. Each root sign-in becomes a GuardDuty
+finding that fails the vulnerability gate until a decision record accepts it
+(DEC-050, DEC-052).
 
-## First rollout (SCN-2026-026)
+## Changing the operators group's inline policies
 
-The change that created the role also removed the group's write access. It is
-applied in two steps, so the operator is never left without a write path.
-
-1. **Additive apply, with your current credentials,** from a checkout synced to
-   `origin/main`:
-
-   ```
-   cd infrastructure/bootstrap
-   terraform plan    # must show 12 to add and 11 to destroy, nothing else
-   terraform apply \
-     -target=aws_iam_role.operator_admin \
-     -target=aws_iam_role_policy.operator_admin_read \
-     -target=aws_iam_role_policy.operator_admin_assessment_read \
-     -target=aws_iam_role_policy.operator_admin_write \
-     -target=aws_iam_role_policy.operators_evidence_alerts \
-     -target=aws_iam_role_policy.operators_s3_bucket \
-     -target=aws_iam_role_policy.operators_state_backend \
-     -target=aws_iam_role_policy.operators_account_guardrails \
-     -target=aws_iam_role_policy.operators_log_delivery \
-     -target=aws_iam_group_policy.operators_read \
-     -target=aws_iam_group_policy.operators_assume_admin \
-     -target=aws_iam_group_policy.operators_state_read
-   ```
-
-   It should add 12 and destroy nothing.
-2. **Test the role.** Set up the profile above, then:
-
-   ```
-   export AWS_PROFILE=operator-admin
-   aws sts get-caller-identity
-   terraform plan    # must show 11 to destroy (the group's old policies) and nothing else
-   ```
-
-   If the plan fails on a permission, stop: the role is missing a read. Your
-   old credentials still work, so nothing is lost.
-3. **Remove the standing writes, as operator-admin:** `terraform apply`, with
-   `AWS_PROFILE` still set. It should destroy 11.
+A group's inline policies share a 5,120-byte limit. When a change both adds and
+removes group policies, apply the removals first (`-target`), then the
+additions, or the apply fails with `LimitExceeded`. The first rollout hit this
+(SCN-2026-026, section 4).
