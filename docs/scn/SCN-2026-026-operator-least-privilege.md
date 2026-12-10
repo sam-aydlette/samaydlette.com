@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-026 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the two applies are verified live. |
+| **Status** | **Closed 2026-12-10, verified.** |
 | **Date initiated** | 2026-12-08 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -43,8 +43,9 @@ It is not Transformative:
     - it may not create a console password;
     - its CloudFront writes are limited to the distribution, its function and
       the account's origin access controls and response headers policies.
-  - `docs/runbooks/operator-elevation.md`: how to elevate, break-glass and the
-    two-step first rollout.
+  - `docs/runbooks/operator-elevation.md`: how to elevate and break-glass. It
+    carried the two-step first rollout until closure; section 4 records how the
+    rollout actually ran.
 - **Reason:**
   - The group's managed policies were the operator's privilege relocated from
     the user, never scoped down. The bootstrap code itself recorded scoping it
@@ -93,4 +94,39 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Closed 2026-12-10. The rollout differed from the plan in three ways:
+
+- **Apply order.** Apply 1 created the role and its 8 policies and the group's
+  state reads (10 resources), then failed on the group's two new policies: a
+  group's inline policies share a 5,120-byte limit, and the old ones were still
+  in place. The operator assumed the role (its trust policy names the operator's
+  user directly, so the group's assume grant was not needed), removed the 11 old
+  group items with a targeted apply, then added the two new policies.
+- **MFA device.** The operator's existing virtual MFA device no longer produced
+  valid codes, and AWS refuses to add a second device without an MFA session
+  while one is active. The operator signed in as root to remove it (DEC-052),
+  then enrolled a new virtual device (Duo Mobile). A FIDO security key cannot be
+  used: AWS accepts only a 6-digit code when the CLI assumes a role.
+- **Two gate failures after merge.** The evidence nightly failed reconciliation
+  (h) on a Checkov finding on the role's write policy (CKV_AWS_290); DEC-026 was
+  extended to cover it (#672). The deploy then failed post-apply on the role
+  being unclassified in the boundary (l) and on the root sign-in finding; #676
+  classified the role in the trust-root group and recorded DEC-052.
+
+Verified:
+
+1. The operators group carries no `*FullAccess` policy; its inline policies are
+   the assessment reads, `operator-read`, `state-read` and
+   `assume-operator-admin`.
+2. The operator's standing credentials are denied all 12 simulated writes (IAM,
+   CloudFront, Lambda, S3, Route 53, ACM, EventBridge) and allowed reads
+   (`SimulatePrincipalPolicy`).
+3. The role's trust policy allows only the operator's user, with MFA used within
+   the hour; sessions last at most an hour.
+4. A bootstrap `terraform plan` as the role shows no changes.
+5. The deploy of 0cde31c passed reconciliation; its inventory lists the role;
+   verify-published PASS; the VDR reports CKV_AWS_290 under DEC-026 and the
+   root sign-in under DEC-052. The evidence nightly after it passed.
+
+Residual: the operator's MFA is a 6-digit code, not phishing-resistant. The
+role remains IAM administration of the trust root (DEC-026).
