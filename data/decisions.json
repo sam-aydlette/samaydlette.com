@@ -1539,6 +1539,37 @@
         "original_risk_rating": "low",
         "risk_adjustment": false
       }
+    },
+    {
+      "id": "DEC-052",
+      "title": "GuardDuty: root user console sign-in on 2026-12-10",
+      "disposition": "accepted",
+      "status": "in-force",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-10, at about 18:00 UTC (the last root call GuardDuty saw was at 18:06 UTC), to remove the operator's IAM user's lost virtual MFA device during the SCN-2026-026 rollout. The user could not remove it itself: AWS requires an MFA-authenticated session to change a user's MFA devices while one is active, and the device's codes no longer worked. This is the break-glass path the operator-elevation runbook names. The calls GuardDuty saw (DescribeRegions, ListMFADevices) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time, as in DEC-050. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "controls": [
+        "ac-2",
+        "ac-6",
+        "au-6",
+        "ia-2"
+      ],
+      "applies_to": {
+        "check_ids": [],
+        "vuln_ids": [
+          "guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-10"
+        ],
+        "resources": [
+          "aws-account::root"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
+      "decided_on": "2026-12-10",
+      "review_by": "2027-12-10",
+      "original_detection_date": "2026-12-10",
+      "source": {
+        "detector": "Amazon GuardDuty (threat detection)",
+        "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
     }
   ]
 }
