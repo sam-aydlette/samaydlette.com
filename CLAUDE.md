@@ -16,7 +16,7 @@ Two things in one repo:
 
 It is a real production system (`main` is production) and a proof of concept for a software factory (see Intent). Favor designs that generalize and stay legible. It has **no federal data and no agency sponsor**: it demonstrates the mechanism and is **not** an authorized system. Never imply otherwise in code, docs, pages or generated artifacts.
 
-## Intent
+## Intent (north star)
 This site shows that I can build scalable, enterprise-quality infrastructure
 and policy-as-code pipelines for cloud service delivery, and communicate the
 resulting security state to stakeholders in a way that gives them assurance.
@@ -148,12 +148,7 @@ When you stop, send one message: what you found, the options, your recommendatio
 
 An interrupt is the one message in §3: what you found, the options, your recommendation, and the exact action or identifier you need. Every other question waits for the end of the turn, batched.
 
-**End each turn with a summary sized to the change.** Its first line restates the session goal, so the goal survives context compaction. Cap: the goal line plus three points.
-
-- **Small change** (no behavior or plan change): one line. `Goal: <one line>. <what changed> in <where>.`
-- **Larger change:** `Goal: <one line>`, then up to three of **Did**, **Where**, **Impact**, **Toward the goal**. Leave out empty fields.
-- **Decided:** add this line whenever you made a judgment call or an assumption the operator didn't explicitly ask for, including anything you assumed rather than verified. It doesn't count toward the cap. Report decisions, not steps.
-- Then the batched questions, if any.
+**End each turn with a short summary** of what changed, what you decided or assumed, and how it serves the Intent, then the batched questions. The operator's own reporting format, set outside this repository, takes precedence.
 
 Leave out anything that doesn't help the operator understand what changed, what you decided, and how it serves the goal: no preamble, praise or recap of steps. Say "I don't know" or "I didn't check" plainly.
 
