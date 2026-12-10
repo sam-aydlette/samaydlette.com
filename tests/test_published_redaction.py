@@ -302,9 +302,11 @@ def test_lambda_uses_the_fill_in_for_every_arn_it_calls_with():
 def test_policy_hashes_cannot_be_used_to_recover_the_account():
     """The Terraform behind each policy is public, so a hash over a body that
     holds the account ID is an oracle: try every twelve-digit number until it
-    matches. The builder hashes the redacted body instead."""
+    matches. The builder hashes the redacted body instead (normalized first, so
+    the live policy can be compared with it: tests/test_policy_hash_parity.py)."""
     import hashlib
     body = json.dumps({"Statement": [{"Principal": {"AWS": f"arn:aws:iam::{ACCOUNT}:root"}}]})
+    normalized = json.dumps(bks.normalized_policy(body), sort_keys=True, separators=(",", ":"))
     state = {"values": {"root_module": {"resources": [
         {"type": "aws_iam_role", "name": "r", "address": "aws_iam_role.r",
          "values": {"arn": f"arn:aws:iam::{ACCOUNT}:role/r", "name": "r", "assume_role_policy": body}},
@@ -314,7 +316,8 @@ def test_policy_hashes_cannot_be_used_to_recover_the_account():
     attrs = [c["attributes"] for c in bks.build_cloud_components(state, {})]
     digests = {a.get("trust_policy_sha256") or a.get("policy_document_sha256") for a in attrs}
     assert hashlib.sha256(body.encode()).hexdigest() not in digests
-    assert digests == {hashlib.sha256(_redact.redact_text(body).encode()).hexdigest()}
+    assert hashlib.sha256(normalized.encode()).hexdigest() not in digests
+    assert digests == {hashlib.sha256(_redact.redact_text(normalized).encode()).hexdigest()}
 
 
 def test_deploy_refreshes_the_runtime_signal_before_verifying_it():

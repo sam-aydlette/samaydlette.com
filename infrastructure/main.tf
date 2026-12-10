@@ -621,6 +621,67 @@ resource "aws_iam_role_policy" "lambda_opa" {
         Action   = ["route53:GetDNSSEC", "route53:ListTagsForResource"]
         Resource = zone.arn
       }],
+      # IAM principals, the account and the security services
+      # (lambda/status.js, policy/runtime_status_iam.rego): read-only, each
+      # principal named exactly. Those of the bootstrap stack are named by
+      # convention (local.bootstrap_iam), as the state bucket is above.
+      [
+        {
+          Effect = "Allow"
+          Action = ["iam:GetRole", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:GetRolePolicy"]
+          Resource = concat(
+            [aws_iam_role.lambda_opa.arn],
+            aws_iam_role.evidence_watchdog[*].arn,
+            aws_iam_role.silk_reeling[*].arn,
+            [for n in local.bootstrap_iam.roles : "${local.iam_arn_prefix}:role/${n}"],
+          )
+        },
+        {
+          Effect = "Allow"
+          Action = [
+            "iam:GetUser", "iam:ListUserPolicies", "iam:ListAttachedUserPolicies",
+            "iam:GetLoginProfile", "iam:ListMFADevices",
+          ]
+          Resource = [for n in local.bootstrap_iam.users : "${local.iam_arn_prefix}:user/${n}"]
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["iam:ListGroupPolicies", "iam:ListAttachedGroupPolicies"]
+          Resource = [for n in local.bootstrap_iam.groups : "${local.iam_arn_prefix}:group/${n}"]
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["iam:GetPolicy", "iam:GetPolicyVersion"]
+          Resource = [for n in local.bootstrap_iam.policies : "${local.iam_arn_prefix}:policy/${n}"]
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["iam:GetOpenIDConnectProvider"]
+          Resource = "${local.iam_arn_prefix}:oidc-provider/token.actions.githubusercontent.com"
+        },
+        {
+          # Account-level reads: IAM authorizes these against no resource, so
+          # "*" is the only form; both return settings, never credentials.
+          Effect   = "Allow"
+          Action   = ["iam:GetAccountSummary", "iam:GetAccountPasswordPolicy"]
+          Resource = "*"
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["access-analyzer:GetAnalyzer"]
+          Resource = aws_accessanalyzer_analyzer.external_access.arn
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["guardduty:GetDetector"]
+          Resource = aws_guardduty_detector.this.arn
+        },
+        {
+          Effect   = "Allow"
+          Action   = ["securityhub:DescribeHub", "securityhub:GetEnabledStandards"]
+          Resource = aws_securityhub_account.this.arn
+        },
+      ],
     )
   })
 }
@@ -628,6 +689,18 @@ resource "aws_iam_role_policy" "lambda_opa" {
 locals {
   # The name prefix every resource the runtime status reader may read carries.
   status_prefix = replace(var.domain_name, ".", "-")
+
+  iam_arn_prefix = "arn:aws:iam::${data.aws_caller_identity.current.account_id}"
+
+  # IAM principals the bootstrap stack creates (infrastructure/bootstrap/),
+  # which this stack cannot reference. A principal missing here is unreadable,
+  # and the runtime signal reports it as resource_read_error.
+  bootstrap_iam = {
+    roles    = ["github-actions-deploy-oidc", "github-actions-evidence-nightly-oidc", "github-actions-plan-oidc", "operator-admin"]
+    users    = ["saydlette-dev", "readonly", "tap-samsite-collector"]
+    groups   = ["operators", "read-only", "corroboration-collector"]
+    policies = ["${local.status_prefix}-deploy-security-services"]
+  }
 }
 
 # =============================================================================

@@ -722,6 +722,59 @@ IIW_OVERRIDES = {
 }
 
 
+
+# Policy fields that IAM accepts as either a string or a list, and whose order
+# carries no meaning.
+_POLICY_SETS = ("Action", "NotAction", "Resource", "NotResource")
+
+
+def _as_sorted(v):
+    """A string-or-list value as a list, deduplicated and sorted by its JSON text."""
+    items = v if isinstance(v, list) else [v]
+    keyed = {json.dumps(i, sort_keys=True, separators=(",", ":"), ensure_ascii=False): i for i in items}
+    return [keyed[k] for k in sorted(keyed)]
+
+
+def normalized_policy(doc):
+    """An IAM policy in a form that two equivalent documents share: string-or-
+    list fields become sorted lists, principals and condition values likewise.
+    Terraform keeps a live policy that is equivalent to its configuration but
+    formatted differently, so the raw text cannot be compared; this can.
+    infrastructure/lambda/status.js (normalizePolicy) must give the same
+    result; tests/test_policy_hash_parity.py checks both against one set of
+    documents."""
+    doc = json.loads(doc) if isinstance(doc, str) else doc
+    stmts = doc.get("Statement")
+    out = []
+    for st in stmts if isinstance(stmts, list) else [stmts]:
+        if not isinstance(st, dict):
+            out.append(st)
+            continue
+        st = dict(st)
+        for k in _POLICY_SETS:
+            if k in st:
+                st[k] = _as_sorted(st[k])
+        for k in ("Principal", "NotPrincipal"):
+            if isinstance(st.get(k), dict):
+                st[k] = {kind: _as_sorted(v) for kind, v in st[k].items()}
+        if isinstance(st.get("Condition"), dict):
+            st["Condition"] = {op: {key: _as_sorted(v) for key, v in (body or {}).items()}
+                               for op, body in st["Condition"].items()}
+        out.append(st)
+    return {**doc, "Statement": out}
+
+
+def policy_sha256(doc):
+    """SHA-256 over the redacted, normalized, canonically serialized policy. A
+    body that is not JSON is hashed as its raw text, so it can never match a
+    live policy and the runtime check reports it as drift."""
+    try:
+        text = json.dumps(normalized_policy(doc), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    except (ValueError, AttributeError):
+        text = doc if isinstance(doc, str) else json.dumps(doc, sort_keys=True)
+    return hashlib.sha256(_redact.redact_text(text).encode()).hexdigest()
+
+
 GITHUB_OIDC_HOST = "token.actions.githubusercontent.com"
 
 
@@ -1165,7 +1218,8 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
 
         # Sensitive-content hashing: IAM policy bodies are NOT included in the
         # canonical inventory directly; only their SHA-256 hash. The hash is
-        # taken over the redacted body (scripts/_redact.py): the Terraform that
+        # taken over the redacted, normalized body (policy_sha256;
+        # scripts/_redact.py): the Terraform that
         # produces it is public, so a hash over the account ID would let anyone
         # recover it by trying every twelve-digit number. The full body
         # is reviewable in infrastructure/main.tf for anyone with repo access.
@@ -1174,8 +1228,7 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         if normalized == "iam_role":
             trust_policy = values.get("assume_role_policy")
             if trust_policy is not None:
-                body_str = trust_policy if isinstance(trust_policy, str) else json.dumps(trust_policy, sort_keys=True)
-                attrs["trust_policy_sha256"] = hashlib.sha256(_redact.redact_text(body_str).encode()).hexdigest()
+                attrs["trust_policy_sha256"] = policy_sha256(trust_policy)
                 principals = trusted_principals(trust_policy)
                 if principals:
                     attrs["trusted_principals"] = principals
@@ -1184,8 +1237,7 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         if normalized == "iam_policy":
             policy_body = values.get("policy")
             if policy_body is not None:
-                body_str = policy_body if isinstance(policy_body, str) else json.dumps(policy_body, sort_keys=True)
-                attrs["policy_document_sha256"] = hashlib.sha256(_redact.redact_text(body_str).encode()).hexdigest()
+                attrs["policy_document_sha256"] = policy_sha256(policy_body)
             attrs["policy_name"] = values.get("name")
             attrs["attached_to_role"] = values.get("role") or values.get("role_name")
             if attrs["attached_to_role"]:

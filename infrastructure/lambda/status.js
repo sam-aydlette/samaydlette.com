@@ -19,7 +19,9 @@
 // (tests/test_runtime_status_readers.py). index.js supplies the real `call`.
 // =============================================================================
 
-const { withAccount } = require('./account');
+const crypto = require('crypto');
+const { withAccount, PLACEHOLDER } = require('./account');
+const { canonicalize } = require('./canonical');
 
 // Inventory type -> the Terraform type the rules key on, when the component
 // does not carry attributes.tf_type.
@@ -37,6 +39,15 @@ const TF_TYPES = {
     tls_certificate: 'aws_acm_certificate',
     dns_zone: 'aws_route53_zone',
     audit_log_trail: 'aws_cloudtrail',
+    iam_role: 'aws_iam_role',
+    iam_policy: 'aws_iam_role_policy',
+    iam_user: 'aws_iam_user',
+    iam_group: 'aws_iam_group',
+    oidc_provider: 'aws_iam_openid_connect_provider',
+    account: 'aws_account',
+    access_analyzer: 'aws_accessanalyzer_analyzer',
+    threat_detector: 'aws_guardduty_detector',
+    security_hub: 'aws_securityhub_account',
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -63,6 +74,62 @@ function tagMap(list) {
     if (Array.isArray(list)) return Object.fromEntries(list.map((t) => [t.Key, t.Value]));
     return list && typeof list === 'object' ? list : {};
 }
+
+// The account ID redacted as scripts/_redact.py does, so a live value can be
+// compared with the published inventory.
+const ACCOUNT_ID = /(?<![0-9A-Za-z])[0-9]{12}(?![0-9A-Za-z])/g;
+const redact = (text) => String(text).replace(ACCOUNT_ID, PLACEHOLDER);
+
+// An IAM policy in the form two equivalent documents share. Must match
+// normalized_policy in scripts/build-ksi-signal.py, which hashes the inventory's
+// copy (tests/test_policy_hash_parity.py checks both on one set of documents).
+const POLICY_SETS = ['Action', 'NotAction', 'Resource', 'NotResource'];
+
+function asSorted(v) {
+    const keyed = new Map((Array.isArray(v) ? v : [v]).map((i) => [canonicalize(i), i]));
+    return [...keyed.keys()].sort().map((k) => keyed.get(k));
+}
+
+function mapValues(obj, fn) {
+    return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));
+}
+
+function normalizePolicy(doc) {
+    const d = typeof doc === 'string' ? JSON.parse(doc) : doc;
+    const stmts = Array.isArray(d.Statement) ? d.Statement : [d.Statement];
+    const Statement = stmts.map((st) => {
+        if (!st || typeof st !== 'object' || Array.isArray(st)) return st;
+        const out = { ...st };
+        for (const k of POLICY_SETS) if (k in out) out[k] = asSorted(out[k]);
+        for (const k of ['Principal', 'NotPrincipal']) {
+            if (out[k] && typeof out[k] === 'object') out[k] = mapValues(out[k], asSorted);
+        }
+        if (out.Condition && typeof out.Condition === 'object') {
+            out.Condition = mapValues(out.Condition, (body) => mapValues(body || {}, asSorted));
+        }
+        return out;
+    });
+    return { ...d, Statement };
+}
+
+// SHA-256 over the redacted, normalized, canonically serialized policy. IAM
+// returns policy documents URL-encoded.
+function policySha256(encoded) {
+    const doc = typeof encoded === 'string' ? JSON.parse(decodeURIComponent(encoded)) : encoded;
+    return crypto.createHash('sha256').update(redact(canonicalize(normalizePolicy(doc))), 'utf8').digest('hex');
+}
+
+// The last path segment of an ARN or name, for messages that must not carry ARNs.
+const shortName = (v) => String(v).split('/').pop();
+
+// Expected vs live names: [unlisted, missing], each sorted.
+function setDiff(expected, live) {
+    const e = new Set(expected);
+    const l = new Set(live);
+    return [[...l].filter((x) => !e.has(x)).sort(), [...e].filter((x) => !l.has(x)).sort()];
+}
+
+const NO_SUCH_ENTITY = 'NoSuchEntityException';
 
 // Run one read; on failure record the attributes it would have supplied.
 async function attempt(facts, attrs, label, fn) {
@@ -261,13 +328,154 @@ const READERS = {
             facts.tags = tagMap(list[0]?.TagsList);
         });
     },
+    async iam_role(c, call, ctx, facts) {
+        const name = c.attributes?.role_name;
+        facts.expected_trust_policy_sha256 = c.attributes?.trust_policy_sha256 ?? null;
+        await attempt(facts, ['trust_policy', 'tags'], 'GetRole', async () => {
+            const r = (await call('iam', 'GetRole', { RoleName: name })).Role || {};
+            facts.trust_policy_sha256 = policySha256(r.AssumeRolePolicyDocument);
+            facts.tags = tagMap(r.Tags);
+        });
+        await attempt(facts, ['policies'], 'ListRolePolicies', async () => {
+            const live = (await call('iam', 'ListRolePolicies', { RoleName: name })).PolicyNames || [];
+            const expected = ctx.components
+                .filter((p) => p.type === 'iam_policy' && p.attributes?.attached_to_role === name)
+                .map((p) => p.attributes.policy_name);
+            [facts.unlisted_inline_policies, facts.missing_inline_policies] = setDiff(expected, live);
+        });
+        await attempt(facts, ['policies'], 'ListAttachedRolePolicies', async () => {
+            const live = ((await call('iam', 'ListAttachedRolePolicies', { RoleName: name })).AttachedPolicies || [])
+                .map((p) => redact(p.PolicyArn));
+            const expected = (c.attributes?.policies || []).filter((p) => p.policy_arn).map((p) => p.policy_arn);
+            [facts.unlisted_managed_policies, facts.missing_managed_policies] =
+                setDiff(expected, live).map((l) => l.map(shortName));
+        });
+    },
+
+    async iam_policy(c, call, ctx, facts) {
+        facts.expected_policy_sha256 = c.attributes?.policy_document_sha256 ?? null;
+        if (c.attributes?.tf_type === 'aws_iam_policy') {
+            const arn = withAccount(c.native_id, ctx.account);
+            await attempt(facts, ['policy', 'tags'], 'GetPolicy', async () => {
+                const p = (await call('iam', 'GetPolicy', { PolicyArn: arn })).Policy || {};
+                facts.tags = tagMap(p.Tags);
+                const v = (await call('iam', 'GetPolicyVersion', { PolicyArn: arn, VersionId: p.DefaultVersionId }))
+                    .PolicyVersion || {};
+                facts.policy_sha256 = policySha256(v.Document);
+            });
+            return;
+        }
+        await attempt(facts, ['policy'], 'GetRolePolicy', async () => {
+            const out = await call('iam', 'GetRolePolicy', {
+                RoleName: c.attributes?.attached_to_role, PolicyName: c.attributes?.policy_name,
+            });
+            facts.policy_sha256 = policySha256(out.PolicyDocument);
+        });
+    },
+
+    async iam_user(c, call, ctx, facts) {
+        const name = shortName(c.native_id);
+        await attempt(facts, ['tags'], 'GetUser', async () => {
+            facts.tags = tagMap(((await call('iam', 'GetUser', { UserName: name })).User || {}).Tags);
+        });
+        await attempt(facts, ['policies'], 'user policies', async () => {
+            // The inventory lists no policy on any user: users take theirs from groups.
+            const inline = (await call('iam', 'ListUserPolicies', { UserName: name })).PolicyNames || [];
+            const attached = ((await call('iam', 'ListAttachedUserPolicies', { UserName: name }))
+                .AttachedPolicies || []).map((p) => p.PolicyName);
+            facts.direct_policies = [...inline, ...attached].sort();
+        });
+        await attempt(facts, ['mfa'], 'login profile and MFA', async () => {
+            try {
+                await call('iam', 'GetLoginProfile', { UserName: name });
+                facts.console_access = true;
+            } catch (err) {
+                // No login profile is an answer, not a failed read.
+                if (err.name !== NO_SUCH_ENTITY) throw err;
+                facts.console_access = false;
+            }
+            facts.mfa_devices = ((await call('iam', 'ListMFADevices', { UserName: name })).MFADevices || []).length;
+        });
+    },
+
+    async iam_group(c, call, ctx, facts) {
+        const name = c.attributes?.id;
+        const expected = c.attributes?.policies || [];
+        await attempt(facts, ['policies'], 'group policies', async () => {
+            const inline = (await call('iam', 'ListGroupPolicies', { GroupName: name })).PolicyNames || [];
+            const attached = ((await call('iam', 'ListAttachedGroupPolicies', { GroupName: name }))
+                .AttachedPolicies || []).map((p) => redact(p.PolicyArn));
+            // The inventory names a group's inline policies by Terraform address only,
+            // so they are compared by count; managed policies by ARN.
+            facts.inline_policy_count = inline.length;
+            facts.expected_inline_policy_count = expected.filter((p) => !p.policy_arn).length;
+            [facts.unlisted_managed_policies, facts.missing_managed_policies] = setDiff(
+                expected.filter((p) => p.policy_arn).map((p) => p.policy_arn), attached,
+            ).map((l) => l.map(shortName));
+        });
+    },
+
+    async oidc_provider(c, call, ctx, facts) {
+        const arn = withAccount(c.native_id, ctx.account);
+        await attempt(facts, ['config', 'tags'], 'GetOpenIDConnectProvider', async () => {
+            const p = await call('iam', 'GetOpenIDConnectProvider', { OpenIDConnectProviderArn: arn });
+            facts.url = p.Url ?? null;
+            facts.client_ids = [...(p.ClientIDList || [])].sort();
+            facts.tags = tagMap(p.Tags);
+        });
+    },
+
+    async account(c, call, ctx, facts) {
+        await attempt(facts, ['root'], 'GetAccountSummary', async () => {
+            const m = (await call('iam', 'GetAccountSummary', {})).SummaryMap || {};
+            facts.root_mfa_enabled = m.AccountMFAEnabled === 1;
+            facts.root_access_keys = m.AccountAccessKeysPresent ?? null;
+        });
+        await attempt(facts, ['password_policy'], 'GetAccountPasswordPolicy', async () => {
+            try {
+                const p = (await call('iam', 'GetAccountPasswordPolicy', {})).PasswordPolicy || {};
+                facts.password_min_length = p.MinimumPasswordLength ?? null;
+            } catch (err) {
+                // No password policy is an answer, not a failed read.
+                if (err.name !== NO_SUCH_ENTITY) throw err;
+                facts.password_min_length = null;
+            }
+        });
+    },
+
+    async access_analyzer(c, call, ctx, facts) {
+        await attempt(facts, ['status', 'tags'], 'GetAnalyzer', async () => {
+            const a = (await call('accessanalyzer', 'GetAnalyzer', { analyzerName: c.attributes?.id })).analyzer || {};
+            facts.status = a.status ?? null;
+            facts.tags = tagMap(a.tags);
+        });
+    },
+
+    async threat_detector(c, call, ctx, facts) {
+        await attempt(facts, ['status', 'tags'], 'GetDetector', async () => {
+            const d = await call('guardduty', 'GetDetector', { DetectorId: c.attributes?.id });
+            facts.status = d.Status ?? null;
+            facts.tags = tagMap(d.Tags);
+        });
+    },
+
+    async security_hub(c, call, ctx, facts) {
+        const arn = withAccount(c.native_id, ctx.account);
+        await attempt(facts, ['status'], 'DescribeHub', async () => {
+            facts.hub_enabled = Boolean((await call('securityhub', 'DescribeHub', { HubArn: arn })).HubArn);
+        });
+        await attempt(facts, ['standards'], 'GetEnabledStandards', async () => {
+            const subs = (await call('securityhub', 'GetEnabledStandards', {})).StandardsSubscriptions || [];
+            facts.standards_statuses = subs.map((x) => x.StandardsStatus).sort();
+        });
+    },
 };
 
 // [{component, region, input}] for every inventory component with a reader,
 // functions first. `call(region, service, operation, params)` performs one read;
 // `now` dates key ages and certificate expiry.
 async function readStatuses(components, call, account, now = new Date()) {
-    const ctx = { account, deadLetters: {}, now };
+    const ctx = { account, deadLetters: {}, now, components };
     const out = [];
     const wanted = components
         .filter((c) => READERS[c.type])
@@ -287,4 +495,4 @@ async function readStatuses(components, call, account, now = new Date()) {
     return out;
 }
 
-module.exports = { readStatuses, READERS, TF_TYPES };
+module.exports = { readStatuses, READERS, TF_TYPES, normalizePolicy, policySha256 };

@@ -2,17 +2,21 @@
 
 infrastructure/lambda/status.js reads each inventoried function, log group,
 alarm, schedule, topic, queue, table, API, user pool, KMS key, certificate,
-hosted zone and trail through an injected `call`, so it runs here under plain
-node with a fake AWS. The rules that judge the facts are tested in
-infrastructure/policy/runtime_status_test.rego.
+hosted zone, trail, IAM principal and policy, the account and the security
+services through an injected `call`, so it runs here under plain node with a
+fake AWS. The rules that judge the facts are tested in
+infrastructure/policy/runtime_status_test.rego and runtime_status_iam_test.rego.
 
 The second half keeps the Lambda role and the reader in step: every operation
 index.js may perform is granted, and the status grant holds nothing else.
 """
+import importlib.util
 import json
 import re
 import shutil
 import subprocess
+import sys
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -20,6 +24,11 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 LAMBDA = REPO / "infrastructure" / "lambda"
 ACCOUNT = "123456789012"
+
+sys.path.insert(0, str(REPO / "scripts"))
+_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "build-ksi-signal.py")
+bks = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bks)
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
 
@@ -191,11 +200,124 @@ def test_an_unreadable_trail_is_unassessed():
     assert "is_logging" not in trail
 
 
+# --- IAM, the account and the security services -------------------------------
+
+TRUST = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole",
+                                                 "Principal": {"Service": "lambda.amazonaws.com"}}]}
+INLINE = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:GetObject"],
+                                                  "Resource": f"arn:aws:s3:::b-{ACCOUNT}/*"}]}
+
+
+def encoded(doc):
+    """A policy as IAM returns it: URL-encoded JSON, here reformatted on purpose."""
+    return urllib.parse.quote(json.dumps(doc, indent=3))
+
+
+IDENTITY = [
+    comp("iam_role", "fn-role", "arn:aws:iam::ACCOUNT:role/fn-role", tf_type="aws_iam_role", role_name="fn-role",
+         trust_policy_sha256=bks.policy_sha256(TRUST),
+         policies=[{"tf_address": "a.b", "policy_arn": "arn:aws:iam::aws:policy/ReadOnlyAccess"}]),
+    {"component_id": "iam_policy::fn", "type": "iam_policy", "native_id": "iam-role-policy::fn-role/fn-policy",
+     "attributes": {"tf_type": "aws_iam_role_policy", "tf_name": "fn", "attached_to_role": "fn-role",
+                    "policy_name": "fn-policy", "policy_document_sha256": bks.policy_sha256(INLINE)}},
+    comp("iam_user", "dev", "arn:aws:iam::ACCOUNT:user/dev", tf_type="aws_iam_user"),
+    comp("iam_group", "ops", "arn:aws:iam::ACCOUNT:group/ops", tf_type="aws_iam_group",
+         policies=[{"tf_address": "aws_iam_group_policy.x"},
+                   {"tf_address": "y", "policy_arn": "arn:aws:iam::ACCOUNT:policy/Custom"}]),
+    {"component_id": "account::primary", "type": "account", "native_id": "arn:aws:iam::ACCOUNT:root",
+     "attributes": {}},
+    comp("security_hub", "hub", "arn:aws:securityhub:us-east-2:ACCOUNT:hub/default",
+         tf_type="aws_securityhub_account"),
+]
+
+IDENTITY_RESPONSES = {
+    "iam.GetRole": {"Role": {"AssumeRolePolicyDocument": encoded(TRUST), "Tags": [{"Key": "Owner", "Value": "x"}]}},
+    "iam.ListRolePolicies": {"PolicyNames": ["fn-policy"]},
+    "iam.ListAttachedRolePolicies": {"AttachedPolicies": [{"PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"}]},
+    "iam.GetRolePolicy": {"PolicyDocument": encoded(INLINE)},
+    "iam.GetUser": {"User": {"Tags": []}},
+    "iam.ListUserPolicies": {"PolicyNames": []},
+    "iam.ListAttachedUserPolicies": {"AttachedPolicies": []},
+    "iam.ListMFADevices": {"MFADevices": [{}]},
+    "iam.ListGroupPolicies": {"PolicyNames": ["inline-1"]},
+    "iam.ListAttachedGroupPolicies": {"AttachedPolicies": [{"PolicyArn": f"arn:aws:iam::{ACCOUNT}:policy/Custom"}]},
+    "iam.GetAccountSummary": {"SummaryMap": {"AccountMFAEnabled": 1, "AccountAccessKeysPresent": 0}},
+    "iam.GetAccountPasswordPolicy": {"PasswordPolicy": {"MinimumPasswordLength": 14}},
+    "securityhub.DescribeHub": {"HubArn": "arn"},
+    "securityhub.GetEnabledStandards": {"StandardsSubscriptions": [{"StandardsStatus": "READY"}]},
+}
+
+# GetLoginProfile has no entry: the fake answers NoSuchEntity, as IAM does for a
+# user without a console password.
+NO_ENTITY_RUNNER = RUNNER.replace(
+    "if (!r) throw Object.assign(new Error('denied'), { name: 'AccessDenied' });",
+    "if (!r) throw Object.assign(new Error('none'), "
+    "{ name: op === 'GetLoginProfile' ? 'NoSuchEntityException' : 'AccessDenied' });")
+
+
+def run_identity(responses, inventory=IDENTITY):
+    r = subprocess.run(["node", "-e", NO_ENTITY_RUNNER, str(LAMBDA / "status.js")],
+                       input=json.dumps([inventory, responses, ACCOUNT, NOW]),
+                       capture_output=True, text=True, check=True)
+    return {i["type"]: i for i in json.loads(r.stdout)["inputs"]}
+
+
+@node
+def test_iam_account_and_hub_read_as_facts():
+    by = run_identity(IDENTITY_RESPONSES)
+    role = by["aws_iam_role"]
+    assert role["trust_policy_sha256"] == role["expected_trust_policy_sha256"]
+    assert [role[k] for k in ("unlisted_inline_policies", "missing_inline_policies",
+                              "unlisted_managed_policies", "missing_managed_policies")] == [[], [], [], []]
+    pol = by["aws_iam_role_policy"]
+    assert pol["policy_sha256"] == pol["expected_policy_sha256"]
+    user = by["aws_iam_user"]
+    assert (user["console_access"], user["mfa_devices"], user["direct_policies"], user["read_errors"]) == \
+        (False, 1, [], [])
+    grp = by["aws_iam_group"]
+    assert (grp["inline_policy_count"], grp["expected_inline_policy_count"], grp["unlisted_managed_policies"]) == \
+        (1, 1, [])
+    acct = by["aws_account"]
+    assert (acct["root_mfa_enabled"], acct["root_access_keys"], acct["password_min_length"]) == (True, 0, 14)
+    assert (by["aws_securityhub_account"]["hub_enabled"], by["aws_securityhub_account"]["standards_statuses"]) == \
+        (True, ["READY"])
+
+
+@node
+def test_a_changed_policy_and_an_extra_one_are_seen():
+    responses = dict(IDENTITY_RESPONSES)
+    changed = json.loads(json.dumps(INLINE))
+    changed["Statement"][0]["Action"] = ["s3:GetObject", "s3:PutObject"]
+    responses["iam.GetRolePolicy"] = {"PolicyDocument": encoded(changed)}
+    responses["iam.ListRolePolicies"] = {"PolicyNames": ["fn-policy", "added-by-hand"]}
+    by = run_identity(responses)
+    assert by["aws_iam_role_policy"]["policy_sha256"] != by["aws_iam_role_policy"]["expected_policy_sha256"]
+    assert by["aws_iam_role"]["unlisted_inline_policies"] == ["added-by-hand"]
+
+
+@node
+def test_policy_names_are_compared_without_the_account():
+    """A customer-managed policy's ARN is compared redacted, and reported by name."""
+    responses = dict(IDENTITY_RESPONSES)
+    responses["iam.ListAttachedGroupPolicies"] = {"AttachedPolicies": [
+        {"PolicyArn": f"arn:aws:iam::{ACCOUNT}:policy/Custom"}, {"PolicyArn": "arn:aws:iam::aws:policy/IAMFullAccess"}]}
+    grp = run_identity(responses)["aws_iam_group"]
+    assert (grp["unlisted_managed_policies"], grp["missing_managed_policies"]) == (["IAMFullAccess"], [])
+
+
+@node
+def test_an_unreadable_account_is_unassessed():
+    responses = {k: v for k, v in IDENTITY_RESPONSES.items() if not k.startswith("iam.GetAccount")}
+    acct = run_identity(responses)["aws_account"]
+    assert acct["read_errors"] == ["root", "password_policy"]
+
+
 # --- the role grants what the reader calls, and nothing more -----------------
 
 IAM_SERVICE = {"lambda": "lambda", "logs": "logs", "cloudwatch": "cloudwatch", "events": "events", "sns": "sns",
                "sqs": "sqs", "dynamodb": "dynamodb", "cognito": "cognito-idp", "kms": "kms", "acm": "acm",
-               "route53": "route53", "cloudtrail": "cloudtrail"}
+               "route53": "route53", "cloudtrail": "cloudtrail", "iam": "iam",
+               "accessanalyzer": "access-analyzer", "guardduty": "guardduty", "securityhub": "securityhub"}
 
 
 def _operations():
