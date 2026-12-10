@@ -63,4 +63,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-022](SCN-2026-022-page-hash-check.md) | Adaptive | Nightly check that published pages match the inventory (VDR-TFR-MVX, part 1) | Closed 2026-12-07, verified |
 | [SCN-2026-023](SCN-2026-023-runtime-status.md) | Adaptive | Daily live-status checks of compute and operations resources (VDR-TFR-MVX, part 2) | Closed 2026-12-07, verified |
 | [SCN-2026-024](SCN-2026-024-key-cert-dns-trail-status.md) | Adaptive | Daily live-status checks of keys, the certificate, DNSSEC and the audit trail (VDR-TFR-MVX, part 3) | Closed 2026-12-08, verified |
+| [SCN-2026-025](SCN-2026-025-iam-account-status.md) | Adaptive | Daily live-status checks of IAM, the account and the security services (VDR-TFR-MVX, part 4) | Open |
 | [SCN-2026-026](SCN-2026-026-operator-least-privilege.md) | Adaptive | The operator's standing access becomes read-only; writes need an MFA-gated role | Closed 2026-12-10, verified |

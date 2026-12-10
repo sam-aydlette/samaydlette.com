@@ -67,6 +67,16 @@ const { Route53Client, GetDNSSECCommand, ListTagsForResourceCommand: Route53List
     require('@aws-sdk/client-route-53');
 const { CloudTrailClient, GetTrailCommand, GetTrailStatusCommand, ListTagsCommand: TrailListTagsCommand } =
     require('@aws-sdk/client-cloudtrail');
+const {
+    IAMClient, GetRoleCommand, ListRolePoliciesCommand, ListAttachedRolePoliciesCommand, GetRolePolicyCommand,
+    GetPolicyCommand, GetPolicyVersionCommand, GetUserCommand, ListUserPoliciesCommand,
+    ListAttachedUserPoliciesCommand, GetLoginProfileCommand, ListMFADevicesCommand, ListGroupPoliciesCommand,
+    ListAttachedGroupPoliciesCommand, GetOpenIDConnectProviderCommand, GetAccountSummaryCommand,
+    GetAccountPasswordPolicyCommand,
+} = require('@aws-sdk/client-iam');
+const { AccessAnalyzerClient, GetAnalyzerCommand } = require('@aws-sdk/client-accessanalyzer');
+const { GuardDutyClient, GetDetectorCommand } = require('@aws-sdk/client-guardduty');
+const { SecurityHubClient, DescribeHubCommand, GetEnabledStandardsCommand } = require('@aws-sdk/client-securityhub');
 const { canonicalize } = require('./canonical');
 const { readStatuses } = require('./status');
 const { computeDivergence } = require('./divergence');
@@ -98,6 +108,19 @@ const STATUS_OPERATIONS = {
     cloudtrail: [CloudTrailClient, {
         GetTrail: GetTrailCommand, GetTrailStatus: GetTrailStatusCommand, ListTags: TrailListTagsCommand,
     }],
+    iam: [IAMClient, {
+        GetRole: GetRoleCommand, ListRolePolicies: ListRolePoliciesCommand,
+        ListAttachedRolePolicies: ListAttachedRolePoliciesCommand, GetRolePolicy: GetRolePolicyCommand,
+        GetPolicy: GetPolicyCommand, GetPolicyVersion: GetPolicyVersionCommand, GetUser: GetUserCommand,
+        ListUserPolicies: ListUserPoliciesCommand, ListAttachedUserPolicies: ListAttachedUserPoliciesCommand,
+        GetLoginProfile: GetLoginProfileCommand, ListMFADevices: ListMFADevicesCommand,
+        ListGroupPolicies: ListGroupPoliciesCommand, ListAttachedGroupPolicies: ListAttachedGroupPoliciesCommand,
+        GetOpenIDConnectProvider: GetOpenIDConnectProviderCommand, GetAccountSummary: GetAccountSummaryCommand,
+        GetAccountPasswordPolicy: GetAccountPasswordPolicyCommand,
+    }],
+    accessanalyzer: [AccessAnalyzerClient, { GetAnalyzer: GetAnalyzerCommand }],
+    guardduty: [GuardDutyClient, { GetDetector: GetDetectorCommand }],
+    securityhub: [SecurityHubClient, { DescribeHub: DescribeHubCommand, GetEnabledStandards: GetEnabledStandardsCommand }],
 };
 
 // call(region, service, operation, params) for status.js, one client per

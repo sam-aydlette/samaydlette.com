@@ -1,0 +1,14 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status_iam.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_iam_role_policy",
+    "name": "reconcile_reads",
+    "address": "aws_iam_role_policy.reconcile_reads",
+    "read_errors": [],
+    "policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "expected_policy_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+  }
+}

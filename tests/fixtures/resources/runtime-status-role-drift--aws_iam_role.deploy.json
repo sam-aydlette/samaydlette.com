@@ -1,0 +1,34 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status_iam.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_iam_role",
+    "name": "deploy",
+    "address": "aws_iam_role.deploy",
+    "tags": {
+      "Environment": "production",
+      "CostCenter": "website-ops",
+      "DataClassification": "internal",
+      "Owner": "x",
+      "AgencyScope": "single",
+      "Archetype": "a",
+      "DataSensitivity": "low",
+      "InternetReachable": "false",
+      "MissionCriticality": "low",
+      "OwnerRole": "r"
+    },
+    "read_errors": [],
+    "trust_policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "expected_trust_policy_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "unlisted_inline_policies": [
+      "added-by-hand"
+    ],
+    "missing_inline_policies": [],
+    "unlisted_managed_policies": [
+      "AdministratorAccess"
+    ],
+    "missing_managed_policies": []
+  }
+}

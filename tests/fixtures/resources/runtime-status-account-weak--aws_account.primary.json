@@ -1,0 +1,14 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "note": "Live status input in the shape infrastructure/lambda/status.js produces; failing facts for runtime_status_iam.rego, so CLI and Wasm evaluation are compared on its messages."
+  },
+  "resource": {
+    "type": "aws_account",
+    "name": "aws::account::primary",
+    "read_errors": [],
+    "root_mfa_enabled": false,
+    "root_access_keys": 1,
+    "password_min_length": 8
+  }
+}
