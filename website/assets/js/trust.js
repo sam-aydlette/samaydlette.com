@@ -205,7 +205,7 @@ function renderPolicy(doc) {
 // Pure functions the page is built from (exported so tests run them in node).
 
 const PAIN = ['N5', 'N4', 'N3', 'N2', 'N1', 'N0'];
-const RULE_STATUSES = ['Implemented', 'Not Demonstrated', 'Impractical', 'Not Applicable'];
+const RULE_STATUSES = ['Implemented', 'Partially Implemented', 'Not Demonstrated', 'Impractical', 'Not Applicable'];
 
 // The trend series, from the trust center's status history and the VDR trend.
 // Each point is [date, value] or, for the invariants, [date, held, total].
@@ -246,7 +246,7 @@ export function statusChanges(history) {
         const a = pts[i - 1], b = pts[i];
         for (const key of ['rules', 'ksis']) {
             if (!a[key] || !b[key]) continue;
-            // A change of vocabulary (pass/fail to the four statuses) is not a status change.
+            // A change of vocabulary (pass/fail to the statuses) is not a status change.
             const known = (m) => Object.keys(m).every((s) => RULE_STATUSES.includes(s));
             if (!known(a[key]) || !known(b[key])) continue;
             const ch = Object.keys({ ...a[key], ...b[key] }).filter((s) => (a[key][s] || 0) !== (b[key][s] || 0))

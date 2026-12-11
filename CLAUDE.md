@@ -61,8 +61,10 @@ Ask of every rule and KSI, in order:
    naming the missing trigger. "It's a proof of concept" is not a reason.
 2. Could one engineer build it with code and cheap AWS? Then build it for real.
    **Implemented** means a real mechanism ran on real inputs and evidence
-   exists. Until then: **Not Demonstrated**, saying what is missing. That list
-   is a build queue, not a resting place.
+   exists. Until then: **Not Demonstrated**, saying what is missing, or
+   **Partially Implemented** when a real mechanism covers part of it, saying
+   what is met, what is missing and the plan to Implemented (a date or TBD).
+   That list is a build queue, not a resting place.
 3. If not: **Impractical**, with its reason: `one-person`, `no-budget` (name
    the cost) or `no-outside-party`. Build as much as you can and show it. The
    rest is a labeled, tongue-in-cheek stand-in or a plain admission. Never use

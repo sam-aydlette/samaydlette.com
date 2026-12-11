@@ -59,7 +59,10 @@ def test_the_committed_registers_load():
     assert {k: (e["status"], e["approved"]) for k, e in scope.items()} == {
         "KSI-SVC-RUD": ("Not Applicable", True),
         "KSI-CED-RAT": ("Impractical", True),
-        "KSI-PIY-RES": ("Impractical", True)}
+        "KSI-PIY-RES": ("Impractical", True),
+        "KSI-IAM-APM": ("Partially Implemented", True),
+        **{k: ("Partially Implemented", True) for k in (
+            "KSI-CMT-RMV", "KSI-CMT-VTD", "KSI-IAM-SNU", "KSI-MLA-LET", "KSI-MLA-OSM", "KSI-SVC-PRR")}}
     assert scope["KSI-CED-RAT"]["reasons"] == ["one-person"]
 
 
@@ -112,7 +115,42 @@ def test_an_unsigned_impractical_entry_is_not_approved_and_reaches_the_policy_as
          "approval": {"by": "AI-drafted", "on": "2026-12-04"}}]}))
     entries = km.load_applicability(p)
     assert entries[0]["approved"] is False
-    assert km._scope(entries) == {"not_applicable": [], "impractical": entries}
+    assert km._scope(entries) == {"not_applicable": [], "impractical": entries, "partial": []}
+
+
+_PARTIAL = {"met": "m", "missing": "x", "plan": "p", "by": "2027-01-31"}
+
+
+@pytest.mark.parametrize("by", ["2027-01-31", "TBD"])
+def test_a_partial_entry_reaches_the_policy_as_partial(tmp_path, by):
+    p = tmp_path / "a.json"
+    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
+        {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL | {"by": by},
+         "approval": {"by": "Sam Aydlette", "on": "2026-12-11"}}]}))
+    entries = km.load_applicability(p)
+    assert entries[0]["approved"] is True
+    assert km._scope(entries) == {"not_applicable": [], "impractical": [], "partial": entries}
+
+
+@pytest.mark.parametrize("bad", [
+    {"partial": None},
+    {"partial": {k: v for k, v in _PARTIAL.items() if k != "plan"}},
+    {"partial": {k: v for k, v in _PARTIAL.items() if k != "by"}},
+    {"partial": _PARTIAL | {"missing": " "}},
+    {"partial": _PARTIAL | {"by": "end of January"}},
+    {"partial": _PARTIAL | {"by": "tbd"}},
+    {"status": "Not Demonstrated"},
+    {"partial": _PARTIAL | {"by": "2027-02-30"}},
+    {"partial": _PARTIAL | {"note": "extra"}},
+    {"not_applicable": "also a trigger"},
+])
+def test_a_bad_partial_entry_fails(tmp_path, bad):
+    e = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL}
+    e.update(bad)
+    p = tmp_path / "a.json"
+    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [e]}))
+    with pytest.raises(SystemExit):
+        km.load_applicability(p)
 
 
 # --- the count: a bad input changes the result --------------------------------------

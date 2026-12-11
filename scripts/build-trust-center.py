@@ -892,8 +892,9 @@ def build_framing(framing: dict[str, Any], rule_ids: set[str], ksi_ids: set[str]
         bad += [f"trend {t.get('id')} names unknown KSI {k}" for k in t.get("ksis", []) if k not in ksi_ids]
     if len(framing.get("hops") or []) != 7:
         bad.append("the walk has seven hops")
-    if set(framing.get("statuses") or {}) != {"Implemented", "Not Demonstrated", "Impractical", "Not Applicable"}:
-        bad.append("statuses must define the four rule statuses")
+    if set(framing.get("statuses") or {}) != {"Implemented", "Partially Implemented", "Not Demonstrated", "Impractical",
+                                               "Not Applicable"}:
+        bad.append("statuses must define the five statuses")
     ask = framing.get("ask") or {}
     if not all(isinstance(ask.get(k), str) and ask[k].strip() for k in ("title", "text", "prompt", "reach", "caution")):
         bad.append("ask needs a title, text, prompt, reach and caution")

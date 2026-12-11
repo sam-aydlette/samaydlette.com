@@ -17,11 +17,19 @@
 #              the collector observed it: ran, and passed or not.
 #
 # Status per KSI:
-#   Not Applicable    an approved entry in data/ksi-applicability.json
-#   Implemented       two or more passing methods and none failing
-#   Impractical       otherwise, with an approved Impractical entry there; it is
-#                     not met, and it stays short of two methods (FRC-CSX-VVK)
-#   Not Demonstrated  otherwise; `failing` lists any method that ran and failed
+#   Not Applicable         an approved entry in data/ksi-applicability.json
+#   Implemented            two or more passing methods and none failing, and no
+#                          approved Partially Implemented entry there
+#   Impractical            otherwise, with an approved Impractical entry there; it
+#                          is not met, and it stays short of two methods
+#                          (FRC-CSX-VVK)
+#   Partially Implemented  otherwise, when no method fails and either exactly one
+#                          passes, or an approved Partially Implemented entry
+#                          says the passing methods test less than the KSI asks.
+#                          Not met. Its plan to Implemented comes from that
+#                          entry; without an approved one, a finding says so
+#   Not Demonstrated       otherwise; `failing` lists any method that ran and
+#                          failed
 #
 # Entry point: data.compliance.ksi.result = {"ksis": {id: {...}}, "short": [...],
 # "findings": [...]}
@@ -102,8 +110,7 @@ status(id) := "Not Applicable" if approved_na(id)
 
 status(id) := "Implemented" if {
 	not approved_na(id)
-	passing(id) >= 2
-	count(failing(id)) == 0
+	implemented(id)
 }
 
 status(id) := "Impractical" if {
@@ -112,15 +119,48 @@ status(id) := "Impractical" if {
 	approved_impractical(id)
 }
 
+status(id) := "Partially Implemented" if {
+	not approved_na(id)
+	not approved_impractical(id)
+	partial(id)
+}
+
 status(id) := "Not Demonstrated" if {
 	not approved_na(id)
 	not implemented(id)
 	not approved_impractical(id)
+	not partial(id)
+}
+
+# A real mechanism covers part of the KSI: one method passes, or more pass but
+# an approved entry says they test less than the KSI asks. A failing method
+# rules it out.
+partial(id) if {
+	not implemented(id)
+	count(failing(id)) == 0
+	passing(id) == 1
+}
+
+partial(id) if {
+	not implemented(id)
+	count(failing(id)) == 0
+	passing(id) >= 1
+	approved_partial(id)
 }
 
 implemented(id) if {
 	passing(id) >= 2
 	count(failing(id)) == 0
+	not approved_partial(id)
+}
+
+# An approved Partially Implemented entry: what is met, what is missing, the
+# plan to Implemented and its date (or TBD). It holds a KSI short of
+# Implemented however many methods pass, until a person removes it.
+approved_partial(id) if {
+	some a in object.get(input, "partial", [])
+	a.ksi_id == id
+	a.approved
 }
 
 ksis := {id: {
@@ -176,6 +216,18 @@ findings contains {
 } if {
 	some m in methods
 	not m.passed
+}
+
+findings contains {
+	"kind": "no-plan",
+	"method": "",
+	"stage": "",
+	"ksis": [id],
+	"why": "Partially Implemented with no approved plan to Implemented",
+} if {
+	some id in input.ksis
+	status(id) == "Partially Implemented"
+	not approved_partial(id)
 }
 
 evaluated(rule, stage) if {

@@ -156,7 +156,8 @@ def build_rev5_controls(irs, catalog):
 SITE = "https://samaydlette.com"
 # The FedRAMP status enum has no Not Applicable; our status rides along in
 # `statusDetail` on every item (the schema allows the extension).
-FRR_FEDRAMP_STATUS = {"Implemented": "Implemented", "Not Demonstrated": "Not Implemented",
+FRR_FEDRAMP_STATUS = {"Implemented": "Implemented", "Partially Implemented": "Partially Implemented",
+                      "Not Demonstrated": "Not Implemented",
                       "Impractical": "Not Implemented"}
 STAGE_SOURCE = {"plan": "/.well-known/ksi-signal.json", "deploy": "/.well-known/ksi-signal.json",
                 "live": "/.well-known/ksi-signal-runtime.json", "nightly": "/.well-known/vdr-status.json"}
@@ -173,6 +174,10 @@ def _frr_item(rec, rule):
     st = rec["status"]
     if st == "Implemented":
         text = rec["implementation"]
+    elif st == "Partially Implemented":
+        p = rec["partial"]
+        text = (f"Partially Implemented: Met: {p['met']} Missing: {p['missing']} Plan to Implemented: {p['plan']} "
+                f"Target date: {p['by']}. Not met.")
     elif st == "Not Demonstrated":
         text = f"Not Demonstrated: {rec['not_demonstrated']}"
     elif st == "Impractical":
@@ -192,7 +197,8 @@ def _frr_item(rec, rule):
                 else "The reason has not been accepted by a senior official."]),
             "frrAssessment": [NO_INDEPENDENT_WORK],
             "statusDetail": {"status": st, "force": rule["force"],
-                             "approved": bool(rec.get("approval")) if st in ("Impractical", "Not Applicable") else None}}
+                             "approved": bool(rec.get("approval"))
+                             if st in ("Partially Implemented", "Impractical", "Not Applicable") else None}}
     if st in FRR_FEDRAMP_STATUS:
         item["frrImplementationStatus"] = FRR_FEDRAMP_STATUS[st]
     return item
@@ -250,8 +256,7 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
                                      "cannot happen here.")
         return item
     n = res["passing"]
-    item["ksiImplementationStatus"] = ("Implemented" if st == "Implemented"
-                                       else "Partially Implemented" if n == 1 and not res["failing"] else "Not Implemented")
+    item["ksiImplementationStatus"] = st if st in ("Implemented", "Partially Implemented") else "Not Implemented"
     item["ksiImplementation"] += [f"Measure: {_measure(m, methods_by_key)}" for m in res["methods"]]
     if st == "Implemented":
         item["ksiValidation"].append(f"Verification: {n} automated methods pass and none fail; Class C needs two "
@@ -266,6 +271,22 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
         approval = (scope_cut or {}).get("approval") or {}
         item["ksiValidation"].append(f"Reason accepted by a senior official: {approval['by']}, {approval['on']}."
                                      if approval.get("by") else "The reason has not been accepted by a senior official.")
+    elif st == "Partially Implemented":
+        cut = scope_cut or {}
+        approved = (cut.get("approval") or {}).get("by") == _ksi_methods.OPERATOR
+        part = cut.get("partial") if cut.get("status") == st and approved else None
+        if part:
+            item["ksiImplementation"].append(
+                f"Partially Implemented: {n} automated method{'s pass' if n != 1 else ' passes'} and none fail. "
+                f"Met: {part['met']} Missing: {part['missing']} Plan to Implemented: {part['plan']} "
+                f"Target date: {part['by']}. Not met. {NOT_FOLLOWED_RISK}")
+            item["ksiValidation"].append(f"Plan accepted by a senior official: {cut['approval']['by']}, "
+                                         f"{cut['approval']['on']}.")
+        else:
+            item["ksiImplementation"].append(
+                f"Partially Implemented: {n} of the two automated methods Class C needs (FRC-CSX-VVK) passes and "
+                f"none fail. No approved plan to Implemented is recorded. Not met. {NOT_FOLLOWED_RISK}")
+            item["ksiValidation"].append(f"Verification: {KSI_NOT_ACCEPTED}")
     else:
         item["ksiImplementation"].append(
             f"Not Demonstrated: {n} of the two automated methods Class C needs (FRC-CSX-VVK) pass"

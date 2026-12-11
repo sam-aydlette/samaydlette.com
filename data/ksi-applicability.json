@@ -1,6 +1,6 @@
 {
   "schema": "ksi-applicability/3",
-  "$comment": "Key Security Indicators whose status is a decision, not a count: Not Applicable (the missing trigger) or Impractical (reasons, why, and the cost when no-budget), with who proposed it and the operator's approval. Read by scripts/_ksi_methods.py; policies/compliance/ksi.rego honours only an approved entry. An Impractical KSI is not met and stays short of two methods (FRC-CSX-VVK). Every other KSI's status is computed from its methods, never written here.",
+  "$comment": "Key Security Indicators whose status is a decision, not a count: Not Applicable (the missing trigger), Impractical (reasons, why, and the cost when no-budget), or Partially Implemented (what is met, what is missing, the plan to Implemented and its date or TBD; it is not met, and it holds the KSI short of Implemented however many methods pass until a person removes it), with who proposed it and the operator's approval. Read by scripts/_ksi_methods.py; policies/compliance/ksi.rego honours only an approved entry. An Impractical KSI is not met and stays short of two methods (FRC-CSX-VVK). Every other KSI's status is computed from its methods, never written here; a KSI with one passing method is Partially Implemented, and its entry here supplies the plan.",
   "ksis": [
     {
       "ksi_id": "KSI-SVC-RUD",
@@ -49,6 +49,132 @@
       "approval": {
         "by": "Sam Aydlette",
         "on": "2026-12-04"
+      }
+    },
+    {
+      "ksi_id": "KSI-IAM-APM",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "MFA is required for every human sign-in to the operator console and to the application, and checked daily against live AWS.",
+        "missing": "Phishing-resistant MFA: the operator and the application's users sign in with TOTP codes, which a phishing page can relay.",
+        "plan": "Register the operator's FIDO security key for console sign-in and retire TOTP there; turn on passkey sign-in for the application's user pool; add daily live checks that every human MFA factor is phishing-resistant. Command-line role assumption accepts only TOTP (an AWS STS limit) and stays a stated residual.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-CMT-RMV",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Live state is compared daily with the reviewed deploy, and any divergence fails the nightly (runtime divergence).",
+        "missing": "A second method: detecting changes made outside the deploy path.",
+        "plan": "Scan CloudTrail daily for write events by any principal other than the deploy role and the MFA-gated operator role, and report each as a finding.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-CMT-VTD",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every deploy runs the plan-stage OPA gate and stops on a violation.",
+        "missing": "A second method showing the validation cannot be skipped.",
+        "plan": "Check through the GitHub API that main's branch protection requires make check and the OPA gate before a merge.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-IAM-SNU",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The GitHub OIDC provider is checked daily: CI authenticates with short-lived tokens for the expected audience only.",
+        "missing": "A check on the remaining long-lived machine key.",
+        "plan": "Add a daily live check of access-key age on machine users that fails past a rotation window the operator sets.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-MLA-LET",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "API stages are checked daily for access logging.",
+        "missing": "A maintained list of resources and event types to log, checked against live configuration.",
+        "plan": "Record a logging register (resources and event types) and check it daily against the live CloudTrail, CloudFront, API Gateway and Lambda logging settings.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-MLA-OSM",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The audit trail's log-file validation is checked daily.",
+        "missing": "Tamper-resistant central log storage, and a review of it.",
+        "plan": "Validate CloudTrail digest files on a schedule and turn on S3 Object Lock for the log bucket, after checking its cost.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
+    },
+    {
+      "ksi_id": "KSI-SVC-PRR",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Reconciliation compares the inventory with live AWS twice a day and fails on anything unaccounted for.",
+        "missing": "A second method that reviews state after each change.",
+        "plan": "After every deploy, run a Terraform plan and fail when it shows changes, so residual drift is caught.",
+        "by": "TBD"
+      },
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
       }
     }
   ]

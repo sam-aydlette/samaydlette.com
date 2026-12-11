@@ -25,7 +25,7 @@ test_plan_and_live_of_one_rule_are_two_methods if {
 test_a_rule_counts_only_where_a_matching_resource_was_evaluated if {
 	r := run({"rules": [s3_rule], "observations": [obs("plan", "aws_s3_bucket", []), obs("live", "aws_cloudfront_distribution", [])]})
 	r.ksis["KSI-A"].passing == 1
-	r.ksis["KSI-A"].status == "Not Demonstrated"
+	r.ksis["KSI-A"].status == "Partially Implemented"
 	"KSI-A" in r.short
 }
 
@@ -97,6 +97,41 @@ test_an_impractical_ksi_with_two_passing_methods_is_implemented if {
 	r.ksis["KSI-A"].status == "Implemented"
 }
 
+two_passing := [
+	{"key": "a", "ksis": ["KSI-A", "KSI-B"], "stage": "deploy", "ran": true, "passed": true},
+	{"key": "b", "ksis": ["KSI-A", "KSI-B"], "stage": "nightly", "ran": true, "passed": true},
+]
+
+test_an_approved_partial_entry_keeps_two_passing_methods_short_of_implemented if {
+	part := [{"ksi_id": "KSI-A", "approved": true}, {"ksi_id": "KSI-B", "approved": false}]
+	r := run({"checks": two_passing, "partial": part})
+	r.ksis["KSI-A"].status == "Partially Implemented"
+	r.ksis["KSI-A"].passing == 2
+	r.ksis["KSI-B"].status == "Implemented"
+	not "no-plan" in {f.kind | some f in r.findings}
+}
+
+test_a_failing_method_rules_out_partially_implemented if {
+	checks := [
+		{"key": "a", "ksis": ["KSI-A"], "stage": "deploy", "ran": true, "passed": true},
+		{"key": "b", "ksis": ["KSI-A"], "stage": "nightly", "ran": true, "passed": false},
+	]
+	r := run({"checks": checks, "partial": [{"ksi_id": "KSI-A", "approved": true}]})
+	r.ksis["KSI-A"].status == "Not Demonstrated"
+}
+
+test_an_approved_partial_entry_with_no_passing_method_is_not_demonstrated if {
+	r := run({"partial": [{"ksi_id": "KSI-A", "approved": true}]})
+	r.ksis["KSI-A"].status == "Not Demonstrated"
+}
+
+test_partially_implemented_without_an_approved_plan_is_a_finding if {
+	one := [{"key": "a", "ksis": ["KSI-A"], "stage": "deploy", "ran": true, "passed": true}]
+	r := run({"checks": one, "partial": [{"ksi_id": "KSI-A", "approved": false}]})
+	r.ksis["KSI-A"].status == "Partially Implemented"
+	["no-plan", "", ""] in kinds(r)
+}
+
 kinds(r) := {[f.kind, f.method, f.stage] | some f in r.findings}
 
 test_a_check_that_did_not_run_is_a_finding if {
@@ -106,7 +141,7 @@ test_a_check_that_did_not_run_is_a_finding if {
 
 test_a_rule_with_nothing_to_evaluate_is_a_finding if {
 	r := run({"rules": [s3_rule], "observations": [obs("plan", "aws_s3_bucket", [])]})
-	kinds(r) == {["no-evaluation", "opa:versioning_disabled", "live"]}
+	kinds(r) == {["no-evaluation", "opa:versioning_disabled", "live"], ["no-plan", "", ""]}
 }
 
 test_a_failed_method_is_a_finding if {
