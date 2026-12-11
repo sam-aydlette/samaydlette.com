@@ -57,6 +57,8 @@ def test_rule_statuses_map_to_fedramps_enum_and_keep_ours(inputs):
             assert "frrImplementationStatus" not in item
         elif rec["status"] == "Implemented":
             assert item["frrImplementationStatus"] == "Implemented"
+        elif rec["status"] == "Partially Implemented":
+            assert item["frrImplementationStatus"] == "Partially Implemented"
         else:
             assert item["frrImplementationStatus"] == "Not Implemented"
 
