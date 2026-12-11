@@ -2,7 +2,7 @@
   "$schema": "../infrastructure/schemas/frr-records.schema.json",
   "schema": "frr-records/2",
   "$comment": "One record per FedRAMP rule applicable to 20x Program Class C. Shape: scripts/_frr.py; claims: policies/compliance/claims.rego.",
-  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06. A record is Implemented only when every piece of evidence it cites resolves here; otherwise it is Not Demonstrated and says what is missing. Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
+  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06. A record is Implemented only when every piece of evidence it cites resolves here; otherwise it is Not Demonstrated and says what is missing. Partially Implemented, Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records; a Partially Implemented record says what is met, what is missing and the plan to Implemented, and is never met. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
   "records": [
     {
       "frr_id": "AFC-CSO-ACK",
@@ -501,14 +501,27 @@
     },
     {
       "frr_id": "CDS-CSO-AVR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step availability-probe.yml#Probe the core services; step availability-probe.yml#Publish the status feed to the availability-status branch; step deploy-with-opa.yml#Read the independent availability feed (fails when missing or stale); 3 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The availability feed (current status and 45 days of history, machine-readable) is published on every deploy.",
+        "missing": "It is served from the same CloudFront path as the offering, so it is unavailable when the offering is, and incidents are not alerted.",
+        "plan": "A scheduled probe from GitHub Actions that publishes the status feed outside AWS, read back by the deploy.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/availability.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CDS-CSO-CBF",
@@ -617,14 +630,27 @@
     },
     {
       "frr_id": "CDS-CSO-IRP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step deploy-with-opa.yml#Build CDS certification-data artifacts (availability, policy index, review calendar); 6 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "A policy and procedure index with all seven required fields is published as JSON and Markdown and signed on every deploy.",
+        "missing": "No test shows that every policy and procedure is listed, or that a missing field fails the build.",
+        "plan": "Add those tests and show the index in the trust center.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/policy-index.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CDS-CSO-PSM",
@@ -728,14 +754,27 @@
     },
     {
       "frr_id": "CDS-CSO-UTC",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); 2 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The trust center serves all certification data in human-readable and JSON forms.",
+        "missing": "No trust manifest lists every artifact and its formats, which a consumer needs to fetch the data automatically.",
+        "plan": "Generate a trust manifest, with a test that every published artifact appears in it.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/trust-center.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CDS-TRC-AAI",
@@ -803,8 +842,13 @@
     },
     {
       "frr_id": "CDS-TRC-USH",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step availability-probe.yml#Alert on an ongoing availability incident; step deploy-with-opa.yml#Check /.well-known/ JSON response headers (CORS, Content-Type, nosniff); step deploy-with-opa.yml#Read the independent availability feed (fails when missing or stale); 1 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The certification data is served from CloudFront under DEC-009 and checked on every deploy.",
+        "missing": "Nothing independent of the offering detects or alerts on an interruption.",
+        "plan": "The same probe as CDS-CSO-AVR's plan, with an alert when it fails.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
@@ -814,7 +858,15 @@
           "kind": "decision",
           "ref": "DEC-009"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CDS-UTC-AAD",
@@ -938,8 +990,13 @@
     },
     {
       "frr_id": "CPO-CSO-OVR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "The CPO is published in FedRAMP's schema and as Markdown, but five of the rules it must include are not met: CDS-CSO-IRP, MAS-CSO-IIR, MAS-CSO-FLO, MAS-CSO-TPR and CMU-CSO-CMD. Missing: the Minimum Assessment Scope and the secure configuration guide, then the CPO covering them.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The CPO is published in FedRAMP's schema and as Markdown on every deploy.",
+        "missing": "Five of the rules it must cover are not met: CDS-CSO-IRP, MAS-CSO-IIR, MAS-CSO-FLO, MAS-CSO-TPR and CMU-CSO-CMD.",
+        "plan": "Build the Minimum Assessment Scope and the secure configuration guide, then extend the CPO to cover them.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "step",
@@ -949,18 +1006,39 @@
           "kind": "artifact",
           "ref": ".well-known/certification-package-overview.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CPO-CSX-CPM",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not met yet. Class C must keep the package up to date at least every 2 weeks. The package is rebuilt only on a human-approved deploy (no unattended package role, the operator's decision of 2026-11-17), and the SDR's own history shows gaps of 28 days (to 2026-09-24) and 15 days (to 2026-10-20). Each package file now has a 14-day governed window, so the watchdog pages on a lapse. Missing: a deploy cadence that keeps every package file inside 14 days, shown over time.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The package is rebuilt on every deploy, and each package file has a 14-day governed window, so the watchdog pages on a lapse.",
+        "missing": "Deploys have not kept every file inside 14 days: the SDR history shows gaps of 28 days (to 2026-09-24) and 15 days (to 2026-10-20).",
+        "plan": "Keep the deploy cadence under 14 days and show it in the SDR history. Unattended package rebuilds stay declined (operator decision, 2026-11-17).",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/certification-package-overview.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "FRC-APP-AFC",
@@ -1043,8 +1121,13 @@
     },
     {
       "frr_id": "FRC-CSO-FCP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "The profile is identified: data/system-profile.json names the class, and scripts/_rules.py and policies/triage.rego take the applicable rules, timeframes and windows from it, with nothing naming a class in code. Applying all relevant practices is not met: the SDR lists the applicable rules that are still Not Demonstrated or Impractical.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The target profile is identified: data/system-profile.json names the class, and the applicable rules, timeframes and windows are taken from it, with nothing naming a class in code.",
+        "missing": "Not every relevant practice is applied: the SDR lists the applicable rules that are still Not Demonstrated, Partially Implemented or Impractical.",
+        "plan": "Implemented only when every applicable rule is Implemented or Not Applicable. While any rule is Impractical, that may never be reached.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "test",
@@ -1078,7 +1161,15 @@
           "kind": "artifact",
           "ref": ".well-known/security-decision-record.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "FRC-CSO-JSN",
@@ -1423,25 +1514,51 @@
     },
     {
       "frr_id": "MAS-CSO-FLO",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/minimum-assessment-scope.json; step deploy-with-opa.yml#Build the Minimum Assessment Scope; 3 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The boundary map publishes the information resources and the flows between them.",
+        "missing": "No security category is given for each resource or flow.",
+        "plan": "Add categories to the boundary classification and publish them in the Minimum Assessment Scope.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/boundary-map.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "MAS-CSO-IIR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/minimum-assessment-scope.json; step deploy-with-opa.yml#Build the Minimum Assessment Scope; 3 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The canonical inventory names every information resource and is reconciled against live AWS on every deploy and nightly.",
+        "missing": "No Minimum Assessment Scope states which resources form the offering and why.",
+        "plan": "Generate the Minimum Assessment Scope from the inventory and the boundary classification.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/ksi-signal.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "MAS-CSO-MDI",
@@ -1827,8 +1944,13 @@
     },
     {
       "frr_id": "VDR-CSO-DAC",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step codeql.yml#Analyze; step zap-dast.yml#ZAP API Scan (authenticated); 3 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every change is scanned before it is applied (Checkov and the OPA pre-apply gates), and the deployed site is scanned by the ZAP baseline.",
+        "missing": "Changed application code gets no static analysis and no authenticated scan.",
+        "plan": "The same build as VDR-CSO-DET's plan: CodeQL and an authenticated ZAP API scan.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "step",
@@ -1842,12 +1964,25 @@
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VDR-CSO-DET",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step codeql.yml#Analyze; step zap-dast.yml#ZAP API Scan (authenticated); 5 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Detection runs on real inputs every night and every deploy: Grype, the Inspector, Access Analyzer, GuardDuty and Security Hub findings, the ZAP baseline scan, Checkov and the OPA gates on every plan, and the daily runtime checks.",
+        "missing": "No static analysis of the code and no authenticated scan of the application's API.",
+        "plan": "Add CodeQL on the repository and an authenticated ZAP API scan with a least-privilege scanner user.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "step",
@@ -1861,7 +1996,15 @@
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VDR-CSO-DFR",
@@ -1895,8 +2038,13 @@
     },
     {
       "frr_id": "VDR-CSO-MSP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: the authenticated scan's sign-in (scripts/dast-cognito-token.py) and the scanner-user runbook it relies on.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "No scanner exception exists without a decision record: the ZAP allowlist fails closed, and the published report shows each entry.",
+        "missing": "The authenticated scan does not exist yet, so nothing shows that its scanner user is granted no more than it needs.",
+        "plan": "Build it with VDR-CSO-DET's plan, with a test that the scanner user can only read.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "test",
@@ -1906,7 +2054,15 @@
           "kind": "test",
           "ref": "tests/test_zap_allowlist.py::test_allowlist_status_is_published_in_the_report"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VDR-CSO-RES",
@@ -1994,8 +2150,13 @@
     },
     {
       "frr_id": "VDR-TFR-MVX",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Partly built. Checked at least every 3 days today: published pages (the nightly compares each page's served SHA-256 with the inventory, scripts/check-page-hashes.py), packages (nightly Grype), S3 buckets, the CloudFront distribution and secrets, the live status of every Lambda function, log group, alarm, EventBridge rule, SNS topic, SQS queue, DynamoDB table, API Gateway and Cognito user pool, and of every KMS key (state, rotation, signing-key age), the ACM certificate, the hosted zone's DNSSEC signing and the CloudTrail trail, and every IAM role, user, group and policy (trust and policy documents against the inventory's hashes, attached and inline policy lists, console users' MFA), the GitHub OIDC provider's audience, the root user's MFA and access keys, the password policy, and whether Access Analyzer, GuardDuty and Security Hub are on (the daily runtime Lambda: infrastructure/lambda/status.js, judged by infrastructure/policy/runtime_status.rego, runtime_status_security.rego and runtime_status_iam.rego), and the findings of Inspector, Access Analyzer, GuardDuty and Security Hub (nightly). Missing: the GitHub repository settings. Third-party public services (Sigstore, GitHub's OIDC issuer and Advisory Database, the CISA KEV catalog) are outside this rule: they are not the provider's resources, and the pipeline fails closed when they do not answer (operator decision, 2026-12-04).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every AWS resource type in the inventory, plus the published pages and packages, is checked against live state at least every 3 days: the daily runtime Lambda's checks, the nightly page-hash comparison and the nightly Grype scan.",
+        "missing": "The GitHub repository's settings (branch protection, required reviewers, Actions permissions) are not checked.",
+        "plan": "Read those settings nightly through the GitHub API and judge them with an OPA rule; the same build as KSI-CMT-VTD's plan.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "test",
@@ -2053,7 +2214,15 @@
           "kind": "artifact",
           "ref": ".well-known/ksi-signal-runtime.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VDR-TFR-NMV",
@@ -2506,8 +2675,13 @@
     },
     {
       "frr_id": "VER-RPT-PER",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/vdr-monthly.json; step evidence-nightly.yml#Build monthly VDR activity report (VER-TFR-MHR); 5 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every deploy and every nightly publish signed VDR detail and history reports.",
+        "missing": "No report summarizes all activity since the previous report.",
+        "plan": "A periodic activity report built by the nightly from the VDR history, with a test that a missing period fails.",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "step",
@@ -2521,7 +2695,15 @@
           "kind": "artifact",
           "ref": ".well-known/vdr-detail-report.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VER-RPT-RPD",
