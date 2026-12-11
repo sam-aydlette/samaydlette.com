@@ -7,9 +7,13 @@
 # short of two automated methods. This module decides; the deploy does not
 # publish while `deny` is non-empty.
 #
-# The four statuses (CLAUDE.md, proof-of-concept latitude):
+# The five statuses (CLAUDE.md, proof-of-concept latitude):
 #
 #   Implemented       a real mechanism ran on real inputs, and evidence exists
+#   Partially Implemented
+#                     a real mechanism covers part of the rule, with evidence;
+#                     the record says what is met, what is missing, the plan to
+#                     Implemented and its date (or TBD). Not met
 #   Not Demonstrated  buildable, not built yet; the record says what is missing
 #   Impractical       one engineer with cheap AWS cannot meet it; the record
 #                     names the reason (one-person, no-budget with its cost,
@@ -26,7 +30,7 @@
 
 package compliance.claims
 
-needs_approval := {"Impractical", "Not Applicable"}
+needs_approval := {"Partially Implemented", "Impractical", "Not Applicable"}
 
 reasons := {"one-person", "no-budget", "no-outside-party"}
 
@@ -44,7 +48,7 @@ deny contains {"frr_id": r.frr_id, "why": "Implemented without evidence"} if {
 deny contains {"frr_id": r.frr_id, "why": sprintf("Implemented with a %s block", [k])} if {
 	some r in input.records
 	r.status == "Implemented"
-	some k in ["impractical", "not_applicable", "not_demonstrated"]
+	some k in ["impractical", "not_applicable", "not_demonstrated", "partial"]
 	r[k]
 }
 
@@ -74,6 +78,21 @@ deny contains {"frr_id": r.frr_id, "why": msg} if {
 	some ev in object.get(r, "evidence", [])
 	not ev.resolves
 	msg := sprintf("%s evidence %q does not resolve: %s", [ev.kind, ev.ref, ev.why])
+}
+
+# --- Partially Implemented ---------------------------------------------------
+
+deny contains {"frr_id": r.frr_id, "why": "Partially Implemented without evidence"} if {
+	some r in input.records
+	r.status == "Partially Implemented"
+	count(object.get(r, "evidence", [])) == 0
+}
+
+deny contains {"frr_id": r.frr_id, "why": sprintf("Partially Implemented without %s", [k])} if {
+	some r in input.records
+	r.status == "Partially Implemented"
+	some k in ["met", "missing", "plan", "by"]
+	not object.get(object.get(r, "partial", {}), k, false)
 }
 
 # --- Not Demonstrated --------------------------------------------------------
@@ -169,5 +188,5 @@ deny contains {"frr_id": r.frr_id, "why": sprintf("accepted by %q: only the oper
 deny contains {"frr_id": r.frr_id, "why": sprintf("an acceptance on a record whose status is %s", [r.status])} if {
 	some r in input.records
 	r.acceptance
-	r.status != "Not Demonstrated"
+	not r.status in {"Not Demonstrated", "Partially Implemented"}
 }

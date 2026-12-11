@@ -26,6 +26,29 @@ test_not_demonstrated_saying_what_is_missing if {
 	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "no inbox yet"})) == 0
 }
 
+partial_rec := {
+	"frr_id": "A", "status": "Partially Implemented", "evidence": [ok_ev],
+	"partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"},
+	"proposal": signoff, "approval": signoff,
+}
+
+test_approved_partially_implemented_with_evidence_and_a_plan if {
+	count(denies(partial_rec)) == 0
+}
+
+test_partially_implemented_without_evidence if {
+	denies(object.remove(partial_rec, ["evidence"])) == {"Partially Implemented without evidence"}
+}
+
+test_partially_implemented_without_a_plan if {
+	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "by": "TBD"}})
+	denies(rec) == {"Partially Implemented without plan"}
+}
+
+test_partially_implemented_waits_on_the_operator if {
+	denies(object.remove(partial_rec, ["approval"])) == {"Partially Implemented not approved by the operator"}
+}
+
 test_approved_impractical if {
 	rec := {
 		"frr_id": "A", "status": "Impractical",

@@ -1,9 +1,13 @@
 """The FedRAMP rule records: data/frr-records.json (SDR-CSO-FRR).
 
 One record per FedRAMP rule that applies to this system (20x, Program path,
-Class C), with one of four statuses (CLAUDE.md, proof-of-concept latitude):
+Class C), with one of five statuses (CLAUDE.md, proof-of-concept latitude):
 
   Implemented       a real mechanism ran on real inputs, and evidence exists;
+  Partially Implemented
+                    a real mechanism covers part of the rule, with evidence;
+                    `partial` says what is met, what is missing, the plan to
+                    Implemented and its date (or TBD). Not met;
   Not Demonstrated  buildable and not built yet; `not_demonstrated` says what
                     is missing; `acceptance` records a senior official's
                     acceptance of that gap, which does not make the rule met;
@@ -50,19 +54,21 @@ DEFAULT_PATH = REPO / "data" / "frr-records.json"
 SCHEMA_PATH = REPO / "infrastructure" / "schemas" / "frr-records.schema.json"
 POLICY = REPO / "policies" / "compliance" / "claims.rego"
 
-STATUSES = ("Implemented", "Not Demonstrated", "Impractical", "Not Applicable")
+STATUSES = ("Implemented", "Partially Implemented", "Not Demonstrated", "Impractical", "Not Applicable")
 OPERATOR = "Sam Aydlette"
 EVIDENCE_KINDS = ("test", "step", "artifact", "decision")
 SIGNOFF_KEYS = {"by", "on"}
 ACCEPTANCE_KEYS = {"by", "on", "review_by"}
 IMPRACTICAL_KEYS = {"reasons", "why", "cost", "built"}
+PARTIAL_KEYS = {"met", "missing", "plan", "by"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 TOP_KEYS = {"$schema", "$comment", "schema", "basis", "records"}
 RECORD_KEYS = {"frr_id", "status", "implementation", "evidence", "may_rationale", "not_applicable",
-               "not_demonstrated", "impractical", "proposal", "approval", "acceptance"}
+               "not_demonstrated", "impractical", "partial", "proposal", "approval", "acceptance"}
 # The field each status explains itself with; a field for another status is refused.
-STATUS_FIELD = {"Implemented": "implementation", "Not Demonstrated": "not_demonstrated",
+STATUS_FIELD = {"Implemented": "implementation", "Partially Implemented": "partial",
+                "Not Demonstrated": "not_demonstrated",
                 "Impractical": "impractical", "Not Applicable": "not_applicable"}
 EVIDENCE_KEYS = {"kind", "ref"}
 
@@ -185,6 +191,16 @@ def _impractical(v, rid):
         _text(v, k, f"{rid} impractical", required=False)
 
 
+def _partial(v, rid):
+    """What is met, what is missing, the plan to Implemented, and its date or TBD."""
+    if not isinstance(v, dict) or set(v) != PARTIAL_KEYS:
+        _fail(f"{rid}: partial must be {{met, missing, plan, by}}")
+    for k in ("met", "missing", "plan"):
+        _text(v, k, f"{rid} partial")
+    if v["by"] != "TBD" and not (isinstance(v["by"], str) and DATE_RE.match(v["by"])):
+        _fail(f"{rid}: partial.by must be a date (YYYY-MM-DD) or TBD")
+
+
 def validate(doc, applicable, where="data/frr-records.json"):
     """Structural checks. `applicable` is {rule ID: rule} from the corpus."""
     if not isinstance(doc, dict) or doc.get("schema") != "frr-records/2":
@@ -219,6 +235,8 @@ def validate(doc, applicable, where="data/frr-records.json"):
             _text(rec, k, rid, required=False)
         if "impractical" in rec:
             _impractical(rec["impractical"], rid)
+        if status == "Partially Implemented":
+            _partial(rec.get("partial"), rid)
         if applicable[rid]["force"] == "MAY":
             _text(rec, "may_rationale", rid)
         elif "may_rationale" in rec:

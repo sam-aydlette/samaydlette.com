@@ -24,7 +24,7 @@ Stdlib only, fail-closed.
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -93,10 +93,18 @@ def load_methods(path=METHODS_PATH, known=None):
 IMPRACTICAL_REASONS = {"one-person", "no-budget", "no-outside-party"}
 
 
+def _is_date(value):
+    try:
+        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def load_applicability(path=APPLICABILITY_PATH, known=None):
-    """The KSI scope decisions: Not Applicable (the missing trigger) or Impractical
-    (its reasons and why, plus the cost when no-budget). Approved only when the
-    operator signed them."""
+    """The KSI scope decisions: Not Applicable (the missing trigger), Impractical
+    (its reasons and why, plus the cost when no-budget), or Partially Implemented
+    (what is met, what is missing, the plan to Implemented and its date or TBD).
+    Approved only when the operator signed them."""
     doc = _json(path, "KSI applicability")
     if doc.get("schema") != "ksi-applicability/3" or not isinstance(doc.get("ksis"), list):
         _fail(f"{path} is not a ksi-applicability/3 document")
@@ -122,8 +130,18 @@ def load_applicability(path=APPLICABILITY_PATH, known=None):
                 _fail(f"{path}: {kid} is Impractical and must give reasons from {sorted(IMPRACTICAL_REASONS)}, "
                       "why, and the cost when no-budget")
             entry = {"ksi_id": kid, "status": status, "reasons": reasons}
+        elif status == "Partially Implemented":
+            part = k.get("partial")
+            if "not_applicable" in k or "impractical" in k or not isinstance(part, dict) \
+                    or set(part) != {"met", "missing", "plan", "by"} \
+                    or not all(isinstance(part[f], str) and part[f].strip() for f in ("met", "missing", "plan")) \
+                    or not (part["by"] == "TBD" or _is_date(part["by"])):
+                _fail(f"{path}: {kid} is Partially Implemented and must give what is met, what is missing, the plan "
+                      "to Implemented and its date (YYYY-MM-DD or TBD), and nothing else")
+            entry = {"ksi_id": kid, "status": status}
         else:
-            _fail(f"{path}: {kid} status must be Not Applicable or Impractical; every other status is computed")
+            _fail(f"{path}: {kid} status must be Not Applicable, Impractical or Partially Implemented; "
+                  "every other status is computed")
         entry["approved"] = (k.get("approval") or {}).get("by") == OPERATOR
         out.append(entry)
     return out
@@ -245,9 +263,10 @@ def facts(*, deploy_signal, vdr, beacon, runtime_signal, now=None, cfg=None, met
 
 
 def _scope(entries):
-    """Split the scope decisions into the policy's two inputs."""
+    """Split the scope decisions into the policy's three inputs."""
     return {"not_applicable": [e for e in entries if e.get("status", "Not Applicable") == "Not Applicable"],
-            "impractical": [e for e in entries if e.get("status") == "Impractical"]}
+            "impractical": [e for e in entries if e.get("status") == "Impractical"],
+            "partial": [e for e in entries if e.get("status") == "Partially Implemented"]}
 
 
 def decide(fact_doc, policy=POLICY):

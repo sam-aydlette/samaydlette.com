@@ -35,7 +35,7 @@ def inputs():
     ksis["KSI-RPL-ABO"] = _ksi("Implemented", 2) | {"methods": [
         {"method": "opa:versioning_disabled", "stage": "plan", "passed": True},
         {"method": "check:grype", "stage": "nightly", "passed": True}]}
-    ksis["KSI-CNA-ULN"] = _ksi("Not Demonstrated", 1)
+    ksis["KSI-CNA-ULN"] = _ksi("Partially Implemented", 1)
     ksis["KSI-SVC-SIN"] = _ksi("Not Demonstrated", 1, ["opa:weak_tls@live"])
     ksis["KSI-SVC-RUD"] = _ksi("Not Applicable", 0)
     return _frr.load(), _rules.applicable_provider_rules(), {"ksis": ksis, "short": [], "findings": []}, \
@@ -71,6 +71,47 @@ def test_ksi_statuses_map_to_fedramps_enum(inputs):
     assert [e["evidenceLocation"] for e in items["KSI-RPL-ABO"]["ksiEvidence"]] == [
         "https://samaydlette.com/.well-known/ksi-signal.json",
         "https://samaydlette.com/.well-known/vdr-status.json"]
+
+
+_APM_CUT = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented",
+            "partial": {"met": "MFA everywhere.", "missing": "Phishing resistance.", "plan": "FIDO keys.",
+                        "by": "2027-01-31"},
+            "approval": {"by": "Sam Aydlette", "on": "2026-12-11"}}
+
+
+def _apm(inputs, ksi):
+    frr, applicable, result, methods = inputs
+    result = copy.deepcopy(result)
+    result["ksis"]["KSI-IAM-APM"] = ksi
+    items = sdr.build_fedramp(frr, applicable, result, methods, scope_cuts={"KSI-IAM-APM": _APM_CUT})
+    return {i["ksiId"]: i for i in items["keySecurityIndicators"]}["KSI-IAM-APM"]
+
+
+def test_a_partially_implemented_ksi_publishes_its_plan_under_the_same_status(inputs):
+    item = _apm(inputs, _ksi("Partially Implemented", 1) | {"passing": 2})
+    assert item["ksiImplementationStatus"] == item["statusDetail"]["status"] == "Partially Implemented"
+    text = " ".join(item["ksiImplementation"])
+    assert "Missing: Phishing resistance." in text and "Plan to Implemented: FIDO keys." in text
+    assert "Target date: 2027-01-31." in text
+    assert "Plan accepted by a senior official: Sam Aydlette, 2026-12-11." in item["ksiValidation"]
+
+
+def test_a_partially_implemented_ksi_without_a_plan_says_so(inputs):
+    frr, applicable, result, methods = inputs
+    items = {i["ksiId"]: i for i in sdr.build_fedramp(frr, applicable, result, methods, scope_cuts={})[
+        "keySecurityIndicators"]}
+    assert items["KSI-CNA-ULN"]["ksiImplementationStatus"] == "Partially Implemented"
+    assert "No approved plan to Implemented is recorded." in " ".join(items["KSI-CNA-ULN"]["ksiImplementation"])
+
+
+def test_every_ksi_publishes_the_status_the_policy_decided(inputs):
+    items = sdr.build_fedramp(*inputs)["keySecurityIndicators"]
+    for i in items:
+        st = i["statusDetail"]["status"]
+        if st in ("Implemented", "Partially Implemented"):
+            assert i["ksiImplementationStatus"] == st
+        elif st != "Not Applicable":
+            assert i["ksiImplementationStatus"] == "Not Implemented"
 
 
 def test_a_status_outside_fedramps_enum_fails_the_build(inputs, monkeypatch):

@@ -29,6 +29,7 @@
   "hops": ["", "The one join you get for free.", "The agency knows what it bought, not how you built it.", "CR26 requires this hop but gives it nowhere to live.", "This hop decides the answer.", "A finding without an owner has a clock and no one to stop it.", "The rating says how urgent it is."],
   "statuses": {
     "Implemented": "A real mechanism ran on real inputs, and evidence exists.",
+    "Partially Implemented": "A real mechanism covers part of it, and the plan for the rest is written down. Not met.",
     "Not Demonstrated": "One engineer could build it, and hasn’t yet. The build queue.",
     "Impractical": "Needs something one person can’t supply.",
     "Not Applicable": "The trigger can’t happen in this system."
