@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-025 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-11, verified.** |
 | **Date initiated** | 2026-12-10 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -89,4 +89,17 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+The verification plan passed on 2026-12-11, for #678, deployed as `5446e93`.
+
+1. The apply was 0 added, 4 changed, 0 destroyed: the Lambda role policy and
+   the three Lambda functions (the new runtime package, plus the environment
+   block every deploy rewrites), as the plan showed.
+2. The runtime signal after the deploy carries 77 validations, all passing,
+   with no failed live read and divergence `converged`.
+3. KSI statuses recomputed from that signal moved KSI-IAM-ELP, KSI-IAM-APM and
+   KSI-CNA-EIS from Not Demonstrated to Implemented. The operator accepted
+   ELP and EIS. APM's checks confirm MFA exists, not that it is
+   phishing-resistant, so it publishes as Partially Implemented with an
+   approved plan (SCN-2026-027, #680). The SDR deployed from `707e79a`
+   shows ELP and EIS Implemented and APM Partially Implemented.
+4. `make verify-published` passed after both deploys.
