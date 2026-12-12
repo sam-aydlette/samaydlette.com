@@ -271,15 +271,27 @@
     },
     {
       "frr_id": "CCM-OCR-RPS",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 1 test(s).",
+      "status": "Implemented",
+      "implementation": "Each Ongoing Certification Report is published in full at /.well-known/. The operator determined on 2026-12-11 that sharing it publicly will not likely have an adverse effect on the offering: it carries no federal customer or agency data, and the pre-publish gate fails the deploy if it, or any other published artifact, carries an AWS account ID.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build Ongoing Certification Report (CCM)"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+        },
         {
           "kind": "artifact",
           "ref": ".well-known/ongoing-certification-report.json"
         }
       ],
-      "may_rationale": "Planned. The system exists to demonstrate FedRAMP 20x in the open, and the OCR carries no federal customer or agency data, so it is to be published in full, with each report recording the no-adverse-effect determination."
+      "may_rationale": "Exercised: the OCR is public for the same reason as the rest of the package (CDS-CSO-RPS)."
     },
     {
       "frr_id": "CCM-OCR-SOR",
@@ -470,15 +482,22 @@
     },
     {
       "frr_id": "CCM-QTR-SCR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision.",
-      "evidence": [
-        {
-          "kind": "artifact",
-          "ref": ".well-known/ongoing-certification-report.json"
-        }
-      ],
-      "may_rationale": "Planned: content prepared for each Quarterly Review is to be published with that quarter's OCR, for the same reason the OCR is public, after the same no-adverse-effect check."
+      "status": "Impractical",
+      "impractical": {
+        "reasons": [
+          "one-person"
+        ],
+        "why": "No Quarterly Review is held: it is a meeting between several people (CCM-QTR-MTG, Impractical), and this system has one operator, so no content is prepared for one to share."
+      },
+      "may_rationale": "Not exercised: no Quarterly Review content exists. The OCR it would accompany is public (CCM-OCR-RPS).",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "CCM-QTR-SRR",
@@ -711,15 +730,23 @@
     },
     {
       "frr_id": "CDS-CSO-RPS",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 1 test(s).",
+      "status": "Implemented",
+      "implementation": "The whole package is published at /.well-known/, and the policy index lists what is shared and where. The operator determined on 2026-12-11 that sharing it publicly will not likely have an adverse effect on the offering: it holds no federal data and has no agency customers, and before anything is uploaded the pre-publish gate fails the deploy if a published artifact carries an AWS account ID.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+        },
         {
           "kind": "artifact",
           "ref": ".well-known/policy-index.json"
         }
       ],
-      "may_rationale": "Planned. The whole package is to be public: the system demonstrates 20x openly and holds no federal customer data. The determination that public sharing will not likely harm the offering is to be published with the sharing statement."
+      "may_rationale": "Exercised: the system exists to show the method in the open, so the whole package is public."
     },
     {
       "frr_id": "CDS-CSO-SVC",
@@ -1231,8 +1258,16 @@
     },
     {
       "frr_id": "FRC-CSO-POP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 3 test(s)."
+      "status": "Not Applicable",
+      "not_applicable": "The rule constrains a provider seeking FedRAMP Program Certification. The operator seeks no FedRAMP certification of either type, Rev5 or 20x, for this offering, so there is no choice of type to make.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "FRC-CSX-MAS",
@@ -2008,9 +2043,17 @@
     },
     {
       "frr_id": "VDR-CSO-DFR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s).",
+      "status": "Implemented",
+      "implementation": "The offering is designed to have few vulnerabilities by default and to make the rest easy to find and act on (docs/architecture-decisions.md): the website is static files with no server, the functions are serverless with no operating system to patch, and all infrastructure is Terraform that the OPA gate evaluates before any apply, so a plan that breaks a policy does not deploy. One canonical inventory is reconciled against live AWS on every deploy, and a resource no rule classifies fails the build, so every finding maps to a known component.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_policy_gate.py::test_plan_fixture_verdict"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_reconcile_boundary_map.py::test_unclassified_fails_the_gate"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Run OPA Compliance Check"
@@ -2510,12 +2553,28 @@
     },
     {
       "frr_id": "VER-EVA-ELX",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 2 test(s).",
+      "status": "Implemented",
+      "implementation": "Every detected finding is evaluated for likely exploitability on every deploy and every nightly run, in the order of FedRAMP's Figure 7: fully mitigated, then known exploited (CISA KEV), then exploitation observed, then the internet-reachable floor, then no direct impact, then the EPSS prediction against the governed 0.10 threshold; a finding with no score is treated as likely exploitable. Configuration-scanner findings carry no CVSS vector of their own, so each check is given one from infrastructure/schemas/check-vectors.json, a vector for each check in the context of this offering, decided by the operator on 2026-12-11 with an annual review date; a vector without a decision, or past its review date, is not applied.",
       "evidence": [
         {
           "kind": "test",
           "ref": "tests/test_figure7_lev.py::test_in_force_vector_is_applied_and_drives_lev_and_pain"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_vectors_without_a_decision_are_not_in_force"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_floor_needs_irv"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_rule2_no_direct_impact_is_nlev_even_when_irv"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_prediction_at_threshold_is_lev"
         },
         {
           "kind": "step",
@@ -2533,9 +2592,17 @@
     },
     {
       "frr_id": "VER-EVA-EPA",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 2 test(s).",
+      "status": "Implemented",
+      "implementation": "Every detected finding is assigned a PAIN rating, N1 to N5, by CVSS-Environmental weighting: the finding's impact is weighted by the confidentiality, integrity and availability requirements of the asset it affects, which come from that asset's classification in the inventory, and the knobs (word thresholds, weights, tag-to-requirement maps) come from infrastructure/schemas/vdr-pain-config.json, version 1.3, which the operator adopted as the PAIN method on 2026-12-11. A finding with neither a vector nor a severity is rated as total technical impact rather than dropped, and a finding fully mitigated by a recorded control takes the lowest rating. No agency uses this offering, so the estimate is of the impact on an agency that would.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_pai7_total_when_c_and_i_high"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_figure7_lev.py::test_pai7_total_when_neither_vector_nor_severity"
+        },
         {
           "kind": "test",
           "ref": "tests/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level"
@@ -2707,19 +2774,17 @@
     },
     {
       "frr_id": "VER-RPT-RPD",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 2 test(s).",
-      "evidence": [
-        {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-report.json"
-        },
-        {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-detail-report.json"
-        }
-      ],
-      "may_rationale": "Exercised. Vulnerability reports are public to demonstrate the method; detail that could enable exploitation is withheld by a recorded disclosure policy until remediation."
+      "status": "Not Applicable",
+      "not_applicable": "The rule lets a provider disclose vulnerabilities when doing so will not likely lead to exploitation that harms the agencies using the offering. No agency uses this offering and it holds no federal data, so there is no agency for a disclosure decision to protect. The vulnerability reports are published in full; nothing is withheld.",
+      "may_rationale": "Not exercised as a disclosure decision: the reports are public as part of the method (CDS-CSO-RPS), and no detail is withheld.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-11"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-11"
+      }
     },
     {
       "frr_id": "VER-RPT-VDT",
