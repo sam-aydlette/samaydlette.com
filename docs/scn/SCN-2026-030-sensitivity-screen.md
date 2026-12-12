@@ -27,13 +27,16 @@ It is not Transformative:
   AWS account ID check, runs gitleaks with the governed screen in
   `infrastructure/schemas/gitleaks.toml` over exactly the files a workflow is
   about to publish: gitleaks' built-in credential rules, IP addresses and CIDR
-  blocks (except `0.0.0.0/0`), and email addresses outside the domains the
-  rule records allow. Any hit, or a screen that did not run, stops the
+  blocks (except `0.0.0.0/0`), and email addresses outside samaydlette.com,
+  fedramp.gov and gsa.gov. Any hit, or a screen that did not run, stops the
   publish. gitleaks 8.30.1 is installed by version and SHA-256 in the deploy's
   unit-test and deploy jobs and in the evidence nightly.
 - **Reason:** CDS-CSO-RIS and CCM-OCR-LSI ask that published certification
   data hold no information that would likely enable compromise; only account
   IDs were screened (operator, 2026-12-12).
+- **Rule records:** CDS-CSO-RIS and CCM-OCR-LSI move from Not Demonstrated to
+  Implemented, citing the screen's tests and the pre-publish gate step
+  (approved by the operator, 2026-12-12).
 - **Customer impact:** none. There are no agency customers.
 
 ## 3. Security impact analysis
@@ -53,6 +56,8 @@ It is not Transformative:
 1. The next deploy and evidence nightly install gitleaks and pass the
    publication gate with the screen.
 2. `make verify-published` passes.
+3. The published trust center and SDR show CDS-CSO-RIS and CCM-OCR-LSI as
+   Implemented.
 
 ## 4. Verification and closure
 
