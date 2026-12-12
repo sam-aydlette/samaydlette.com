@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-027 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-11, verified.** |
 | **Date initiated** | 2026-12-11 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -71,4 +71,20 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+The verification plan passed on 2026-12-11, for #680 (deployed as `707e79a`)
+and #682 (deployed as `622726a`).
+
+1. After #680 deployed, the trust center and the SDR gave every KSI the same
+   status: 13 Implemented, 7 Partially Implemented, 23 Not Demonstrated,
+   2 Impractical, 1 Not Applicable (the SDR publishes Not Demonstrated and
+   Impractical as Not Implemented, and omits a status for Not Applicable).
+   KSI-IAM-APM is Partially Implemented with its approved plan. No KSI is
+   Partially Implemented without one.
+2. The 26 Not Demonstrated rules that cite evidence were reviewed. The
+   operator approved 14 as Partially Implemented, each with what is met, what
+   is missing and the plan to Implemented (#682). 11 stay with work already
+   queued, and VDR-CSO-FAV stays Not Demonstrated. The SDR and trust center
+   deployed from `622726a` show 31 Implemented, 14 Partially Implemented,
+   57 Not Demonstrated, 37 Impractical and 15 Not Applicable rules. The 45
+   Not Demonstrated rules that cite no evidence are reviewed separately.
+3. `make verify-published` passed after both deploys.
