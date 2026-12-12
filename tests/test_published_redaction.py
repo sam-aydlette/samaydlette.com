@@ -339,3 +339,51 @@ def test_report_id_never_looks_like_an_account_id():
     ids = iter(["3f2a9d41-7cce-4a1a-b123-123456789012", "3f2a9d41-7cce-4a1a-b123-12345678901a"])
     rid = vdr.new_report_id(gen=lambda: next(ids))
     assert rid.endswith("a") and not _redact.find(rid)
+
+
+# --- the sensitive-information screen (CDS-CSO-RIS, CCM-OCR-LSI) ------------------
+
+# Built here, not committed: a credential-shaped string in the tree is itself a leak to a scanner.
+FAKE_KEY = "AKIA" + "QZXWVUTSRQPONMLK"
+
+
+@pytest.mark.parametrize("value,rule", [
+    (FAKE_KEY, "aws-access-token"),
+    ("10.20.30.40", "ipv4-address-or-cidr"),
+    ("198.51.100.0/24", "ipv4-address-or-cidr"),
+    ("someone@example.com", "email-address"),
+])
+def test_screen_fails_each_sensitive_class_without_printing_it(tmp_path, capsys, value, rule):
+    (tmp_path / "vdr-report.json").write_text(json.dumps({"detail": value}))
+    assert gate.main(["--root", str(tmp_path)]) == 1
+    err = capsys.readouterr().err
+    assert f"vdr-report.json: {rule} at line 1" in err
+    assert value not in err
+
+
+def test_screen_fails_the_known_bad_fixture():
+    assert gate.main(["--root", str(FIXTURES / "sensitive")]) == 1
+
+
+def test_screen_passes_what_is_allowed(tmp_path):
+    (tmp_path / "vdr-report.json").write_text(json.dumps({
+        "ingress": "0.0.0.0/0", "contact": "security@samaydlette.com", "purl": "pkg:npm/aws-sdk@3.1183.0",
+        "key_sha256": "4e09" + "ab" * 30, "version": "1.2.3",
+    }))
+    assert gate.main(["--root", str(tmp_path)]) == 0
+
+
+def test_screen_that_cannot_run_fails_closed(tmp_path, monkeypatch, capsys):
+    (tmp_path / "vdr-report.json").write_text("{}")
+    monkeypatch.setenv("GITLEAKS", str(tmp_path / "no-such-gitleaks"))
+    assert gate.main(["--root", str(tmp_path)]) == 2
+    assert "did not run" in capsys.readouterr().err
+
+
+def test_screen_config_is_a_decision_in_force():
+    import tomllib
+    from datetime import date
+    cfg = tomllib.loads((REPO / "infrastructure" / "schemas" / "gitleaks.toml").read_text())
+    assert cfg["decided_by"] and cfg["decided_on"]
+    assert date.fromisoformat(cfg["review_by"]) > date.today()
+    assert cfg["extend"]["useDefault"] is True

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publication gate: no published artifact carries an AWS account ID.
+"""Publication gate: no published artifact carries an AWS account ID or other sensitive information.
 
 Run immediately before a workflow uploads to /.well-known/, over the directory
 the artifacts were built in:
@@ -26,11 +26,24 @@ fails (exit 2), so a wrong --root cannot pass silently.
 
 The redaction it enforces is applied by scripts/_redact.py in the inventory
 builder; everything else published derives from that inventory.
+
+Then the same files go through gitleaks with the governed screen in
+infrastructure/schemas/gitleaks.toml (CDS-CSO-RIS, CCM-OCR-LSI): credentials,
+IP addresses and CIDR blocks, and email addresses outside the allowed domains.
+Any hit fails the run (exit 1), naming the file, the rule and the line, never
+the value (--redact=100). gitleaks missing or erroring fails it too (exit 2):
+a screen that did not run has not passed. The binary is GITLEAKS, else
+`gitleaks` on PATH, pinned with its SHA-256 in the workflows.
 """
 
 import argparse
+import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +51,11 @@ import _freshness  # noqa: E402
 import _redact  # noqa: E402
 
 NOT_SCANNED = (".intoto.jsonl", ".bundle", ".tar.gz")
+GITLEAKS_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "gitleaks.toml"
+
+
+class ScreenError(Exception):
+    """The sensitive-information screen could not run."""
 
 
 def candidates(cfg, root):
@@ -66,6 +84,31 @@ def violations(paths):
     return found
 
 
+def sensitive(paths, config=GITLEAKS_CONFIG):
+    """['<file>: <rule> at line N'] for every gitleaks hit; raises ScreenError if it cannot run."""
+    exe = os.environ.get("GITLEAKS") or shutil.which("gitleaks")
+    if not exe:
+        raise ScreenError("gitleaks not found (set GITLEAKS or put it on PATH)")
+    with tempfile.TemporaryDirectory() as scan, tempfile.TemporaryDirectory() as out:
+        names = {}
+        for i, p in enumerate(paths):
+            copy = f"{i:03d}-{p.name}"
+            shutil.copyfile(p, Path(scan) / copy)
+            names[copy] = p.name
+        report = Path(out) / "report.json"
+        try:
+            run = subprocess.run([exe, "dir", scan, "--config", str(config), "--redact=100", "--no-banner",
+                                  "--log-level", "error", "--report-format", "json", "--report-path", str(report),
+                                  "--exit-code", "0"], capture_output=True, text=True)
+        except OSError as e:
+            raise ScreenError(f"gitleaks could not start: {e.strerror}") from e
+        if run.returncode != 0 or not report.is_file():
+            raise ScreenError(f"gitleaks exited {run.returncode}")
+        hits = json.loads(report.read_text() or "[]")
+    return [f"{names.get(Path(h['File']).name, Path(h['File']).name)}: {h['RuleID']} at line {h['StartLine']}"
+            for h in hits]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".", help="directory the artifacts were built in")
@@ -91,7 +134,20 @@ def main(argv=None):
         for b in bad:
             print(f"  ✗ {b}", file=sys.stderr)
         return 1
-    print(f"publication redaction gate OK: {len(paths)} artifact(s) carry no AWS account ID")
+    try:
+        leaks = sensitive(paths)
+    except ScreenError as e:
+        print(f"::error::publication redaction gate: the sensitive-information screen did not run: {e}",
+              file=sys.stderr)
+        return 2
+    if leaks:
+        print(f"::error::publication redaction gate: {len(leaks)} sensitive value(s) found by the screen "
+              "(infrastructure/schemas/gitleaks.toml); nothing is published", file=sys.stderr)
+        for b in leaks:
+            print(f"  ✗ {b}", file=sys.stderr)
+        return 1
+    print(f"publication redaction gate OK: {len(paths)} artifact(s) carry no AWS account ID "
+          "and nothing the sensitive-information screen flags")
     return 0
 
 
