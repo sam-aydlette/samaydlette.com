@@ -1,0 +1,1 @@
+{"findings": [{"title": "Security group open to the office", "detail": "ingress from 198.51.100.0/24 to 10.20.30.40", "contact": "someone@example.com"}]}
