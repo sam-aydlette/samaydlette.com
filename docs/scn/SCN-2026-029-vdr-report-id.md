@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-029 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-12, verified.** |
 | **Date initiated** | 2026-12-12 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -46,4 +46,9 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-12:
+
+1. The deploy of 62cb9cc published a VDR (13:32Z) whose `report_id` passes
+   the redaction check, and the evidence nightly that followed it passed and
+   published one (13:40Z) that does too.
+2. `make verify-published`: PASS.
