@@ -69,6 +69,7 @@ RUN_RE = re.compile(r"^scripts/[a-z0-9_-]+\.(py|sh)( [a-z]+)?$")
 # with no entry in the register, or an entry for a check not here, fails the load.
 CHECKS = {
     "vdr.kev": "G1",
+    "preapply.kev": "G1",
     "vdr.top-impact-lev-irv": "G2",
     "vdr.past-deadline": "G3",
     "vuln-gate.unhandled": "G3",

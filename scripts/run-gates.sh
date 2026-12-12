@@ -3,7 +3,7 @@
 #
 # Usage:
 #   run-gates.sh stage STAGE        (any directory; `make gates STAGE=...`)
-#   run-gates.sh detection          (from infrastructure/)
+#   run-gates.sh detection | kev    (from infrastructure/)
 #   run-gates.sh vdr [EXTRA BUILDER ARGS...]   (from infrastructure/)
 #   run-gates.sh ksi | vuln | claims | reconcile | freshness   (from infrastructure/)
 #   run-gates.sh redaction [FILES...]   (from infrastructure/)
@@ -51,7 +51,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages" >&2
+  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages" >&2
   exit 2
 fi
 cmd="$1"
@@ -67,7 +67,7 @@ record() {
     >> "$GATE_RESULTS_FILE"
 }
 case "$cmd" in
-  detection|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages)
+  detection|kev|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages)
     trap 'record "scripts/run-gates.sh $cmd" $?' EXIT ;;
 esac
 
@@ -110,6 +110,14 @@ case "$cmd" in
       --inspector inspector-findings.json --access-analyzer access-analyzer-findings.json \
       --security-hub security-hub-findings.json --guardduty guardduty-findings.json \
       --output detection.json
+    ;;
+  kev)
+    # VDR-CSO-AKE: the detection gate's KEV catalog and Grype scans, matched before apply.
+    [ "$#" -eq 0 ] || { echo "run-gates: kev takes no arguments" >&2; exit 2; }
+    listed=$(python3 -I "$here/_apps.py" --manifest "$manifest" grype) || exit 1
+    mapfile -t grype_files <<< "$listed"
+    [ "${#grype_files[@]}" -gt 0 ] || { echo "::error::the app manifest lists no scan trees" >&2; exit 1; }
+    "${PYTHON:-python3}" "$here/kev-preapply-gate.py" --kev kev-catalog.json --grype "${grype_files[@]}"
     ;;
   vdr)
     # The AWS-native findings reach the build only as normalized findings, the
