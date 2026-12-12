@@ -67,3 +67,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-026](SCN-2026-026-operator-least-privilege.md) | Adaptive | The operator's standing access becomes read-only; writes need an MFA-gated role | Closed 2026-12-10, verified |
 | [SCN-2026-027](SCN-2026-027-partially-implemented-status.md) | Adaptive | Partially Implemented: one status for rules and KSIs that a real mechanism covers in part | Closed 2026-12-11, verified |
 | [SCN-2026-028](SCN-2026-028-rule-decisions.md) | Adaptive | Rule decisions: governed check vectors in force, and eight rule records decided | Open |
+| [SCN-2026-029](SCN-2026-029-vdr-report-id.md) | Adaptive | VDR report ID: never one the redaction gate mistakes for an account ID | Open |
