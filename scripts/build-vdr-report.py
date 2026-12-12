@@ -1706,6 +1706,16 @@ def build_component_index(ksi_signal_path):
 _TF_ADDRESS = re.compile(r"^(?:module\.[\w-]+\.)*(aws_[a-z0-9_]+)\.([\w-]+)")
 
 
+def new_report_id(gen=uuid.uuid4):
+    """A random report ID that the publication redaction gate cannot mistake
+    for an AWS account ID. About 0.4% of uuid4 values end in twelve decimal
+    digits, which the gate (rightly) refuses; draw again instead."""
+    while True:
+        rid = str(gen())
+        if not _redact.find(rid):
+            return rid
+
+
 def resolve_component(finding, index, tf_components=()):
     """The component a finding affects, or None. Stricter than
     resolve_classification, because a map is read as a claim about a specific
@@ -2307,7 +2317,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         # Major version: 3.0.0 renamed summary fields (#633). Bump it whenever the
         # summary's field set changes; tests/test_vdr_trend_ledger.py pins the set per version.
         "report_version": "3.0.0",
-        "report_id": str(uuid.uuid4()),
+        "report_id": new_report_id(),
         "emitted_at": now.isoformat(),
         "system_id": "urn:samaydlette:website-prod",
         "ksi_signal_ref": "/.well-known/ksi-signal.json",
