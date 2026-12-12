@@ -65,5 +65,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-024](SCN-2026-024-key-cert-dns-trail-status.md) | Adaptive | Daily live-status checks of keys, the certificate, DNSSEC and the audit trail (VDR-TFR-MVX, part 3) | Closed 2026-12-08, verified |
 | [SCN-2026-025](SCN-2026-025-iam-account-status.md) | Adaptive | Daily live-status checks of IAM, the account and the security services (VDR-TFR-MVX, part 4) | Closed 2026-12-11, verified |
 | [SCN-2026-026](SCN-2026-026-operator-least-privilege.md) | Adaptive | The operator's standing access becomes read-only; writes need an MFA-gated role | Closed 2026-12-10, verified |
-| [SCN-2026-027](SCN-2026-027-partially-implemented-status.md) | Adaptive | Partially Implemented: one status for rules and KSIs that a real mechanism covers in part | Open |
+| [SCN-2026-027](SCN-2026-027-partially-implemented-status.md) | Adaptive | Partially Implemented: one status for rules and KSIs that a real mechanism covers in part | Closed 2026-12-11, verified |
 | [SCN-2026-028](SCN-2026-028-rule-decisions.md) | Adaptive | Rule decisions: governed check vectors in force, and eight rule records decided | Open |
