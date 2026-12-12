@@ -1,0 +1,50 @@
+# Sensitive-information screen for every artifact published under /.well-known/
+# (CDS-CSO-RIS, CCM-OCR-LSI). scripts/check-published-redaction.py runs gitleaks
+# with this file over exactly what a workflow is about to publish, after its own
+# AWS account ID check; any hit stops the publish.
+#
+# Governed decision: tests/test_published_redaction.py requires decided_by,
+# decided_on and review_by below and fails once review_by has passed. gitleaks
+# ignores them.
+#
+# What counts as sensitive (operator, 2026-12-12): credentials of any kind
+# (gitleaks' built-in rules), IP addresses and CIDR blocks, and email
+# addresses outside the domains the rule records already allow. A finding
+# stays understandable without any of them.
+
+title = "samaydlette.com published-artifact screen"
+decided_by = "Sam Aydlette"
+decided_on = "2026-12-12"
+review_by = "2027-12-12"
+
+[extend]
+useDefault = true
+
+# A SHA-256 digest published under a *_sha256 key is a hash of a public value,
+# not a secret; the built-in generic-api-key rule reads the key name as a hint.
+[[allowlists]]
+description = "SHA-256 digests under *_sha256 keys"
+regexTarget = "match"
+regexes = ['''_sha256"\s*:\s*"[0-9a-f]{64}"''']
+
+[[rules]]
+id = "ipv4-address-or-cidr"
+description = "An IPv4 address or CIDR block"
+regex = '''\b(?:(?:25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(?:/[0-9]{1,2})?\b'''
+keywords = ["."]
+
+# "Anywhere" names no host or network of this system.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''^0\.0\.0\.0(?:/0)?$''']
+
+[[rules]]
+id = "email-address"
+description = "An email address outside the allowed domains"
+regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b'''
+keywords = ["@"]
+
+# The same domains scripts/_frr.py allows in rule records.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)@(?:samaydlette\.com|fedramp\.gov|gsa\.gov)$''']

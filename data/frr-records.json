@@ -233,12 +233,32 @@
     },
     {
       "frr_id": "CCM-OCR-LSI",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 2 test(s).",
+      "status": "Implemented",
+      "implementation": "Before anything is uploaded, the pre-publish gate fails the deploy if the Ongoing Certification Report, or any other published artifact, carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (infrastructure/schemas/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy, and a failure names the file, rule and line, never the value.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
+        },
         {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build Ongoing Certification Report (CCM)"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         }
       ]
     },
@@ -715,16 +735,32 @@
     },
     {
       "frr_id": "CDS-CSO-RIS",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/trust-manifest.json; a recorded decision.",
+      "status": "Implemented",
+      "implementation": "The whole package is published at /.well-known/, so the information agencies need is shared. Before anything is uploaded, the pre-publish gate fails the deploy if a published artifact carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (infrastructure/schemas/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy. Whether methodology detail exposes a weakness is a judgment, not a pattern: the operator determined on 2026-12-11 that publishing the package will not likely have an adverse effect on the offering.",
       "evidence": [
         {
           "kind": "test",
           "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
         },
         {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
+        },
+        {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/policy-index.json"
         }
       ]
     },

@@ -81,6 +81,12 @@ env:
   # Published SHA-256 of opa_linux_amd64_static for OPA_VERSION above.
   # Refresh together with OPA_VERSION; source: https://openpolicyagent.org/downloads/v<version>/opa_linux_amd64_static.sha256
   OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
+  # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
+  # below. Refresh together; source: the release's checksums.txt on
+  # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
+  # screen (infrastructure/schemas/gitleaks.toml).
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   # Published SHA-256 of regal_Linux_x86_64 for REGAL_VERSION above. Refresh
   # together; source: the release's checksums.txt on github.com/open-policy-agent/regal
   REGAL_SHA256: 6769dcd8e88bc5ba5ff4fac500e4a99d55b3eec3d1d0842833d84f6820a2a80f
@@ -181,6 +187,17 @@ jobs:
         echo "${{ env.OPA_SHA256 }}  opa" | sha256sum -c -
         chmod 755 ./opa
         sudo mv opa /usr/local/bin
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
 
     - name: Python unit tests
       run: python3 -m pytest tests/ -q
@@ -1570,8 +1587,10 @@ jobs:
         cosign sign-blob --yes --new-bundle-format --bundle ocr-issues.bundle ocr-issues.json
 
     # Publication redaction gate: no artifact this run is about to publish
-    # carries an AWS account ID. The inventory builder redacts it
-    # (scripts/_redact.py) and everything else derives from the inventory; this
+    # carries an AWS account ID, or anything the sensitive-information screen
+    # (infrastructure/schemas/gitleaks.toml, run with the pinned gitleaks) flags.
+    # The inventory builder redacts the account ID (scripts/_redact.py) and
+    # everything else derives from the inventory; this
     # fails closed if anything slipped past that, before a byte is uploaded.
     # It scans exactly what the next step uploads (bundles and the compiled
     # policy archive aside), never inputs this run downloaded: the live runtime
@@ -1588,6 +1607,17 @@ jobs:
       env:
         PUPPETEER_SKIP_DOWNLOAD: "1"
       run: npm ci --no-audit --no-fund --ignore-scripts
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
 
     - name: Gates for the pre-publish stage (make gates STAGE=pre-publish)
       run: make gates STAGE=pre-publish
