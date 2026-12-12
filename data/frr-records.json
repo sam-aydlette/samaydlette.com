@@ -2010,8 +2010,30 @@
     },
     {
       "frr_id": "VDR-CSO-AKE",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step deploy-with-opa.yml#KEV gate before apply (VDR-CSO-AKE); 4 test(s)."
+      "status": "Implemented",
+      "implementation": "Before terraform apply, the deploy's pre-apply gate (preapply.kev, the operator's decision of 2026-12-12) matches the Grype scan of every tree in the app manifest, for the commit about to be deployed, against the CISA KEV catalog. A match, including a CVE Grype relates to a GHSA match, stops the deploy before anything is applied, and a decision record does not clear it. A catalog or scan it cannot read also stops the deploy. AWS-managed Lambda runtimes are outside the scans; Amazon Inspector scans the functions once they exist.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_kev_preapply_gate.py::test_a_kev_in_a_scanned_package_stops_the_deploy_and_names_it"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_kev_preapply_gate.py::test_a_kev_grype_relates_to_a_ghsa_match_also_stops_it"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_kev_preapply_gate.py::test_no_kev_among_the_matches_passes"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_kev_preapply_gate.py::test_an_input_it_cannot_read_fails_closed"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
+        }
+      ]
     },
     {
       "frr_id": "VDR-CSO-DAC",

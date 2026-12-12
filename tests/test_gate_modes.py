@@ -470,6 +470,7 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
 # What each check's own failure says, so a fixture that fails for another reason does not count.
 MARKERS = {
     "vdr.kev": "KEV (CISA Known Exploited Vulnerability)",
+    "preapply.kev": "G1 preapply.kev: CVE-2099-0001",
     "vdr.top-impact-lev-irv": "N5+LEV+IRV",
     "vdr.past-deadline": "past Class C SLA",
     "vuln-gate.unhandled": "CVE-2099-0004",
@@ -500,10 +501,18 @@ def _marker(check):
     return f"G7 {check}"
 
 
+def _kev_preapply(tmp_path, e):
+    """The pre-apply KEV gate (scripts/run-gates.sh kev) on the fixture's catalog and scan."""
+    return _script(tmp_path, [str(REPO / "scripts" / "kev-preapply-gate.py"), "--kev", str(_fixture(e) / "kev.json"),
+                              "--grype", str(_fixture(e) / "grype.json")])
+
+
 def _run(check, tmp_path, monkeypatch, capsys):
     e = entry(good(), check)
     if e["gate"] == _gates.PIPELINE:
         return _pipeline(check, tmp_path, e, monkeypatch, capsys)
+    if check == "preapply.kev":
+        return _kev_preapply(tmp_path, e)
     if check.startswith("vdr.") or check.startswith("detection.zap."):
         return _builder(tmp_path, e)
     if check.startswith("detection."):
@@ -550,7 +559,7 @@ def test_every_fixture_exists():
 
 # The command each check's script runs under in the workflows. A check on the
 # runner runs under `make gates STAGE=<stage>`.
-RUNS = {"vdr.": "run-gates.sh vdr", "detection.zap.": "run-gates.sh vdr", "detection.": "run-gates.sh detection",
+RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detection.zap.": "run-gates.sh vdr", "detection.": "run-gates.sh detection",
         "vuln-gate.": "scripts/vuln-gate.py", "runtime-divergence.": "scripts/check-runtime-divergence.py",
         "reconcile.": "scripts/reconcile.py --artifacts-dir . --live", "opa.plan": "scripts/terraform-plan.sh",
         "policy.annotations": "make gates STAGE=pr", "policy.wasm-safe": "make gates STAGE=pr",
@@ -651,7 +660,8 @@ def test_pre_apply_runs_only_what_needs_the_deploy_context():
     # A check also listed for pr ran in the jobs the deploy needs, on the same
     # commit: it is covered, not run twice.
     runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(), "pre-apply")
-    assert runs == ["scripts/check-runtime-divergence.py", "scripts/run-gates.sh detection"]
+    assert runs == ["scripts/check-runtime-divergence.py", "scripts/run-gates.sh detection",
+                    "scripts/run-gates.sh kev"]
     assert missing == []
     assert covered == ["opa.plan", "policy.annotations", "policy.wasm-safe", "exceptions.register"]
 
