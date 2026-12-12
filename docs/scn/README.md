@@ -68,5 +68,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-027](SCN-2026-027-partially-implemented-status.md) | Adaptive | Partially Implemented: one status for rules and KSIs that a real mechanism covers in part | Closed 2026-12-11, verified |
 | [SCN-2026-028](SCN-2026-028-rule-decisions.md) | Adaptive | Rule decisions: governed check vectors in force, and eight rule records decided | Closed 2026-12-12, verified |
 | [SCN-2026-029](SCN-2026-029-vdr-report-id.md) | Adaptive | VDR report ID: never one the redaction gate mistakes for an account ID | Closed 2026-12-12, verified |
-| [SCN-2026-030](SCN-2026-030-sensitivity-screen.md) | Adaptive | Sensitive-information screen on everything published | Open |
+| [SCN-2026-030](SCN-2026-030-sensitivity-screen.md) | Adaptive | Sensitive-information screen on everything published | Closed 2026-12-12, verified |
 | [SCN-2026-031](SCN-2026-031-kev-preapply-gate.md) | Adaptive | Known Exploited Vulnerabilities stop the deploy before apply | Open |

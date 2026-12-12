@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-030 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-12, verified.** |
 | **Date initiated** | 2026-12-12 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -61,4 +61,13 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-12:
+
+1. The deploy of 8c66ccf installed gitleaks 8.30.1 by its pinned SHA-256, and
+   the pre-publish gate passed with the screen over 29 artifacts. The evidence
+   nightly that followed installed it the same way and passed the gate over the
+   8 artifacts it publishes and over the KSI metrics.
+2. `make verify-published`: PASS.
+3. The published trust center (commit 8c66ccf) and SDR show CDS-CSO-RIS and
+   CCM-OCR-LSI as Implemented; rules 38 Implemented, 14 Partially
+   Implemented, 47 Not Demonstrated, 38 Impractical, 17 Not Applicable.
