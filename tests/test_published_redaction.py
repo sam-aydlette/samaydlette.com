@@ -333,3 +333,9 @@ def test_deploy_refreshes_the_runtime_signal_before_verifying_it():
     assert order == sorted(order)
     step = _step(text, "Run Post-Deployment Compliance Check")
     assert "aws lambda invoke" in step and "if:" not in step.split("run:", 1)[0]
+
+
+def test_report_id_never_looks_like_an_account_id():
+    ids = iter(["3f2a9d41-7cce-4a1a-b123-123456789012", "3f2a9d41-7cce-4a1a-b123-12345678901a"])
+    rid = vdr.new_report_id(gen=lambda: next(ids))
+    assert rid.endswith("a") and not _redact.find(rid)
