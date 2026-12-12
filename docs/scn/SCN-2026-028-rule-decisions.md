@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-028 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-12, verified.** |
 | **Date initiated** | 2026-12-11 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -70,4 +70,17 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-12 against the deploy of 68afcfb (#686). The first run's
+publication redaction gate refused it: the VDR's random report ID ended in
+twelve digits (fixed in #689, SCN-2026-029). The re-run published.
+
+1. **VDR:** 46 of the 88 assessed configuration findings carry a governed
+   vector. 24 are no longer likely exploitable (no direct impact), 1 is likely
+   exploitable by the floor, and the other 63 stay likely exploitable (no
+   score), as section 3 predicted. PAIN across the 88, before and after:
+   N1 14 to 57, N2 69 to 30, N3 5 to 1.
+2. **Trust center:** rules 36 Implemented, 14 Partially Implemented, 49 Not
+   Demonstrated, 38 Impractical, 17 Not Applicable; KSIs unchanged. **SDR:**
+   36 Implemented, 14 Partially Implemented, 87 Not Implemented, 17 with no
+   status.
+3. `make verify-published`: PASS.
