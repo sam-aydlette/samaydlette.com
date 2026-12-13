@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-031 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-12, verified.** |
 | **Date initiated** | 2026-12-12 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -56,4 +56,12 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-12:
+
+1. The deploy of 1151fa5 ran `preapply.kev` in its pre-apply stage, before
+   `terraform apply`: no Known Exploited Vulnerability in its 4 scans, and the
+   stage passed.
+2. `make verify-published`: PASS.
+3. The published trust center (commit 1151fa5) and SDR show VDR-CSO-AKE as
+   Implemented; rules 39 Implemented, 14 Partially Implemented, 46 Not
+   Demonstrated, 38 Impractical, 17 Not Applicable.
