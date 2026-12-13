@@ -22,7 +22,9 @@
 #   2. impact            the scale's lowest level when fully mitigated, else PAIN
 #   3. reachability      inventory (REQ-IRV-6); unresolved or package => IRV;
 #                        a verified "not-reachable" mitigation => NIRV
-#   4. exploitability    Figure 7, first match decides; then a verified
+#   4. exploitability    Figure 7, first match decides (with VER-EVA-AIA: a
+#                        reachable finding whose vector leaves automation
+#                        unknown is not cleared by a prediction score); then a verified
 #                        "not-likely-exploitable" mitigation; then an LEV
 #                        override in force. Neither ever clears known or
 #                        observed exploitation.
@@ -229,9 +231,23 @@ figure7(item, irv) := [false, "fully-mitigated"] if {
 	floor_vector(item.metrics)
 } else := [false, "no-direct-impact"] if {
 	no_direct_impact(item.metrics)
+} else := [true, "assumed-automatable"] if {
+	# VER-EVA-AIA: a prediction score does not prove exploitation cannot be
+	# automated. Only the vector can show a barrier (local or adjacent access,
+	# privileges, user interaction); with any of the three unknown, a reachable
+	# finding is not cleared by its score.
+	irv == true
+	is_number(item.epss)
+	item.epss < input.epss_threshold
+	automation_unknown(item.metrics)
 } else := [item.epss >= input.epss_threshold, "prediction"] if {
 	is_number(item.epss)
 } else := [true, "no-score"]
+
+automation_unknown(m) if {
+	some k in ["AV", "PR", "UI"]
+	metric(m, k) == null
+}
 
 # Known or observed exploitation: no mitigation or override clears it.
 exploited(item) if item.is_kev == true

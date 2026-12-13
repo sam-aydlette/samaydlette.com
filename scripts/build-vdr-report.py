@@ -2596,6 +2596,7 @@ def main():
                                      "where neither applies; total technical impact where no severity exists"),
         "lev_method": ("Figure 7, first match deciding: fully mitigated -> known exploited -> exploitation "
                        "observed -> floor (IRV and AV:N/PR:N/UI:N with direct impact) -> no direct impact "
+                       "-> assumed automatable (IRV, a score below threshold, and AV, PR or UI unknown; VER-EVA-AIA) "
                        "-> EPSS >= threshold -> no score = LEV"),
         "epss_feed": {"model_version": getattr(epss_scores, "model_version", None),
                       "score_date": getattr(epss_scores, "score_date", None)},

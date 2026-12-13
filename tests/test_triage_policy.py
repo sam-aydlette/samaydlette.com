@@ -80,6 +80,32 @@ def test_golden_cases_cover_every_decision_branch():
 
 # --- the policy reads FedRAMP's rules ---------------------------------------------------
 
+# --- VER-EVA-AIA: assume exploitation can be automated unless the vector shows otherwise ---
+
+FLOOR = {"AV": "N", "PR": "N", "UI": "N", "C": "H", "I": "N", "A": "N"}
+OFF_INTERNET = {"observed": False, "component_id": "c", "is_package": False, "declared": False}
+
+
+def test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation():
+    (d,) = decide([item(metrics={"AV": "N", "C": "H", "I": "N", "A": "N"}, epss=0.001)])
+    assert d["lev"] is True and d["lev_basis"] == "assumed-automatable"
+
+
+def test_a_vector_showing_a_barrier_lets_the_score_decide():
+    (d,) = decide([item(metrics={**FLOOR, "PR": "L"}, epss=0.001)])
+    assert d["lev"] is False and d["lev_basis"] == "prediction"
+
+
+def test_unknown_automation_off_the_internet_lets_the_score_decide():
+    (d,) = decide([item(epss=0.001, reach=OFF_INTERNET)])
+    assert d["lev"] is False and d["lev_basis"] == "prediction"
+
+
+def test_unknown_automation_with_no_score_stays_no_score():
+    (d,) = decide([item()])
+    assert d["lev"] is True and d["lev_basis"] == "no-score"
+
+
 def test_timeframe_comes_from_data_rules():
     floor = {"AV": "N", "PR": "N", "UI": "N", "C": "H", "I": "N", "A": "N"}
     assert decide([item(metrics=floor)], FIX / "rules-minimal")[0]["sla_days"] == 48
@@ -107,7 +133,7 @@ def test_rules_without_maximum_period_fail_closed():
 
 def test_rules_missing_a_timeframe_cell_fail_closed():
     with pytest.raises(SystemExit, match="no Class C timeframe"):
-        decide([item(pain="N4", epss=0.0)], FIX / "rules-missing-cell")
+        decide([item(pain="N4", metrics={"AV": "N", "PR": "L", "UI": "N"}, epss=0.0)], FIX / "rules-missing-cell")
 
 
 def test_impact_off_the_rules_scale_fails_closed():
