@@ -2167,9 +2167,26 @@
     },
     {
       "frr_id": "VDR-CSO-RES",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: a recorded decision; 2 test(s).",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every detected vulnerability is tracked (the first-detected ledger carried across builds), evaluated (PAIN, internet reachability and likely exploitability), monitored (the evidence nightly and every deploy), mitigated or remediated through decision records the vulnerability gate enforces, assessed for exploitation (a GuardDuty threat finding on the same inventory component makes it likely exploitable; GuardDuty's Policy class is excluded, operator 2026-12-13), and reported in the published VDR.",
+        "missing": "Evaluation is not yet sound everywhere: an EPSS score below the threshold makes a finding not likely exploitable without other evidence (VER-EVA-AIA).",
+        "plan": "VER-EVA-AIA's build.",
+        "by": "TBD"
+      },
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_vdr_exploitation.py::test_a_threat_on_the_same_component_marks_the_finding_exploited"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_vdr_exploitation.py::test_a_policy_class_finding_is_not_evidence_of_exploitation"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_vdr_exploitation.py::test_an_exploited_finding_is_decided_likely_exploitable"
+        },
         {
           "kind": "test",
           "ref": "tests/test_triage_policy.py::test_golden_report_is_unchanged"
@@ -2186,7 +2203,15 @@
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-12"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-13"
+      }
     },
     {
       "frr_id": "VDR-CSO-SIR",

@@ -1411,6 +1411,51 @@ PAIN_CLASSIFIER_DEVIATION = (
     "default decision tables. The function, its config version and sha256 are published here.")
 
 
+EXPLOITATION_SOURCE = "guardduty"
+# GuardDuty's Policy class reports account behaviour against best practice (such
+# as the operator's own root use), not attack activity, so it is not evidence
+# that a vulnerability was exploited (operator, 2026-12-13).
+NOT_EXPLOITATION_CLASSES = ("Policy:",)
+
+
+def assess_exploitation(findings, inventory):
+    """VDR-CSO-RES, "assess exploitation of": mark a vulnerability exploitation
+    "active" when a GuardDuty threat finding (any class but Policy) names the same inventory
+    component. Both resolve through the inventory, so a Terraform address (Checkov,
+    tfsec) and an ARN (GuardDuty, Security Hub) of one resource meet. The policy
+    then decides the finding likely exploitable (exploitation-observed). It only
+    adds: a finding already marked keeps its mark, and none is cleared. A finding
+    whose component does not resolve cannot be assessed and is counted as such.
+    Returns (findings, the assessment for the VDR's methodology)."""
+    idx, tf = inventory["index"], inventory["tf"]
+    threats = {}
+    for f in findings:
+        if f.get("source") == EXPLOITATION_SOURCE and not str(f.get("tool_id") or "").startswith(NOT_EXPLOITATION_CLASSES):
+            cid = resolve_component(f, idx, tf)
+            if cid:
+                threats.setdefault(cid, []).append(f["tracking_id"])
+    out, observed, assessed, unassessed = [], [], 0, 0
+    for f in findings:
+        if f.get("source") == EXPLOITATION_SOURCE:
+            out.append(f)
+            continue
+        cid = resolve_component(f, idx, tf)
+        if cid is None:
+            unassessed += 1
+        else:
+            assessed += 1
+            if cid in threats:
+                observed.append({"finding": f["tracking_id"], "component_id": cid, "threat_findings": threats[cid]})
+                if str(f.get("exploitation") or "").lower() != "active":
+                    f = {**f, "exploitation": "active"}
+        out.append(f)
+    return out, {"source": "Amazon GuardDuty threat findings on the same inventory component",
+                 "excluded_classes": list(NOT_EXPLOITATION_CLASSES),
+                 "threat_findings": sum(len(v) for v in threats.values()),
+                 "assessed": assessed, "unassessed_unresolved_component": unassessed,
+                 "observed": observed}
+
+
 def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
                 check_decision=None, register=None, clock=None, kev_due=None):
     """The facts the triage policy decides one finding from."""
@@ -2514,13 +2559,15 @@ def main():
 
     check_vectors = load_check_vectors(args.check_vectors)
     lev_overrides = load_lev_overrides(args.lev_overrides)
+    inventory = load_inventory(args.ksi_signal)
+    findings, exploitation = assess_exploitation(findings, inventory)
     report, blocking = build_report(findings, suppressions, kev_cves, ledger,
                                     index=classification_index, config=pain_config,
                                     epss_scores=epss_scores,
                                     disposition_register=disposition_register,
                                     check_vectors=check_vectors,
                                     lev_overrides=lev_overrides,
-                                    inventory=load_inventory(args.ksi_signal),
+                                    inventory=inventory,
                                     mitigations=load_mitigations(args.mitigations),
                                     runtime=load_runtime_signal(args.runtime_signal, args.runtime_pubkey))
     report["fedramp_id"] = fedramp_id()  # CDS-CSO-FID
@@ -2555,6 +2602,7 @@ def main():
         "check_vectors_in_force": len(check_vectors),
         "check_vectors_sha256": hashlib.sha256(Path(args.check_vectors or DEFAULT_CHECK_VECTORS).read_bytes()).hexdigest(),
         "lev_overrides_in_force": len(lev_overrides),
+        "exploitation_assessment": exploitation,
         "epss_threshold": pain_config["epss_threshold"],
         "epss_threshold_rationale": pain_config["epss_threshold_rationale"],
         "epss_scores_loaded": len(epss_scores),
