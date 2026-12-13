@@ -72,3 +72,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-031](SCN-2026-031-kev-preapply-gate.md) | Adaptive | Known Exploited Vulnerabilities stop the deploy before apply | Closed 2026-12-12, verified |
 | [SCN-2026-032](SCN-2026-032-exploitation-assessment.md) | Adaptive | Exploitation assessment: GuardDuty threat findings feed likely exploitability | Closed 2026-12-13, verified |
 | [SCN-2026-033](SCN-2026-033-assume-automatable.md) | Adaptive | Assume it's automatable: a low prediction score no longer clears a reachable finding of unknown automation | Open |
+| [SCN-2026-034](SCN-2026-034-public-json-cors.md) | Adaptive | Public JSON readable by web apps on other origins; every FedRAMP document checked from outside | Open |

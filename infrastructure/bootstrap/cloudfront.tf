@@ -160,6 +160,97 @@ resource "aws_cloudfront_response_headers_policy" "website" {
   }
 }
 
+# FedRAMP JSON Schemas (FRC-CSO-JSN): public JSON must be readable by web apps on
+# other origins (CORS), with Content-Type application/json and nosniff. The same
+# headers as the site's policy above, plus CORS for any origin, for GET and HEAD
+# (simple requests, which need no preflight) and without credentials. Attached
+# only to /.well-known/*, so the pages stay same-origin. Cross-Origin-Resource-
+# Policy stays same-origin: it governs no-cors loads, and a CORS fetch is allowed
+# by the CORS headers.
+resource "aws_cloudfront_response_headers_policy" "public_json" {
+  name    = "${replace(var.domain_name, ".", "-")}-public-json"
+  comment = "Site security headers plus CORS for the public JSON under /.well-known/"
+
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      include_subdomains         = true
+      preload                    = true
+      override                   = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      frame_option = "DENY"
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+    content_security_policy {
+      content_security_policy = join("; ", [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "media-src 'self' https://ochelli.com https://traffic.libsyn.com https://content.libsyn.com",
+        "connect-src 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+      ])
+      override = true
+    }
+    xss_protection {
+      mode_block = true
+      protection = true
+      override   = true
+    }
+  }
+
+  cors_config {
+    access_control_allow_credentials = false
+    access_control_allow_origins {
+      items = ["*"]
+    }
+    access_control_allow_methods {
+      items = ["GET", "HEAD"]
+    }
+    access_control_allow_headers {
+      items = ["*"]
+    }
+    access_control_max_age_sec = 86400
+    origin_override            = true
+  }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      override = true
+    }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
+    items {
+      header   = "Cross-Origin-Resource-Policy"
+      value    = "same-origin"
+      override = true
+    }
+    items {
+      header   = "Cross-Origin-Embedder-Policy"
+      value    = "credentialless"
+      override = true
+    }
+  }
+}
+
 # Security headers for the Silk Reeling app (/silk-reeling/*). The same
 # transport and framing headers as the site, with a CSP fitted to what the app
 # loads: the MediaPipe runtime and its WebAssembly from jsDelivr (pinned to the
@@ -338,6 +429,31 @@ resource "aws_cloudfront_distribution" "website" {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.silk_reeling.id
     viewer_protocol_policy     = "redirect-to-https"
     allowed_methods            = ["HEAD", "GET", "OPTIONS"]
+    cached_methods             = ["HEAD", "GET"]
+    compress                   = true
+    min_ttl                    = 0
+    default_ttl                = 3600
+    max_ttl                    = 86400
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.directory_index.arn
+    }
+  }
+
+  # Public JSON and the other published evidence (FRC-CSO-JSN): cached like
+  # the site, read-only, with the CORS policy above.
+  ordered_cache_behavior {
+    path_pattern               = "/.well-known/*"
+    target_origin_id           = "S3-${var.domain_name}"
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.public_json.id
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["HEAD", "GET"]
     cached_methods             = ["HEAD", "GET"]
     compress                   = true
     min_ttl                    = 0

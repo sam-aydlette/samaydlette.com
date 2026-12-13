@@ -42,6 +42,18 @@ def inputs():
         _ksi_methods.load_methods()
 
 
+def test_the_published_record_validates_and_names_fedramps_schema(inputs):
+    # FRC-CSO-JSN: the published SDR carries repo fields beside the FedRAMP section;
+    # the whole document must still validate and name the schema.
+    fed = sdr.build_fedramp(*inputs)
+    published = {"record_type": "security-decision-record", "status_summary": {}, "rule_records": [],
+                 **{k: v for k, v in fed.items() if k != "$schema"}}
+    doc = sdr.publishable(published, fed)
+    assert doc["$schema"] == fed["$schema"] and doc["$schema"].endswith("fedramp-security-decision-record-schema-2026-06-24.json")
+    with pytest.raises(SystemExit, match="published record does not match"):
+        sdr.publishable({k: v for k, v in published.items() if k != "fedRampRequirements"}, fed)
+
+
 def test_the_fedramp_section_validates_against_fedramps_schema(inputs):
     doc = sdr.build_fedramp(*inputs)
     assert len(doc["fedRampRequirements"]) == 154
