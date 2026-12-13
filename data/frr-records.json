@@ -2167,13 +2167,8 @@
     },
     {
       "frr_id": "VDR-CSO-RES",
-      "status": "Partially Implemented",
-      "partial": {
-        "met": "Every detected vulnerability is tracked (the first-detected ledger carried across builds), evaluated (PAIN, internet reachability and likely exploitability), monitored (the evidence nightly and every deploy), mitigated or remediated through decision records the vulnerability gate enforces, assessed for exploitation (a GuardDuty threat finding on the same inventory component makes it likely exploitable; GuardDuty's Policy class is excluded, operator 2026-12-13), and reported in the published VDR.",
-        "missing": "Evaluation is not yet sound everywhere: an EPSS score below the threshold makes a finding not likely exploitable without other evidence (VER-EVA-AIA).",
-        "plan": "VER-EVA-AIA's build.",
-        "by": "TBD"
-      },
+      "status": "Implemented",
+      "implementation": "Every detected vulnerability is tracked (the first-detected ledger carried across builds), evaluated (PAIN, internet reachability and likely exploitability, assuming exploitation can be automated unless the vector shows otherwise), monitored (the evidence nightly and every deploy), mitigated or remediated through decision records the vulnerability gate enforces, assessed for exploitation (a GuardDuty threat finding on the same inventory component makes it likely exploitable; GuardDuty's Policy class is excluded, operator 2026-12-13), and reported in the published VDR.",
       "evidence": [
         {
           "kind": "test",
@@ -2202,16 +2197,12 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
         }
-      ],
-      "proposal": {
-        "by": "AI-drafted",
-        "on": "2026-12-12"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
-        "on": "2026-12-13"
-      }
+      ]
     },
     {
       "frr_id": "VDR-CSO-SIR",
@@ -2516,9 +2507,29 @@
     },
     {
       "frr_id": "VER-EVA-AIA",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 4 test(s).",
+      "status": "Implemented",
+      "implementation": "The triage policy assumes exploitation can be automated unless the finding's CVSS vector shows a barrier (local or adjacent access, required privileges or user interaction). An internet-reachable finding that needs none of these, with some direct impact, meets the FRD-LEV floor before any prediction score is read, and one whose vector leaves any of the three unknown is not cleared by a low score either (assumed-automatable). Only a vector, from the scanner or a governed check vector, counts as evidence otherwise.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_a_vector_showing_a_barrier_lets_the_score_decide"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_unknown_automation_off_the_internet_lets_the_score_decide"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_triage_policy.py::test_unknown_automation_with_no_score_stays_no_score"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+        },
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
