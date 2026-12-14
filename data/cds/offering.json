@@ -9,25 +9,145 @@
     "by": "Sam Aydlette",
     "on": "2026-11-17"
   },
-  "service_model": ["SaaS"],
+  "service_model": [
+    "SaaS"
+  ],
   "deployment_model": "Public Cloud",
-  "business_category": ["Governance, Risk, and Compliance (GRC)", "Cybersecurity & Risk Management", "Health & Wellness"],
-  "sales_contact": { "name": "Sam Aydlette. Nothing here is for sale; say hello through https://samaydlette.com/pages/contact.html" },
-  "security_contact": { "name": "Sam Aydlette, through the contact in https://samaydlette.com/.well-known/security.txt" },
+  "business_category": [
+    "Governance, Risk, and Compliance (GRC)",
+    "Cybersecurity & Risk Management",
+    "Health & Wellness"
+  ],
+  "sales_contact": {
+    "name": "Sam Aydlette. Nothing here is for sale; say hello through https://samaydlette.com/pages/contact.html"
+  },
+  "security_contact": {
+    "name": "Sam Aydlette, through the contact in https://samaydlette.com/.well-known/security.txt"
+  },
   "product_website": "https://samaydlette.com",
   "logo_url": "https://samaydlette.com/assets/images/brand/logo.png",
   "service_description": "A static personal website on AWS that doubles as a working continuous-compliance pipeline: every deploy derives signed, machine-readable compliance artifacts from one canonical inventory and publishes them under /.well-known/. Includes the Silk Reeling Mirror application, a Cognito-gated Tai Chi coaching API.",
-  "secure_configuration_guidance_url": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/policies/secure-configuration-guide.md",
+  "secure_configuration_guidance_url": "https://samaydlette.com/.well-known/secure-configuration-guide.md",
   "accountable_official": {
     "name": "Sam Aydlette",
     "title": "System Owner / Authorizing Operator",
     "contact": "https://www.linkedin.com/in/sa2/"
   },
   "cryptographic_modules": [
-    { "module": "AWS KMS", "validation": "FIPS 140-3 (CMVP, HSM-backed)", "role": "key store for all four customer-managed CMKs: at-rest (the compliance and watchdog Lambdas' environments and log groups, the DNS query log, the alert topic), runtime signing (the runtime signal), DNSSEC KSK, and the Silk Reeling app (its Lambda environment and log groups; the app holds no secrets since SCN-2026-006)", "inherited": true },
-    { "module": "ACM TLS termination on CloudFront", "validation": "FIPS-validated cipher suites; TLS 1.2+", "role": "TLS in transit", "inherited": true },
-    { "module": "S3 SSE-S3", "validation": "AES-256 (AWS-managed keys)", "role": "at-rest on the public website + log buckets", "inherited": true },
-    { "module": "Sigstore Fulcio + Rekor", "validation": "ECDSA P-256 (FIPS-approved algorithm); the implementations are NOT CMVP-validated modules", "role": "deploy-time keyless signing", "inherited": false, "compensating_control": "trust anchored in the public Rekor transparency log" }
+    {
+      "module": "AWS KMS (AWS Key Management Service HSM)",
+      "validation": "FIPS 140-3 Level 3, CMVP certificate #4884 (Active, sunset 2029-11-17)",
+      "cmvp": {
+        "status": "validated",
+        "certificate": "4884",
+        "standard": "FIPS 140-3",
+        "level": 3,
+        "sunset": "2029-11-17",
+        "checked_on": "2026-12-14",
+        "source": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4884"
+      },
+      "services": [
+        "KMS",
+        "CloudWatch Logs",
+        "Lambda",
+        "SNS",
+        "Route 53 DNSSEC"
+      ],
+      "role": "key store for all four customer-managed CMKs: at-rest (the compliance and watchdog Lambdas' environments and log groups, the DNS query log, the alert topic), runtime signing (the runtime signal), DNSSEC KSK, and the Silk Reeling app (its Lambda environment and log groups; the app holds no secrets since SCN-2026-006)",
+      "protects_app_data": true,
+      "inherited": true
+    },
+    {
+      "module": "CloudFront TLS termination (ACM certificate)",
+      "validation": "Not confirmed: AWS publishes no CMVP certificate for CloudFront's TLS termination; TLS 1.2+ (TLSv1.2_2021)",
+      "cmvp": {
+        "status": "not-confirmed",
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module; CloudFront offers no FIPS endpoint."
+      },
+      "services": [
+        "CloudFront"
+      ],
+      "role": "TLS in transit to the site and the app's browser code",
+      "protects_app_data": true,
+      "inherited": true
+    },
+    {
+      "module": "API Gateway TLS termination",
+      "validation": "Not confirmed: no current source names a CMVP certificate for the HTTP API's TLS termination",
+      "cmvp": {
+        "status": "not-confirmed",
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module."
+      },
+      "services": [
+        "API Gateway"
+      ],
+      "role": "TLS in transit to the Silk Reeling API",
+      "protects_app_data": true,
+      "inherited": true
+    },
+    {
+      "module": "Amazon Cognito",
+      "validation": "Not confirmed: no current source names a CMVP certificate for Cognito's credential and token cryptography",
+      "cmvp": {
+        "status": "not-confirmed",
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module."
+      },
+      "services": [
+        "Cognito"
+      ],
+      "role": "the app's sign-in: password verification, TOTP secrets and token signing",
+      "protects_app_data": true,
+      "inherited": true
+    },
+    {
+      "module": "Silk Reeling app token verification (Lambda, python3.13)",
+      "validation": "Not confirmed: the app's JWT verification library and its crypto backend are not documented here",
+      "cmvp": {
+        "status": "not-confirmed",
+        "checked_on": "2026-12-14",
+        "note": "The app's code lives in its own repository; no FIPS-mode module is configured by this one."
+      },
+      "services": [
+        "Lambda"
+      ],
+      "role": "verifies each request's Cognito JWT signature",
+      "protects_app_data": true,
+      "inherited": false
+    },
+    {
+      "module": "S3 SSE-S3",
+      "validation": "Not confirmed: AES-256 with AWS-managed keys; no current source names a CMVP certificate",
+      "cmvp": {
+        "status": "not-confirmed",
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module."
+      },
+      "services": [
+        "S3"
+      ],
+      "role": "at-rest on the public website and log buckets",
+      "protects_app_data": false,
+      "inherited": true
+    },
+    {
+      "module": "Sigstore Fulcio + Rekor",
+      "validation": "Not validated: ECDSA P-256 (a FIPS-approved algorithm); the implementations are not CMVP-validated modules",
+      "cmvp": {
+        "status": "not-validated",
+        "checked_on": "2026-12-14",
+        "note": "Public-good service outside the boundary."
+      },
+      "services": [
+        "Sigstore"
+      ],
+      "role": "deploy-time keyless signing",
+      "protects_app_data": false,
+      "inherited": false,
+      "compensating_control": "trust anchored in the public Rekor transparency log"
+    }
   ],
   "services": [
     {

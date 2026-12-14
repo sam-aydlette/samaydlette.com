@@ -1389,6 +1389,11 @@ jobs:
           --previous previous-availability.json --ksi-signal ksi-signal.json
         python3 ../scripts/build-policy-index.py --output policy-index.json --md-output policy-index.md
 
+    - name: Build the secure configuration guide (SCG, cryptographic modules)
+      working-directory: infrastructure
+      run: |
+        python3 ../scripts/build-scg.py --output secure-configuration-guide.json --md-output secure-configuration-guide.md
+
     - name: Build Security Decision Record (SDR — 20x SSP replacement)
       working-directory: infrastructure
       run: |
@@ -1555,6 +1560,7 @@ jobs:
         echo "Signing CDS artifacts with cosign keyless..."
         cosign sign-blob --yes --new-bundle-format --bundle availability.bundle availability.json
         cosign sign-blob --yes --new-bundle-format --bundle policy-index.bundle policy-index.json
+        cosign sign-blob --yes --new-bundle-format --bundle secure-configuration-guide.bundle secure-configuration-guide.json
         cosign sign-blob --yes --new-bundle-format --bundle security-decision-record.bundle security-decision-record.json
         cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
         cosign sign-blob --yes --new-bundle-format --bundle certification-package-overview.bundle certification-package-overview.json

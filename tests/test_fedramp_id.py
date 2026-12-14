@@ -39,6 +39,7 @@ CERTIFICATION_DATA = {
     "ocr-issues.json": "scripts/issue-ocr.py",
     "availability.json": "scripts/build-availability.py",
     "policy-index.json": "scripts/build-policy-index.py",
+    "secure-configuration-guide.json": "scripts/build-scg.py",
     "security-decision-record.json": "scripts/build-sdr.py",
     "ksi-metrics.json": "scripts/build-ksi-metrics.py",
     "certification-package-overview.json": "scripts/build-cpo.py",
