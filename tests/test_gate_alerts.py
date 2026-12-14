@@ -1,8 +1,11 @@
 """One alert issue per failing gate command, routed to its owners (scripts/gate-alerts.py)."""
 import importlib.util
+import subprocess
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -65,3 +68,24 @@ def test_dry_run_names_the_actions_and_calls_nothing(tmp_path, capsys, monkeypat
     monkeypatch.setattr(ga, "_gh", lambda *a: (_ for _ in ()).throw(AssertionError("called gh")))
     assert ga.main(["nightly", str(_results(tmp_path, **{VULN: "fail"})), "nightly", "--run-failed", "true", "--dry-run"]) == 0
     assert f"open: {ga.title_for('nightly', VULN)}" in capsys.readouterr().out
+
+
+def _nightly_collect_line():
+    text = (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text()
+    return next(line.strip() for line in text.splitlines()
+                if "gate-results.jsonl" in line and "> /tmp/gate-results.jsonl" in line)
+
+
+@pytest.mark.parametrize("layout", ["gate-results/gate-results.jsonl",
+                                    "gate-results/gate-results-nightly/gate-results.jsonl"])
+def test_the_nightly_alert_job_reads_the_results_in_either_download_layout(tmp_path, layout):
+    # One artifact downloads straight into gate-results/; several, into a directory each.
+    # The nightly uploads one, so a subdirectory-only glob found nothing and every gate
+    # failure fell to the fallback issue.
+    f = tmp_path / layout
+    f.parent.mkdir(parents=True)
+    f.write_text(json.dumps({"run": "scripts/run-gates.sh scg", "result": "fail", "at": "t"}) + "\n")
+    out = tmp_path / "collected.jsonl"
+    cmd = _nightly_collect_line().replace("/tmp/gate-results.jsonl", str(out))
+    subprocess.run(["bash", "-c", cmd], cwd=tmp_path, check=True)
+    assert "scripts/run-gates.sh scg" in out.read_text()
