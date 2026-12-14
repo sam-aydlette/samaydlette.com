@@ -1024,7 +1024,9 @@ jobs:
       run: |
         failed=false
         if [ "$SAST_RESULT" != success ] || [ "$REFRESH_RESULT" != success ]; then failed=true; fi
-        cat gate-results/*/gate-results.jsonl > /tmp/gate-results.jsonl 2>/dev/null || true
+        # One artifact downloads straight into gate-results/, several into a
+        # directory each; find reads either layout.
+        find gate-results -name gate-results.jsonl -exec cat {} + > /tmp/gate-results.jsonl 2>/dev/null || true
         python3 scripts/gate-alerts.py nightly /tmp/gate-results.jsonl nightly --run-failed "$failed"
 
     # Independent of why the run failed, report how stale the published evidence
