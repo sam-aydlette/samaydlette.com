@@ -464,6 +464,8 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
     if check == "pages.hash":
         return _script(tmp_path, [str(s / "check-page-hashes.py"), "--inventory", str(_fixture(e) / "ksi-signal.json"),
                                   "--origin", (_fixture(e) / "site").as_uri()])
+    if check == "github.settings":
+        return _script(tmp_path, [str(s / "check-manual-settings.py"), "--gate", "--github-recorded", fx])
     raise AssertionError(f"no runner for {check}")
 
 
@@ -489,6 +491,7 @@ MARKERS = {
     "fedramp-id.published": "availability.json: fedramp_id is None",
     "freshness.published": "vdr-report.json",
     "pages.hash": "index.html: served sha256",
+    "github.settings": "github.settings: attention: The prod environment has no required reviewer",
     "a11y.rendered": "1_4_3.G18.Fail",
 }
 
@@ -569,7 +572,7 @@ RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detecti
         "fedramp-id.published": "run-gates.sh fedrampid",
         "freshness.published": "scripts/check-evidence-freshness.py",
         "a11y.rendered": "run-gates.sh accessibility",
-        "pages.hash": "run-gates.sh pages"}
+        "pages.hash": "run-gates.sh pages", "github.settings": "run-gates.sh github"}
 
 
 def _jobs(text):

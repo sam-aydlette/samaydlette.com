@@ -12,9 +12,13 @@ Three parts of this system are configured outside Terraform, by the operator:
 Applying them stays a human act. This script makes each one observed: it reads
 the live setting, compares it with what is expected here (in code, changed only
 in review), and writes one result per check for the trust center. It never
-fails the build. A check it cannot perform is reported as not observed, never
+fails the build (except with --gate, below). A check it cannot perform is reported as not observed, never
 as ok. Results carry counts and names of settings only: no ARN, account ID,
 email address or reviewer identity.
+
+With --gate it is also the nightly's github.settings check (VDR-TFR-MVX): only
+the GitHub settings, exit 1 unless they are ok, so they are verified at least
+every 3 days whether or not anything deploys.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import subprocess
 import sys
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 SCHEMA = "manual-settings/1"
@@ -100,15 +105,22 @@ def evaluate_github(environments: dict[str, Any], nightly_branches: list[str], b
                    "Other branch-protection settings need admin access and are not observed.", facts)
 
 
-def check_github() -> dict[str, Any]:
+def check_github(recorded: str | None = None) -> dict[str, Any]:
+    """`recorded`: a directory of saved API responses (environments.json,
+    policies.json, branch.json) read in place of GitHub's API, for the gate's
+    fixture."""
     headers = {"Accept": "application/vnd.github+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     api = f"https://api.github.com/repos/{REPO_SLUG}"
     try:
-        environments = _get_json(f"{api}/environments", headers)
-        policies = _get_json(f"{api}/environments/evidence-nightly/deployment-branch-policies", headers)
-        branch = _get_json(f"{api}/branches/main", headers)
+        if recorded:
+            environments, policies, branch = (json.loads(Path(recorded, f).read_text(encoding="utf-8"))
+                                              for f in ("environments.json", "policies.json", "branch.json"))
+        else:
+            environments = _get_json(f"{api}/environments", headers)
+            policies = _get_json(f"{api}/environments/evidence-nightly/deployment-branch-policies", headers)
+            branch = _get_json(f"{api}/branches/main", headers)
     except Exception as exc:  # noqa: BLE001 (any failure means the setting was not observed)
         return _result("github_settings", "not_observed", f"GitHub's API could not be read ({type(exc).__name__}).")
     return evaluate_github(environments, [p.get("name", "") for p in policies.get("branch_policies", [])], branch)
@@ -176,10 +188,18 @@ def check_sns() -> dict[str, Any]:
     return evaluate_sns(attributes)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Observe the hand-applied settings for the trust center.")
     ap.add_argument("--output", default="manual-settings.json")
-    a = ap.parse_args()
+    ap.add_argument("--gate", action="store_true",
+                    help="github.settings (VDR-TFR-MVX): check only the GitHub settings and exit 1 unless they are ok")
+    ap.add_argument("--github-recorded", default=None, help=argparse.SUPPRESS)
+    a = ap.parse_args(argv)
+    if a.gate:
+        # Not observed fails too: a setting nobody could read is not verified.
+        r = check_github(a.github_recorded)
+        print(f"github.settings: {r['status']}: {r['detail']}", file=sys.stderr)
+        return 0 if r["status"] == "ok" else 1
     checks = [check_github(), check_dnssec(), check_sns()]
     doc = {"schema": SCHEMA, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "checks": checks}
     with open(a.output, "w") as fh:
@@ -187,7 +207,8 @@ def main() -> None:
         fh.write("\n")
     for c in checks:
         print(f"check-manual-settings: {c['id']}: {c['status']} ({c['detail']})", file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
