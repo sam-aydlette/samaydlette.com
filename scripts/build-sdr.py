@@ -322,6 +322,17 @@ def build_fedramp(frr_doc, applicable, ksi_result, methods, metadata=None, state
     return doc
 
 
+def publishable(sdr, fedramp):
+    """FedRAMP JSON Schemas (FRC-CSO-JSN): the published record itself, not only
+    its FedRAMP section, is valid against FedRAMP's schema, so it names that
+    schema in $schema like the section does. Fails closed."""
+    doc = {"$schema": fedramp["$schema"], **sdr}
+    errors = _fedramp_schema.validate(doc, "sdr")
+    if errors:
+        sys.exit("build-sdr: the published record does not match FedRAMP's schema: " + "; ".join(errors[:10]))
+    return doc
+
+
 def sdr_metadata(now, commit_sha, run):
     """SDR-CSO-MTD: version (the commit), date and time of the last update, and its
     source. FedRAMP's field names, plus the ones this repo's gates read
@@ -470,6 +481,7 @@ def main():
         "assessor_records": assessor_block,
     }
     _assessor.verify_output(sdr, assessor_records)  # T74: output text == signed text
+    sdr = publishable(sdr, fedramp)
     Path(a.output).write_text(json.dumps(sdr, indent=2) + "\n")
     if a.md_output:
         Path(a.md_output).write_text(render_markdown(sdr) + "\n")

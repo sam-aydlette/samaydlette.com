@@ -192,6 +192,18 @@ sys.exit(1 if errs else 0)' "$SCRIPTS" "$work/$art.json" "$kind"; then
     bad "$art.json does not validate against its FedRAMP schema"
   fi
 done
+# The package documents FedRAMP gives a schema for (FRC-CSO-JSN), checked the same way.
+for pair in certification-package-overview:cpo security-decision-record:sdr ongoing-certification-report:ocr; do
+  art="${pair%%:*}"; kind="${pair##*:}"
+  if python3 -c 'import json,sys; sys.path.insert(0,sys.argv[1]); import _fedramp_schema as fs
+errs = fs.validate(json.load(open(sys.argv[2])), sys.argv[3])
+[print("        " + e) for e in errs[:5]]
+sys.exit(1 if errs else 0)' "$SCRIPTS" "$work/$art.json" "$kind"; then
+    ok "$art.json validates against its FedRAMP schema and names it"
+  else
+    bad "$art.json does not validate against its FedRAMP schema"
+  fi
+done
 # The VDT and AVI must describe the published VDR, not an earlier one.
 vdr_id=$(jq -r .report_id "$work/vdr-report.json")
 for art in vdr-detail-report vdr-accepted-vulnerabilities; do
@@ -224,6 +236,18 @@ else
 fi
 
 echo ""
+echo "== 5b. Public JSON served for web apps (FRC-CSO-JSN: CORS, Content-Type, nosniff) =="
+# Each published .json the scan above fetched, asked again the way a web app on
+# another origin would (a GET with an Origin header).
+json_files=$(cd "$work/scan" && ls -- *.json 2>/dev/null)
+# shellcheck disable=SC2086
+if python3 "$SCRIPTS/check-json-headers.py" --base "$BASE" $json_files; then
+  ok "every published JSON file serves CORS, application/json and nosniff ($(echo "$json_files" | wc -w) files)"
+else
+  bad "a published JSON file is not served for web apps (see above)"
+fi
+
+echo ""
 echo "== 6. Issued quarterly reports (CDS-CSO-HAD) =="
 # The signed index (checked in section 1) records each issued snapshot's files
 # and SHA-256s. Every listed file is fetched from its frozen path and must
@@ -253,7 +277,7 @@ done
 
 echo ""
 echo "== Scope =="
-echo "  Independently verified   : signatures + provenance (Sigstore + pinned identity); CR26 schema conformance; no AWS account ID published; issued snapshots match their signed index."
+echo "  Independently verified   : signatures + provenance (Sigstore + pinned identity); CR26 schema conformance; no AWS account ID published; public JSON headers (CORS, Content-Type, nosniff); issued snapshots match their signed index."
 echo "  Verified via public code : cross-artifact reconciliation (this repo, invariants b–j and l)."
 echo "  NOT externally verifiable: live-state invariants (a completeness, i tag-match) need AWS."
 

@@ -1236,8 +1236,34 @@
     },
     {
       "frr_id": "FRC-CSO-JSN",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step deploy-with-opa.yml#Check /.well-known/ JSON response headers (CORS, Content-Type, nosniff); 11 test(s)."
+      "status": "Implemented",
+      "implementation": "Every document a rule gives a FedRAMP JSON schema for (the CPO, SDR, OCR, VDT, AVI and history) is validated against the vendored schema before it is written, names that schema in $schema, and is validated again from outside after every deploy by verify-published. Public JSON under /.well-known/ is served with Content-Type application/json, X-Content-Type-Options nosniff and CORS for any origin (GET and HEAD, no credentials) by a CloudFront response-headers policy, and verify-published fails unless every published JSON file serves all three to a request from another origin.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_json_headers.py::test_all_three_headers_pass"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_json_headers.py::test_each_missing_header_fails_and_is_named"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_sdr_statuses.py::test_the_published_record_validates_and_names_fedramps_schema"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_fedramp_schema.py::test_each_known_bad_document_fails_for_its_reason"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/security-decision-record.json"
+        }
+      ]
     },
     {
       "frr_id": "FRC-CSO-MRA",
