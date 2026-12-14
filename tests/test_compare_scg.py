@@ -118,6 +118,14 @@ def test_when_limits_a_setting_to_the_components_it_applies_to():
     assert cmp.compare_facts(e, {"key_spec": "SYMMETRIC_DEFAULT", "rotation_enabled": False}, "k")[0] == "drift"
 
 
+def test_a_component_the_condition_excludes_needs_no_other_facts():
+    # The reader does not read rotation for an asymmetric key; that is not a gap.
+    e = next(s for s in REG["settings"] if s["id"] == "kms-rotation")["expected"]
+    assert cmp.compare_facts(e, {"key_spec": "ECC_NIST_P256"}, "k")[0] == "match"
+    assert cmp.compare_facts(e, {"key_spec": "SYMMETRIC_DEFAULT"}, "k")[0] == "not-read"
+    assert cmp.compare_facts(e, {"rotation_enabled": True}, "k")[0] == "not-read"
+
+
 def test_eq_fact_compares_a_live_value_with_its_deployed_one():
     e = next(s for s in REG["settings"] if s["id"] == "operator-admin-trust")["expected"]
     assert cmp.compare_facts(e, {"trust_policy_sha256": "a", "expected_trust_policy_sha256": "a"}, "r")[0] == "match"
