@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-034 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-14, verified.** |
 | **Date initiated** | 2026-12-13 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -68,4 +68,20 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-14:
+
+1. The operator's bootstrap plan, run as the MFA-gated operator role, showed one
+   new response-headers policy, the distribution updated in place and the two
+   IAM role policies with values known after apply. The apply added the policy
+   and changed the distribution only (1 added, 1 changed); the role policies'
+   values came out identical and were not changed. A request with an Origin
+   header then received `Access-Control-Allow-Origin: *` with
+   `application/json` and `nosniff` on `/.well-known/` JSON; the pages carry no
+   CORS header.
+2. The deploy of d75c24b ran the external verifier: the CPO, SDR and OCR
+   validate against their FedRAMP schemas and name them, every published JSON
+   file (21) serves CORS, `application/json` and `nosniff`; RESULT: PASS.
+3. The published trust center (commit d75c24b) and SDR show FRC-CSO-JSN as
+   Implemented; the SDR names FedRAMP's schema in `$schema`. Rules 42
+   Implemented, 14 Partially Implemented, 43 Not Demonstrated, 38 Impractical,
+   17 Not Applicable.
