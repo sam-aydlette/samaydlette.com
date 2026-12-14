@@ -1,116 +1,9 @@
 {
-  "guide_type": "secure-configuration-guide",
-  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
-  "rules": [
-    "SCG-CSO-RSC",
-    "SCG-CSO-PUB",
-    "SCG-CSO-AUP",
-    "SCG-ENH-MRG",
-    "SCG-ENH-VRH",
-    "SCG-ENH-EXP",
-    "SCG-ENH-CMP",
-    "CMU-CSO-CMD"
-  ],
+  "$comment": "Fixture: the parts of a built guide scripts/compare-scg.py reads (version, each setting's id and expected), from data/secure-configuration.json.",
   "version": "1.1.0",
-  "last_changed": "2026-12-14",
-  "release_history": [
-    {
-      "date": "2026-12-14",
-      "commit": "c00eb74daa3ab8a1387609096ab0aa18c4fc79a3",
-      "change": "feat: publish the Secure Configuration Guide with its release history and crypto modules"
-    }
-  ],
-  "how_to_obtain_and_use": {
-    "obtain": [
-      "https://samaydlette.com/.well-known/secure-configuration-guide.json",
-      "https://samaydlette.com/.well-known/secure-configuration-guide.md"
-    ],
-    "use": "Each setting, by its stable `id`, gives its recommended value in prose and in `expected`, its machine-comparable form: the facts to read, from the runtime emitter's export (https://samaydlette.com/.well-known/security-settings.json) or the nightly's GitHub read, and the value each must have; `not-observed` says why a setting cannot be read. scripts/compare-scg.py in the repository compares the export with this guide, and the evidence nightly runs it twice a day (scg.compare). `checked_by` names the checks that already read the setting live. `release_history` lists every change to the register."
-  },
-  "accounts": [
-    {
-      "id": "aws-root",
-      "kind": "top-level",
-      "name": "AWS account root user",
-      "named": "The root user of the one AWS account that holds every production resource, signed in with the operator's account email.",
-      "access": "Sign in at the AWS console as the root user, with the password and the hardware MFA device. There is no root access key. Use it only for what only root can do (account settings, closing the account); everything else goes through the IAM user and the operator-admin role.",
-      "configure": "Keep the hardware MFA device registered and no access key. Every other account-level guardrail (password policy, S3 public-access block, EBS encryption by default) is applied by the bootstrap stack through operator-admin, never by root.",
-      "operate": "Sessions are short and rare. CloudTrail records every root sign-in and action.",
-      "decommission": "Delete any IAM access key that remains, transfer the domain, then close the account from the root user's account settings, per AWS's account-closure procedure."
-    },
-    {
-      "id": "github-owner",
-      "kind": "top-level",
-      "name": "GitHub repository owner",
-      "named": "The operator's personal GitHub account, owner of the samaydlette.com repository. It controls what the pipeline deploys into the boundary, and the deploy roles trust the repository's OIDC identity.",
-      "access": "Sign in to GitHub with the password and the TOTP authenticator app (Duo Mobile).",
-      "configure": "Repository settings: the prod environment's required reviewer, the nightly environment's main-only branch policy, main's required checks for everyone, read-only default workflow permissions. Two long-lived GitHub tokens are stored as Actions secrets (the app repository checkout and Dependabot alerts); neither reaches AWS.",
-      "operate": "Approve each production deploy on the prod environment. Workflows reach AWS only through GitHub OIDC; no AWS credential is stored in GitHub.",
-      "decommission": "Revoke the two GitHub tokens, transfer the repository, then review the AWS roles' OIDC trust, which names this repository."
-    },
-    {
-      "id": "operator-user",
-      "kind": "privileged",
-      "name": "Operator IAM user",
-      "named": "The operator's IAM user, a member of the operators group (aws_iam_user.operator).",
-      "access": "Console and CLI with MFA. The group's standing access is read-only.",
-      "configure": "Managed in the bootstrap stack; permissions only through groups.",
-      "operate": "Every write goes through the operator-admin role (docs/runbooks/operator-elevation.md).",
-      "decommission": "Delete the user's access keys and MFA device, then the user, through the bootstrap stack."
-    },
-    {
-      "id": "operator-admin",
-      "kind": "privileged",
-      "name": "operator-admin role",
-      "named": "The operator's only AWS write path (aws_iam_role.operator_admin).",
-      "access": "Assumed only by the operator's IAM user, only with MFA used within the hour; a session lasts at most an hour.",
-      "configure": "Its write permissions are scoped to the bootstrap stack's resources wherever IAM allows.",
-      "operate": "Used to apply the bootstrap stack by hand.",
-      "decommission": "Remove the role from the bootstrap stack and apply."
-    },
-    {
-      "id": "ci-roles",
-      "kind": "privileged",
-      "name": "GitHub Actions roles (deploy, plan, evidence nightly)",
-      "named": "github-actions-deploy-oidc, github-actions-plan-oidc and github-actions-evidence-nightly-oidc (aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly).",
-      "access": "Assumed only through GitHub OIDC by this repository's workflows; the deploy role only from the prod environment after a reviewer approves.",
-      "configure": "Trust and permission policies in the bootstrap stack; the nightly's role may write only the object keys it publishes.",
-      "operate": "No person uses them; each workflow run gets short-lived credentials.",
-      "decommission": "Remove the role and the OIDC provider from the bootstrap stack and apply."
-    },
-    {
-      "id": "machine-users",
-      "kind": "privileged",
-      "name": "Read-only machine users",
-      "named": "readonly and tap-samsite-collector (aws_iam_user.read_only, aws_iam_user.corroboration_collector).",
-      "access": "An access key each, no console password.",
-      "configure": "Read-only permissions through groups, never attached to the user.",
-      "operate": "Keys are created and rotated by the operator, outside Terraform so no secret enters state.",
-      "decommission": "Delete the access key, then the user, through the bootstrap stack."
-    },
-    {
-      "id": "app-user-pool",
-      "kind": "privileged",
-      "name": "Silk Reeling user pool administration",
-      "named": "The Cognito user pool behind the Silk Reeling app (aws_cognito_user_pool in infrastructure/cognito.tf), administered by the operator through AWS.",
-      "access": "Through the operator's AWS access; the app has no administrator role of its own.",
-      "configure": "Self sign-up is off; the operator creates each user.",
-      "operate": "The operator adds and removes users. The app has no real users; the operator uses it for testing, and its data is treated as sensitive for the demonstration.",
-      "decommission": "Delete the users, then remove the pool from the application stack."
-    }
-  ],
   "settings": [
     {
       "id": "root-mfa",
-      "account": "aws-root",
-      "operable_by": "top-level",
-      "setting": "Root user MFA",
-      "recommended": "A hardware MFA device is registered.",
-      "implication": "Without MFA, the root password alone controls the whole account.",
-      "set_by": "AWS console, root user's security credentials",
-      "checked_by": [
-        "root_mfa_disabled"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -123,21 +16,10 @@
             "value": true
           }
         ]
-      },
-      "account_name": "AWS account root user",
-      "checked_live": true
+      }
     },
     {
       "id": "root-access-keys",
-      "account": "aws-root",
-      "operable_by": "top-level",
-      "setting": "Root user access keys",
-      "recommended": "None.",
-      "implication": "A root access key is an unrestricted, long-lived credential that IAM policy cannot limit.",
-      "set_by": "AWS console, root user's security credentials",
-      "checked_by": [
-        "root_access_keys_present"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -150,37 +32,17 @@
             "value": 0
           }
         ]
-      },
-      "account_name": "AWS account root user",
-      "checked_live": true
+      }
     },
     {
       "id": "root-account-closure",
-      "account": "aws-root",
-      "operable_by": "top-level",
-      "setting": "Account closure and root credentials (email, password)",
-      "recommended": "Unchanged except through the decommissioning procedure.",
-      "implication": "Closing the account deletes every resource and all evidence; changing the root email or password takes control of the account.",
-      "set_by": "AWS console, account settings (root only)",
-      "checked_by": [],
       "expected": {
         "source": "not-observed",
         "reason": "No API reports a pending closure or a change of the root email or password; CloudTrail records the root sign-in."
-      },
-      "account_name": "AWS account root user",
-      "checked_live": false
+      }
     },
     {
       "id": "prod-reviewer",
-      "account": "github-owner",
-      "operable_by": "top-level",
-      "setting": "Required reviewer on the prod environment",
-      "recommended": "The operator must approve every production deploy.",
-      "implication": "Without it, a merge to main deploys to production unreviewed.",
-      "set_by": "GitHub repository settings, Environments, prod",
-      "checked_by": [
-        "github.settings"
-      ],
       "expected": {
         "source": "github",
         "assert": [
@@ -190,21 +52,10 @@
             "value": 1
           }
         ]
-      },
-      "account_name": "GitHub repository owner",
-      "checked_live": true
+      }
     },
     {
       "id": "nightly-branch-policy",
-      "account": "github-owner",
-      "operable_by": "top-level",
-      "setting": "Deployment branch policy on the nightly's environment",
-      "recommended": "main only.",
-      "implication": "A wider policy would let another branch run the unattended production writes.",
-      "set_by": "GitHub repository settings, Environments",
-      "checked_by": [
-        "github.settings"
-      ],
       "expected": {
         "source": "github",
         "assert": [
@@ -216,21 +67,10 @@
             ]
           }
         ]
-      },
-      "account_name": "GitHub repository owner",
-      "checked_live": true
+      }
     },
     {
       "id": "main-required-checks",
-      "account": "github-owner",
-      "operable_by": "top-level",
-      "setting": "Required status checks on main",
-      "recommended": "The gate checks are required, and administrators cannot skip them.",
-      "implication": "Without them, a change can reach main without passing the gates.",
-      "set_by": "GitHub repository settings, Branches, main",
-      "checked_by": [
-        "github.settings"
-      ],
       "expected": {
         "source": "github",
         "assert": [
@@ -240,53 +80,24 @@
             "value": "everyone"
           }
         ]
-      },
-      "account_name": "GitHub repository owner",
-      "checked_live": true
+      }
     },
     {
       "id": "workflow-token-default",
-      "account": "github-owner",
-      "operable_by": "top-level",
-      "setting": "Default workflow token permissions",
-      "recommended": "Read-only; each job declares what it needs.",
-      "implication": "A write default would give every workflow write access to the repository.",
-      "set_by": "GitHub repository settings, Actions, General",
-      "checked_by": [],
       "expected": {
         "source": "not-observed",
         "reason": "Reading the default workflow token permissions needs repository admin access, which the workflows do not have."
-      },
-      "account_name": "GitHub repository owner",
-      "checked_live": false
+      }
     },
     {
       "id": "github-owner-mfa",
-      "account": "github-owner",
-      "operable_by": "top-level",
-      "setting": "Owner account two-factor authentication",
-      "recommended": "On, with an authenticator app.",
-      "implication": "Without it, the password alone controls the repository and what deploys.",
-      "set_by": "GitHub account settings, Password and authentication",
-      "checked_by": [],
       "expected": {
         "source": "not-observed",
         "reason": "GitHub does not report a personal account's two-factor setting to a repository token."
-      },
-      "account_name": "GitHub repository owner",
-      "checked_live": false
+      }
     },
     {
       "id": "password-policy",
-      "account": "operator-admin",
-      "operable_by": "privileged",
-      "setting": "IAM account password policy",
-      "recommended": "At least 14 characters with upper, lower, number and symbol; 90-day maximum age; the last 24 not reused.",
-      "implication": "A weaker policy allows guessable console passwords for IAM users.",
-      "set_by": "aws_iam_account_password_policy.fsbp (bootstrap)",
-      "checked_by": [
-        "password_policy_weak"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -300,37 +111,17 @@
           }
         ],
         "partial": "Only the minimum length is read live; the character, age and reuse rules are not."
-      },
-      "account_name": "operator-admin role",
-      "checked_live": true
+      }
     },
     {
       "id": "s3-account-public-access-block",
-      "account": "operator-admin",
-      "operable_by": "privileged",
-      "setting": "Account-level S3 Block Public Access",
-      "recommended": "All four blocks on.",
-      "implication": "Without it, a bucket created later could be made public.",
-      "set_by": "aws_s3_account_public_access_block.this (bootstrap)",
-      "checked_by": [],
       "expected": {
         "source": "not-observed",
         "reason": "The runtime emitter does not read the account-level block; reading it would need s3:GetAccountPublicAccessBlock."
-      },
-      "account_name": "operator-admin role",
-      "checked_live": false
+      }
     },
     {
       "id": "operator-console-mfa",
-      "account": "operator-user",
-      "operable_by": "privileged",
-      "setting": "Console sign-in MFA for IAM users",
-      "recommended": "Every IAM user with a console password has MFA.",
-      "implication": "A console password without MFA is a single factor into the account.",
-      "set_by": "AWS console, IAM user's security credentials",
-      "checked_by": [
-        "iam_user_console_without_mfa"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -348,21 +139,10 @@
             "value": 1
           }
         ]
-      },
-      "account_name": "Operator IAM user",
-      "checked_live": true
+      }
     },
     {
       "id": "operator-admin-trust",
-      "account": "operator-admin",
-      "operable_by": "privileged",
-      "setting": "operator-admin trust policy",
-      "recommended": "Only the operator's user, with MFA used within the hour; sessions of at most one hour.",
-      "implication": "A wider trust gives a standing credential write access to the trust root.",
-      "set_by": "aws_iam_role.operator_admin (bootstrap)",
-      "checked_by": [
-        "iam_trust_policy_drift"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -379,24 +159,10 @@
             "value": "expected_trust_policy_sha256"
           }
         ]
-      },
-      "account_name": "operator-admin role",
-      "checked_live": true
+      }
     },
     {
       "id": "ci-role-trust",
-      "account": "ci-roles",
-      "operable_by": "privileged",
-      "setting": "CI roles' trust and permission policies",
-      "recommended": "As declared in the bootstrap stack: OIDC from this repository only, with the deploy role bound to the prod environment.",
-      "implication": "A changed trust or policy lets another repository or branch act in production.",
-      "set_by": "aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly (bootstrap)",
-      "checked_by": [
-        "iam_trust_policy_drift",
-        "iam_policy_drift",
-        "iam_role_policy_set_drift",
-        "oidc_provider_unexpected"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -423,22 +189,10 @@
             "op": "empty"
           }
         ]
-      },
-      "account_name": "GitHub Actions roles (deploy, plan, evidence nightly)",
-      "checked_live": true
+      }
     },
     {
       "id": "permissions-through-groups",
-      "account": "machine-users",
-      "operable_by": "privileged",
-      "setting": "Permissions attached to IAM users",
-      "recommended": "None: permissions only through groups.",
-      "implication": "A policy attached to a user escapes the group review.",
-      "set_by": "aws_iam_group_policy_attachment resources (bootstrap)",
-      "checked_by": [
-        "iam_user_direct_policy",
-        "iam_group_policy_set_drift"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -450,21 +204,10 @@
             "op": "empty"
           }
         ]
-      },
-      "account_name": "Read-only machine users",
-      "checked_live": true
+      }
     },
     {
       "id": "user-pool-mfa",
-      "account": "app-user-pool",
-      "operable_by": "privileged",
-      "setting": "MFA on the app's user pool",
-      "recommended": "Required (TOTP) for every user.",
-      "implication": "Without it, a password alone opens the app.",
-      "set_by": "aws_cognito_user_pool.silk_reeling (infrastructure/cognito.tf)",
-      "checked_by": [
-        "user_pool_mfa_not_required"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -477,21 +220,10 @@
             "value": "ON"
           }
         ]
-      },
-      "account_name": "Silk Reeling user pool administration",
-      "checked_live": true
+      }
     },
     {
       "id": "user-pool-deletion-protection",
-      "account": "app-user-pool",
-      "operable_by": "privileged",
-      "setting": "Deletion protection on the app's user pool",
-      "recommended": "Active.",
-      "implication": "Without it, one call deletes every user.",
-      "set_by": "aws_cognito_user_pool.silk_reeling (infrastructure/cognito.tf)",
-      "checked_by": [
-        "user_pool_deletion_unprotected"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -504,22 +236,10 @@
             "value": "ACTIVE"
           }
         ]
-      },
-      "account_name": "Silk Reeling user pool administration",
-      "checked_live": true
+      }
     },
     {
       "id": "kms-rotation",
-      "account": "ci-roles",
-      "operable_by": "privileged",
-      "setting": "Automatic rotation of the symmetric KMS keys",
-      "recommended": "On.",
-      "implication": "Without rotation, one key's material protects data indefinitely.",
-      "set_by": "aws_kms_key resources (enable_key_rotation)",
-      "checked_by": [
-        "kms_rotation_disabled",
-        "kms_key_not_enabled"
-      ],
       "expected": {
         "source": "runtime",
         "select": {
@@ -537,125 +257,7 @@
             "value": true
           }
         ]
-      },
-      "account_name": "GitHub Actions roles (deploy, plan, evidence nightly)",
-      "checked_live": true
-    }
-  ],
-  "cryptographic_modules": [
-    {
-      "module": "AWS KMS (AWS Key Management Service HSM)",
-      "validation": "FIPS 140-3 Level 3, CMVP certificate #4884 (Active, sunset 2029-11-17)",
-      "cmvp": {
-        "status": "validated",
-        "certificate": "4884",
-        "standard": "FIPS 140-3",
-        "level": 3,
-        "sunset": "2029-11-17",
-        "checked_on": "2026-12-14",
-        "source": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4884"
-      },
-      "services": [
-        "KMS",
-        "CloudWatch Logs",
-        "Lambda",
-        "SNS",
-        "Route 53 DNSSEC"
-      ],
-      "role": "key store for all four customer-managed CMKs: at-rest (the compliance and watchdog Lambdas' environments and log groups, the DNS query log, the alert topic), runtime signing (the runtime signal), DNSSEC KSK, and the Silk Reeling app (its Lambda environment and log groups; the app holds no secrets since SCN-2026-006)",
-      "protects_app_data": true,
-      "inherited": true
-    },
-    {
-      "module": "CloudFront TLS termination (ACM certificate)",
-      "validation": "Not confirmed: AWS publishes no CMVP certificate for CloudFront's TLS termination; TLS 1.2+ (TLSv1.2_2021)",
-      "cmvp": {
-        "status": "not-confirmed",
-        "checked_on": "2026-12-14",
-        "note": "No current source names the module; CloudFront offers no FIPS endpoint."
-      },
-      "services": [
-        "CloudFront"
-      ],
-      "role": "TLS in transit to the site and the app's browser code",
-      "protects_app_data": true,
-      "inherited": true
-    },
-    {
-      "module": "API Gateway TLS termination",
-      "validation": "Not confirmed: no current source names a CMVP certificate for the HTTP API's TLS termination",
-      "cmvp": {
-        "status": "not-confirmed",
-        "checked_on": "2026-12-14",
-        "note": "No current source names the module."
-      },
-      "services": [
-        "API Gateway"
-      ],
-      "role": "TLS in transit to the Silk Reeling API",
-      "protects_app_data": true,
-      "inherited": true
-    },
-    {
-      "module": "Amazon Cognito",
-      "validation": "Not confirmed: no current source names a CMVP certificate for Cognito's credential and token cryptography",
-      "cmvp": {
-        "status": "not-confirmed",
-        "checked_on": "2026-12-14",
-        "note": "No current source names the module."
-      },
-      "services": [
-        "Cognito"
-      ],
-      "role": "the app's sign-in: password verification, TOTP secrets and token signing",
-      "protects_app_data": true,
-      "inherited": true
-    },
-    {
-      "module": "Silk Reeling app token verification (Lambda, python3.13)",
-      "validation": "Not confirmed: the app's JWT verification library and its crypto backend are not documented here",
-      "cmvp": {
-        "status": "not-confirmed",
-        "checked_on": "2026-12-14",
-        "note": "The app's code lives in its own repository; no FIPS-mode module is configured by this one."
-      },
-      "services": [
-        "Lambda"
-      ],
-      "role": "verifies each request's Cognito JWT signature",
-      "protects_app_data": true,
-      "inherited": false
-    },
-    {
-      "module": "S3 SSE-S3",
-      "validation": "Not confirmed: AES-256 with AWS-managed keys; no current source names a CMVP certificate",
-      "cmvp": {
-        "status": "not-confirmed",
-        "checked_on": "2026-12-14",
-        "note": "No current source names the module."
-      },
-      "services": [
-        "S3"
-      ],
-      "role": "at-rest on the public website and log buckets",
-      "protects_app_data": false,
-      "inherited": true
-    },
-    {
-      "module": "Sigstore Fulcio + Rekor",
-      "validation": "Not validated: ECDSA P-256 (a FIPS-approved algorithm); the implementations are not CMVP-validated modules",
-      "cmvp": {
-        "status": "not-validated",
-        "checked_on": "2026-12-14",
-        "note": "Public-good service outside the boundary."
-      },
-      "services": [
-        "Sigstore"
-      ],
-      "role": "deploy-time keyless signing",
-      "protects_app_data": false,
-      "inherited": false,
-      "compensating_control": "trust anchored in the public Rekor transparency log"
+      }
     }
   ]
 }
