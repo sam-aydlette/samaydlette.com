@@ -11,6 +11,7 @@
 #   run-gates.sh accessibility [SITE_DIR]   (from infrastructure/)
 #   run-gates.sh pages              (from infrastructure/)
 #   run-gates.sh github             (GitHub settings, VDR-TFR-MVX; needs GITHUB_TOKEN in CI)
+#   run-gates.sh scg GUIDE SETTINGS (live settings against the Secure Configuration Guide, SCG-ENH-CMP; needs GITHUB_TOKEN in CI)
 #
 # `stage` runs every gate the gate register (infrastructure/schemas/gate-modes.json)
 # lists for STAGE with a `run` script, from infrastructure/ (where the workflows
@@ -52,7 +53,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github" >&2
+  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github | scg GUIDE SETTINGS" >&2
   exit 2
 fi
 cmd="$1"
@@ -68,7 +69,7 @@ record() {
     >> "$GATE_RESULTS_FILE"
 }
 case "$cmd" in
-  detection|kev|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages|github)
+  detection|kev|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages|github|scg)
     trap 'record "scripts/run-gates.sh $cmd" $?' EXIT ;;
 esac
 
@@ -240,6 +241,9 @@ case "$cmd" in
     ;;
   github)
     "${PYTHON:-python3}" "$here/check-manual-settings.py" --gate
+    ;;
+  scg)
+    "${PYTHON:-python3}" "$here/compare-scg.py" --gate --guide "${1:?guide}" --settings "${2:?settings}"
     ;;
   *)
     echo "run-gates: unknown command $cmd" >&2

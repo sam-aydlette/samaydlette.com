@@ -111,6 +111,7 @@ CHECKS = {
     "freshness.published": PIPELINE,
     "pages.hash": PIPELINE,
     "github.settings": PIPELINE,
+    "scg.compare": PIPELINE,
     "a11y.rendered": PIPELINE,
 }
 

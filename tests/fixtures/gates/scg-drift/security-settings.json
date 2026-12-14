@@ -1,0 +1,168 @@
+{
+  "export_type": "security-settings",
+  "export_version": "1.0.0",
+  "signal_id": "00000000-0000-4000-8000-000000000001",
+  "emitted_at": "2026-12-14T12:00:00Z",
+  "deploy_signal_id": "fixture",
+  "guide_version": "1.1.0",
+  "settings": [
+    {
+      "id": "root-mfa",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "aws::account::primary",
+          "facts": {
+            "root_mfa_enabled": false
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "root-access-keys",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "aws::account::primary",
+          "facts": {
+            "root_access_keys": 0
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "password-policy",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "aws::account::primary",
+          "facts": {
+            "password_min_length": 14
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "operator-console-mfa",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "iam_user::operator",
+          "facts": {
+            "console_access": true,
+            "mfa_devices": 1
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "operator-admin-trust",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "iam_role::operator-admin",
+          "facts": {
+            "trust_policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expected_trust_policy_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "ci-role-trust",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "iam_role::deploy",
+          "facts": {
+            "trust_policy_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "expected_trust_policy_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "unlisted_inline_policies": [],
+            "unlisted_managed_policies": []
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "permissions-through-groups",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "iam_user::operator",
+          "facts": {
+            "direct_policies": []
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "user-pool-mfa",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "identity_provider::pool",
+          "facts": {
+            "mfa_configuration": "ON"
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "user-pool-deletion-protection",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "identity_provider::pool",
+          "facts": {
+            "deletion_protection": "ACTIVE"
+          },
+          "read_errors": []
+        }
+      ]
+    },
+    {
+      "id": "kms-rotation",
+      "facts": [],
+      "components": [
+        {
+          "component_id": "kms_key::at_rest",
+          "facts": {
+            "key_spec": "SYMMETRIC_DEFAULT",
+            "rotation_enabled": true
+          },
+          "read_errors": []
+        },
+        {
+          "component_id": "kms_key::signing",
+          "facts": {
+            "key_spec": "ECC_NIST_P256",
+            "rotation_enabled": false
+          },
+          "read_errors": []
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "builder": {
+      "id": "aws-lambda://runtime-ksi-emitter",
+      "run_id": "fixture"
+    },
+    "source": {
+      "commit": "0000000"
+    },
+    "attestation": {
+      "type": "kms-ecdsa-p256",
+      "algorithm": "ECDSA_SHA_256",
+      "signature": "MEQCIDD+rbGTs5yMcvKPsYDRt9ZTSDCwgDdREQ/xe/shS6h9AiBfOEUzXA1y7IGv69O0qH6pLZad215GBfDCASSeye6Jdg=="
+    }
+  }
+}

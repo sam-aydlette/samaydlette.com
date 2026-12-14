@@ -81,6 +81,7 @@ const { canonicalize } = require('./canonical');
 const { readStatuses } = require('./status');
 const { computeDivergence } = require('./divergence');
 const { accountOf, withAccount } = require('./account');
+const { buildSettingsExport } = require('./settings');
 
 // The read-only operations status.js may perform: (service, operation) -> the
 // SDK client and command. Nothing outside this table can be called, and the
@@ -384,7 +385,10 @@ async function evaluateSecretRotation(sm, secretArn) {
     }
 }
 
-async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion, invokedFunctionArn, statusCall) {
+// `collect`, when given, receives the live statuses this run read, so the
+// settings export (settings.js) reuses them instead of reading AWS again.
+async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion, invokedFunctionArn, statusCall,
+                                  collect = null) {
     const components = deploySignal.components ?? [];
     const validations = [];
     let validationIdx = 0;
@@ -449,7 +453,9 @@ async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersio
     // function, log group, alarm, schedule, topic, queue, table, API and user
     // pool the inventory lists, evaluated by runtime_status.rego.
     if (statusCall) {
-        for (const { component, input } of await readStatuses(components, statusCall, accountOf(invokedFunctionArn))) {
+        const statuses = await readStatuses(components, statusCall, accountOf(invokedFunctionArn));
+        if (collect) collect.push(...statuses);
+        for (const { component, input } of statuses) {
             const result = await evaluateResource(policy, input);
             validations.push({
                 validation_id: `r-${String(validationIdx++).padStart(4, '0')}`,
@@ -593,8 +599,9 @@ exports.handler = async (event, context) => {
 
     // The inventory names resources with ACCOUNT in place of the account ID;
     // this Lambda's own ARN supplies it wherever a callable ARN is needed (account.js).
+    const statuses = [];
     let runtimeSignal = await buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersion,
-        context?.invokedFunctionArn, statusCaller(region));
+        context?.invokedFunctionArn, statusCaller(region), statuses);
 
     // Sign the signal (POAM-002) and publish the verifying public key. The signing
     // key is resolved by its stable alias, derived from the bucket/domain
@@ -623,6 +630,28 @@ exports.handler = async (event, context) => {
         ContentType: 'application/json',
         CacheControl: 'public, max-age=300',
     }));
+
+    // SCG-ENH-EXP: the live value of every setting the published Secure
+    // Configuration Guide says this emitter reads, signed with the same key. A
+    // failure here never stops the runtime signal, which is already published;
+    // a missing or stale export fails the nightly's scg.compare instead.
+    try {
+        const guide = JSON.parse(await streamToString((await s3.send(new GetObjectCommand({
+            Bucket: bucketName, Key: '.well-known/secure-configuration-guide.json',
+        }))).Body));
+        let settingsExport = buildSettingsExport(guide, statuses, deploySignal);
+        settingsExport = await signSignal(settingsExport, new KMSClient({ region }), signingKeyAlias);
+        await s3.send(new PutObjectCommand({
+            Bucket: bucketName,
+            Key: '.well-known/security-settings.json',
+            Body: JSON.stringify(settingsExport, null, 2) + '\n',
+            ContentType: 'application/json',
+            CacheControl: 'public, max-age=300',
+        }));
+        console.log(`Security settings exported: ${settingsExport.settings.length} settings`);
+    } catch (err) {
+        console.error('Security settings export failed', err.name || err);
+    }
 
     const passes = runtimeSignal.validations.filter((v) => v.result === 'pass').length;
     const fails = runtimeSignal.validations.filter((v) => v.result === 'fail').length;

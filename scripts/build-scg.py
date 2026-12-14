@@ -35,6 +35,36 @@ ACCOUNT_FIELDS = ("id", "kind", "name", "named", "access", "configure", "operate
 SETTING_FIELDS = ("id", "account", "operable_by", "setting", "recommended", "implication", "set_by")
 KINDS = ("top-level", "privileged")
 CMVP_STATUSES = ("validated", "not-validated", "not-confirmed")
+SOURCES = ("runtime", "github", "not-observed")
+OPS = ("eq", "gte", "empty", "eq_fact")
+# The facts the nightly's GitHub read reports (scripts/check-manual-settings.py evaluate_github).
+GITHUB_FACTS = ("prod_required_reviewers", "evidence_nightly_branches", "main_required_checks",
+                "main_checks_enforced_for")
+
+
+def _expected_errors(sid, e):
+    """A setting's machine-comparable form (SCG-ENH-MRG): what scripts/compare-scg.py
+    checks a live value against."""
+    if not isinstance(e, dict) or e.get("source") not in SOURCES:
+        return [f"setting {sid!r} has no expected.source (one of {SOURCES})"]
+    if e["source"] == "not-observed":
+        return [] if str(e.get("reason", "")).strip() else [f"setting {sid!r} is not observed without a reason"]
+    errors = []
+    asserts = e.get("assert") or []
+    if not asserts:
+        errors.append(f"setting {sid!r} has no expected.assert")
+    if e["source"] == "runtime" and not (e.get("select") or {}).get("type"):
+        errors.append(f"setting {sid!r} selects no inventory type")
+    for a in asserts + ([e["when"]] if e.get("when") else []):
+        if a.get("op") not in OPS:
+            errors.append(f"setting {sid!r} op {a.get('op')!r} is not one of {OPS}")
+        if not a.get("fact"):
+            errors.append(f"setting {sid!r} asserts no fact")
+        if a.get("op") in ("eq", "gte", "eq_fact") and "value" not in a:
+            errors.append(f"setting {sid!r} {a.get('op')} has no value")
+        if e["source"] == "github" and a.get("fact") not in GITHUB_FACTS:
+            errors.append(f"setting {sid!r} names GitHub fact {a.get('fact')!r}, which the nightly does not read")
+    return errors
 
 
 def _fail(msg):
@@ -84,6 +114,7 @@ def validate(reg, modules, checks):
         for c in s.get("checked_by") or []:
             if c not in checks:
                 errors.append(f"setting {sid!r} cites unknown check {c!r}")
+        errors += _expected_errors(sid, s.get("expected"))
     if not any(s.get("operable_by") == "top-level" for s in reg.get("settings", [])):
         errors.append("no setting operable only by a top-level administrative account")
     if not modules:
@@ -127,21 +158,35 @@ def build(reg, modules, history):
     return {
         "guide_type": "secure-configuration-guide",
         "fedramp_id": fedramp_id(),  # CDS-CSO-FID
-        "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-VRH", "CMU-CSO-CMD"],
+        "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-VRH", "SCG-ENH-EXP",
+                  "SCG-ENH-CMP", "CMU-CSO-CMD"],
         "version": reg["version"],
         "last_changed": history[0]["date"],
         "release_history": history,
         "how_to_obtain_and_use": {
             "obtain": [BASE + "secure-configuration-guide.json", BASE + "secure-configuration-guide.md"],
-            "use": ("Each setting, by its stable `id`, gives its recommended value and the account that can "
-                    "change it. The recommended values are prose for now. `checked_by` names the checks that "
-                    "already read the setting live (the runtime signal or the evidence nightly); an empty list "
-                    "means nothing reads it yet. `release_history` lists every change to the register."),
+            "use": ("Each setting, by its stable `id`, gives its recommended value in prose and in `expected`, "
+                    "its machine-comparable form: the facts to read, from the runtime emitter's export "
+                    "(" + BASE + "security-settings.json) or the nightly's GitHub read, and the value each must "
+                    "have; `not-observed` says why a setting cannot be read. scripts/compare-scg.py in the "
+                    "repository compares the export with this guide, and the evidence nightly runs it twice a "
+                    "day (scg.compare). `checked_by` names the checks that already read the setting live. "
+                    "`release_history` lists every change to the register."),
         },
         "accounts": reg["accounts"],
         "settings": settings,
         "cryptographic_modules": modules,
     }
+
+
+def _expected_text(e):
+    if e["source"] == "not-observed":
+        return "not observed: " + e["reason"]
+    parts = [f"`{a['fact']}` {a['op']}" + (f" `{json.dumps(a['value'])}`" if "value" in a else "") for a in e["assert"]]
+    when = e.get("when")
+    lead = f"{e['source']}" + (f" ({e['select']['type']})" if e.get("select") else "")
+    return lead + ": " + "; ".join(parts) + (f" where `{when['fact']}` {when['op']} `{json.dumps(when['value'])}`"
+                                              if when else "") + (f". {e['partial']}" if e.get("partial") else "")
 
 
 def markdown(g):
@@ -160,14 +205,15 @@ def markdown(g):
                 f"- **Operate:** {a['operate']}", f"- **Decommission:** {a['decommission']}", ""]
     for kind, title in (("top-level", "Settings only a top-level administrative account can change"),
                         ("privileged", "Settings privileged accounts change")):
-        out += [f"## {title}", "", "| Setting | Account | Recommended | Why it matters | Set by | Checked live by |",
-                "|---|---|---|---|---|---|"]
+        out += [f"## {title}", "", "| Setting | Account | Recommended | Why it matters | Set by | Checked live by | "
+                "Compared against |", "|---|---|---|---|---|---|---|"]
         for s in g["settings"]:
             if s["operable_by"] == kind:
                 checked = ", ".join(f"`{c}`" for c in s["checked_by"]) or "not checked live"
-                out.append("| {} | {} | {} | {} | {} | {} |".format(
+                out.append("| {} | {} | {} | {} | {} | {} | {} |".format(
                     *(str(v).replace("|", "\\|") for v in (s["setting"], s["account_name"], s["recommended"],
-                                                         s["implication"], s["set_by"], checked))))
+                                                         s["implication"], s["set_by"], checked,
+                                                         _expected_text(s["expected"])))))
         out.append("")
     out += ["## Cryptographic modules (CMU-CSO-CMD)", "",
             "| Module | Services | Validation | Protects app data | Role |", "|---|---|---|---|---|"]

@@ -466,6 +466,11 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
                                   "--origin", (_fixture(e) / "site").as_uri()])
     if check == "github.settings":
         return _script(tmp_path, [str(s / "check-manual-settings.py"), "--gate", "--github-recorded", fx])
+    if check == "scg.compare":
+        f = _fixture(e)
+        return _script(tmp_path, [str(s / "compare-scg.py"), "--gate", "--guide", str(f / "secure-configuration-guide.json"),
+                                  "--settings", str(f / "security-settings.json"), "--pubkey", str(f / "test-key.json"),
+                                  "--github-recorded", str(f / "github"), "--now", "2026-12-14T13:00:00Z"])
     raise AssertionError(f"no runner for {check}")
 
 
@@ -492,6 +497,7 @@ MARKERS = {
     "freshness.published": "vdr-report.json",
     "pages.hash": "index.html: served sha256",
     "github.settings": "github.settings: attention: The prod environment has no required reviewer",
+    "scg.compare": "scg.compare: drift: root-mfa",
     "a11y.rendered": "1_4_3.G18.Fail",
 }
 
@@ -572,7 +578,8 @@ RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detecti
         "fedramp-id.published": "run-gates.sh fedrampid",
         "freshness.published": "scripts/check-evidence-freshness.py",
         "a11y.rendered": "run-gates.sh accessibility",
-        "pages.hash": "run-gates.sh pages", "github.settings": "run-gates.sh github"}
+        "pages.hash": "run-gates.sh pages", "github.settings": "run-gates.sh github",
+        "scg.compare": "run-gates.sh scg"}
 
 
 def _jobs(text):

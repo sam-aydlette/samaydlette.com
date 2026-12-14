@@ -1822,27 +1822,84 @@
     },
     {
       "frr_id": "SCG-ENH-CMP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/security-settings.json; a recorded decision; step deploy-with-opa.yml#Compare live security settings with the secure configuration guide; step evidence-nightly.yml#Compare repository settings with the secure configuration guide (SCG-ENH-CMP); 4 test(s)."
-    },
-    {
-      "frr_id": "SCG-ENH-EXP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/security-settings.json; step deploy-with-opa.yml#Compare live security settings with the secure configuration guide; 1 test(s)."
-    },
-    {
-      "frr_id": "SCG-ENH-MRG",
       "status": "Partially Implemented",
       "partial": {
-        "met": "The guide is published as JSON: each setting has a stable id, the account that can change it, its recommended value and the live checks that read it.",
-        "missing": "The recommended values are prose, so a tool cannot compare a live value against them without a person reading them.",
-        "plan": "Give each setting a machine-comparable expected value alongside the prose, with the export of live settings and the comparison (SCG-ENH-EXP, SCG-ENH-CMP).",
+        "met": "scripts/compare-scg.py compares every observable setting with the guide's expected value, using the runtime export only when its signature verifies and it is fresh, and the evidence nightly runs it twice a day as scg.compare (pipeline, block, after publishing): drift, a value not read or a stale or unverified export fails the run and opens its alert. Anyone can run the same script against the two public files.",
+        "missing": "Four of the guide's 17 settings are not observed, each with its reason in the guide: account closure and the root credentials (no API reports them), the default workflow token permissions (repository admin access), the owner's GitHub two-factor setting (not reported to a repository token) and the account-level S3 Block Public Access (not read by the runtime emitter). For the password policy only the minimum length is read.",
+        "plan": "As for SCG-ENH-EXP: read the two remaining AWS settings, then the comparison covers them with no change.",
         "by": "TBD"
       },
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+          "ref": "tests/test_compare_scg.py::test_a_drifted_setting_fails_and_is_named"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_compare_scg.py::test_a_stale_export_is_not_used"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_compare_scg.py::test_an_export_whose_signature_does_not_verify_is_not_used"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_compare_scg.py::test_a_github_setting_that_drifts_fails"
+        },
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Live settings match the secure configuration guide (SCG-ENH-CMP)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/security-settings.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
+    },
+    {
+      "frr_id": "SCG-ENH-EXP",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The daily runtime emitter exports the live value of every AWS setting the guide says it reads to /.well-known/security-settings.json, signed with the runtime signal's KMS key: only the named facts of the selected inventory components, with any value it could not read listed as such. The GitHub settings are read through GitHub's API by the nightly.",
+        "missing": "Four of the guide's 17 settings are not observed, each with its reason in the guide: account closure and the root credentials (no API reports them), the default workflow token permissions (repository admin access), the owner's GitHub two-factor setting (not reported to a repository token) and the account-level S3 Block Public Access (not read by the runtime emitter). For the password policy only the minimum length is read.",
+        "plan": "Read the account-level S3 Block Public Access and the rest of the password policy in the runtime emitter (two read-only IAM actions); the GitHub admin-only settings need an admin-scoped credential, and account closure has no API.",
+        "by": "TBD"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_compare_scg.py::test_the_lambda_exports_only_the_named_facts_of_the_selected_components"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/security-settings.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
+    },
+    {
+      "frr_id": "SCG-ENH-MRG",
+      "status": "Implemented",
+      "implementation": "Every setting in the published guide carries `expected`, its machine-comparable form: the facts to read (from the runtime emitter's export or the nightly's GitHub read), the operator (eq, gte, empty, eq_fact) and the value; a setting nothing can read is marked not-observed with its reason. scripts/compare-scg.py uses exactly this form. The build fails on a setting without one, an unknown operator, a GitHub fact the nightly does not read, or a runtime setting that selects no inventory type.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_every_setting_has_a_machine_comparable_expected_value"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_an_unknown_operator_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_github_fact_the_nightly_does_not_read_is_refused"
         },
         {
           "kind": "step",
@@ -1855,10 +1912,6 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
         "on": "2026-12-14"
       }
     },

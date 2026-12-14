@@ -1,0 +1,5 @@
+{
+  "note": "Test-only key for this fixture; its private half was discarded.",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIPMtsDx5v2Vdr2eQG2+Q3Egz/mSQ\nL03pR5JkxI4mvMvqyi7sMW/SDzC36DNN9pkagIkiFhS75Y+eFJIqyyjyXA==\n-----END PUBLIC KEY-----\n",
+  "public_key_sha256": "5c08c4aa9ad4467841f70850e1da535852ce0557b94974752276369733ed89af"
+}

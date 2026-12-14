@@ -163,6 +163,21 @@
       "note": "Signed in-band (provenance.attestation) by the runtime Lambda, which runs daily; 26 hours tolerates one late run."
     },
     {
+      "path": ".well-known/security-settings.json", "generator": "infrastructure/lambda/index.js",
+      "purpose": "The live value of every security setting the Secure Configuration Guide says the runtime emitter reads, for comparison with the guide (scripts/compare-scg.py).",
+      "cadence": "runtime",
+      "max_age_hours": 26,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "published_by": [
+        "runtime"
+      ],
+      "note": "Signed in-band (provenance.attestation) with the runtime signal's key, by the same daily run; 26 hours tolerates one late run."
+    },
+    {
       "path": ".well-known/ksi-signal.json", "generator": "scripts/build-ksi-signal.py",
       "purpose": "The canonical inventory: every component in the boundary and every KSI validation result, under one signal_id.",
       "certification_data": true,
