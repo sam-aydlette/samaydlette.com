@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-033 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-14, verified.** |
 | **Date initiated** | 2026-12-13 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -58,4 +58,12 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-14:
+
+1. The deploy of 6a92ab5 published a VDR (01:04Z) whose methodology names the
+   assumed-automatable step in the Figure 7 order. The evidence nightly that
+   followed passed and published one (01:13Z) with the same methodology.
+2. `make verify-published` (from 6a92ab5): PASS.
+3. The published trust center (commit 6a92ab5) and SDR show VER-EVA-AIA and
+   VDR-CSO-RES as Implemented; rules 41 Implemented, 14 Partially Implemented,
+   44 Not Demonstrated, 38 Impractical, 17 Not Applicable.
