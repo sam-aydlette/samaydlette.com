@@ -257,6 +257,22 @@
       "markdown": true
     },
     {
+      "path": ".well-known/secure-configuration-guide.json", "generator": "scripts/build-scg.py",
+      "purpose": "The Secure Configuration Guide: the administrative and privileged accounts, the recommended value of each security setting and the checks that read it live, the cryptographic modules and their CMVP status, and the guide's release history.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "signature": ".well-known/secure-configuration-guide.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "markdown": true
+    },
+    {
       "path": ".well-known/ocr-issues.json", "generator": "scripts/issue-ocr.py",
       "purpose": "The index of issued quarterly Ongoing Certification Reports, each frozen under ocr/<id>/ with its SHA-256.",
       "certification_data": true,

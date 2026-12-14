@@ -982,8 +982,30 @@
     },
     {
       "frr_id": "CMU-CSO-CMD",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules); 3 test(s)."
+      "status": "Implemented",
+      "implementation": "The guide and the CPO list each cryptographic module by the services that use it, with its CMVP status from a current NIST source (validated with its certificate number, not validated, or not confirmed when no current source names the module) and whether it protects the Silk Reeling app's data, which stands in for customer data (operator, 2026-12-14). The build fails on a module without a status, or marked validated without a certificate and source.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_module_without_a_validation_status_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_module_marked_validated_without_a_certificate_is_refused"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "CMU-CSO-UVM",
@@ -1709,18 +1731,84 @@
     },
     {
       "frr_id": "SCG-CSO-AUP",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules); 1 test(s)."
+      "status": "Implemented",
+      "implementation": "The Certification Package Overview's secureConfigurationGuidance entry links the published guide, and the guide opens with how to obtain both forms and how to compare a live setting against it.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_cpo_links_the_published_guide"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "SCG-CSO-PUB",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)."
+      "status": "Implemented",
+      "implementation": "The guide is published publicly at /.well-known/secure-configuration-guide.json and .md, signed, with no access request.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "SCG-CSO-RSC",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules); 3 test(s)."
+      "status": "Implemented",
+      "implementation": "The Secure Configuration Guide is built on every deploy from data/secure-configuration.json by scripts/build-scg.py. It names the two top-level administrative accounts (the AWS root user and the GitHub repository owner) and the privileged accounts, says how each is named and how to access, configure, operate and decommission it, and lists each security setting with the account that can change it, its recommended value, its security implication, what sets it and the live checks that read it; settings no check reads are published as not checked live. The build fails on a blank recommendation, an unknown account or check, or a guide without a top-level setting.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_setting_without_a_recommended_value_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_setting_citing_an_unknown_check_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_guide_without_a_top_level_setting_is_refused"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "SCG-CSO-SDF",
@@ -1744,13 +1832,53 @@
     },
     {
       "frr_id": "SCG-ENH-MRG",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Compare live security settings with the secure configuration guide."
+      "status": "Implemented",
+      "implementation": "The guide is published as JSON: each setting has a stable id, its recommended value and the checks that read it, so a tool can compare a live value against it.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "SCG-ENH-VRH",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; 2 test(s)."
+      "status": "Implemented",
+      "implementation": "The guide carries the register's version and a release history built from every commit that changed data/secure-configuration.json; the build refuses a shallow clone or a register with no history.",
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_release_history_is_the_registers_git_log"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_register_with_no_history_is_refused"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        }
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-14"
+      }
     },
     {
       "frr_id": "SCN-ADP-NTF",
