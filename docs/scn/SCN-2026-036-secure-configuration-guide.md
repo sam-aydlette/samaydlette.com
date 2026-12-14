@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-036 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-14, verified.** |
 | **Date initiated** | 2026-12-14 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -62,4 +62,15 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-14:
+
+1. The deploy of 363709d built, signed and published the guide:
+   `secure-configuration-guide.json` (`application/json`), `.md` and `.bundle`
+   are served, and the external verifier checked the guide's signature against
+   the pinned deploy workflow. RESULT: PASS.
+2. The published CPO's `secureConfigurationGuidance` links
+   `/.well-known/secure-configuration-guide.md`.
+3. The published SDR shows SCG-CSO-RSC, SCG-CSO-PUB, SCG-CSO-AUP, SCG-ENH-VRH and
+   CMU-CSO-CMD Implemented and SCG-ENH-MRG Partially Implemented. Rules 47
+   Implemented, 15 Partially Implemented, 37 Not Demonstrated, 38 Impractical,
+   17 Not Applicable.
