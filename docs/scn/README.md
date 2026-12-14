@@ -73,3 +73,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-032](SCN-2026-032-exploitation-assessment.md) | Adaptive | Exploitation assessment: GuardDuty threat findings feed likely exploitability | Closed 2026-12-13, verified |
 | [SCN-2026-033](SCN-2026-033-assume-automatable.md) | Adaptive | Assume it's automatable: a low prediction score no longer clears a reachable finding of unknown automation | Closed 2026-12-14, verified |
 | [SCN-2026-034](SCN-2026-034-public-json-cors.md) | Adaptive | Public JSON readable by web apps on other origins; every FedRAMP document checked from outside | Closed 2026-12-14, verified |
+| [SCN-2026-035](SCN-2026-035-github-settings-nightly.md) | Adaptive | GitHub settings verified by the nightly, not only on deploy | Open |

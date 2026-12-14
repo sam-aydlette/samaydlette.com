@@ -63,3 +63,44 @@ def test_unreadable_sources_are_not_observed(monkeypatch):
     monkeypatch.setattr(cms, "_get_json", boom)
     assert cms.check_github()["status"] == "not_observed"
     assert cms.check_dnssec()["status"] == "not_observed"
+
+
+# --- the nightly's github.settings check (VDR-TFR-MVX): --gate ------------------------
+
+def _recorded(tmp_path, envs=ENVS, policies=("main",), branch=BRANCH):
+    (tmp_path / "environments.json").write_text(json.dumps(envs))
+    (tmp_path / "policies.json").write_text(json.dumps({"branch_policies": [{"name": n} for n in policies]}))
+    (tmp_path / "branch.json").write_text(json.dumps(branch))
+    return ["--gate", "--github-recorded", str(tmp_path)]
+
+
+def test_the_gate_passes_settings_as_expected(tmp_path, capsys):
+    assert cms.main(_recorded(tmp_path)) == 0
+    assert "github.settings: ok" in capsys.readouterr().err
+
+
+def test_the_gate_fails_a_missing_reviewer_or_a_wider_nightly_branch_policy(tmp_path, capsys):
+    no_reviewer = {"environments": [{"name": "prod", "protection_rules": []}, {"name": "evidence-nightly"}]}
+    assert cms.main(_recorded(tmp_path, envs=no_reviewer)) == 1
+    assert "no required reviewer" in capsys.readouterr().err
+    assert cms.main(_recorded(tmp_path, policies=("main", "release/*"))) == 1
+    assert "not only main" in capsys.readouterr().err
+
+
+def test_the_gate_fails_a_dropped_check_or_one_admins_may_skip(tmp_path, capsys):
+    dropped = {"protected": True, "protection": {"required_status_checks": {
+        "enforcement_level": "everyone", "contexts": sorted(cms.EXPECTED_REQUIRED_CHECKS - {"scn-tag"})}}}
+    assert cms.main(_recorded(tmp_path, branch=dropped)) == 1
+    assert "does not require: scn-tag" in capsys.readouterr().err
+    lax = {"protected": True, "protection": {"required_status_checks": {
+        "enforcement_level": "non_admins", "contexts": sorted(cms.EXPECTED_REQUIRED_CHECKS)}}}
+    assert cms.main(_recorded(tmp_path, branch=lax)) == 1
+
+
+def test_the_gate_fails_when_github_cannot_be_read(tmp_path, monkeypatch, capsys):
+    def boom(*a, **k):
+        raise OSError("offline")
+    monkeypatch.setattr(cms, "_get_json", boom)
+    assert cms.main(["--gate"]) == 1
+    assert "not_observed" in capsys.readouterr().err
+    assert cms.main(["--gate", "--github-recorded", str(tmp_path / "absent")]) == 1

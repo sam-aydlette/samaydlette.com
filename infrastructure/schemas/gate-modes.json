@@ -178,6 +178,9 @@
      "stages": ["nightly"], "owner": "role:observability-owner", "fixture": "tests/fixtures/freshness/stale", "run": "scripts/run-gates.sh freshness"},
     {"check": "pages.hash", "gate": "pipeline", "mode": "block", "method_default": "block",
      "decided_by": "Sam Aydlette", "decided_on": "2026-12-04", "review_by": "2027-12-04",
-     "stages": ["nightly"], "owner": "role:platform-owner", "fixture": "tests/fixtures/pages/changed", "run": "scripts/run-gates.sh pages"}
+     "stages": ["nightly"], "owner": "role:platform-owner", "fixture": "tests/fixtures/pages/changed", "run": "scripts/run-gates.sh pages"},
+    {"check": "github.settings", "gate": "pipeline", "mode": "block", "method_default": "block",
+     "decided_by": "Sam Aydlette", "decided_on": "2026-12-14", "review_by": "2027-12-14",
+     "stages": ["nightly"], "owner": "role:platform-owner", "fixture": "tests/fixtures/gates/github-settings-drift", "run": "scripts/run-gates.sh github"}
   ]
 }

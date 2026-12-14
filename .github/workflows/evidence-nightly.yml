@@ -806,6 +806,20 @@ jobs:
       working-directory: infrastructure
       run: bash ../scripts/run-gates.sh pages
 
+    # VDR-TFR-MVX: the GitHub settings (the prod environment's required
+    # reviewer, the nightly environment's main-only branch policy, main's
+    # required checks for everyone) are verified here at least every 3 days,
+    # not only when something deploys. After publishing, so drift fails the run
+    # and opens its alert without holding back the VDR refresh. GITHUB_TOKEN
+    # reads them with this job's contents: read; Actions permissions and the
+    # other branch-protection fields need admin access and are not observed.
+    - name: GitHub settings match their expected values (VDR-TFR-MVX)
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      working-directory: infrastructure
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: bash ../scripts/run-gates.sh github
+
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
     # -------------------------------------------------------------------------

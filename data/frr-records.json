@@ -2295,9 +2295,9 @@
       "frr_id": "VDR-TFR-MVX",
       "status": "Partially Implemented",
       "partial": {
-        "met": "Every AWS resource type in the inventory, plus the published pages and packages, is checked against live state at least every 3 days: the daily runtime Lambda's checks, the nightly page-hash comparison and the nightly Grype scan.",
-        "missing": "The GitHub repository's settings (branch protection, required reviewers, Actions permissions) are not checked.",
-        "plan": "Read those settings nightly through the GitHub API and judge them with an OPA rule; the same build as KSI-CMT-VTD's plan.",
+        "met": "Every AWS resource type in the inventory, plus the published pages and packages, is checked against live state at least every 3 days: the daily runtime Lambda's checks, the nightly page-hash comparison and the nightly Grype scan. The GitHub settings that GitHub lets a workflow token read (the prod environment's required reviewer, the nightly environment's main-only branch policy, main's required checks enforced for everyone) are checked twice a day by the nightly's github.settings check.",
+        "missing": "The GitHub settings that need repository admin access are not observed: Actions permissions (default workflow token permissions, allowed actions) and the branch-protection fields beyond required checks (required reviews, force-push, deletion).",
+        "plan": "Move main's branch protection into a repository ruleset, which the nightly can read without admin access, and test that every workflow and job declares its own permissions so the repository default never applies; reading the allowed-actions setting needs an admin-scoped credential.",
         "by": "TBD"
       },
       "evidence": [
@@ -2356,15 +2356,35 @@
         {
           "kind": "artifact",
           "ref": ".well-known/ksi-signal-runtime.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_check_manual_settings.py::test_the_gate_passes_settings_as_expected"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_a_missing_reviewer_or_a_wider_nightly_branch_policy"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_a_dropped_check_or_one_admins_may_skip"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_when_github_cannot_be_read"
+        },
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#GitHub settings match their expected values (VDR-TFR-MVX)"
         }
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-11"
+        "on": "2026-12-14"
       },
       "approval": {
         "by": "Sam Aydlette",
-        "on": "2026-12-11"
+        "on": "2026-12-14"
       }
     },
     {
