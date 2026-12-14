@@ -39,7 +39,7 @@ It is not Transformative:
   Machine-Readable Guidance (SCG-ENH-MRG), Versioning and Release History
   (SCG-ENH-VRH) and Cryptographic Module Documentation (CMU-CSO-CMD) were Not
   Demonstrated.
-- **Status:** the six rules are proposed Implemented. The Silk Reeling app's
+- **Status:** five rules are proposed Implemented; Machine-Readable Guidance (SCG-ENH-MRG) is proposed Partially Implemented, because the recommended values are prose that a tool cannot compare without a person. The Silk Reeling app's
   data stands in for customer data for the cryptographic-module rules (operator,
   2026-12-14).
 - **Customer impact:** none. There are no agency customers.
@@ -58,7 +58,7 @@ It is not Transformative:
 
 1. The deploy builds, signs and publishes both guide files; verify-published passes.
 2. The published CPO's `secureConfigurationGuidance` links the guide.
-3. The published SDR shows the six rules Implemented.
+3. The published SDR shows the five rules Implemented and SCG-ENH-MRG Partially Implemented.
 
 ## 4. Verification and closure
 

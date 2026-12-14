@@ -133,10 +133,10 @@ def build(reg, modules, history):
         "release_history": history,
         "how_to_obtain_and_use": {
             "obtain": [BASE + "secure-configuration-guide.json", BASE + "secure-configuration-guide.md"],
-            "use": ("Each setting gives its recommended value and the account that can change it. A tool can "
-                    "compare a live value against `recommended` by `id`; `checked_by` names the checks that "
-                    "already read it live (the runtime signal or the evidence nightly), and an empty list means "
-                    "nothing reads it yet. `release_history` lists every change to a recommendation."),
+            "use": ("Each setting, by its stable `id`, gives its recommended value and the account that can "
+                    "change it. The recommended values are prose for now. `checked_by` names the checks that "
+                    "already read the setting live (the runtime signal or the evidence nightly); an empty list "
+                    "means nothing reads it yet. `release_history` lists every change to the register."),
         },
         "accounts": reg["accounts"],
         "settings": settings,

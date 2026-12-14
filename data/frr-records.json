@@ -1832,8 +1832,13 @@
     },
     {
       "frr_id": "SCG-ENH-MRG",
-      "status": "Implemented",
-      "implementation": "The guide is published as JSON: each setting has a stable id, its recommended value and the checks that read it, so a tool can compare a live value against it.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "The guide is published as JSON: each setting has a stable id, the account that can change it, its recommended value and the live checks that read it.",
+        "missing": "The recommended values are prose, so a tool cannot compare a live value against them without a person reading them.",
+        "plan": "Give each setting a machine-comparable expected value alongside the prose, with the export of live settings and the comparison (SCG-ENH-EXP, SCG-ENH-CMP).",
+        "by": "TBD"
+      },
       "evidence": [
         {
           "kind": "test",
@@ -1850,6 +1855,10 @@
       ],
       "proposal": {
         "by": "AI-drafted",
+        "on": "2026-12-14"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
         "on": "2026-12-14"
       }
     },
