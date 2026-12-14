@@ -54,16 +54,21 @@ def holds(a, facts):
 
 
 def _needed(e):
-    names = {a["fact"] for a in e["assert"]} | {a["value"] for a in e["assert"] if a["op"] == "eq_fact"}
-    return names | ({e["when"]["fact"]} if e.get("when") else set())
+    return {a["fact"] for a in e["assert"]} | {a["value"] for a in e["assert"] if a["op"] == "eq_fact"}
 
 
 def compare_facts(e, facts, label):
+    # The condition first: a component it excludes (an asymmetric KMS key has no
+    # rotation setting) need not carry the facts the assertions read.
+    when = e.get("when")
+    if when:
+        if when["fact"] not in facts:
+            return "not-read", f"{label}: {when['fact']} not read"
+        if not holds(when, facts):
+            return "match", f"{label}: not applicable ({when['fact']} is {json.dumps(facts.get(when['fact']))})"
     missing = sorted(n for n in _needed(e) if n not in facts)
     if missing:
         return "not-read", f"{label}: {', '.join(missing)} not read"
-    if e.get("when") and not holds(e["when"], facts):
-        return "match", f"{label}: not applicable ({e['when']['fact']} is {json.dumps(facts.get(e['when']['fact']))})"
     bad = [a for a in e["assert"] if not holds(a, facts)]
     if bad:
         return "drift", "; ".join(f"{label}: {a['fact']} is {json.dumps(facts.get(a['fact']))}, expected "
