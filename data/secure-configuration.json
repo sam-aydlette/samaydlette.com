@@ -1,6 +1,6 @@
 {
-  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). scripts/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Raise version on every change to a recommended value; the release history comes from this file's git log.",
-  "version": "1.0.0",
+  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). scripts/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Each setting's `expected` is the machine-comparable form of its recommendation: `source` runtime (the runtime emitter exports the named facts of the selected inventory components to /.well-known/security-settings.json), github (the nightly's GitHub settings read) or not-observed (with the reason); `assert` lists fact, op (eq, gte, empty, eq_fact) and value, and `when` limits it to components where a fact holds. scripts/compare-scg.py compares. Raise version on every change to a recommended value; the release history comes from this file's git log.",
+  "version": "1.1.0",
   "accounts": [
     {
       "id": "aws-root",
@@ -75,140 +75,411 @@
   ],
   "settings": [
     {
-      "id": "root-mfa", "account": "aws-root", "operable_by": "top-level",
+      "id": "root-mfa",
+      "account": "aws-root",
+      "operable_by": "top-level",
       "setting": "Root user MFA",
       "recommended": "A hardware MFA device is registered.",
       "implication": "Without MFA, the root password alone controls the whole account.",
       "set_by": "AWS console, root user's security credentials",
-      "checked_by": ["root_mfa_disabled"]
+      "checked_by": [
+        "root_mfa_disabled"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "root_mfa_enabled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
     },
     {
-      "id": "root-access-keys", "account": "aws-root", "operable_by": "top-level",
+      "id": "root-access-keys",
+      "account": "aws-root",
+      "operable_by": "top-level",
       "setting": "Root user access keys",
       "recommended": "None.",
       "implication": "A root access key is an unrestricted, long-lived credential that IAM policy cannot limit.",
       "set_by": "AWS console, root user's security credentials",
-      "checked_by": ["root_access_keys_present"]
+      "checked_by": [
+        "root_access_keys_present"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "root_access_keys",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      }
     },
     {
-      "id": "root-account-closure", "account": "aws-root", "operable_by": "top-level",
+      "id": "root-account-closure",
+      "account": "aws-root",
+      "operable_by": "top-level",
       "setting": "Account closure and root credentials (email, password)",
       "recommended": "Unchanged except through the decommissioning procedure.",
       "implication": "Closing the account deletes every resource and all evidence; changing the root email or password takes control of the account.",
       "set_by": "AWS console, account settings (root only)",
-      "checked_by": []
+      "checked_by": [],
+      "expected": {
+        "source": "not-observed",
+        "reason": "No API reports a pending closure or a change of the root email or password; CloudTrail records the root sign-in."
+      }
     },
     {
-      "id": "prod-reviewer", "account": "github-owner", "operable_by": "top-level",
+      "id": "prod-reviewer",
+      "account": "github-owner",
+      "operable_by": "top-level",
       "setting": "Required reviewer on the prod environment",
       "recommended": "The operator must approve every production deploy.",
       "implication": "Without it, a merge to main deploys to production unreviewed.",
       "set_by": "GitHub repository settings, Environments, prod",
-      "checked_by": ["github.settings"]
+      "checked_by": [
+        "github.settings"
+      ],
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "prod_required_reviewers",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      }
     },
     {
-      "id": "nightly-branch-policy", "account": "github-owner", "operable_by": "top-level",
+      "id": "nightly-branch-policy",
+      "account": "github-owner",
+      "operable_by": "top-level",
       "setting": "Deployment branch policy on the nightly's environment",
       "recommended": "main only.",
       "implication": "A wider policy would let another branch run the unattended production writes.",
       "set_by": "GitHub repository settings, Environments",
-      "checked_by": ["github.settings"]
+      "checked_by": [
+        "github.settings"
+      ],
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "evidence_nightly_branches",
+            "op": "eq",
+            "value": [
+              "main"
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "main-required-checks", "account": "github-owner", "operable_by": "top-level",
+      "id": "main-required-checks",
+      "account": "github-owner",
+      "operable_by": "top-level",
       "setting": "Required status checks on main",
       "recommended": "The gate checks are required, and administrators cannot skip them.",
       "implication": "Without them, a change can reach main without passing the gates.",
       "set_by": "GitHub repository settings, Branches, main",
-      "checked_by": ["github.settings"]
+      "checked_by": [
+        "github.settings"
+      ],
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "main_checks_enforced_for",
+            "op": "eq",
+            "value": "everyone"
+          }
+        ]
+      }
     },
     {
-      "id": "workflow-token-default", "account": "github-owner", "operable_by": "top-level",
+      "id": "workflow-token-default",
+      "account": "github-owner",
+      "operable_by": "top-level",
       "setting": "Default workflow token permissions",
       "recommended": "Read-only; each job declares what it needs.",
       "implication": "A write default would give every workflow write access to the repository.",
       "set_by": "GitHub repository settings, Actions, General",
-      "checked_by": []
+      "checked_by": [],
+      "expected": {
+        "source": "not-observed",
+        "reason": "Reading the default workflow token permissions needs repository admin access, which the workflows do not have."
+      }
     },
     {
-      "id": "github-owner-mfa", "account": "github-owner", "operable_by": "top-level",
+      "id": "github-owner-mfa",
+      "account": "github-owner",
+      "operable_by": "top-level",
       "setting": "Owner account two-factor authentication",
       "recommended": "On, with an authenticator app.",
       "implication": "Without it, the password alone controls the repository and what deploys.",
       "set_by": "GitHub account settings, Password and authentication",
-      "checked_by": []
+      "checked_by": [],
+      "expected": {
+        "source": "not-observed",
+        "reason": "GitHub does not report a personal account's two-factor setting to a repository token."
+      }
     },
     {
-      "id": "password-policy", "account": "operator-admin", "operable_by": "privileged",
+      "id": "password-policy",
+      "account": "operator-admin",
+      "operable_by": "privileged",
       "setting": "IAM account password policy",
       "recommended": "At least 14 characters with upper, lower, number and symbol; 90-day maximum age; the last 24 not reused.",
       "implication": "A weaker policy allows guessable console passwords for IAM users.",
       "set_by": "aws_iam_account_password_policy.fsbp (bootstrap)",
-      "checked_by": ["password_policy_weak"]
+      "checked_by": [
+        "password_policy_weak"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "password_min_length",
+            "op": "gte",
+            "value": 14
+          }
+        ],
+        "partial": "Only the minimum length is read live; the character, age and reuse rules are not."
+      }
     },
     {
-      "id": "s3-account-public-access-block", "account": "operator-admin", "operable_by": "privileged",
+      "id": "s3-account-public-access-block",
+      "account": "operator-admin",
+      "operable_by": "privileged",
       "setting": "Account-level S3 Block Public Access",
       "recommended": "All four blocks on.",
       "implication": "Without it, a bucket created later could be made public.",
       "set_by": "aws_s3_account_public_access_block.this (bootstrap)",
-      "checked_by": []
+      "checked_by": [],
+      "expected": {
+        "source": "not-observed",
+        "reason": "The runtime emitter does not read the account-level block; reading it would need s3:GetAccountPublicAccessBlock."
+      }
     },
     {
-      "id": "operator-console-mfa", "account": "operator-user", "operable_by": "privileged",
+      "id": "operator-console-mfa",
+      "account": "operator-user",
+      "operable_by": "privileged",
       "setting": "Console sign-in MFA for IAM users",
       "recommended": "Every IAM user with a console password has MFA.",
       "implication": "A console password without MFA is a single factor into the account.",
       "set_by": "AWS console, IAM user's security credentials",
-      "checked_by": ["iam_user_console_without_mfa"]
+      "checked_by": [
+        "iam_user_console_without_mfa"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_user"
+        },
+        "when": {
+          "fact": "console_access",
+          "op": "eq",
+          "value": true
+        },
+        "assert": [
+          {
+            "fact": "mfa_devices",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      }
     },
     {
-      "id": "operator-admin-trust", "account": "operator-admin", "operable_by": "privileged",
+      "id": "operator-admin-trust",
+      "account": "operator-admin",
+      "operable_by": "privileged",
       "setting": "operator-admin trust policy",
       "recommended": "Only the operator's user, with MFA used within the hour; sessions of at most one hour.",
       "implication": "A wider trust gives a standing credential write access to the trust root.",
       "set_by": "aws_iam_role.operator_admin (bootstrap)",
-      "checked_by": ["iam_trust_policy_drift"]
+      "checked_by": [
+        "iam_trust_policy_drift"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_role",
+          "attribute": "role_name",
+          "in": [
+            "operator-admin"
+          ]
+        },
+        "assert": [
+          {
+            "fact": "trust_policy_sha256",
+            "op": "eq_fact",
+            "value": "expected_trust_policy_sha256"
+          }
+        ]
+      }
     },
     {
-      "id": "ci-role-trust", "account": "ci-roles", "operable_by": "privileged",
+      "id": "ci-role-trust",
+      "account": "ci-roles",
+      "operable_by": "privileged",
       "setting": "CI roles' trust and permission policies",
       "recommended": "As declared in the bootstrap stack: OIDC from this repository only, with the deploy role bound to the prod environment.",
       "implication": "A changed trust or policy lets another repository or branch act in production.",
       "set_by": "aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly (bootstrap)",
-      "checked_by": ["iam_trust_policy_drift", "iam_policy_drift", "iam_role_policy_set_drift", "oidc_provider_unexpected"]
+      "checked_by": [
+        "iam_trust_policy_drift",
+        "iam_policy_drift",
+        "iam_role_policy_set_drift",
+        "oidc_provider_unexpected"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_role",
+          "attribute": "role_name",
+          "in": [
+            "github-actions-deploy-oidc",
+            "github-actions-plan-oidc",
+            "github-actions-evidence-nightly-oidc"
+          ]
+        },
+        "assert": [
+          {
+            "fact": "trust_policy_sha256",
+            "op": "eq_fact",
+            "value": "expected_trust_policy_sha256"
+          },
+          {
+            "fact": "unlisted_inline_policies",
+            "op": "empty"
+          },
+          {
+            "fact": "unlisted_managed_policies",
+            "op": "empty"
+          }
+        ]
+      }
     },
     {
-      "id": "permissions-through-groups", "account": "machine-users", "operable_by": "privileged",
+      "id": "permissions-through-groups",
+      "account": "machine-users",
+      "operable_by": "privileged",
       "setting": "Permissions attached to IAM users",
       "recommended": "None: permissions only through groups.",
       "implication": "A policy attached to a user escapes the group review.",
       "set_by": "aws_iam_group_policy_attachment resources (bootstrap)",
-      "checked_by": ["iam_user_direct_policy", "iam_group_policy_set_drift"]
+      "checked_by": [
+        "iam_user_direct_policy",
+        "iam_group_policy_set_drift"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_user"
+        },
+        "assert": [
+          {
+            "fact": "direct_policies",
+            "op": "empty"
+          }
+        ]
+      }
     },
     {
-      "id": "user-pool-mfa", "account": "app-user-pool", "operable_by": "privileged",
+      "id": "user-pool-mfa",
+      "account": "app-user-pool",
+      "operable_by": "privileged",
       "setting": "MFA on the app's user pool",
       "recommended": "Required (TOTP) for every user.",
       "implication": "Without it, a password alone opens the app.",
       "set_by": "aws_cognito_user_pool.silk_reeling (infrastructure/cognito.tf)",
-      "checked_by": ["user_pool_mfa_not_required"]
+      "checked_by": [
+        "user_pool_mfa_not_required"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "identity_provider"
+        },
+        "assert": [
+          {
+            "fact": "mfa_configuration",
+            "op": "eq",
+            "value": "ON"
+          }
+        ]
+      }
     },
     {
-      "id": "user-pool-deletion-protection", "account": "app-user-pool", "operable_by": "privileged",
+      "id": "user-pool-deletion-protection",
+      "account": "app-user-pool",
+      "operable_by": "privileged",
       "setting": "Deletion protection on the app's user pool",
       "recommended": "Active.",
       "implication": "Without it, one call deletes every user.",
       "set_by": "aws_cognito_user_pool.silk_reeling (infrastructure/cognito.tf)",
-      "checked_by": ["user_pool_deletion_unprotected"]
+      "checked_by": [
+        "user_pool_deletion_unprotected"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "identity_provider"
+        },
+        "assert": [
+          {
+            "fact": "deletion_protection",
+            "op": "eq",
+            "value": "ACTIVE"
+          }
+        ]
+      }
     },
     {
-      "id": "kms-rotation", "account": "ci-roles", "operable_by": "privileged",
+      "id": "kms-rotation",
+      "account": "ci-roles",
+      "operable_by": "privileged",
       "setting": "Automatic rotation of the symmetric KMS keys",
       "recommended": "On.",
       "implication": "Without rotation, one key's material protects data indefinitely.",
       "set_by": "aws_kms_key resources (enable_key_rotation)",
-      "checked_by": ["kms_rotation_disabled", "kms_key_not_enabled"]
+      "checked_by": [
+        "kms_rotation_disabled",
+        "kms_key_not_enabled"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "kms_key"
+        },
+        "when": {
+          "fact": "key_spec",
+          "op": "eq",
+          "value": "SYMMETRIC_DEFAULT"
+        },
+        "assert": [
+          {
+            "fact": "rotation_enabled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
     }
   ]
 }

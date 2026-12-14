@@ -820,6 +820,27 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: bash ../scripts/run-gates.sh github
 
+    # SCG-ENH-CMP: every setting in the published Secure Configuration Guide
+    # (verified against the deploy's signature) compared with its live value:
+    # the runtime emitter's signed export for AWS settings, the GitHub API for
+    # the repository settings. After publishing, so drift, a value not read or a
+    # stale export fails the run and opens its alert without holding back the
+    # VDR refresh.
+    - name: Live settings match the secure configuration guide (SCG-ENH-CMP)
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      working-directory: infrastructure
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        bash ../scripts/fetch-verified.sh secure-configuration-guide scg-guide.json \
+          'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
+        [ -f scg-guide.json ] || { echo "::error::no published secure configuration guide"; exit 1; }
+        curl -fsS --retry 3 --retry-delay 5 -o security-settings.json \
+          https://samaydlette.com/.well-known/security-settings.json \
+          || echo '{}' > security-settings.json
+        bash ../scripts/run-gates.sh scg scg-guide.json security-settings.json
+
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
     # -------------------------------------------------------------------------

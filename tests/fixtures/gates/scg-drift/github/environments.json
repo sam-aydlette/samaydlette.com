@@ -1,0 +1,28 @@
+{
+  "environments": [
+    {
+      "name": "prod",
+      "protection_rules": [
+        {
+          "type": "required_reviewers",
+          "reviewers": [
+            {
+              "type": "User",
+              "reviewer": {
+                "login": "operator"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "evidence-nightly",
+      "protection_rules": [
+        {
+          "type": "branch_policy"
+        }
+      ]
+    }
+  ]
+}

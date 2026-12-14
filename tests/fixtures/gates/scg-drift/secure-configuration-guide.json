@@ -1,0 +1,263 @@
+{
+  "$comment": "Fixture: the parts of a built guide scripts/compare-scg.py reads (version, each setting's id and expected), from data/secure-configuration.json.",
+  "version": "1.1.0",
+  "settings": [
+    {
+      "id": "root-mfa",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "root_mfa_enabled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-access-keys",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "root_access_keys",
+            "op": "eq",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-account-closure",
+      "expected": {
+        "source": "not-observed",
+        "reason": "No API reports a pending closure or a change of the root email or password; CloudTrail records the root sign-in."
+      }
+    },
+    {
+      "id": "prod-reviewer",
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "prod_required_reviewers",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "nightly-branch-policy",
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "evidence_nightly_branches",
+            "op": "eq",
+            "value": [
+              "main"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-required-checks",
+      "expected": {
+        "source": "github",
+        "assert": [
+          {
+            "fact": "main_checks_enforced_for",
+            "op": "eq",
+            "value": "everyone"
+          }
+        ]
+      }
+    },
+    {
+      "id": "workflow-token-default",
+      "expected": {
+        "source": "not-observed",
+        "reason": "Reading the default workflow token permissions needs repository admin access, which the workflows do not have."
+      }
+    },
+    {
+      "id": "github-owner-mfa",
+      "expected": {
+        "source": "not-observed",
+        "reason": "GitHub does not report a personal account's two-factor setting to a repository token."
+      }
+    },
+    {
+      "id": "password-policy",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "account"
+        },
+        "assert": [
+          {
+            "fact": "password_min_length",
+            "op": "gte",
+            "value": 14
+          }
+        ],
+        "partial": "Only the minimum length is read live; the character, age and reuse rules are not."
+      }
+    },
+    {
+      "id": "s3-account-public-access-block",
+      "expected": {
+        "source": "not-observed",
+        "reason": "The runtime emitter does not read the account-level block; reading it would need s3:GetAccountPublicAccessBlock."
+      }
+    },
+    {
+      "id": "operator-console-mfa",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_user"
+        },
+        "when": {
+          "fact": "console_access",
+          "op": "eq",
+          "value": true
+        },
+        "assert": [
+          {
+            "fact": "mfa_devices",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "operator-admin-trust",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_role",
+          "attribute": "role_name",
+          "in": [
+            "operator-admin"
+          ]
+        },
+        "assert": [
+          {
+            "fact": "trust_policy_sha256",
+            "op": "eq_fact",
+            "value": "expected_trust_policy_sha256"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ci-role-trust",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_role",
+          "attribute": "role_name",
+          "in": [
+            "github-actions-deploy-oidc",
+            "github-actions-plan-oidc",
+            "github-actions-evidence-nightly-oidc"
+          ]
+        },
+        "assert": [
+          {
+            "fact": "trust_policy_sha256",
+            "op": "eq_fact",
+            "value": "expected_trust_policy_sha256"
+          },
+          {
+            "fact": "unlisted_inline_policies",
+            "op": "empty"
+          },
+          {
+            "fact": "unlisted_managed_policies",
+            "op": "empty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "permissions-through-groups",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_user"
+        },
+        "assert": [
+          {
+            "fact": "direct_policies",
+            "op": "empty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "user-pool-mfa",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "identity_provider"
+        },
+        "assert": [
+          {
+            "fact": "mfa_configuration",
+            "op": "eq",
+            "value": "ON"
+          }
+        ]
+      }
+    },
+    {
+      "id": "user-pool-deletion-protection",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "identity_provider"
+        },
+        "assert": [
+          {
+            "fact": "deletion_protection",
+            "op": "eq",
+            "value": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kms-rotation",
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "kms_key"
+        },
+        "when": {
+          "fact": "key_spec",
+          "op": "eq",
+          "value": "SYMMETRIC_DEFAULT"
+        },
+        "assert": [
+          {
+            "fact": "rotation_enabled",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    }
+  ]
+}

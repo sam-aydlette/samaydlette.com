@@ -515,16 +515,18 @@ resource "aws_iam_role_policy" "lambda_opa" {
         ]
       },
       {
-        # The runtime KSI emitter publishes its signal and signing public key back
-        # to /.well-known/ on the same bucket. Scoped to exactly those two keys so
-        # the Lambda cannot overwrite arbitrary site content.
+        # The runtime KSI emitter publishes its signal, its signing public key and
+        # the security settings export (SCG-ENH-EXP) back to /.well-known/ on the
+        # same bucket. Scoped to exactly those three keys so the Lambda cannot
+        # overwrite arbitrary site content.
         Effect = "Allow"
         Action = [
           "s3:PutObject"
         ]
         Resource = [
           "${aws_s3_bucket.website.arn}/.well-known/ksi-signal-runtime.json",
-          "${aws_s3_bucket.website.arn}/.well-known/runtime-signing-pubkey.pem"
+          "${aws_s3_bucket.website.arn}/.well-known/runtime-signing-pubkey.pem",
+          "${aws_s3_bucket.website.arn}/.well-known/security-settings.json"
         ]
       },
       {

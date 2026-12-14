@@ -106,3 +106,44 @@ def test_the_built_guide_names_its_rules_history_and_where_to_obtain_it(tmp_path
 def test_the_cpo_links_the_published_guide():
     off = json.loads((REPO / "data" / "cds" / "offering.json").read_text())
     assert off["secure_configuration_guidance_url"] == "https://samaydlette.com/.well-known/secure-configuration-guide.md"
+
+
+# --- the machine-comparable form (SCG-ENH-MRG) ---------------------------------------
+
+def _setting(sid):
+    reg = copy.deepcopy(REG)
+    return reg, next(s for s in reg["settings"] if s["id"] == sid)
+
+
+def test_every_setting_has_a_machine_comparable_expected_value():
+    assert all(s["expected"]["source"] in scg.SOURCES for s in REG["settings"])
+
+
+def test_a_setting_without_an_expected_source_is_refused():
+    reg, s = _setting("root-mfa")
+    del s["expected"]
+    assert any("no expected.source" in e for e in _errors(reg))
+
+
+def test_an_unknown_operator_is_refused():
+    reg, s = _setting("root-mfa")
+    s["expected"]["assert"][0]["op"] = "roughly"
+    assert any("op 'roughly'" in e for e in _errors(reg))
+
+
+def test_a_not_observed_setting_must_say_why():
+    reg, s = _setting("github-owner-mfa")
+    s["expected"]["reason"] = ""
+    assert any("not observed without a reason" in e for e in _errors(reg))
+
+
+def test_a_github_fact_the_nightly_does_not_read_is_refused():
+    reg, s = _setting("prod-reviewer")
+    s["expected"]["assert"][0]["fact"] = "owner_2fa"
+    assert any("GitHub fact 'owner_2fa'" in e for e in _errors(reg))
+
+
+def test_a_runtime_setting_must_select_an_inventory_type():
+    reg, s = _setting("root-mfa")
+    del s["expected"]["select"]
+    assert any("selects no inventory type" in e for e in _errors(reg))
