@@ -173,8 +173,9 @@ def markdown(g):
             "| Module | Services | Validation | Protects app data | Role |", "|---|---|---|---|---|"]
     for m in g["cryptographic_modules"]:
         out.append("| {} | {} | {} | {} | {} |".format(
-            m["module"], ", ".join(m["services"]), m["validation"],
-            "yes" if m.get("protects_app_data") else "no", m.get("role", "").replace("|", "\\|")))
+            *(str(v).replace("|", "\\|") for v in (m["module"], ", ".join(m["services"]), m["validation"],
+                                                    "yes" if m.get("protects_app_data") else "no",
+                                                    m.get("role", "")))))
     out += ["", "The Silk Reeling app has no real users; its data stands in for customer data in this "
             "demonstration.", "", "## Release history (SCG-ENH-VRH)", "", "| Date | Commit | Change |", "|---|---|---|"]
     for h in g["release_history"]:
