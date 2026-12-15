@@ -52,6 +52,11 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
 - **`owner`** is a governed **role** label (e.g. `platform-operator`), never a
   personal identifier. One operator owns everything today; the role label keeps
   the record accurate and public-safe if that ever changes.
+- **`DataClassifiedBy`** and **`CriticalityJudgedBy`** record who set
+  `data_sensitivity` and who judged `mission_criticality`: governed role labels,
+  `isso` on every resource (operator, 2026-12-15). They are provenance, not axes;
+  the vulnerability method reads them and publishes a missing value as "not
+  recorded".
 
 ## Archetype catalog (role lens)
 

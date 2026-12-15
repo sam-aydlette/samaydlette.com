@@ -65,6 +65,11 @@ locals {
   classification_constant = {
     AgencyScope = "single"
     OwnerRole   = "platform-operator"
+    # Who classified the data and who judged the criticality: governed role labels
+    # (operator, 2026-12-15: the ISSO). The vulnerability method publishes a
+    # missing value as "not recorded".
+    DataClassifiedBy    = "isso"
+    CriticalityJudgedBy = "isso"
   }
 
   # Per-resource varying axes (data_sensitivity / mission_criticality /
