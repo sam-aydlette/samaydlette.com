@@ -39,6 +39,10 @@ It is not Transformative:
   `*`), DEC-033 (decorative separators WCAG exempts), DEC-039 and DEC-040 (ZAP
   pattern matches) and DEC-051 (CloudFront logs are delivered by standard
   logging v2).
+- **Also closed:** DEC-050 (the 2026-11-23 root sign-in), which matched no
+  finding: GuardDuty folded that sign-in into the findings the 2026-12-10
+  sign-in updated, now tracked under DEC-052. Closed as `remediated`, the
+  register's only closed disposition, with the reason stated.
 - **Customer impact:** none. There are no agency customers.
 
 ## 3. Security impact analysis

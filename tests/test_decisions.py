@@ -191,7 +191,7 @@ def test_the_only_new_records_are_the_known_fourteen():
         # The Security Hub triage (2026-11-23), keyed by Security Hub control ID.
         ("DEC-044", "risk-accepted", []), ("DEC-045", "risk-accepted", []), ("DEC-046", "risk-accepted", []),
         ("DEC-047", "risk-accepted", []), ("DEC-048", "risk-accepted", []), ("DEC-049", "risk-accepted", []),
-        ("DEC-050", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-23"]),
+        ("DEC-050", "remediated", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-23"]),
         # CloudFront access logs delivered by standard logging v2 (2026-12-04).
         ("DEC-051", "false-positive", []),
         # Root sign-in to remove the operator user's lost MFA device (SCN-2026-026).

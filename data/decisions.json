@@ -1493,9 +1493,9 @@
     {
       "id": "DEC-050",
       "title": "GuardDuty: root user console sign-in on 2026-11-23",
-      "disposition": "accepted",
-      "status": "in-force",
-      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-11-23, from about 14:31 to 15:28 UTC, to add a hardware MFA device to the root user, which the operator's CLI user is not permitted to do. The calls GuardDuty saw (DescribeRegions, GetMFADevice) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time: each one is a new GuardDuty finding, grouped by type and day, that fails the vulnerability gate until a record like this one accepts it. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "disposition": "remediated",
+      "status": "closed",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-11-23, from about 14:31 to 15:28 UTC, to add a hardware MFA device to the root user, which the operator's CLI user is not permitted to do. The calls GuardDuty saw (DescribeRegions, GetMFADevice) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time: each one is a new GuardDuty finding, grouped by type and day, that fails the vulnerability gate until a record like this one accepts it. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty. Closed 2026-12-15 (operator decision): the sign-in ended. GuardDuty folded it into the same findings the 2026-12-10 sign-in updated (first seen 2026-11-23, last seen 2026-12-10), which the VDR now tracks under DEC-052, so this record matched no finding. The register's only closed disposition is remediated; nothing was changed to remediate it.",
       "controls": [
         "ac-2",
         "ac-6",
@@ -1519,7 +1519,8 @@
       "source": {
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"
-      }
+      },
+      "closed_on": "2026-12-15"
     },
     {
       "id": "DEC-051",
@@ -1555,7 +1556,7 @@
       "title": "GuardDuty: root user console sign-in on 2026-12-10",
       "disposition": "accepted",
       "status": "in-force",
-      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-10, at about 18:00 UTC (the last root call GuardDuty saw was at 18:06 UTC), to remove the operator's IAM user's lost virtual MFA device during the SCN-2026-026 rollout. The user could not remove it itself: AWS requires an MFA-authenticated session to change a user's MFA devices while one is active, and the device's codes no longer worked. This is the break-glass path the operator-elevation runbook names. The calls GuardDuty saw (DescribeRegions, ListMFADevices) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time, as in DEC-050. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-10, at about 18:00 UTC (the last root call GuardDuty saw was at 18:06 UTC), to remove the operator's IAM user's lost virtual MFA device during the SCN-2026-026 rollout. The user could not remove it itself: AWS requires an MFA-authenticated session to change a user's MFA devices while one is active, and the device's codes no longer worked. This is the break-glass path the operator-elevation runbook names. The calls GuardDuty saw (DescribeRegions, ListMFADevices) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time, as in DEC-050. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty. Update 2026-12-15: GuardDuty's findings for this sign-in also carry the 2026-11-23 sign-in (first seen 2026-11-23), accepted under DEC-050, now closed.",
       "controls": [
         "ac-2",
         "ac-6",
