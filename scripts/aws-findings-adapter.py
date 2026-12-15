@@ -66,7 +66,7 @@ def _aws_feed(path, key):
     return items if isinstance(items, list) else []
 
 
-# Inspector severities onto the vocabulary SEVERITY_TO_PAIN understands, as Grype's are.
+# Inspector severities onto the vocabulary the VDR's scanner_severity_to_band fallback reads, as Grype's are.
 INSPECTOR_SEVERITY = {"INFORMATIONAL": "LOW", "UNTRIAGED": "MEDIUM"}
 INSPECTOR_FIX_STATE = {"YES": "fixed", "NO": "not-fixed", "PARTIAL": "fixed"}
 

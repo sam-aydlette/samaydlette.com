@@ -15,21 +15,24 @@ def test_failsafe_is_multi_agency_mission_critical():
     assert fs["agency_scope"] == "multi" and fs["mission_criticality"] == "critical"
 
 
-def test_t44_missing_scope_is_multi_agency():
-    assert vdr.scope_flag({"data_sensitivity": "internal"}, CFG) == 1
+def test_t44_missing_scope_is_many_agencies():
+    assert vdr.agencies({"data_sensitivity": "internal"}) == "many"
 
 
-def test_declared_single_scope_uses_the_governed_value():
-    assert vdr.scope_flag({"agency_scope": "single"}, CFG) == CFG["multi_agency_default"]
+def test_declared_single_scope_is_one_agency():
+    assert vdr.agencies({"agency_scope": "single"}) == "one"
 
 
-def test_unresolved_debilitating_finding_can_reach_n5():
+def test_unresolved_debilitating_finding_reaches_n5():
+    """The fail-safe classification (critical, many agencies) meets a 9.8 flaw at the top of the scale."""
     f = {"cvss_vector": TOTAL, "_classification": vdr._FAILSAFE_CLASSIFICATION}
     assert vdr.assign_pain(f, {}, CFG) == "N5"
 
 
-def test_methodology_publishes_the_deviation():
-    assert "default decision tables" in vdr.PAIN_CLASSIFIER_DEVIATION
+def test_methodology_names_the_default_tables():
+    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    assert '"pain_classifier": "method-default-tables",' in src
+    assert "PAIN_CLASSIFIER_DEVIATION" not in src
 
 
 def test_the_report_labels_agency_scope_as_simulated():

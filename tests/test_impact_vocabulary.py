@@ -52,12 +52,6 @@ def test_agency_scope_reads_the_tag_values_as_the_methods_terms(tag, scope):
     assert vdr.agencies({} if tag is None else {"agency_scope": tag}) == scope
 
 
-def test_a_critical_tier_is_weighted_as_high_requirement():
-    cfg, _ = vdr.load_pain_config()
-    cr, ir, ar = vdr.requirement_triplet({"data_sensitivity": "public", "mission_criticality": "critical"}, cfg)
-    assert ir == ar == cfg["requirement_weights"]["high"]
-
-
 def test_who_classified_and_judged_is_read_from_the_resources_tags():
     state = {"values": {"root_module": {"resources": [
         {"type": "aws_s3_bucket", "name": "logs", "values": {

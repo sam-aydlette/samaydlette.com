@@ -107,7 +107,8 @@ def test_no_disposition_pauses_the_clock():
 
 # --- REQ-DLN-2 ----------------------------------------------------------------------
 
-NLEV_VEC = "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:N/I:L/A:N"
+# Local, high privileges: not likely exploitable; base score 6.7 (Medium), so it has a deadline.
+NLEV_VEC = "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
 
 
 def _sla_of(**kw):

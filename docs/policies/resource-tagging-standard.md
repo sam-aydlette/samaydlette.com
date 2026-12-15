@@ -3,12 +3,12 @@
 Every information resource in this system carries a small, governed set of
 classification tags at the asset level. The tags are operator-facing and
 intentionally few; the machine-readable risk inputs the pipeline needs — the
-CVSS Environmental requirements (CR/IR/AR), the VER internet-reachability axis
-(IRV), and the multi-agency scope flag (m) — are **derived** from these tags
-rather than tagged directly. This keeps the inputs auditable (a tag carries a
+criticality tier and number of agencies the impact rating reads, and the VER
+internet-reachability axis (IRV) — are **derived** from these tags rather than
+tagged directly. This keeps the inputs auditable (a tag carries a
 clear chain of thought) and keeps a single source of truth.
 
-This standard is the asset-metadata layer the deterministic VDR PAIN classifier
+This standard is the asset-metadata layer the VDR impact rating
 reads (see `scripts/build-vdr-report.py` and the governed
 `infrastructure/schemas/vdr-pain-config.json`). It is **not** itself a FedRAMP
 requirement; it is a method for assigning the asset half of the PAIN score
@@ -19,10 +19,10 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
 
 | Tag | Axis | Allowed values | Derives |
 |-----|------|----------------|---------|
-| `data_sensitivity`    | privacy / confidentiality       | `public`, `internal`, `pii`, `cui` | **CR** + reconciles with the FIPS-199 confidentiality category |
-| `mission_criticality` | integrity + availability        | `low`, `moderate`, `high`          | **IR** and **AR** |
+| `data_sensitivity`    | privacy / confidentiality       | `public`, `internal`, `pii`, `cui` | the **critical** floor for `pii` and `cui` + reconciles with the FIPS-199 confidentiality category |
+| `mission_criticality` | integrity + availability        | `low`, `moderate`, `high`, `critical` | the **criticality tier** of the combining table |
 | `internet_reachable`  | reachability                    | `true`, `false`                    | **IRV** (VER-EVA-EIR) |
-| `agency_scope`        | blast radius                    | `single`, `multi`                  | **m** (the scope term in PAIN) |
+| `agency_scope`        | blast radius                    | `none`, `single`, `multi`          | the **number of agencies** of the scale mapping (none, one, many) |
 | `owner`               | accountability                  | governed role label                | operational; routing of remediation |
 | `archetype`           | role lens (optional, auditable) | see catalog below                  | the chain-of-thought label only; never scored directly |
 
@@ -42,16 +42,19 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
   two cannot drift; a declared data class (`DATA_SENSITIVITY_OVERRIDES` in
   `scripts/build-ksi-signal.py`, today only the pool) is the one exception.
 - **`mission_criticality`** is the high-water mark of the integrity and
-  availability requirements. Deriving **both** IR and AR from one knob is
-  deliberately conservative: it never *under*-states availability. This system's
-  high-water mark is `moderate` (driven by integrity — defacement is the worst
-  realistic outcome); availability is genuinely low everywhere (a personal site
-  tolerates downtime within its declared RTO), so no asset is `high`.
+  availability requirements, read on the method's four tiers: FIPS-199 `high`
+  derives `critical`, and `high` is set only by declaration (operator decision,
+  2026-12-15). A component holding `pii` or `cui` is rated `critical` whatever
+  its tier. This system's high-water mark is `moderate` (driven by integrity —
+  defacement is the worst realistic outcome); availability is genuinely low
+  everywhere (a personal site tolerates downtime within its declared RTO).
+  `CriticalityJudgedBy` names who judged the tier; a component with no such
+  declaration takes a more critical neighbour's tier and is queued (REQ-PAI-8).
 - **`agency_scope`** is **simulated `multi`** for every resource. This is a
   single-operator proof of concept with **no federal data and no agency
   sponsor**: no agency uses it. So that the demonstration exercises the
-  multi-agency term `m`, findings are rated as if the offering served several
-  agencies (operator decision, 2026-12-15). Wherever the value is published it
+  scale's multi-agency levels, findings are rated as if the offering served
+  several agencies (operator decision, 2026-12-15). Wherever the value is published it
   is labelled simulated; it is never a claim of agency customers.
 - **`exposure_intent`** (tag `ExposureIntent`) is the method's Figure 6
   declaration of how the internet is meant to reach a component: `public-edge`
@@ -104,7 +107,7 @@ gate already uses for live-resource completeness.
 
 Missing or unknown classification **must not** lower risk. An untagged or
 unknown-type resource resolves to the conservative default
-(`data_sensitivity: cui`, `mission_criticality: high`, `internet_reachable:
+(`data_sensitivity: cui`, `mission_criticality: critical`, `internet_reachable:
 true`, `agency_scope: multi`) so it scores loudly and surfaces itself for
 classification rather than hiding. Silence never makes a resource look safer
 than it is.
