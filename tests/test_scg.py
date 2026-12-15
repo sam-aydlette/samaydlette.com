@@ -1,4 +1,4 @@
-"""The Secure Configuration Guide (SCG-CSO-RSC, SCG-ENH-MRG, SCG-ENH-VRH, CMU-CSO-CMD).
+"""The Secure Configuration Guide (SCG-CSO-RSC, SCG-ENH-MRG, CMU-CSO-CMD).
 
 scripts/build-scg.py publishes the guide from data/secure-configuration.json and
 the cryptographic modules in data/cds/offering.json. Each test breaks one input
@@ -96,11 +96,18 @@ def test_the_built_guide_names_its_rules_history_and_where_to_obtain_it(tmp_path
     assert r.returncode == 0, r.stderr
     g = json.loads(out.read_text())
     assert g["version"] == REG["version"] and g["release_history"]
-    assert {"SCG-CSO-RSC", "SCG-ENH-VRH", "CMU-CSO-CMD"} <= set(g["rules"])
+    assert {"SCG-CSO-RSC", "SCG-ENH-MRG", "CMU-CSO-CMD"} <= set(g["rules"])
+    # The rules about customers' top-level and privileged accounts are Not Applicable: none exist.
+    assert not {"SCG-CSO-SDF", "SCG-ENH-CMP", "SCG-ENH-VRH"} & set(g["rules"])
     assert g["how_to_obtain_and_use"]["obtain"][0].endswith("/.well-known/secure-configuration-guide.json")
     assert len(g["settings"]) == len(REG["settings"])
     text = md.read_text()
     assert "How to obtain and use" in text and "not checked live" in text and "#4884" in text
+    # The guide proper comes first; the provider's own baseline is labelled as not customer settings.
+    assert text.index("## For customers") < text.index("## Provider hardening baseline (not customer settings)")
+    assert list(g).index("customer") < list(g).index("accounts")
+    mfa = next(s for s in g["customer"]["settings"] if s["id"] == "customer-mfa")
+    assert mfa["expected"]["assert"] == [{"fact": "mfa_configuration", "op": "eq", "value": "ON"}]
 
 
 def test_the_cpo_links_the_published_guide():
@@ -147,3 +154,31 @@ def test_a_runtime_setting_must_select_an_inventory_type():
     reg, s = _setting("root-mfa")
     del s["expected"]["select"]
     assert any("selects no inventory type" in e for e in _errors(reg))
+
+
+# --- the guide proper: what a customer gets (SCG-CSO-RSC, FRD-TLA) -----------------
+
+def test_a_register_without_a_customer_section_is_refused():
+    reg = copy.deepcopy(REG)
+    del reg["customer"]
+    assert "the register has no customer section" in _errors(reg)
+
+
+def test_the_customer_section_must_say_whether_customers_get_top_level_accounts():
+    reg = copy.deepcopy(REG)
+    reg["customer"]["top_level_administrative_accounts"] = ""
+    assert any("no top_level_administrative_accounts" in e for e in _errors(reg))
+
+
+def test_a_customer_setting_neither_compared_nor_explained_is_refused():
+    reg = copy.deepcopy(REG)
+    s = next(s for s in reg["customer"]["settings"] if s.get("not_observed"))
+    del s["not_observed"]
+    assert any("neither a baseline setting nor a not_observed reason" in e for e in _errors(reg))
+
+
+def test_a_customer_setting_naming_an_unknown_baseline_is_refused():
+    reg = copy.deepcopy(REG)
+    s = next(s for s in reg["customer"]["settings"] if s.get("baseline"))
+    s["baseline"] = "no-such-setting"
+    assert any("unknown baseline setting 'no-such-setting'" in e for e in _errors(reg))
