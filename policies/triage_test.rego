@@ -155,6 +155,21 @@ test_false_positive_naming_a_control_is_invalid if {
 	d.record_status == "invalid"
 }
 
+# T86: a false positive in force is listed but not rated, and has no timeframe.
+test_t86_a_false_positive_is_not_rated if {
+	d := one({"pain": "N4", "register": reg({"disposition": "false-positive", "decision_id": "P1"})})
+	d.pain == null
+	d.sla_days == null
+	d.due_ns == null
+	count(errs([object.union(base, {"pain": "N4", "register": reg({"disposition": "false-positive", "decision_id": "P1"})})])) == 0
+}
+
+test_a_lapsed_false_positive_is_rated if {
+	d := one({"pain": "N4", "register": reg({"disposition": "false-positive", "decision_id": "P1", "review_by": "2026-11-02"})})
+	d.record_status == "lapsed"
+	d.pain == "N4"
+}
+
 test_vendor_dependency_lapses_without_not_fixed if {
 	d := one({"register": reg({"disposition": "vendor-dependency", "decision_id": "P1"})})
 	d.record_status == "invalid"

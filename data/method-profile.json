@@ -555,16 +555,19 @@
       "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. Agency scope is single or multi; there is no 'no agency' scope that rates N0."
     },
     "T85": {
-      "status": "partial",
+      "status": "implemented",
       "pytest": [
+        "tests/test_impact_vocabulary.py::test_t85_a_component_with_no_declared_tier_is_critical",
         "tests/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
-      ],
-      "reason": "A missing classification takes the fail-safe: mission criticality high, the top of the site's three-tier scale, rather than critical on the method's four-tier scale."
+      ]
     },
     "T86": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "A finding with a false-positive disposition in force is still rated (PAIN, LEV and IRV are computed and published)."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_impact_vocabulary.py::test_t86_an_unrated_false_positive_publishes_no_rating_in_the_cr26_vdr",
+        "tests/test_impact_vocabulary.py::test_t86_the_rating_history_records_the_change_to_not_rated",
+        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+      ]
     },
     "T87": {
       "status": "not-implemented",

@@ -25,7 +25,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": true,
-    "pain": "N2",
+    "pain": null,
     "scanners": [
      "grype"
     ]
@@ -531,7 +531,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N3",
+    "pain": null,
     "scanners": [
      "grype"
     ]
@@ -784,7 +784,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pkg",
     "current_disposition": "false-positive",
-    "current_pain": "N2",
+    "current_pain": null,
     "cve": "CVE-0000-1001",
     "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
     "days_since_first_detected": 0,
@@ -861,7 +861,7 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1001",
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": null,
     "internet_reachable": true,
     "irv_basis": "package-host-unrecorded",
     "is_blocking": true,
@@ -875,13 +875,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "KEV (CISA Known Exploited Vulnerability)",
-    "pain": "N2",
+    "pain": null,
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N2",
+      "pain": null,
       "reason": "first evaluation"
      }
     ],
@@ -2474,7 +2474,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6146,7 +6146,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "false-positive",
-    "current_pain": "N3",
+    "current_pain": null,
     "cve": "CVE-0000-1034",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
     "days_since_first_detected": 0,
@@ -6226,7 +6226,7 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1034",
     "group_deadline": false,
-    "historical_pain": "N3",
+    "historical_pain": null,
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6240,13 +6240,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (false-positive); tracked as DEC-915",
-    "pain": "N3",
+    "pain": null,
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N3",
+      "pain": null,
       "reason": "first evaluation"
      }
     ],
@@ -6991,7 +6991,7 @@
     "completed_reductions": [],
     "component_id": "cmp-int",
     "current_disposition": "false-positive",
-    "current_pain": "N2",
+    "current_pain": null,
     "cve": null,
     "cvss_vector": null,
     "days_since_first_detected": 0,
@@ -7095,7 +7095,7 @@
     "fully_mitigated": false,
     "group": null,
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": null,
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7109,13 +7109,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (false-positive); tracked as DEC-051",
-    "pain": "N2",
+    "pain": null,
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": true,
-      "pain": "N2",
+      "pain": null,
       "reason": "first evaluation"
      }
     ],
@@ -7148,7 +7148,7 @@
     "completed_reductions": [],
     "component_id": "cmp-int",
     "current_disposition": "false-positive",
-    "current_pain": "N2",
+    "current_pain": null,
     "cve": null,
     "cvss_vector": null,
     "days_since_first_detected": 0,
@@ -7252,7 +7252,7 @@
     "fully_mitigated": false,
     "group": null,
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": null,
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7266,13 +7266,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (false-positive); tracked as DEC-027",
-    "pain": "N2",
+    "pain": null,
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": true,
-      "pain": "N2",
+      "pain": null,
       "reason": "first evaluation"
      }
     ],
@@ -8461,7 +8461,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8582,7 +8582,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8703,7 +8703,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8824,7 +8824,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -9099,7 +9099,7 @@
       "value": {
        "agency_scope": "multi",
        "data_sensitivity": "cui",
-       "mission_criticality": "high"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {

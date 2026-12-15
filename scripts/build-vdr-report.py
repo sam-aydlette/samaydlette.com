@@ -1313,12 +1313,15 @@ def rating_history(f, prior, now, pain, lev, irv, clk):
     else:
         last = history[-1]
         if (last.get("pain"), last.get("lev"), last.get("irv")) != (pain, lev, irv):
+            def shown(k, v):
+                return "not rated" if k == "pain" and v is None else v
             reason = "re-evaluation: " + "; ".join(
-                f"{k} {last.get(k)}->{v}" for k, v in (("pain", pain), ("lev", lev), ("irv", irv)) if last.get(k) != v)
+                f"{k} {shown(k, last.get(k))}->{shown(k, v)}" for k, v in (("pain", pain), ("lev", lev), ("irv", irv))
+                if last.get(k) != v)
             if f.get("verified_mitigation_at"):
                 reason += "; verified mitigation"
             history.append({**point, "reason": reason})
-            if last.get("pain") and last["pain"] > pain:
+            if last.get("pain") and pain is not None and last["pain"] > pain:
                 reductions.append({"at": now.isoformat(), "from": last["pain"], "to": pain, "reason": reason})
     if clk["voided"]:
         history.append({**point, "reason": f"mitigation {', '.join(clk['voided'])} void; "
@@ -1779,9 +1782,34 @@ _CIA_LETTER = {"N": "none", "L": "low", "H": "high"}
 # Conservative fail-safe asset classification for an unresolved asset (memo s7):
 # missing metadata must not lower PAIN, so an unknown asset scores loudly.
 _FAILSAFE_CLASSIFICATION = {
-    "data_sensitivity": "cui", "mission_criticality": "high",
+    "data_sensitivity": "cui", "mission_criticality": "critical",
     "internet_reachable": True, "agency_scope": "multi",
 }
+
+# REQ-PAI-3: criticality has four tiers; PII or CUI makes a component critical
+# whatever tier it declares, and a missing tier is critical.
+CRITICALITY_TIERS = ("low", "moderate", "high", "critical")
+SENSITIVE_DATA = frozenset({"pii", "cui"})
+
+
+def criticality(classification):
+    """The tier a rating uses: critical when the component holds PII or CUI or
+    declares no tier; otherwise its declared tier."""
+    if classification.get("data_sensitivity") in SENSITIVE_DATA:
+        return "critical"
+    tier = classification.get("mission_criticality")
+    return tier if tier in CRITICALITY_TIERS else "critical"
+
+
+# REQ-PAI-3: agency scope is none, one or many; a missing scope is many. The
+# inventory's tag values single and multi are read as one and many (operator,
+# 2026-12-15: the tags keep their values, so no infrastructure changes).
+_AGENCY_SCOPE = {"none": "none", "one": "one", "single": "one", "many": "many", "multi": "many"}
+
+
+def agencies(classification):
+    """How many agencies the component serves: none, one or many."""
+    return _AGENCY_SCOPE.get(classification.get("agency_scope"), "many")
 
 # (severity word, scope m) -> N-level, per memo Eq. 4.
 _WORD_SCOPE_TO_N = {
@@ -1999,8 +2027,7 @@ def requirement_triplet(classification, config):
     rw = config["requirement_weights"]
     ds = config["data_sensitivity_to_requirement"].get(
         classification.get("data_sensitivity", "cui"), "high")
-    mc = config["mission_criticality_to_requirement"].get(
-        classification.get("mission_criticality", "high"), "high")
+    mc = config["mission_criticality_to_requirement"][criticality(classification)]
     return rw[ds], rw[mc], rw[mc]
 
 
@@ -2014,7 +2041,7 @@ def scope_flag(classification, config):
     """The multi-agency scope term m (REQ-PAI-3, T44): 1 for an asset tagged
     multi-agency or with no declared scope (missing is treated as multi-agency);
     for an asset declared single-agency, the governed value (0 here)."""
-    if classification.get("agency_scope") == "single":
+    if agencies(classification) == "one":
         return int(config.get("multi_agency_default", 0))
     return 1
 
@@ -2598,7 +2625,7 @@ def render_markdown(report):
         out.append("|---|---|---|---|---|---|---|---|---|")
         for f in fnd:
             out.append("| {tid} | {src} | {pain} | {irv} | {lev} | {fd} | {due} | {od} | {disp} |".format(
-                tid=f.get("tracking_id", ""), src=f.get("source", ""), pain=f.get("pain", ""),
+                tid=f.get("tracking_id", ""), src=f.get("source", ""), pain=f.get("pain") or "not rated",
                 irv="Y" if f.get("internet_reachable") else "N",
                 lev="Y" if f.get("likely_exploitable") else "N",
                 fd=(f.get("first_detected") or "")[:10], due=(f.get("remediation_due_at") or "—")[:10],

@@ -933,7 +933,9 @@ OPERATOR_ROLE = "platform-operator"
 _CONF_TO_SENSITIVITY = {"not-applicable": "public", "low": "public",
                         "moderate": "internal", "high": "cui"}
 _CAT_ORDINAL = {"not-applicable": 0, "low": 0, "moderate": 1, "high": 2}
-_ORDINAL_TO_CRITICALITY = {0: "low", 1: "moderate", 2: "high"}
+# FIPS-199 has three levels and the method four tiers (REQ-PAI-3): high maps to
+# critical; the high tier is set only by declaration (operator, 2026-12-15).
+_ORDINAL_TO_CRITICALITY = {0: "low", 1: "moderate", 2: "critical"}
 
 # Per-component-TYPE baseline for the two axes that are NOT derivable from the
 # FIPS-199 categorization: internet reachability and the role-lens archetype.
@@ -1039,7 +1041,7 @@ def exposure_intent(ctype, tf_name, internet_reachable):
 # so it scores loudly and surfaces for classification (never lowers risk).
 CLASSIFICATION_FAILSAFE = {
     "data_sensitivity": "cui",
-    "mission_criticality": "high",
+    "mission_criticality": "critical",
     "internet_reachable": True,
     "archetype": "unclassified",
 }
@@ -1087,6 +1089,20 @@ def apply_classification_defaults(component):
     classification["agency_scope"] = SIMULATED_AGENCY_SCOPE
     classification["owner"] = OPERATOR_ROLE
     component["attributes"]["classification"] = classification
+
+
+# Who classified the data and who judged the criticality (REQ-PAI-3), read from
+# the resource's own tags as Terraform applied them. A component whose resource
+# carries no such tag records none, and the method publishes it as not recorded.
+CLASSIFICATION_AUTHOR_TAGS = {"data_classified_by": "DataClassifiedBy",
+                              "criticality_judged_by": "CriticalityJudgedBy"}
+
+
+def apply_classification_authors(component, values):
+    tags = (values or {}).get("tags_all") or (values or {}).get("tags") or {}
+    for key, tag in CLASSIFICATION_AUTHOR_TAGS.items():
+        if isinstance(tags.get(tag), str) and tags[tag]:
+            component["attributes"]["classification"][key] = tags[tag]
 
 
 # =============================================================================
@@ -1300,6 +1316,7 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         apply_derived_text(component, derived_text)
         apply_iiw_defaults(component)
         apply_classification_defaults(component)
+        apply_classification_authors(component, values)
         components_by_id[cid] = component
 
     # Second pass: fold attribute resources into their parent.
