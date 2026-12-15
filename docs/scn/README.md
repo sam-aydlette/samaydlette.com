@@ -79,3 +79,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-038](SCN-2026-038-scg-customer-scope.md) | Adaptive | Secure Configuration Guide re-scoped to what customers get | Open |
 | [SCN-2026-039](SCN-2026-039-false-positives-reclassified.md) | Adaptive | Ten false-positive decisions reclassified as accepted risks | Open |
 | [SCN-2026-040](SCN-2026-040-classification-provenance-tags.md) | Adaptive | Every resource records who classified its data and who judged its criticality | Open |
+| [SCN-2026-041](SCN-2026-041-vdr-method-current-paper.md) | Adaptive | The vulnerability pipeline brought to the method paper's current version | Open |

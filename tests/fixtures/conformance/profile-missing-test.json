@@ -486,6 +486,88 @@
         "tests/test_assessor_records.py::test_t74_output_carrying_an_unsigned_assessor_entry_fails",
         "tests/test_assessor_records.py::test_t74_output_dropping_a_signed_record_fails"
       ]
+    },
+    "T75": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No check record or holder resolution, so a credential-precondition finding cannot be rated NLEV on its holders, and no record version is published with the finding."
+    },
+    "T76": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No resolution of who holds access to a component, so a holder's open LEV finding is not read."
+    },
+    "T77": {
+      "status": "partial",
+      "pytest": [
+        "tests/test_figure7_lev.py::test_config_finding_without_vector_is_lev"
+      ],
+      "reason": "A configuration finding with no governed check vector is LEV (no-score). The missing record is not published as a coverage gap."
+    },
+    "T78": {
+      "status": "partial",
+      "pytest": [
+        "tests/test_figure7_lev.py::test_lapsed_vector_is_not_in_force",
+        "tests/test_figure7_lev.py::test_config_finding_without_vector_is_lev"
+      ],
+      "reason": "A check vector past its review date is not in force, so the finding falls back to LEV; the governed record is a check vector, not the method's check record."
+    },
+    "T79": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). Reachability comes from the inventory's internet_reachable flag, with no public-backed declaration, so the IRV floor for a public-backed component is not applied to configuration findings."
+    },
+    "T80": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No sender resolution for a network-precondition record."
+    },
+    "T81": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No holder resolution, so unresolvable holders are not detected."
+    },
+    "T82": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No holder resolution, so mutual access between two findings' components is not read."
+    },
+    "T83": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Exploitation intelligence is read for CVEs (KEV, observed exploitation); no feed reports a configuration setting being exploited, and there are no credential records."
+    },
+    "T84": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. Agency scope is single or multi; there is no 'no agency' scope that rates N0."
+    },
+    "T85": {
+      "status": "partial",
+      "pytest": [
+        "tests/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
+      ],
+      "reason": "A missing classification takes the fail-safe: mission criticality high, the top of the site's three-tier scale, rather than critical on the method's four-tier scale."
+    },
+    "T86": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "A finding with a false-positive disposition in force is still rated (PAIN, LEV and IRV are computed and published)."
+    },
+    "T87": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. No inherited criticality along access and no queue of unjudged criticality."
+    },
+    "T88": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. Who judged criticality is not read (the CriticalityJudgedBy tag is not part of the inventory)."
+    },
+    "T89": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. No inherited criticality along access from a build job to the role it holds."
     }
   }
 }
