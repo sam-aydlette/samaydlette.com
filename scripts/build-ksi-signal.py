@@ -1363,6 +1363,322 @@ POLICY_BINDINGS = {
 ACCOUNT_IN_ARN = re.compile(r"^arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:(\d{12}):")
 
 
+# =============================================================================
+# HOLDERS: who holds access to each component (method REQ-LEV-11)
+# =============================================================================
+# A configuration finding whose check record says "credential" is likely
+# exploitable when anyone holding access to its component has an open likely-
+# exploitable finding. The holders are read from the IAM policy documents in both
+# Terraform states, never guessed:
+#   - identity policies (inline role, group and user policies; managed policies
+#     attached to a role, group or user), every Allow statement whose Resource
+#     matches the component's ARN;
+#   - resource policies (bucket, topic and key policies; Lambda permissions)
+#     naming an inventoried principal, or a service acting for an inventoried
+#     component (aws:SourceArn, or a Lambda permission's source_arn);
+#   - role trust policies naming an inventoried principal or OIDC provider, a
+#     function's execution role, and group membership.
+# Holding is transitive through identities: whoever can act as a role, user,
+# group or function also holds what it holds. Reading an identity (iam:GetRole)
+# is access to it, but not acting as it. Conditions are ignored, so a holder set
+# can only be too large, never too small. A policy whose body is not in either
+# state (an attached policy managed outside Terraform, or an AWS-managed policy)
+# is read as granting every action on every resource. The root user holds
+# everything. A holder that cannot be named (a trust naming anyone, or a principal
+# outside the inventory) leaves every component it reaches unresolved: no
+# `held_by` is recorded there, and the method reads that as likely exploitable.
+IDENTITY_TYPES = ("iam_role", "iam_user", "iam_group", "function", "oidc_provider")
+# The actions that let a principal act as an identity it targets.
+ACT_AS_ACTIONS = {
+    "iam_role": ("sts:AssumeRole", "sts:AssumeRoleWithWebIdentity", "sts:TagSession"),
+    "iam_user": ("iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile"),
+    "iam_group": ("iam:AddUserToGroup", "iam:PutGroupPolicy", "iam:AttachGroupPolicy"),
+    "function": ("lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration"),
+    "oidc_provider": ("iam:UpdateOpenIDConnectProviderThumbprint", "iam:AddClientIDToOpenIDConnectProvider"),
+}
+RESOURCE_POLICY_TYPES = {"aws_s3_bucket_policy": "bucket", "aws_sns_topic_policy": "arn", "aws_kms_key": "arn"}
+UNRESOLVED_HOLDER = None
+
+
+def _iam_match(pattern, value):
+    """IAM wildcard match (* and ?), case-insensitive for actions and exact for ARNs."""
+    rx = "".join(".*" if ch == "*" else "." if ch == "?" else re.escape(ch) for ch in str(pattern))
+    return re.fullmatch(rx, str(value), flags=re.S) is not None
+
+
+def _as_list(v):
+    return v if isinstance(v, list) else [] if v is None else [v]
+
+
+def _statements(doc):
+    """Allow statements of a policy document as (actions, resources, principals,
+    source_arns). NotAction and NotResource read as everything. None when the
+    document cannot be read."""
+    try:
+        d = json.loads(doc) if isinstance(doc, str) else doc
+        stmts = _as_list(d["Statement"])
+    except (TypeError, ValueError, KeyError):
+        return None
+    out = []
+    for st in stmts:
+        if not isinstance(st, dict) or st.get("Effect") != "Allow":
+            continue
+        actions = ["*"] if "NotAction" in st else [str(a).lower() for a in _as_list(st.get("Action"))]
+        resources = ["*"] if "NotResource" in st else [str(r) for r in _as_list(st.get("Resource"))]
+        pr = st.get("Principal")
+        principals = []
+        if pr == "*":
+            principals = [("AWS", "*")]
+        elif isinstance(pr, dict):
+            principals = [(k, str(v)) for k, vals in pr.items() for v in _as_list(vals)]
+        sources = []
+        for op in (st.get("Condition") or {}).values():
+            if isinstance(op, dict):
+                for key, vals in op.items():
+                    if key.lower() in ("aws:sourcearn", "aws:sourceaccount") or key.lower().endswith(":sourcearn"):
+                        sources += [str(v) for v in _as_list(vals)]
+        out.append((actions, resources, principals, sources))
+    return out
+
+
+_EVERYTHING: list = [(["*"], ["*"], [], [])]
+_ANYONE: list = [(["*"], ["*"], [("AWS", "*")], [])]
+# AWS-managed policies whose bodies are not in state but whose kind is known: the
+# read and audit policies grant reads on every resource and nothing that acts as
+# an identity. Any other policy whose body is absent is read as _EVERYTHING.
+_READ_ONLY_MANAGED = {"arn:aws:iam::aws:policy/ReadOnlyAccess", "arn:aws:iam::aws:policy/SecurityAudit"}
+_READS: list = [(["*:get*", "*:list*", "*:describe*", "*:batchget*", "*:search*", "*:lookup*", "*:view*"], ["*"], [], [])]
+
+
+def _read(doc, fallback):
+    """A document's statements, or `fallback` when it cannot be read (an empty
+    list, a document with no Allow, is read as granting nothing)."""
+    stmts = _statements(doc)
+    return fallback if stmts is None else stmts
+
+
+def _service_of(arn):
+    parts = str(arn).split(":")
+    return parts[2] if len(parts) > 2 else ""
+
+
+# ARN service -> the action prefixes that act on it, where the two differ.
+_ACTION_PREFIXES = {"execute-api": ("execute-api", "apigateway"), "apigateway": ("apigateway",),
+                    "cloudwatch": ("cloudwatch",), "events": ("events",), "route53": ("route53",)}
+
+
+def _acts_on(actions, arn):
+    """Whether any action could apply to a resource of this ARN's service."""
+    prefixes = _ACTION_PREFIXES.get(_service_of(arn), (_service_of(arn),))
+    for a in actions:
+        service = a.split(":", 1)[0]
+        if any(_iam_match(service, pfx) for pfx in prefixes):
+            return True
+    return False
+
+
+def _covers(actions, wanted):
+    return any(_iam_match(a, w.lower()) for a in actions for w in wanted)
+
+
+def _resource_matches(pattern, arn):
+    """A grant on a bucket's objects is access to the bucket."""
+    return _iam_match(pattern, arn) or _iam_match(pattern, arn + "/x")
+
+
+def apply_holders(components, states):
+    """Record `held_by` (component ids) on every component with an ARN, and
+    `identities` on the account component. Returns the number of components left
+    unresolved. Never records a policy body, an ARN or an account number."""
+    resources = [r for s in states if s and "values" in s
+                 for m in [s["values"].get("root_module", {})]
+                 for r in (m.get("resources", []) + [x for c in m.get("child_modules", []) or []
+                                                     for x in c.get("resources", [])])
+                 if r.get("mode", "managed") == "managed"]
+    by_arn = {str(c["native_id"]): c["component_id"] for c in components
+              if str(c.get("native_id") or "").startswith("arn:")}
+    ctype = {c["component_id"]: c["type"] for c in components}
+    account = next((c for c in components if c["type"] == "account"), None)
+    root = account["component_id"] if account else None
+    this_account = (ACCOUNT_IN_ARN.match(str(account.get("native_id") or "")) or [None, None])[1] if account else None
+    names = {}
+    for arn, cid in by_arn.items():
+        m = re.match(r"^arn:aws[a-z-]*:iam::\d*:(role|user|group)/(?:.*/)?([^/]+)$", arn)
+        if m:
+            names[({"role": "iam_role", "user": "iam_user", "group": "iam_group"}[m.group(1)], m.group(2))] = cid
+    bodies = {str(r["values"]["arn"]): r["values"].get("policy") for r in resources
+              if r.get("type") == "aws_iam_policy" and (r.get("values") or {}).get("arn")}
+
+    access = {}      # target cid -> set of holder cids (or UNRESOLVED_HOLDER)
+    acts = {}        # identity cid -> set of cids that can act as it
+    grants = {}      # principal cid -> list of statements
+
+    def add(table, target, holder):
+        table.setdefault(target, set()).add(holder)
+
+    def principal_of(kind, value):
+        """An inventoried component for a policy principal, root for this account's
+        root, or UNRESOLVED_HOLDER for anything else."""
+        if kind == "Service":
+            return "service"
+        if kind == "Federated":
+            return by_arn.get(value, UNRESOLVED_HOLDER)
+        if value == "*":
+            return UNRESOLVED_HOLDER
+        own = re.match(r"^(?:arn:aws[a-z-]*:iam::)?(\d{12})(?::root)?$", value)
+        if own:
+            # This account's root delegates to its own IAM policies; another
+            # account's root is a principal outside the inventory.
+            return root if root and own.group(1) == this_account else UNRESOLVED_HOLDER
+        return by_arn.get(value, UNRESOLVED_HOLDER)
+
+    for r in resources:
+        t, v = r.get("type"), r.get("values") or {}
+        if t == "aws_iam_role_policy":
+            cid = names.get(("iam_role", v.get("role")))
+            if cid:
+                grants.setdefault(cid, []).extend(_read(v.get("policy"), _EVERYTHING))
+        elif t in ("aws_iam_group_policy", "aws_iam_user_policy"):
+            key = ("iam_group", v.get("group")) if t == "aws_iam_group_policy" else ("iam_user", v.get("user"))
+            cid = names.get(key)
+            if cid:
+                grants.setdefault(cid, []).extend(_read(v.get("policy"), _EVERYTHING))
+        elif t in ("aws_iam_role_policy_attachment", "aws_iam_group_policy_attachment", "aws_iam_user_policy_attachment"):
+            kind = {"aws_iam_role_policy_attachment": ("iam_role", "role"),
+                    "aws_iam_group_policy_attachment": ("iam_group", "group"),
+                    "aws_iam_user_policy_attachment": ("iam_user", "user")}[t]
+            cid = names.get((kind[0], v.get(kind[1])))
+            if cid:
+                body = bodies.get(str(v.get("policy_arn")))
+                arn = str(v.get("policy_arn"))
+                grants.setdefault(cid, []).extend(
+                    _read(body, _EVERYTHING) if body else _READS if arn in _READ_ONLY_MANAGED else _EVERYTHING)
+        elif t == "aws_iam_role":
+            cid = by_arn.get(str(v.get("arn")))
+            for inline in _as_list(v.get("inline_policy")):
+                if cid and isinstance(inline, dict) and inline.get("policy"):
+                    grants.setdefault(cid, []).extend(_read(inline["policy"], _EVERYTHING))
+            for _a, _r, principals, _s in _read(v.get("assume_role_policy"), _ANYONE):
+                for kind, value in principals:
+                    h = principal_of(kind, value)
+                    if cid and h != "service":
+                        add(acts, cid, h)
+        elif t == "aws_iam_user_group_membership":
+            user = names.get(("iam_user", v.get("user")))
+            for g in _as_list(v.get("groups")):
+                group = names.get(("iam_group", g))
+                if user and group:
+                    add(acts, group, user)
+        elif t == "aws_iam_group_membership":
+            group = names.get(("iam_group", v.get("group")))
+            for u in _as_list(v.get("users")):
+                user = names.get(("iam_user", u))
+                if user and group:
+                    add(acts, group, user)
+        elif t == "aws_lambda_function":
+            fn, role = by_arn.get(str(v.get("arn"))), by_arn.get(str(v.get("role")))
+            if fn and role:
+                add(acts, role, fn)
+        elif t == "aws_lambda_permission":
+            fn = next((cid for arn, cid in by_arn.items()
+                       if ctype.get(cid) == "function" and arn.endswith(":function:" + str(v.get("function_name")))), None)
+            if fn:
+                src = str(v.get("source_arn") or "")
+                holder = next((cid for arn, cid in by_arn.items() if src and _iam_match(src, arn)), UNRESOLVED_HOLDER)
+                api = re.match(r"^arn:aws[a-z-]*:execute-api:[^:]*:[^:]*:([^/]+)/", src)
+                if holder is UNRESOLVED_HOLDER and api:
+                    # An API Gateway invoke permission names the API by its id.
+                    holder = next((cid for arn, cid in by_arn.items()
+                                   if ctype.get(cid) == "api_gateway" and arn.endswith("/apis/" + api.group(1))),
+                                  UNRESOLVED_HOLDER)
+                add(access, fn, holder)
+        if t in RESOURCE_POLICY_TYPES and v.get("policy"):
+            key = v.get(RESOURCE_POLICY_TYPES[t])
+            target = by_arn.get(f"arn:aws:s3:::{key}") if t == "aws_s3_bucket_policy" else by_arn.get(str(key))
+            if not target:
+                continue
+            for _a, _r, principals, sources in _read(v["policy"], _ANYONE):
+                for kind, value in principals:
+                    h = principal_of(kind, value)
+                    if h == "service":
+                        # A service acting for a named component holds through it; a
+                        # service with no source condition is the provider, not a holder.
+                        for s in sources:
+                            for arn, cid in by_arn.items():
+                                if _iam_match(s, arn):
+                                    add(access, target, cid)
+                    elif h != root:
+                        add(access, target, h)
+
+    for principal, stmts in grants.items():
+        for actions, res, _p, _s in stmts:
+            for arn, target in by_arn.items():
+                if target == principal or not _acts_on(actions, arn) \
+                        or not any(_resource_matches(p, arn) for p in res):
+                    continue
+                add(access, target, principal)
+                if ctype.get(target) in ACT_AS_ACTIONS and _covers(actions, ACT_AS_ACTIONS[ctype[target]]):
+                    add(acts, target, principal)
+
+    def actors(cid, seen):
+        """Everyone who can act as `cid`, transitively; UNRESOLVED_HOLDER if anyone can't be named."""
+        out = set()
+        for a in acts.get(cid, ()):
+            if a is UNRESOLVED_HOLDER:
+                return None
+            if a in seen:
+                continue
+            seen.add(a)
+            out.add(a)
+            more = actors(a, seen)
+            if more is None:
+                return None
+            out |= more
+        return out
+
+    unresolved = 0
+    for c in components:
+        cid = c["component_id"]
+        if cid not in by_arn.values() or c["type"] == "account":
+            continue
+        direct = set(access.get(cid, ())) | (set(acts.get(cid, ())) if c["type"] in IDENTITY_TYPES else set())
+        held = set()
+        ok = UNRESOLVED_HOLDER not in direct
+        for h in direct - {UNRESOLVED_HOLDER}:
+            held.add(h)
+            more = actors(h, {h, cid})
+            if more is None:
+                ok = False
+                break
+            held |= more
+        if not ok:
+            c["attributes"].pop("held_by", None)
+            c["attributes"]["held_by_unresolved"] = "a holder cannot be named (a principal outside the inventory or anyone)"
+            unresolved += 1
+            continue
+        if root:
+            held.add(root)
+        held.discard(cid)
+        c["attributes"]["held_by"] = sorted(held)
+    # An inline role policy has no ARN of its own: whoever holds its role holds
+    # it, and so does the role.
+    by_cid = {c["component_id"]: c for c in components}
+    for c in components:
+        role = names.get(("iam_role", c["attributes"].get("attached_to_role")))
+        if c["type"] != "iam_policy" or c["component_id"] in by_arn.values() or not role:
+            continue
+        ra = by_cid[role]["attributes"]
+        if "held_by" in ra:
+            c["attributes"]["held_by"] = sorted(set(ra["held_by"]) | {role})
+        else:
+            c["attributes"]["held_by_unresolved"] = ra.get("held_by_unresolved", "its role's holders are unresolved")
+            unresolved += 1
+    if account:
+        account["attributes"]["identities"] = sorted(
+            [c["component_id"] for c in components if c["type"] in IDENTITY_TYPES] + [account["component_id"]])
+    return unresolved
+
+
 def build_account_component(components):
     """The AWS account itself, as one component. Account-level findings (no
     Organization, Macie off, the root user signing in) have no other resource to
@@ -1412,7 +1728,20 @@ def apply_static_bundles(components, bundle_dir, doc):
         bucket.setdefault("attributes", {})["app_static_bundles"] = out
 
 
-def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap"):
+def load_bootstrap_state(bootstrap_dir="bootstrap"):
+    """The bootstrap stack's state: the BOOTSTRAP_STATE_JSON snapshot when one is
+    named, else `terraform show -json`. None when neither is available."""
+    snapshot = os.environ.get("BOOTSTRAP_STATE_JSON")
+    if snapshot:
+        try:
+            return json.loads(Path(snapshot).read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"warning: bootstrap state snapshot {snapshot} unreadable: {exc}", file=sys.stderr)
+            return None
+    return run_terraform([f"-chdir={bootstrap_dir}", "show", "-json"])
+
+
+def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap", state=False):
     """Inventory the CI/CD identity plane defined in infrastructure/bootstrap.
 
     The bootstrap module (GitHub OIDC provider, deploy + assessment roles, the
@@ -1432,15 +1761,8 @@ def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap"):
     snapshot to the boundary map, so the two cannot describe different moments.
     A named file that is missing means the snapshot could not be taken, and the
     components are omitted, exactly as the boundary map omits them."""
-    snapshot = os.environ.get("BOOTSTRAP_STATE_JSON")
-    if snapshot:
-        try:
-            state = json.loads(Path(snapshot).read_text())
-        except (OSError, json.JSONDecodeError) as exc:
-            print(f"warning: bootstrap state snapshot {snapshot} unreadable: {exc}", file=sys.stderr)
-            state = None
-    else:
-        state = run_terraform([f"-chdir={bootstrap_dir}", "show", "-json"])
+    if state is False:
+        state = load_bootstrap_state(bootstrap_dir)
     if not state:
         print(f"info: no bootstrap state at {bootstrap_dir}/; CI/CD identity-plane "
               f"components not added this run", file=sys.stderr)
@@ -2148,7 +2470,8 @@ def main():
     # govern the production system and are inventoried, not excused (their
     # weaknesses are tracked as POAM-026/027). Best-effort: no-ops if the
     # bootstrap state isn't reachable from this run (CI has it).
-    components.extend(build_bootstrap_components(components))
+    boot_state = load_bootstrap_state()
+    components.extend(build_bootstrap_components(components, state=boot_state))
     account = build_account_component(components)
     if account:
         components.append(account)
@@ -2157,6 +2480,12 @@ def main():
     # reconciliation gate's live completeness check enforces nothing else is
     # missed.
     components.extend(build_live_log_groups(components))
+    # Who holds access to each component, from both stacks' IAM policies. Without
+    # the bootstrap state the identity plane is missing, so nothing is recorded and
+    # every holder reads as unresolved.
+    if boot_state:
+        left = apply_holders(components, [tf_state, boot_state])
+        print(f"info: holders recorded; {left} component(s) left unresolved", file=sys.stderr)
     components.extend(build_npm_components(lambda_lock))
     # The accessibility scanner is build tooling: it never deploys and holds no
     # data. It is inventoried anyway because it is not inert. Its own manifest
