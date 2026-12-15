@@ -72,9 +72,9 @@
       "id": "DEC-003",
       "former_id": "POAM-003",
       "title": "S3 cross-region replication not configured",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Single-region static site. Cross-region replication adds cost without commensurate availability benefit at the declared 21-day RTO. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.7, reported on all four buckets (website, Terraform state, CloudTrail delivery, access logs): the same single-region posture and recovery objective apply to each.",
+      "justification": "Single-region static site. Cross-region replication adds cost without commensurate availability benefit at the declared 21-day RTO. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.7, reported on all four buckets (website, Terraform state, CloudTrail delivery, access logs): the same single-region posture and recovery objective apply to each. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: no copy is held in another region. The site and its published evidence are rebuilt from the repository and the pipeline within the 21-day RTO, but history held only in a lost bucket (CloudTrail and access logs, earlier Terraform state versions) would be lost. Low.",
       "controls": [
         "cp-9"
       ],
@@ -93,6 +93,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-15",
       "review_by": "2027-06-15",
       "source": {
@@ -106,9 +107,9 @@
       "id": "DEC-004",
       "former_id": "POAM-004",
       "title": "S3 event notifications not configured",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.11, reported on all four buckets: no event-driven workflow consumes any of them.",
+      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.11, reported on all four buckets: no event-driven workflow consumes any of them. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: an object change in these buckets raises no event, so nothing reacts to it as it happens. Low.",
       "controls": [
         "au-2"
       ],
@@ -128,6 +129,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-15",
       "review_by": "2027-06-15",
       "source": {
@@ -224,9 +226,9 @@
       "id": "DEC-008",
       "former_id": "POAM-008",
       "title": "Log4j-specific WAF rules not configured",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "No Java runtime in scope (Lambda runs Node.js; site is static HTML/CSS/JS). Log4j-class vulnerabilities cannot exist in this stack.",
+      "justification": "No Java runtime in scope (Lambda runs Node.js; site is static HTML/CSS/JS). Log4j-class vulnerabilities cannot exist in this stack. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: none while no Java runtime is in scope; adding one reopens this record.",
       "controls": [
         "si-3"
       ],
@@ -241,6 +243,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-15",
       "review_by": "2027-06-15",
       "source": {
@@ -345,9 +348,9 @@
       "id": "DEC-012",
       "former_id": "POAM-012",
       "title": "Lambda concurrent execution limit not set",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Reclassified false positive (Task 8b): reserved concurrency manages concurrency contention/DoS, but the compliance monitor is a daily EventBridge-triggered internal function with no DoS exposure or contention. SC-5 is met at the system boundary (CloudFront + API Gateway throttling + AWS Shield Standard); the check is N/A here, and the account is hard-capped at 10 concurrency so reservation is infeasible regardless.",
+      "justification": "Reclassified false positive (Task 8b): reserved concurrency manages concurrency contention/DoS, but the compliance monitor is a daily EventBridge-triggered internal function with no DoS exposure or contention. SC-5 is met at the system boundary (CloudFront + API Gateway throttling + AWS Shield Standard); the check is N/A here, and the account is hard-capped at 10 concurrency so reservation is infeasible regardless. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: the functions share the account's concurrency pool, so a runaway invocation could delay the others. Low.",
       "controls": [
         "sc-5"
       ],
@@ -361,6 +364,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-18",
       "review_by": "2027-06-18",
       "source": {
@@ -399,9 +403,9 @@
       "id": "DEC-014",
       "former_id": "POAM-014",
       "title": "Lambda X-Ray tracing not enabled",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Observability concern, not a security control. Cost-driven exclusion; CloudWatch Logs covers the diagnostic need. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control Lambda.7, reported on all three functions: the same observability-not-security reasoning applies to each.",
+      "justification": "Observability concern, not a security control. Cost-driven exclusion; CloudWatch Logs covers the diagnostic need. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control Lambda.7, reported on all three functions: the same observability-not-security reasoning applies to each. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: no request tracing across functions; an investigation relies on CloudWatch Logs. Low.",
       "controls": [
         "au-2"
       ],
@@ -419,6 +423,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-15",
       "review_by": "2027-06-15",
       "source": {
@@ -432,9 +437,9 @@
       "id": "DEC-015",
       "former_id": "POAM-015",
       "title": "Lambda zip not signed via AWS Signer",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Reclassified false positive (Task 8b): CKV_AWS_272 flags the absence of one specific signing tool (AWS Signer); no control mandates that tool. SI-7/SA-12 software and supply-chain integrity is established via the Sigstore source-signing chain (deploy-time KSI signal Sigstore-signed and anchored in the public Rekor log; Wasm policy bytes verify against the canonical inventory hash) plus the GitHub OIDC / GitOps chain of custody with no out-of-band code path.",
+      "justification": "Reclassified false positive (Task 8b): CKV_AWS_272 flags the absence of one specific signing tool (AWS Signer); no control mandates that tool. SI-7/SA-12 software and supply-chain integrity is established via the Sigstore source-signing chain (deploy-time KSI signal Sigstore-signed and anchored in the public Rekor log; Wasm policy bytes verify against the canonical inventory hash) plus the GitHub OIDC / GitOps chain of custody with no out-of-band code path. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: Lambda does not verify a code signature when code is deployed; integrity rests on the signed, reviewed pipeline, so a compromised deploy role could deploy code that was never signed. Low.",
       "controls": [
         "si-7",
         "sa-12"
@@ -449,6 +454,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-18",
       "review_by": "2027-06-18",
       "source": {
@@ -796,9 +802,9 @@
       "id": "DEC-028",
       "former_id": "POAM-028",
       "title": "Log-target bucket does not enable S3 server access logging on itself",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Scanners flag the access-log destination bucket (samaydlette-logs) for not having S3 server access logging enabled \u2014 Checkov CKV_AWS_18 (inline skip in infrastructure/logging.tf), tfsec AVD-AWS-0089, and Prowler s3_bucket_server_access_logging_enabled all report the same condition. This is a false positive: this bucket is the terminal log sink for the website bucket's access logs; enabling server access logging on it would recurse into itself. AU-2/AU-3 logging is met \u2014 the website bucket logs land here, and this is the standard log-target self-logging exception (consistent with POAM-005's closure for the website bucket).",
+      "justification": "Scanners flag the access-log destination bucket (samaydlette-logs) for not having S3 server access logging enabled \u2014 Checkov CKV_AWS_18 (inline skip in infrastructure/logging.tf), tfsec AVD-AWS-0089, and Prowler s3_bucket_server_access_logging_enabled all report the same condition. This is a false positive: this bucket is the terminal log sink for the website bucket's access logs; enabling server access logging on it would recurse into itself. AU-2/AU-3 logging is met \u2014 the website bucket logs land here, and this is the standard log-target self-logging exception (consistent with POAM-005's closure for the website bucket). Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: access to the log bucket itself is not recorded by S3 server access logging. Low.",
       "controls": [
         "au-2",
         "au-3"
@@ -815,6 +821,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-29",
       "review_by": "2027-06-29",
       "original_detection_date": "2026-06-22",
@@ -828,9 +835,9 @@
       "id": "DEC-029",
       "former_id": "POAM-029",
       "title": "Selected internal storage uses AWS-managed at-rest encryption (AES256) rather than a customer CMK",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption \u2014 a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and \u2014 extended 2026-07-09 \u2014 the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative). Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub controls S3.17 (the log, state, CloudTrail delivery and website buckets) and CloudTrail.2 (the management trail), the same conditions under their Security Hub names; the website bucket holds only public site content, so a CMK adds no confidentiality there.",
+      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption \u2014 a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and \u2014 extended 2026-07-09 \u2014 the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative). Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub controls S3.17 (the log, state, CloudTrail delivery and website buckets) and CloudTrail.2 (the management trail), the same conditions under their Security Hub names; the website bucket holds only public site content, so a CMK adds no confidentiality there. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: AWS holds the keys, so no key policy separates who may decrypt these objects from who may read them. Low.",
       "controls": [
         "sc-28"
       ],
@@ -854,6 +861,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-29",
       "review_by": "2027-06-29",
       "original_detection_date": "2026-06-22",
@@ -867,9 +875,9 @@
       "id": "DEC-030",
       "former_id": "POAM-030",
       "title": "CloudFront geo restriction not enabled",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Checkov CKV_AWS_374 flags the now-managed CloudFront distribution (infrastructure/bootstrap/cloudfront.tf) for not enabling a geo restriction. This is a false positive: the distribution serves a public personal website intended to be reachable from every geography, and no control requires geo-blocking \u2014 enabling one would deny legitimate access for no security benefit. SC-7 boundary protection is met via the managed CloudFront and API Gateway interfaces, AWS Shield Standard, and throttling.",
+      "justification": "Checkov CKV_AWS_374 flags the now-managed CloudFront distribution (infrastructure/bootstrap/cloudfront.tf) for not enabling a geo restriction. This is a false positive: the distribution serves a public personal website intended to be reachable from every geography, and no control requires geo-blocking \u2014 enabling one would deny legitimate access for no security benefit. SC-7 boundary protection is met via the managed CloudFront and API Gateway interfaces, AWS Shield Standard, and throttling. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: requests from every geography reach the distribution; nothing filters by location. Low.",
       "controls": [
         "sc-7"
       ],
@@ -883,6 +891,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-29",
       "review_by": "2027-06-29",
       "original_detection_date": "2026-06-29",
@@ -1262,9 +1271,9 @@
     {
       "id": "DEC-043",
       "title": "GuardDuty not configured through an AWS Organization",
-      "disposition": "false-positive",
+      "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Checkov CKV2_AWS_3 flags the GuardDuty detector (infrastructure/security-services.tf) because no GuardDuty organization configuration enables it across an AWS Organization's accounts and regions. This is a false positive: the system is one AWS account that is not part of an Organization, so there are no member accounts to enroll. The detector covers that account in us-east-2, the region of every regional resource in the system except CloudFront's certificate (us-east-1), which is a stated gap of the AWS-native evidence, not a claim.",
+      "justification": "Checkov CKV2_AWS_3 flags the GuardDuty detector (infrastructure/security-services.tf) because no GuardDuty organization configuration enables it across an AWS Organization's accounts and regions. This is a false positive: the system is one AWS account that is not part of an Organization, so there are no member accounts to enroll. The detector covers that account in us-east-2, the region of every regional resource in the system except CloudFront's certificate (us-east-1), which is a stated gap of the AWS-native evidence, not a claim. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: none while the system is one account; GuardDuty covers us-east-2, not us-east-1 (a stated gap of the AWS-native evidence).",
       "controls": [
         "si-4"
       ],
@@ -1278,6 +1287,7 @@
         ]
       },
       "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
       "decided_on": "2026-11-21",
       "review_by": "2027-11-21",
       "original_detection_date": "2026-11-21",
@@ -1483,9 +1493,9 @@
     {
       "id": "DEC-050",
       "title": "GuardDuty: root user console sign-in on 2026-11-23",
-      "disposition": "accepted",
-      "status": "in-force",
-      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-11-23, from about 14:31 to 15:28 UTC, to add a hardware MFA device to the root user, which the operator's CLI user is not permitted to do. The calls GuardDuty saw (DescribeRegions, GetMFADevice) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time: each one is a new GuardDuty finding, grouped by type and day, that fails the vulnerability gate until a record like this one accepts it. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "disposition": "remediated",
+      "status": "closed",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-11-23, from about 14:31 to 15:28 UTC, to add a hardware MFA device to the root user, which the operator's CLI user is not permitted to do. The calls GuardDuty saw (DescribeRegions, GetMFADevice) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time: each one is a new GuardDuty finding, grouped by type and day, that fails the vulnerability gate until a record like this one accepts it. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty. Closed 2026-12-15 (operator decision): the sign-in ended. GuardDuty folded it into the same findings the 2026-12-10 sign-in updated (first seen 2026-11-23, last seen 2026-12-10), which the VDR now tracks under DEC-052, so this record matched no finding. The register's only closed disposition is remediated; nothing was changed to remediate it.",
       "controls": [
         "ac-2",
         "ac-6",
@@ -1509,7 +1519,8 @@
       "source": {
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"
-      }
+      },
+      "closed_on": "2026-12-15"
     },
     {
       "id": "DEC-051",
@@ -1545,7 +1556,7 @@
       "title": "GuardDuty: root user console sign-in on 2026-12-10",
       "disposition": "accepted",
       "status": "in-force",
-      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-10, at about 18:00 UTC (the last root call GuardDuty saw was at 18:06 UTC), to remove the operator's IAM user's lost virtual MFA device during the SCN-2026-026 rollout. The user could not remove it itself: AWS requires an MFA-authenticated session to change a user's MFA devices while one is active, and the device's codes no longer worked. This is the break-glass path the operator-elevation runbook names. The calls GuardDuty saw (DescribeRegions, ListMFADevices) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time, as in DEC-050. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-10, at about 18:00 UTC (the last root call GuardDuty saw was at 18:06 UTC), to remove the operator's IAM user's lost virtual MFA device during the SCN-2026-026 rollout. The user could not remove it itself: AWS requires an MFA-authenticated session to change a user's MFA devices while one is active, and the device's codes no longer worked. This is the break-glass path the operator-elevation runbook names. The calls GuardDuty saw (DescribeRegions, ListMFADevices) are the console's own reads during that change. Root sign-in is accepted one sign-in at a time, as in DEC-050. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty. Update 2026-12-15: GuardDuty's findings for this sign-in also carry the 2026-11-23 sign-in (first seen 2026-11-23), accepted under DEC-050, now closed.",
       "controls": [
         "ac-2",
         "ac-6",
@@ -1566,6 +1577,37 @@
       "decided_on": "2026-12-10",
       "review_by": "2027-12-10",
       "original_detection_date": "2026-12-10",
+      "source": {
+        "detector": "Amazon GuardDuty (threat detection)",
+        "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
+    },
+    {
+      "id": "DEC-053",
+      "title": "GuardDuty: root user console sign-in on 2026-12-15",
+      "disposition": "accepted",
+      "status": "in-force",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-15 (the last root call GuardDuty saw was at 14:22 UTC) to delete an orphaned customer-managed IAM policy left from 2025, outside Terraform and attached to nothing. Neither the operator's CLI user nor the operator-admin role may delete it: operator-admin's policy delete is scoped to policies the bootstrap stack names, and widening it for one cleanup was declined. This is the break-glass path the operator-elevation runbook names. GuardDuty recorded the sign-in on one of the findings DEC-052 had tracked, which re-keyed it to this day; DEC-052 still covers the other. Root sign-in is accepted one sign-in at a time, as in DEC-050 and DEC-052. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "controls": [
+        "ac-2",
+        "ac-6",
+        "au-6",
+        "ia-2"
+      ],
+      "applies_to": {
+        "check_ids": [],
+        "vuln_ids": [
+          "guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-15"
+        ],
+        "resources": [
+          "aws-account::root"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15",
+      "original_detection_date": "2026-12-15",
       "source": {
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"

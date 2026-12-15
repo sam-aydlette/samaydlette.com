@@ -28,27 +28,40 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
 
 ### Allowed-value notes
 
-- **`data_sensitivity`.** This system holds **no PII and no CUI** — every value
-  in use today is `public` (public web content, software packages, public DNS,
-  the private site bucket, low-sensitivity operational logs) or `internal`
-  (credentials, IAM authorization material, the audit trail, the identity
-  provider — the moderate-confidentiality assets). The `pii` and `cui` values
-  exist so the standard generalizes to a real estate; using them here would be
-  dishonest. `data_sensitivity` is **derived** from the component's FIPS-199
-  confidentiality category in the canonical inventory (`not-applicable/low →
-  public`, `moderate → internal`, `high → cui`), so the two cannot drift.
+- **`data_sensitivity`.** This system holds **no CUI**. It holds **PII in one
+  place**: the Silk Reeling user pool stores each user's email address, which is
+  PII under OMB's definition (NIST SP 800-122 §2.1 lists email address). Its users
+  are the operator's own test accounts, standing in for agency users; email only,
+  low confidentiality impact (SP 800-122 §3.3). The ISSO declared the pool `pii`
+  on 2026-12-15. Every other value is `public` (public web content, software
+  packages, public DNS, the private site bucket, low-sensitivity operational
+  logs) or `internal` (credentials, IAM authorization material, the audit trail
+  — the moderate-confidentiality assets). `data_sensitivity` is **derived** from
+  the component's FIPS-199 confidentiality category in the canonical inventory
+  (`not-applicable/low → public`, `moderate → internal`, `high → cui`), so the
+  two cannot drift; a declared data class (`DATA_SENSITIVITY_OVERRIDES` in
+  `scripts/build-ksi-signal.py`, today only the pool) is the one exception.
 - **`mission_criticality`** is the high-water mark of the integrity and
   availability requirements. Deriving **both** IR and AR from one knob is
   deliberately conservative: it never *under*-states availability. This system's
   high-water mark is `moderate` (driven by integrity — defacement is the worst
   realistic outcome); availability is genuinely low everywhere (a personal site
   tolerates downtime within its declared RTO), so no asset is `high`.
-- **`agency_scope`** is **hardwired `single`** for every resource. This is a
+- **`agency_scope`** is **simulated `multi`** for every resource. This is a
   single-operator proof of concept with **no federal data and no agency
-  sponsor**, so the multi-agency blast-radius term `m` is always 0. The `multi`
-  value and the scope machinery exist in the method for a real multi-tenant
-  estate; this system has no subject for them. This is an honest-gap stance, not
-  a limitation to be engineered around.
+  sponsor**: no agency uses it. So that the demonstration exercises the
+  multi-agency term `m`, findings are rated as if the offering served several
+  agencies (operator decision, 2026-12-15). Wherever the value is published it
+  is labelled simulated; it is never a claim of agency customers.
+- **`exposure_intent`** (tag `ExposureIntent`) is the method's Figure 6
+  declaration of how the internet is meant to reach a component: `public-edge`
+  (internet traffic lands here: CloudFront, the Silk Reeling API, the Cognito
+  hosted sign-in, the public DNS zone), `public-backed` (no path of its own,
+  reached only through a front door: the site bucket through CloudFront, the app
+  Lambda through the API) or `internal` (everything else). Public components
+  also carry a one-sentence `ExposureRationale`. The inventory derives the intent
+  from type and reachability (`exposure_intent` in `scripts/build-ksi-signal.py`),
+  and reconcile invariant (i) checks the live tag against it.
 - **`owner`** is a governed **role** label (e.g. `platform-operator`), never a
   personal identifier. One operator owns everything today; the role label keeps
   the record accurate and public-safe if that ever changes.
@@ -92,7 +105,7 @@ gate already uses for live-resource completeness.
 Missing or unknown classification **must not** lower risk. An untagged or
 unknown-type resource resolves to the conservative default
 (`data_sensitivity: cui`, `mission_criticality: high`, `internet_reachable:
-true`, `agency_scope: single`) so it scores loudly and surfaces itself for
+true`, `agency_scope: multi`) so it scores loudly and surfaces itself for
 classification rather than hiding. Silence never makes a resource look safer
 than it is.
 

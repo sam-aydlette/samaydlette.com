@@ -38,7 +38,7 @@ locals {
     Environment = "prod"
     CostCenter  = "website-ops"
     Owner       = "sam-aydlette"
-    AgencyScope = "single"
+    AgencyScope = "multi" # SIMULATED (operator, 2026-12-15); no agency uses it
     OwnerRole   = "platform-operator"
     # Who classified the data and who judged the criticality (the main stack's
     # classification_constant carries the same values).
@@ -49,14 +49,14 @@ locals {
   bootstrap_cls = {
     # The OIDC provider and the CI roles: IAM authorization material, like the
     # main stack's identity_secrets_internal profile.
-    identity_secrets_internal = { DataClassification = "Internal", DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets" }
+    identity_secrets_internal = { DataClassification = "Internal", DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets", ExposureIntent = "internal" }
     # The Terraform state bucket: actuates the whole stack's configuration and holds
     # IAM policy material, so internal rather than public.
-    state_backend = { DataClassification = "Internal", DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "platform-foundation" }
+    state_backend = { DataClassification = "Internal", DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "platform-foundation", ExposureIntent = "internal" }
     # The state lock table: lock metadata only, no secrets.
-    state_lock = { DataClassification = "Public", DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "platform-foundation" }
+    state_lock = { DataClassification = "Public", DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "platform-foundation", ExposureIntent = "internal" }
     # The CloudFront distribution: the public edge serving the site and the app.
-    public_edge = { DataClassification = "Public", DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "public-edge" }
+    public_edge = { DataClassification = "Public", DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "public-edge", ExposureIntent = "public-edge", ExposureRationale = "CloudFront: internet requests for the site and the app land here" }
   }
 }
 

@@ -340,7 +340,7 @@ resource "aws_cloudfront_distribution" "website" {
   # checkov:skip=CKV_AWS_310:Risk-accepted (DEC-009). The two origins serve different paths (the static site and the Silk Reeling API), not a redundant pair; failover would need a second region's copy of the site bucket.
   # checkov:skip=CKV_AWS_86:False positive (DEC-051). Access logs are delivered by standard logging v2 (aws_cloudwatch_log_delivery.cloudfront_access below), which this check does not read; it looks only for the legacy logging_config block.
   # checkov:skip=CKV2_AWS_47:Risk-accepted (POAM-007/008). A WAF is intentionally declined for this system (SC-7/SC-5 met via the CloudFront + API Gateway managed interfaces, Shield Standard, and throttling); there is also no Java/Log4j runtime in scope, so the Log4j AMR rule is moot.
-  # checkov:skip=CKV_AWS_374:Not applicable. This is a public personal website intended to be reachable from every geography; no control requires geo-blocking. Documented as a false positive for this system.
+  # checkov:skip=CKV_AWS_374:Risk-accepted, DEC-030. This is a public personal website intended to be reachable from every geography; no control requires geo-blocking. The finding is true; geo-blocking is declined by design.
   enabled             = true
   is_ipv6_enabled     = true
   comment             = ""

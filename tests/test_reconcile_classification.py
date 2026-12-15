@@ -20,6 +20,7 @@ _CLS = {
     "data_sensitivity": "public", "mission_criticality": "moderate",
     "internet_reachable": False, "agency_scope": "single",
     "owner": "platform-operator", "archetype": "security-tooling",
+    "exposure_intent": "internal",
 }
 _ARN = "arn:aws:lambda:us-east-2:1:function:samaydlette-com-opa-compliance"
 _SIGNAL = {"components": [
@@ -32,6 +33,7 @@ _MATCHING_TAGS = {_ARN: {
     "DataSensitivity": "public", "MissionCriticality": "moderate",
     "InternetReachable": "false", "AgencyScope": "single",
     "OwnerRole": "platform-operator", "Archetype": "security-tooling",
+    "ExposureIntent": "internal",
 }}
 
 
@@ -92,3 +94,17 @@ def test_arn_trailing_glob_is_tolerated():
                           "attributes": {"classification": _CLS}}]}
     tags = {lg_arn: _MATCHING_TAGS[_ARN]}
     assert rc.check_i_classification_tags(sig, tags) == []
+
+
+def test_drifted_exposure_intent_fails():
+    # BROKEN FIXTURE: the live ExposureIntent says public-edge; the inventory says internal.
+    drifted = {_ARN: dict(_MATCHING_TAGS[_ARN], ExposureIntent="public-edge")}
+    v = rc.check_i_classification_tags(_SIGNAL, drifted)
+    assert len(v) == 1 and "ExposureIntent" in v[0]
+
+
+def test_missing_exposure_intent_fails():
+    # BROKEN FIXTURE: a live resource we tag but with no ExposureIntent tag.
+    missing = {_ARN: {k: v for k, v in _MATCHING_TAGS[_ARN].items() if k != "ExposureIntent"}}
+    v = rc.check_i_classification_tags(_SIGNAL, missing)
+    assert len(v) == 1 and "ExposureIntent" in v[0]
