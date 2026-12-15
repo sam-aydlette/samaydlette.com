@@ -22,9 +22,14 @@ FLOOR = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
 FULL = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 NO_IMPACT = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N"
 LOCAL = "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N"
+# Local (no floor) but Critical by base score (9.3): on an unresolved component the
+# fail-safe (critical, many agencies) rates it at the top of the scale.
+LOCAL_CRITICAL = "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
 V4_FLOOR = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
 
-SAFE = {"data_sensitivity": "public", "mission_criticality": "low", "agency_scope": "single"}
+# Critical tier, one agency: under the default table the band is the flaw's own, so the
+# cases keep ratings with deadlines and exercise every deadline and blocking branch.
+SAFE = {"data_sensitivity": "public", "mission_criticality": "critical", "agency_scope": "single"}
 
 
 def _load(repo):
@@ -141,10 +146,10 @@ def cases():
         vuln("detected-earlier", "CVE-0000-1046", resource="aws_s3_bucket.internal", cvss_vector=LOCAL,
              detected_at=iso(40)),
         # LEV overrides
-        vuln("ovr", "CVE-0000-1050", resource="pkg:npm/b@1", cvss_vector=LOCAL),
-        vuln("ovr-lapsed", "CVE-0000-1051", resource="pkg:npm/c@1", cvss_vector=LOCAL),
-        vuln("ovr-excluded", "CVE-0000-1050", resource="pkg:npm/excluded@1", cvss_vector=LOCAL),
-        vuln("ovr-kev", "CVE-0000-1052", resource="pkg:npm/d@1", cvss_vector=LOCAL),
+        vuln("ovr", "CVE-0000-1050", resource="pkg:npm/b@1", cvss_vector=LOCAL_CRITICAL),
+        vuln("ovr-lapsed", "CVE-0000-1051", resource="pkg:npm/c@1", cvss_vector=LOCAL_CRITICAL),
+        vuln("ovr-excluded", "CVE-0000-1050", resource="pkg:npm/excluded@1", cvss_vector=LOCAL_CRITICAL),
+        vuln("ovr-kev", "CVE-0000-1052", resource="pkg:npm/d@1", cvss_vector=LOCAL_CRITICAL),
         vuln("ovr-selector-miss", "CVE-0000-1050", resource="aws_s3_bucket.internal", cvss_vector=LOCAL),
         vuln("ovr-raise", "CVE-0000-1053", resource="pkg:npm/e@1", cvss_vector=NO_IMPACT),
     ]
@@ -200,17 +205,17 @@ def cases():
                   "review_by": "2027-01-01"},
     }
     ledger = {
-        "m-void": {"first_detected": iso(30), "first_evaluated": iso(30),
-                   "clock_basis": [{"start": iso(30), "mitigation": None}, {"start": iso(5), "mitigation": "MIT-5"}],
+        "m-void": {"first_detected": iso(9), "first_evaluated": iso(9),
+                   "clock_basis": [{"start": iso(9), "mitigation": None}, {"start": iso(5), "mitigation": "MIT-5"}],
                    "pain": "N1", "historical_pain": "N3",
-                   "rating_history": [{"at": iso(30), "pain": "N3", "lev": True, "irv": True,
+                   "rating_history": [{"at": iso(9), "pain": "N3", "lev": True, "irv": True,
                                        "reason": "first evaluation"}]},
         "m-full": {"first_detected": iso(20), "first_evaluated": iso(20)},
         "r-vendor-ok": {"first_detected": iso(100), "first_evaluated": iso(100)},
         "overdue": {"first_detected": iso(150), "first_evaluated": iso(150)},
         "mav": {"first_detected": iso(200), "first_evaluated": iso(200)},
         "likely-overdue": {"first_detected": iso(188), "first_evaluated": iso(188)},
-        "likely-overdue-short": {"first_detected": iso(14), "first_evaluated": iso(14)},
+        "likely-overdue-short": {"first_detected": iso(3), "first_evaluated": iso(3)},
         "r-oprq": {"first_detected": iso(400), "first_evaluated": iso(400)},
         "c-ra": {"first_detected": iso(90), "first_evaluated": iso(90)},
         "old-legacy-id": {"first_detected": iso(60), "first_evaluated": iso(60)},

@@ -1,21 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://samaydlette.com/.well-known/vdr-pain-config.schema.json",
-  "title": "VDR PAIN classifier configuration",
-  "description": "Governed calibration for the deterministic CVSS-Environmental PAIN classifier. Constrains the only tunable knobs of the method; the FedRAMP remediation-day matrix is out of scope here (fixed by FedRAMP, in code).",
+  "title": "VDR impact rating configuration",
+  "description": "Governed calibration for the VDR impact rating: the method's default combining table and scale mapping (REQ-PAI-1, REQ-PAI-4), the CVSS base-score bands and the scanner-severity fallback (REQ-PAI-7). The FedRAMP remediation-day matrix is out of scope here (FedRAMP's, read from the pinned rules).",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "version",
-    "pain_word_thresholds",
+    "severity_band_floors",
+    "severity_band_floors_source",
+    "scanner_severity_to_band",
+    "scanner_severity_to_band_rationale",
+    "combining_table",
+    "scale_mapping",
     "epss_threshold",
     "epss_threshold_rationale",
-    "isc_cap",
-    "cvss_impact_weights",
-    "requirement_weights",
-    "data_sensitivity_to_requirement",
-    "mission_criticality_to_requirement",
-    "multi_agency_default",
     "likely_overdue_margin_days",
     "likely_overdue_margin_rationale"
   ],
@@ -32,30 +31,348 @@
     "method_reference": {
       "type": "string"
     },
-    "pain_word_thresholds": {
+    "severity_band_floors": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "minimal_to_narrow",
-        "narrow_to_disruptive",
-        "disruptive_to_debilitating"
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
       ],
-      "description": "The three cut points on the normalized impact scalar S in [0,1]; must be strictly ascending (validated in code).",
       "properties": {
-        "minimal_to_narrow": {
+        "Low": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 10
         },
-        "narrow_to_disruptive": {
+        "Medium": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 10
         },
-        "disruptive_to_debilitating": {
+        "High": {
           "type": "number",
           "minimum": 0,
-          "maximum": 1
+          "maximum": 10
+        },
+        "Critical": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "severity_band_floors_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scanner_severity_to_band": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ]
+      }
+    },
+    "scanner_severity_to_band_rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "combining_table": {
+      "type": "object",
+      "description": "Severity band -> criticality tier -> initial score (REQ-PAI-1 combining function).",
+      "additionalProperties": false,
+      "required": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "properties": {
+        "Low": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critical",
+            "high",
+            "moderate",
+            "low"
+          ],
+          "properties": {
+            "critical": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "high": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "moderate": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "low": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            }
+          }
+        },
+        "Medium": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critical",
+            "high",
+            "moderate",
+            "low"
+          ],
+          "properties": {
+            "critical": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "high": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "moderate": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "low": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            }
+          }
+        },
+        "High": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critical",
+            "high",
+            "moderate",
+            "low"
+          ],
+          "properties": {
+            "critical": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "high": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "moderate": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "low": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            }
+          }
+        },
+        "Critical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critical",
+            "high",
+            "moderate",
+            "low"
+          ],
+          "properties": {
+            "critical": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "high": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "moderate": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            },
+            "low": {
+              "enum": [
+                "Low",
+                "Medium",
+                "High",
+                "Critical"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "scale_mapping": {
+      "type": "object",
+      "description": "Initial score -> agency scope -> rating on the rules' scale (REQ-PAI-1 mapping).",
+      "additionalProperties": false,
+      "required": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "properties": {
+        "Low": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "none",
+            "one",
+            "many"
+          ],
+          "properties": {
+            "none": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "one": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "many": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            }
+          }
+        },
+        "Medium": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "none",
+            "one",
+            "many"
+          ],
+          "properties": {
+            "none": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "one": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "many": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            }
+          }
+        },
+        "High": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "none",
+            "one",
+            "many"
+          ],
+          "properties": {
+            "none": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "one": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "many": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            }
+          }
+        },
+        "Critical": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "none",
+            "one",
+            "many"
+          ],
+          "properties": {
+            "none": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "one": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            },
+            "many": {
+              "type": "string",
+              "pattern": "^N[0-9]$"
+            }
+          }
         }
       }
     },
@@ -66,159 +383,15 @@
     },
     "epss_threshold_rationale": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 1000,
-      "description": "Why this threshold: the risk tolerance and remediation capacity it reflects. Published with the value."
-    },
-    "isc_cap": {
-      "type": "number",
-      "exclusiveMinimum": 0,
-      "maximum": 1
-    },
-    "cvss_impact_weights": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "none",
-        "low",
-        "high"
-      ],
-      "properties": {
-        "none": {
-          "type": "number",
-          "minimum": 0
-        },
-        "low": {
-          "type": "number",
-          "minimum": 0
-        },
-        "high": {
-          "type": "number",
-          "minimum": 0
-        }
-      }
-    },
-    "requirement_weights": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "low",
-        "medium",
-        "high"
-      ],
-      "properties": {
-        "low": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "medium": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "high": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        }
-      }
-    },
-    "data_sensitivity_to_requirement": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "public",
-        "internal",
-        "pii",
-        "cui"
-      ],
-      "description": "Maps the data_sensitivity tag to a requirement level (drives CR).",
-      "properties": {
-        "public": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "internal": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "pii": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "cui": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        }
-      }
-    },
-    "mission_criticality_to_requirement": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "low",
-        "moderate",
-        "high",
-        "critical"
-      ],
-      "description": "Maps the mission_criticality tier (REQ-PAI-3: critical, high, moderate or low) to a requirement level (drives IR and AR).",
-      "properties": {
-        "low": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "moderate": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "high": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "critical": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        }
-      }
-    },
-    "multi_agency_default": {
-      "description": "The scope term m default. Hardwired 0 for this system (single operator, no agency data).",
-      "enum": [
-        0,
-        1
-      ]
+      "minLength": 1
     },
     "likely_overdue_margin_days": {
       "type": "integer",
-      "minimum": 1,
-      "maximum": 60
+      "minimum": 1
     },
     "likely_overdue_margin_rationale": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 1000
+      "minLength": 1
     }
   }
 }

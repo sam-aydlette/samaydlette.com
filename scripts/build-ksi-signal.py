@@ -1715,6 +1715,11 @@ def apply_holders(components, states):
     return unresolved
 
 
+# Who judged the account's criticality (REQ-PAI-3, REQ-PAI-8): declared here
+# because the account has no resource tags to carry it.
+ACCOUNT_CLASSIFICATION_AUTHORS = {"criticality_judged_by": "isso"}
+
+
 def build_account_component(components):
     """The AWS account itself, as one component. Account-level findings (no
     Organization, Macie off, the root user signing in) have no other resource to
@@ -1738,6 +1743,9 @@ def build_account_component(components):
     apply_mas_defaults(component)
     apply_iiw_defaults(component)
     apply_classification_defaults(component)
+    # The account is not a Terraform resource, so it carries no CriticalityJudgedBy
+    # tag. The ISSO judged its criticality as derived (operator, 2026-12-15).
+    component["attributes"]["classification"].update(ACCOUNT_CLASSIFICATION_AUTHORS)
     return component
 
 

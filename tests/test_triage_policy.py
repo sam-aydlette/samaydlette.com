@@ -116,7 +116,7 @@ def test_maximum_period_and_scale_come_from_data_rules():
     d = decide([item()], FIX / "rules-minimal")[0]
     assert d["accepted_ns"] == NS + 192 * 86400 * 10**9
     fm = decide([item(fully_mitigated=True, pain="N4")], FIX / "rules-minimal")[0]
-    assert fm["pain"] == "N1" and fm["sla_days"] is None and fm["needs_remediation"] is False
+    assert fm["pain"] == "N0" and fm["sla_days"] is None and fm["needs_remediation"] is False
 
 
 def test_policy_table_equals_the_builders_rules_reader():

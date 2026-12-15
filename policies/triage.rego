@@ -67,7 +67,15 @@ vocabulary := {
 # as input.cert_class ("a".."d"); nothing here names one.
 pvr := data.rules.FRR.VDR.data.all.TFR["VDR-TFR-PVR"].varies_by_class[input.cert_class].pain_timeframes
 
-levels := [sprintf("N%d", [n]) | some n in sort([to_number(k) | some k, _ in pvr])]
+# The impact scale as VER-EVA-EPA defines it (N0 to N5), lowest first. N0 has no
+# remediation timeframe in VDR-TFR-PVR: nothing is left to remediate.
+epa_bullets := object.get(data.rules, ["FRR", "VER", "data", "all", "EVA", "VER-EVA-EPA", "following_information_bullets"], [])
+
+levels := sort({trim(m[0], "*") |
+	some b in epa_bullets
+	m := regex.find_n(`^\*\*N[0-9]\*\*`, b, 1)
+	count(m) == 1
+})
 
 lowest_level := levels[0]
 
@@ -105,9 +113,11 @@ errors contains msg if {
 	msg := sprintf("input.cert_class %v is not a FedRAMP class", [object.get(input, "cert_class", null)])
 }
 
+errors contains "VER-EVA-EPA impact scale missing from data.rules" if not count(levels) > 0
+
 errors contains msg if {
-	not count(levels) > 0
-	msg := sprintf("VDR-TFR-PVR Class %v impact scale missing from data.rules", [upper(object.get(input, "cert_class", "?"))])
+	count(object.get(data.rules, ["FRR", "VDR", "data", "all", "TFR", "VDR-TFR-PVR", "varies_by_class", object.get(input, "cert_class", ""), "pain_timeframes"], {})) == 0
+	msg := sprintf("VDR-TFR-PVR Class %v timeframes missing from data.rules", [upper(object.get(input, "cert_class", "?"))])
 }
 
 errors contains "VER-TFR-MAV missing or not a positive number of days in data.rules" if not mav_days
@@ -122,7 +132,7 @@ errors contains msg if {
 	item.kind == "finding"
 	d := decisions[i]
 	d.pain != null
-	d.pain != lowest_level
+	needs_timeframe(d.pain)
 	d.sla_days == null
 	msg := sprintf("%v: no Class %v timeframe for %v/%v/%v in data.rules", [d.id, upper(input.cert_class), d.pain, d.lev, d.irv])
 }
@@ -135,6 +145,16 @@ errors contains msg if {
 }
 
 # ---- helpers -------------------------------------------------------------------
+
+# A level needs a timeframe when VDR-TFR-PVR gives it cells, or when it is above
+# the lowest level and VDR-TFR-PVR has no row for it at all.
+needs_timeframe(pain) if count(object.get(pvr, substring(pain, 1, -1), {})) > 0
+
+needs_timeframe(pain) if {
+	pain != lowest_level
+	not substring(pain, 1, -1) in object.keys(pvr)
+}
+
 truthy(x) if {
 	x != null
 	x != false

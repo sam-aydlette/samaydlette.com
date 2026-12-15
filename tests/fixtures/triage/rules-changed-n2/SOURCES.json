@@ -5,6 +5,6 @@
   "commit": "64fa769510416fa75fd00a4689466094265b8083",
   "version": "2026.11.02.01",
   "retrieved": "2026-11-03",
-  "sha256": "04f3ba18e1b44dddc06fcbd249f00e025e188e09832b4a84ecb4199ee0b4eb00",
+  "sha256": "a4ff9c59686e2af0dfb8d124ea32b6a2ecfe7d352ede27ca94a281527227817f",
   "_note": "Test fixture: N2 IRV+LEV changed to 7 days, to show the policy reads the rules rather than a table of its own."
 }

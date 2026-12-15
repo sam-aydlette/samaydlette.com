@@ -5,6 +5,6 @@
   "commit": "64fa769510416fa75fd00a4689466094265b8083",
   "version": "2026.11.02.01",
   "retrieved": "2026-11-03",
-  "sha256": "a3583695f593ac71cab177f12082458eafaf4509b86cf19d3b3d6264f441749e",
+  "sha256": "62f4c3c06b251dd2db6dc8026e038dca9a0974b96ba789b660f5c4d6b81bd7d6",
   "_note": "Known-bad: Class C N4 nlev removed. The triage policy must fail closed."
 }

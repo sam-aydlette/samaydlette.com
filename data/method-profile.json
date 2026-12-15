@@ -311,7 +311,7 @@
     "T44": {
       "status": "implemented",
       "pytest": [
-        "tests/test_failsafe_scope.py::test_t44_missing_scope_is_multi_agency",
+        "tests/test_failsafe_scope.py::test_t44_missing_scope_is_many_agencies",
         "tests/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
       ]
     },
@@ -408,11 +408,10 @@
       "reason": "No SSVC overlay."
     },
     "T61": {
-      "status": "partial",
+      "status": "implemented",
       "pytest": [
-        "tests/test_pain_environmental.py::test_example3_availability_dos_on_high_AR_is_n4"
-      ],
-      "reason": "Availability-only on High AR gives N4, but single-agency and without partial technical impact."
+        "tests/test_impact_model.py::test_t61_a_98_flaw_on_a_moderate_component_serving_one_agency_is_n2"
+      ]
     },
     "T62": {
       "status": "implemented",
@@ -550,9 +549,10 @@
       ]
     },
     "T84": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. Agency scope is single or multi; there is no 'no agency' scope that rates N0."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_impact_model.py::test_t84_a_component_that_serves_no_agency_is_n0"
+      ]
     },
     "T85": {
       "status": "implemented",
@@ -570,19 +570,22 @@
       ]
     },
     "T87": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. No inherited criticality along access and no queue of unjudged criticality."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_impact_model.py::test_t87_an_unjudged_role_held_by_a_critical_function_is_rated_critical_and_queued"
+      ]
     },
     "T88": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. Who judged criticality is not read (the CriticalityJudgedBy tag is not part of the inventory)."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_impact_model.py::test_t88_once_someone_judged_the_role_it_is_rated_as_declared_and_not_queued"
+      ]
     },
     "T89": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. No inherited criticality along access from a build job to the role it holds."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical"
+      ]
     }
   }
 }

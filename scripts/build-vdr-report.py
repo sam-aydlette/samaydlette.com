@@ -74,48 +74,50 @@ import _triage  # noqa: E402
 # machine-readable rules (scripts/_rules.py), never typed into code.
 #
 # The config is loaded, validated fail-closed, recorded in the report's
-# methodology block, and consumed by assign_pain's CVSS-Environmental
-# derivation. The severity proxy remains only as the fallback for findings that
-# carry no CVSS vector.
+# methodology block, and consumed by assign_pain: the severity band from the CVSS
+# base score (or the scanner's severity), the combining table and the scale
+# mapping (REQ-PAI-1).
 DEFAULT_PAIN_CONFIG = (Path(__file__).resolve().parent.parent
                        / "infrastructure" / "schemas" / "vdr-pain-config.json")
 
 
 def _validate_pain_config(cfg, where):
-    """Fail-closed structural validation of the governed PAIN config. A malformed
-    or incomplete config is an error, never a silent fallback to built-in
-    defaults — that is what keeps the governed knobs from being bypassed."""
-    required = ["version", "pain_word_thresholds", "epss_threshold",
-                "epss_threshold_rationale", "isc_cap",
-                "cvss_impact_weights", "requirement_weights",
-                "data_sensitivity_to_requirement", "mission_criticality_to_requirement",
-                "multi_agency_default", "likely_overdue_margin_days",
-                "likely_overdue_margin_rationale"]
+    """Fail-closed structural validation of the governed impact config. A
+    malformed or incomplete config is an error, never a silent fallback to
+    built-in defaults: that is what keeps the governed tables from being bypassed."""
+    required = ["version", "severity_band_floors", "scanner_severity_to_band", "combining_table",
+                "scale_mapping", "epss_threshold", "epss_threshold_rationale",
+                "likely_overdue_margin_days", "likely_overdue_margin_rationale"]
     missing = [k for k in required if k not in cfg]
     if missing:
         raise SystemExit(f"::error::PAIN config {where} missing required keys: {missing}")
-    t = cfg["pain_word_thresholds"]
-    th = [t.get("minimal_to_narrow"), t.get("narrow_to_disruptive"),
-          t.get("disruptive_to_debilitating")]
-    if any(not isinstance(x, (int, float)) for x in th):
-        raise SystemExit(f"::error::PAIN config {where}: word thresholds must be numbers")
-    if not (0 <= th[0] < th[1] < th[2] <= 1):
-        raise SystemExit(f"::error::PAIN config {where}: word thresholds must be strictly "
-                         f"ascending in [0,1], got {th}")
+    floors = cfg["severity_band_floors"]
+    if set(floors) != set(BANDS) or any(not isinstance(floors[b], (int, float)) for b in BANDS) \
+            or not (floors["Low"] <= floors["Medium"] < floors["High"] < floors["Critical"] <= 10):
+        raise SystemExit(f"::error::PAIN config {where}: severity_band_floors must give ascending "
+                         f"scores for {list(BANDS)}")
+    if any(v not in BANDS for v in cfg["scanner_severity_to_band"].values()):
+        raise SystemExit(f"::error::PAIN config {where}: scanner_severity_to_band values must be bands")
+    table = cfg["combining_table"]
+    if set(table) != set(BANDS) or any(set(table[b]) != set(CRITICALITY_TIERS) or
+                                       any(v not in BANDS for v in table[b].values()) for b in BANDS):
+        raise SystemExit(f"::error::PAIN config {where}: combining_table must map every band and tier to a band")
+    levels = set(_rules.impact_levels())
+    scale = cfg["scale_mapping"]
+    if set(scale) != set(BANDS) or any(set(scale[b]) != set(AGENCY_SCOPES) or
+                                       any(v not in levels for v in scale[b].values()) for b in BANDS):
+        raise SystemExit(f"::error::PAIN config {where}: scale_mapping must map every band and agency "
+                         f"scope to a level on the rules' scale {sorted(levels)}")
     if not (0 <= cfg["epss_threshold"] <= 1):
         raise SystemExit(f"::error::PAIN config {where}: epss_threshold must be in [0,1]")
     # The threshold is a risk-tolerance decision; it is not published without its reason.
     rationale = cfg["epss_threshold_rationale"]
     if not isinstance(rationale, str) or not rationale.strip():
         raise SystemExit(f"::error::PAIN config {where}: epss_threshold_rationale must be a non-empty string")
-    if not (0 < cfg["isc_cap"] <= 1):
-        raise SystemExit(f"::error::PAIN config {where}: isc_cap must be in (0,1]")
     if not isinstance(cfg["likely_overdue_margin_days"], int) or cfg["likely_overdue_margin_days"] < 1:
         raise SystemExit(f"::error::PAIN config {where}: likely_overdue_margin_days must be a positive integer")
     if not str(cfg["likely_overdue_margin_rationale"]).strip():
         raise SystemExit(f"::error::PAIN config {where}: likely_overdue_margin_rationale must be non-empty")
-    if cfg["multi_agency_default"] not in (0, 1):
-        raise SystemExit(f"::error::PAIN config {where}: multi_agency_default must be 0 or 1")
 
 
 def load_pain_config(path=None):
@@ -509,22 +511,6 @@ def rules_pin():
     return _rules.pin()
 
 
-# Severity → PAIN FALLBACK. Used only for findings with no CVSS impact vector
-# (IaC/config/DAST findings, which are not CVE-scored): there is no C/I/A vector
-# to re-weight, so the qualitative severity is the best available proxy. CVE
-# findings that carry a CVSS vector are scored by the deterministic
-# CVSS-Environmental method instead (see assign_pain / pain_from_environmental).
-SEVERITY_TO_PAIN = {
-    "CRITICAL": "N4",
-    "HIGH":     "N3",
-    "MEDIUM":   "N2",
-    "LOW":      "N1",
-    "INFO":     "N1",
-    "INFORMATIONAL": "N1",
-    "WARNING":  "N2",
-    "ERROR":    "N3",
-}
-
 # Treats this system's components as not internet-reachable by default. The
 # internet-facing surfaces are (1) CloudFront serving static content and (2) the
 # public Silk Reeling API Gateway HTTP API fronting its app Lambda. The internal
@@ -873,8 +859,8 @@ def ingest_grype(path):
     Python (Lambda) and JS (SPA) dependency trees, which Dependabot does not
     watch. Like Dependabot, every match is a CVE/GHSA-bearing component finding,
     so this mirrors ingest_dependabot's shape exactly: severity is carried as an
-    uppercased string and PAIN is assigned downstream by assign_pain via
-    SEVERITY_TO_PAIN (Critical -> N4, High -> N3, identical to Dependabot). The
+    uppercased string and, with no CVSS base score, sets the severity band
+    through the governed scanner_severity_to_band fallback (as for Dependabot). The
     CVE id is preserved in the `cve` field so build_report's KEV cross-reference
     finds it, and the component identifier prefers the PURL.
     """
@@ -890,9 +876,9 @@ def ingest_grype(path):
         art = m.get("artifact") or {}
         vid = vuln.get("id") or "grype"
         # Grype severities (Critical/High/Medium/Low/Negligible/Unknown) onto the
-        # vocabulary SEVERITY_TO_PAIN understands: Negligible -> LOW (N1),
-        # Unknown -> MEDIUM (assign_pain's default tier). Critical/High pass
-        # through unchanged so they land at the same N-rating Dependabot uses.
+        # vocabulary the scanner_severity_to_band fallback reads: Negligible ->
+        # LOW, Unknown -> MEDIUM. Critical/High pass through unchanged, as
+        # Dependabot's do.
         sev = (vuln.get("severity") or "MEDIUM").upper()
         sev = {"NEGLIGIBLE": "LOW", "UNKNOWN": "MEDIUM"}.get(sev, sev)
         name = art.get("name") or ""
@@ -1358,6 +1344,10 @@ def load_inventory(ksi_signal_path):
                 types[cid] = comp.get("type")
                 components[cid] = comp
         validations = sig.get("validations") or []
+        # REQ-PAI-8: an unjudged tier takes a more critical neighbour's.
+        for cid, (tier, source) in inherit_criticality(sig.get("components") or []).items():
+            if classes.get(cid):
+                classes[cid] = {**classes[cid], "_inherited_tier": tier, "_inherited_from": source}
     # components and validations: what a mitigation's control and deploy-time
     # verifying check are read from.
     return {"index": build_component_index(ksi_signal_path) if p else {},
@@ -1406,12 +1396,6 @@ def _impacts(m):
 def _no_direct_impact(m):
     imp = _impacts(m)
     return imp is not None and all(x == "N" for x in imp)
-
-
-PAIN_CLASSIFIER_DEVIATION = (
-    "REQ-PAI-4 deviation: impact is combined by the CVSS-Environmental function (impact "
-    "re-weighted by CR/IR/AR, governed word thresholds, scope flag) instead of the method's "
-    "default decision tables. The function, its config version and sha256 are published here.")
 
 
 EXPLOITATION_SOURCE = "guardduty"
@@ -1766,18 +1750,16 @@ def apply_lev_override(finding, lev, overrides, today=None, is_kev=False):
 
 
 # =============================================================================
-# CVSS-ENVIRONMENTAL PAIN DERIVATION (memo Eqs. 1-4)
+# IMPACT (REQ-PAI-1 to REQ-PAI-8)
 # =============================================================================
-# PAIN is a CVE's CVSS impact vector (C/I/A) re-weighted by the affected asset's
-# CVSS Environmental requirements (CR/IR/AR), bucketed by governed word
-# thresholds, then combined with the multi-agency scope flag m. The impact
-# vector comes from the scanner; CR/IR/AR derive from the asset's
-# resource-classification tags in the canonical inventory. This retires the flat
-# severity->PAIN stub for CVE findings and fixes the availability blind spot (a
-# Low-vendor-severity availability DoS on a high-availability asset now lands at
-# the N-level its agency impact warrants, not at N1 by severity label).
+# The rating has three layers: the severity band from the CVSS base score (or the
+# scanner's severity, else Critical), a governed combining table that moves the
+# band down one step per criticality tier below critical, and a governed mapping
+# onto the rules' scale by the number of agencies the component serves. Both
+# tables are data (vdr-pain-config.json), published with their sha256.
 
-_CIA_LETTER = {"N": "none", "L": "low", "H": "high"}
+BANDS = ("Low", "Medium", "High", "Critical")
+AGENCY_SCOPES = ("none", "one", "many")
 
 # Conservative fail-safe asset classification for an unresolved asset (memo s7):
 # missing metadata must not lower PAIN, so an unknown asset scores loudly.
@@ -1811,24 +1793,52 @@ def agencies(classification):
     """How many agencies the component serves: none, one or many."""
     return _AGENCY_SCOPE.get(classification.get("agency_scope"), "many")
 
-# (severity word, scope m) -> N-level, per memo Eq. 4.
-_WORD_SCOPE_TO_N = {
-    ("minimal", 0): "N1", ("minimal", 1): "N1",
-    ("narrow", 0): "N2", ("narrow", 1): "N2",
-    ("disruptive", 0): "N3", ("disruptive", 1): "N4",
-    ("debilitating", 0): "N4", ("debilitating", 1): "N5",
-}
+_TIER_RANK = {"low": 0, "moderate": 1, "high": 2, "critical": 3}
 
 
-def parse_cvss_cia(vector, config):
-    """Extract (C, I, A) impact weights from a CVSS v3.x vector string using the
-    governed impact weights. Returns None when the vector carries no C/I/A
-    metrics (so the caller falls back to the severity proxy)."""
-    imp = _impacts(parse_vector(vector))
-    if imp is None or any(x not in _CIA_LETTER for x in imp):
-        return None
-    w = config["cvss_impact_weights"]
-    return tuple(w[_CIA_LETTER[x]] for x in imp)
+def inherit_criticality(components):
+    """REQ-PAI-8: a component that a more critical component holds access to, or
+    that holds access to a more critical one, is rated at that component's tier
+    until a declaration names who judged its own criticality. {component_id:
+    (tier, inherited_from)} for each such component. Neighbours are read from the
+    inventory's held_by (who holds access to whom); a neighbour's own tier, with
+    the PII/CUI floor, is what is inherited, one step at a time, and the most
+    critical neighbour wins (ties go to the first by component_id)."""
+    tiers, judged, neighbours = {}, set(), {}
+    for comp in components:
+        cid = comp.get("component_id")
+        cls = (comp.get("attributes") or {}).get("classification")
+        if not cid or not cls:
+            continue
+        tiers[cid] = criticality(cls)
+        if cls.get("criticality_judged_by"):
+            judged.add(cid)
+    for comp in components:
+        cid = comp.get("component_id")
+        for holder in (comp.get("attributes") or {}).get("held_by") or []:
+            if cid in tiers and holder in tiers and holder != cid:
+                neighbours.setdefault(cid, set()).add(holder)
+                neighbours.setdefault(holder, set()).add(cid)
+    out = {}
+    for cid, tier in tiers.items():
+        if cid in judged:
+            continue
+        above = sorted((n for n in neighbours.get(cid, ()) if _TIER_RANK[tiers[n]] > _TIER_RANK[tier]),
+                       key=lambda n: (-_TIER_RANK[tiers[n]], n))
+        if above:
+            out[cid] = (tiers[above[0]], above[0])
+    return out
+
+
+def criticality_queue(ksi_signal_path):
+    """REQ-PAI-8: [{component_id, tier, inherited_from}] for every component that
+    takes a more critical neighbour's tier because no one has judged its own."""
+    try:
+        comps = json.loads(Path(ksi_signal_path).read_text()).get("components") or []
+    except (OSError, json.JSONDecodeError):
+        return []
+    return [{"component_id": cid, "tier": tier, "inherited_from": source}
+            for cid, (tier, source) in sorted(inherit_criticality(comps).items())]
 
 
 def build_classification_index(ksi_signal_path):
@@ -1845,10 +1855,14 @@ def build_classification_index(ksi_signal_path):
         sig = json.loads(p.read_text())
     except json.JSONDecodeError:
         return index
+    inherited = inherit_criticality(sig.get("components") or [])
     for comp in sig.get("components") or []:
         cls = (comp.get("attributes") or {}).get("classification")
         if not cls:
             continue
+        if comp.get("component_id") in inherited:
+            tier, source = inherited[comp["component_id"]]
+            cls = {**cls, "_inherited_tier": tier, "_inherited_from": source}
         attrs = comp.get("attributes") or {}
         keys = set()
         cid = comp.get("component_id")
@@ -2021,82 +2035,80 @@ def resolve_classification(finding, index):
     return _FAILSAFE_CLASSIFICATION
 
 
-def requirement_triplet(classification, config):
-    """Map classification tags to (CR, IR, AR) requirement weights: CR from
-    data_sensitivity, IR and AR from mission_criticality, via the governed maps."""
-    rw = config["requirement_weights"]
-    ds = config["data_sensitivity_to_requirement"].get(
-        classification.get("data_sensitivity", "cui"), "high")
-    mc = config["mission_criticality_to_requirement"][criticality(classification)]
-    return rw[ds], rw[mc], rw[mc]
-
-
 # Published in the methodology block: the multi-agency scope is a demonstration
 # value (operator, 2026-12-15), never a claim of agency customers.
-AGENCY_SCOPE_NOTE = ("SIMULATED: every component is rated multi-agency (scope flag m = 1) so the "
-                     "demonstration exercises the multi-agency term. No agency uses this offering.")
+AGENCY_SCOPE_NOTE = ("SIMULATED: every component is rated as serving many agencies so the demonstration "
+                     "exercises the scale's multi-agency levels. No agency uses this offering.")
+
+# CVSS v3.x base metric weights (FIRST CVSS v3.1 specification, section 7.4).
+_CVSS3 = {"AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2}, "AC": {"L": 0.77, "H": 0.44},
+          "UI": {"N": 0.85, "R": 0.62}, "CIA": {"H": 0.56, "L": 0.22, "N": 0.0}}
+_CVSS3_PR = {"U": {"N": 0.85, "L": 0.62, "H": 0.27}, "C": {"N": 0.85, "L": 0.68, "H": 0.5}}
 
 
-def scope_flag(classification, config):
-    """The multi-agency scope term m (REQ-PAI-3, T44): 1 for an asset tagged
-    multi-agency or with no declared scope (missing is treated as multi-agency);
-    for an asset declared single-agency, the governed value (0 here)."""
-    if agencies(classification) == "one":
-        return int(config.get("multi_agency_default", 0))
-    return 1
+def _roundup(x):
+    """CVSS v3.1 Roundup (specification, Appendix A): the smallest number, to one
+    decimal place, equal to or higher than x, free of floating-point error."""
+    i = round(x * 100000)
+    return i / 100000.0 if i % 10000 == 0 else (i // 10000 + 1) / 10.0
 
 
-def severity_word(s, config):
-    """Bucket the normalized impact scalar S into a FedRAMP customer-effect word."""
-    t = config["pain_word_thresholds"]
-    if s < t["minimal_to_narrow"]:
-        return "minimal"
-    if s < t["narrow_to_disruptive"]:
-        return "narrow"
-    if s < t["disruptive_to_debilitating"]:
-        return "disruptive"
-    return "debilitating"
+def cvss3_base_score(vector):
+    """The CVSS v3.x base score of a complete base vector, or None when the vector
+    is absent, not v3, or incomplete (REQ-PAI-7 then falls back)."""
+    if not vector or not str(vector).startswith(("CVSS:3.0/", "CVSS:3.1/")):
+        return None
+    m = parse_vector(vector)
+    try:
+        changed = {"U": False, "C": True}[m["S"]]
+        c, i, a = (_CVSS3["CIA"][m[k]] for k in ("C", "I", "A"))
+        exploitability = (8.22 * _CVSS3["AV"][m["AV"]] * _CVSS3["AC"][m["AC"]]
+                          * _CVSS3_PR[m["S"]][m["PR"]] * _CVSS3["UI"][m["UI"]])
+    except KeyError:
+        return None
+    iss = 1 - (1 - c) * (1 - i) * (1 - a)
+    impact = 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15 if changed else 6.42 * iss
+    if impact <= 0:
+        return 0.0
+    return _roundup(min(1.08 * (impact + exploitability), 10) if changed else min(impact + exploitability, 10))
 
 
-def pain_from_environmental(cia, req, m, config, technical_impact=None):
-    """PAIN N-level from the impact triplet (C,I,A weights), the asset requirement
-    triplet (CR,IR,AR weights), and scope m (memo Eqs. 1-4). technical_impact ==
-    'total' floors each in-scope dimension to High before weighting (memo s6
-    refinement); it never invents impact on a dimension the CVE marks None."""
-    C, I, A = cia
-    CR, IR, AR = req
-    if technical_impact == "total":
-        high = config["cvss_impact_weights"]["high"]
-        C = high if C > 0 else C
-        I = high if I > 0 else I
-        A = high if A > 0 else A
-    cap = config["isc_cap"]
-    isc = min(1 - (1 - C * CR) * (1 - I * IR) * (1 - A * AR), cap)
-    s = isc / cap
-    return _WORD_SCOPE_TO_N[(severity_word(s, config), m)]
+def severity_band(finding, config):
+    """REQ-PAI-7: (band, source, score). The band comes from the CVSS base score;
+    with no score, from the scanner's severity through the published fallback;
+    with neither, Critical."""
+    score = cvss3_base_score(finding.get("cvss_vector"))
+    if score is not None:
+        floors = config["severity_band_floors"]
+        band = next(b for b in reversed(BANDS) if score >= floors[b])
+        return band, "cvss-base-score", score
+    sev = str(finding.get("severity") or "").upper()
+    if sev in config["scanner_severity_to_band"]:
+        return config["scanner_severity_to_band"][sev], "scanner-severity", None
+    return "Critical", "none", None
+
+
+def impact_basis(finding, index, config):
+    """Every input to the rating, so it can be checked by hand (REQ-PAI-1): the
+    band and where it came from, the tier (declared, floored or inherited) and
+    the number of agencies, the initial score and the rating."""
+    band, source, score = severity_band(finding, config)
+    cls = finding.get("_classification") or resolve_classification(finding, index)
+    tier = criticality(cls)
+    basis = {"band": band, "band_source": source, "base_score": score}
+    if cls.get("_inherited_tier") and _TIER_RANK[cls["_inherited_tier"]] > _TIER_RANK[tier]:
+        tier = cls["_inherited_tier"]
+        basis["tier_inherited_from"] = cls["_inherited_from"]
+    scope = agencies(cls)
+    initial = config["combining_table"][band][tier]
+    basis.update({"tier": tier, "agencies": scope, "initial": initial,
+                  "rating": config["scale_mapping"][initial][scope]})
+    return basis
 
 
 def assign_pain(finding, index, config):
-    """VER-EVA-EPA: assign N1-N5 by the deterministic CVSS-Environmental method.
-
-    A CVE finding carrying a CVSS vector is scored by impact-re-weighted-by-asset
-    (CR/IR/AR resolved from the inventory classification), bucketed by the
-    governed thresholds and combined with the scope flag. A finding with no CVSS
-    vector (IaC/config/DAST) has no impact vector to weight, so it keeps the
-    documented severity-proxy fallback (SEVERITY_TO_PAIN)."""
-    cia = parse_cvss_cia(finding.get("cvss_vector"), config)
-    if cia is None:
-        sev = (finding.get("severity") or "").upper()
-        if sev:
-            return SEVERITY_TO_PAIN.get(sev, "N2")
-        # REQ-PAI-7: neither a vector nor a severity -> total technical impact.
-        high = config["cvss_impact_weights"]["high"]
-        cia = (high, high, high)
-    cls = finding.get("_classification") or resolve_classification(finding, index)
-    req = requirement_triplet(cls, config)
-    m = scope_flag(cls, config)
-    return pain_from_environmental(cia, req, m, config,
-                                   technical_impact=technical_impact(finding))
+    """VER-EVA-EPA: the impact rating by the method's three layers (REQ-PAI-1)."""
+    return impact_basis(finding, index, config)["rating"]
 
 
 def technical_impact(finding):
@@ -2333,8 +2345,10 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         else:
             summary["ledger_newly_detected"] += 1
         clk = clock_facts(f, ledger.get(tid), now)
+        basis = impact_basis(f, index, config)
+        f["_impact_inputs"] = {k: v for k, v in basis.items() if k != "rating"}
         items.append(triage_item(
-            f, "finding", pain=assign_pain(f, index, config), is_kev=is_kev, epss_scores=epss_scores,
+            f, "finding", pain=basis["rating"], is_kev=is_kev, epss_scores=epss_scores,
             reach=reach_facts(f, cid, inv), mitigation=mit, check_decision=check_decision, kev_due=kev_due,
             setting=setting_facts(f, cid, inventory, check_records),
             register=({"key": reg[0], "entry": reg[1]} if reg else None),
@@ -2456,6 +2470,9 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "cvss_vector": f.get("cvss_vector"),
             "vector_source": f.get("vector_source") or ("scanner" if f.get("cvss_vector") else None),
             "technical_impact": technical_impact(f),
+            # REQ-PAI-1: the inputs behind the rating, so it can be checked by
+            # hand. A false positive is not rated, so it has none.
+            "impact_inputs": f["_impact_inputs"] if pain is not None else None,
             "is_kev": is_kev,
             "group": f.get("cve"),
             "group_deadline": d["group_deadline"],
@@ -2769,6 +2786,9 @@ def main():
     report["fedramp_id"] = fedramp_id()  # CDS-CSO-FID
     report["ksi_signal_id"] = ksi_signal_id
     report["false_positives"] = false_positives
+    # REQ-PAI-8: components rated at a neighbour's criticality until someone
+    # records who judged their own.
+    report["criticality_queue"] = criticality_queue(args.ksi_signal)
     # Name the inventory component each finding affects, so the trust center can
     # place findings on the boundary map. Resolution only; scoring is unchanged.
     component_index = build_component_index(args.ksi_signal)
@@ -2786,11 +2806,14 @@ def main():
     # threshold OR active-exploitation), with a severity-proxy fallback where EPSS
     # is unavailable.
     report["methodology"] = {
-        "pain_classifier": "cvss-environmental",
-        "pain_classifier_deviation": PAIN_CLASSIFIER_DEVIATION,
+        "pain_classifier": "method-default-tables",
+        "pain_classifier_method": ("severity band from the CVSS base score (a governed per-check vector for "
+                                   "configuration findings), else the scanner's severity, else Critical -> "
+                                   "combining table by criticality tier (PII or CUI, or no tier, is critical; "
+                                   "an unjudged tier inherits a more critical neighbour's, REQ-PAI-8) -> scale "
+                                   "mapping by number of agencies; a fully mitigated finding takes the scale's "
+                                   "lowest level and a false positive is not rated (REQ-PAI-1)"),
         "agency_scope": AGENCY_SCOPE_NOTE,
-        "pain_classifier_fallback": ("governed per-check vector for config findings; severity-proxy "
-                                     "where neither applies; total technical impact where no severity exists"),
         "lev_method": ("Figure 7, first match deciding: fully mitigated -> known exploited -> exploitation "
                        "observed -> floor (IRV and AV:N/PR:N/UI:N with direct impact) -> no direct impact "
                        "-> assumed automatable (IRV, a score below threshold, and AV, PR or UI unknown; VER-EVA-AIA) "

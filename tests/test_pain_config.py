@@ -1,8 +1,8 @@
-"""PR-A: governed PAIN classifier configuration.
+"""Governed impact configuration (REQ-PAI-1, REQ-PAI-4, REQ-PAI-7).
 
-Pins the committed config's values and the loader's fail-closed validation. The
-config holds the only tunable knobs of the CVSS-Environmental method; the
-FedRAMP remediation-day matrix is NOT here (it stays verbatim in code).
+Pins the committed config to the method's default tables and the loader's
+fail-closed validation. The FedRAMP remediation-day matrix is NOT here: it is
+read from the pinned rules.
 """
 import importlib.util
 import json
@@ -28,53 +28,57 @@ def test_committed_config_loads_and_validates():
     cfg, sha = vdr.load_pain_config(str(CONFIG))
     assert len(sha) == 64
     assert cfg["version"]
-    t = cfg["pain_word_thresholds"]
-    assert (t["minimal_to_narrow"], t["narrow_to_disruptive"], t["disruptive_to_debilitating"]) == (0.25, 0.55, 0.80)
-    assert cfg["epss_threshold"] == 0.10
-    assert cfg["epss_threshold_rationale"].strip()
-    assert cfg["isc_cap"] == 0.915
-    assert cfg["cvss_impact_weights"] == {"none": 0.0, "low": 0.22, "high": 0.56}
-    assert cfg["requirement_weights"] == {"low": 0.5, "medium": 1.0, "high": 1.5}
 
 
-def test_multi_agency_default_is_hardwired_zero():
-    """Single operator, no agency data: the scope term m is always 0."""
+def test_the_combining_table_is_the_methods_default():
+    """A critical component takes the flaw's own band; each tier below takes one band less."""
     cfg, _ = vdr.load_pain_config(str(CONFIG))
-    assert cfg["multi_agency_default"] == 0
+    bands = list(vdr.BANDS)
+    for i, band in enumerate(bands):
+        for k, tier in enumerate(("critical", "high", "moderate", "low")):
+            assert cfg["combining_table"][band][tier] == bands[max(0, i - k)], (band, tier)
 
 
-def test_tag_to_requirement_maps_cover_every_tag_value():
+def test_the_scale_mapping_is_the_methods_default():
     cfg, _ = vdr.load_pain_config(str(CONFIG))
-    assert set(cfg["data_sensitivity_to_requirement"]) == {"public", "internal", "pii", "cui"}
-    assert set(cfg["mission_criticality_to_requirement"]) == {"low", "moderate", "high", "critical"}
-    levels = set(cfg["requirement_weights"])
-    for v in cfg["data_sensitivity_to_requirement"].values():
-        assert v in levels
-    for v in cfg["mission_criticality_to_requirement"].values():
-        assert v in levels
+    assert cfg["scale_mapping"] == {
+        "Low": {"none": "N0", "one": "N1", "many": "N1"},
+        "Medium": {"none": "N0", "one": "N2", "many": "N2"},
+        "High": {"none": "N0", "one": "N3", "many": "N4"},
+        "Critical": {"none": "N0", "one": "N4", "many": "N5"},
+    }
+
+
+def test_the_band_floors_are_the_cvss_qualitative_scale():
+    cfg, _ = vdr.load_pain_config(str(CONFIG))
+    assert cfg["severity_band_floors"] == {"Critical": 9.0, "High": 7.0, "Medium": 4.0, "Low": 0.0}
+
+
+def _broken(tmp_path, mutate):
+    cfg = json.loads(CONFIG.read_text())
+    mutate(cfg)
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(cfg))
+    return str(bad)
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda c: c["combining_table"]["High"].pop("low"),
+    lambda c: c["combining_table"]["High"].__setitem__("low", "Severe"),
+    lambda c: c["scale_mapping"]["Critical"].__setitem__("many", "N9"),
+    lambda c: c["scale_mapping"]["Low"].pop("none"),
+    lambda c: c["severity_band_floors"].__setitem__("High", 9.5),
+    lambda c: c["scanner_severity_to_band"].__setitem__("HIGH", "Bad"),
+], ids=["table-missing-tier", "table-not-a-band", "scale-off-the-rules", "scale-missing-scope",
+        "floors-not-ascending", "fallback-not-a-band"])
+def test_loader_fails_closed_on_a_broken_table(tmp_path, mutate):
+    with pytest.raises(SystemExit):
+        vdr.load_pain_config(_broken(tmp_path, mutate))
 
 
 def test_loader_fails_closed_on_missing_file(tmp_path):
     with pytest.raises(SystemExit):
         vdr.load_pain_config(str(tmp_path / "does-not-exist.json"))
-
-
-def test_loader_fails_closed_on_non_ascending_thresholds(tmp_path):
-    cfg = json.loads(CONFIG.read_text())
-    cfg["pain_word_thresholds"]["narrow_to_disruptive"] = 0.20  # below minimal_to_narrow
-    bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps(cfg))
-    with pytest.raises(SystemExit):
-        vdr.load_pain_config(str(bad))
-
-
-def test_loader_fails_closed_on_bad_multi_agency_value(tmp_path):
-    cfg = json.loads(CONFIG.read_text())
-    cfg["multi_agency_default"] = 2
-    bad = tmp_path / "bad.json"
-    bad.write_text(json.dumps(cfg))
-    with pytest.raises(SystemExit):
-        vdr.load_pain_config(str(bad))
 
 
 def test_loader_fails_closed_on_missing_required_key(tmp_path):

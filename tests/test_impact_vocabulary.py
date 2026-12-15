@@ -52,12 +52,6 @@ def test_agency_scope_reads_the_tag_values_as_the_methods_terms(tag, scope):
     assert vdr.agencies({} if tag is None else {"agency_scope": tag}) == scope
 
 
-def test_a_critical_tier_is_weighted_as_high_requirement():
-    cfg, _ = vdr.load_pain_config()
-    cr, ir, ar = vdr.requirement_triplet({"data_sensitivity": "public", "mission_criticality": "critical"}, cfg)
-    assert ir == ar == cfg["requirement_weights"]["high"]
-
-
 def test_who_classified_and_judged_is_read_from_the_resources_tags():
     state = {"values": {"root_module": {"resources": [
         {"type": "aws_s3_bucket", "name": "logs", "values": {
@@ -89,3 +83,12 @@ def test_t86_the_rating_history_records_the_change_to_not_rated():
                               {"voided": []})
     assert hist["rating_history"][-1]["reason"] == "re-evaluation: pain N2->not rated"
     assert hist["completed_reductions"] == []
+
+
+def test_the_isso_judged_the_accounts_criticality():
+    """The account carries no tags, so its judgment is declared in the builder;
+    with it, the account keeps its derived tier instead of inheriting one."""
+    comp = ksi.build_account_component([{"component_id": "aws::iam_role::x", "type": "iam_role",
+                                         "native_id": "arn:aws:iam::123456789012:role/x", "attributes": {}}])
+    assert comp is not None
+    assert comp["attributes"]["classification"]["criticality_judged_by"] == "isso"

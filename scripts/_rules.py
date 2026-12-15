@@ -119,18 +119,18 @@ def class_timeframes(rules_dir=RULES_DIR, cls=None):
 
 
 def impact_levels(rules_dir=RULES_DIR, cls=None):
-    """The impact scale the rules define, lowest first ("N1".."N5"). A fully
-    mitigated finding takes the first (REQ-PAI-1)."""
-    cls = cls or cert_class()
+    """The impact scale VER-EVA-EPA defines, lowest first ("N0".."N5"). A fully
+    mitigated finding takes the first (REQ-PAI-1). `cls` is accepted for the
+    callers that pass it; the scale is the same for every class."""
     rules, _ = load_rules(rules_dir)
     try:
-        table = _rule(rules, "VDR", "VDR-TFR-PVR")["varies_by_class"][cls]["pain_timeframes"]
-        levels = sorted(table, key=int)
-    except (KeyError, TypeError, ValueError):
-        _fail(f"VDR-TFR-PVR has no Class {cls.upper()} impact scale")
+        bullets = rules["FRR"]["VER"]["data"]["all"]["EVA"]["VER-EVA-EPA"]["following_information_bullets"]
+    except (KeyError, TypeError):
+        _fail("VER-EVA-EPA has no impact scale")
+    levels = sorted({m.group(1) for b in bullets if (m := re.match(r"\*\*(N[0-9])\*\*", str(b)))})
     if not levels:
-        _fail(f"VDR-TFR-PVR Class {cls.upper()} impact scale is empty")
-    return [f"N{n}" for n in levels]
+        _fail("VER-EVA-EPA impact scale is empty")
+    return levels
 
 
 def _class_or_flat(rule, rule_id, cls):

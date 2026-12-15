@@ -41,7 +41,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N2",
+    "pain": "N3",
     "scanners": [
      "grype"
     ]
@@ -57,7 +57,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N2",
+    "pain": "N3",
     "scanners": [
      "grype"
     ]
@@ -73,7 +73,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N2",
+    "pain": "N3",
     "scanners": [
      "grype"
     ]
@@ -169,7 +169,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N5",
+    "pain": "N2",
     "scanners": [
      "grype"
     ]
@@ -201,7 +201,7 @@
     ],
     "first_detected": "2026-10-14T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N1",
+    "pain": "N0",
     "scanners": [
      "grype"
     ]
@@ -217,7 +217,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N2",
+    "pain": "N3",
     "scanners": [
      "grype"
     ]
@@ -263,9 +263,9 @@
     "dispositions": [
      "open"
     ],
-    "first_detected": "2026-10-04T12:00:00+00:00",
+    "first_detected": "2026-10-25T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N2",
+    "pain": "N3",
     "scanners": [
      "grype"
     ]
@@ -281,7 +281,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N1",
+    "pain": "N0",
     "scanners": [
      "grype"
     ]
@@ -349,7 +349,7 @@
     ],
     "first_detected": "2026-11-03T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N1",
+    "pain": "N0",
     "scanners": [
      "grype"
     ]
@@ -399,7 +399,7 @@
     ],
     "first_detected": "2026-07-26T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N3",
+    "pain": "N4",
     "scanners": [
      "grype"
     ]
@@ -581,7 +581,7 @@
     ],
     "first_detected": "2026-11-02T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N3",
+    "pain": "N4",
     "scanners": [
      "grype"
     ]
@@ -643,9 +643,9 @@
     "dispositions": [
      "open"
     ],
-    "first_detected": "2026-10-20T12:00:00+00:00",
+    "first_detected": "2026-10-31T12:00:00+00:00",
     "is_kev": false,
-    "pain": "N3",
+    "pain": "N4",
     "scanners": [
      "grype"
     ]
@@ -815,7 +815,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -862,6 +862,7 @@
     "group": "CVE-0000-1001",
     "group_deadline": false,
     "historical_pain": null,
+    "impact_inputs": null,
     "internet_reachable": true,
     "irv_basis": "package-host-unrecorded",
     "is_blocking": true,
@@ -914,7 +915,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N2",
+    "current_pain": "N3",
     "cve": "CVE-0000-1002",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
     "days_since_first_detected": 0,
@@ -935,7 +936,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -988,7 +989,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1002",
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1000,23 +1009,23 @@
     "likely_exploitable": true,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-12-21T12:00:00+00:00",
+     "estimated_time": "2026-11-19T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 0d of 48d allowed",
-    "pain": "N2",
+    "overdue_explanation": "within Class C SLA: 0d of 16d allowed",
+    "pain": "N3",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N2",
+      "pain": "N3",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-12-21T12:00:00+00:00",
-    "remediation_sla_days": 48,
+    "remediation_due_at": "2026-11-19T12:00:00+00:00",
+    "remediation_sla_days": 16,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -1044,7 +1053,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N2",
+    "current_pain": "N3",
     "cve": "CVE-0000-1003",
     "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
     "days_since_first_detected": 0,
@@ -1065,7 +1074,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1118,7 +1127,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1003",
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1130,23 +1147,23 @@
     "likely_exploitable": true,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-12-21T12:00:00+00:00",
+     "estimated_time": "2026-11-19T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 0d of 48d allowed",
-    "pain": "N2",
+    "overdue_explanation": "within Class C SLA: 0d of 16d allowed",
+    "pain": "N3",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N2",
+      "pain": "N3",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-12-21T12:00:00+00:00",
-    "remediation_sla_days": 48,
+    "remediation_due_at": "2026-11-19T12:00:00+00:00",
+    "remediation_sla_days": 16,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -1174,7 +1191,7 @@
     "completed_reductions": [],
     "component_id": "cmp-int",
     "current_disposition": "open",
-    "current_pain": "N2",
+    "current_pain": "N3",
     "cve": "CVE-0000-1004",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
     "days_since_first_detected": 0,
@@ -1195,7 +1212,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1272,7 +1289,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1004",
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1284,23 +1309,23 @@
     "likely_exploitable": false,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2027-05-14T12:00:00+00:00",
+     "estimated_time": "2027-03-11T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 0d of 192d allowed",
-    "pain": "N2",
+    "overdue_explanation": "within Class C SLA: 0d of 128d allowed",
+    "pain": "N3",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": false,
-      "pain": "N2",
+      "pain": "N3",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2027-05-14T12:00:00+00:00",
-    "remediation_sla_days": 192,
+    "remediation_due_at": "2027-03-11T12:00:00+00:00",
+    "remediation_sla_days": 128,
     "resource": "aws_s3_bucket.internal",
     "source": "grype",
     "supplementary_info": "",
@@ -1345,7 +1370,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1397,6 +1422,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N1",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Low",
+     "band_source": "cvss-base-score",
+     "base_score": 0.0,
+     "initial": "Low",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1470,7 +1503,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1548,6 +1581,14 @@
     "group": "CVE-0000-1005",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1624,7 +1665,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1702,6 +1743,14 @@
     "group": "CVE-0000-1006",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1778,7 +1827,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -1856,6 +1905,14 @@
     "group": "CVE-0000-1007",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -1928,7 +1985,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2006,6 +2063,14 @@
     "group": "CVE-0000-1008",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -2082,7 +2147,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2160,6 +2225,14 @@
     "group": "CVE-0000-1009",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -2232,7 +2305,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2284,6 +2357,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N1",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Low",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Low",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -2353,7 +2434,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2398,6 +2479,14 @@
     "group": "ZAP-1",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "observed",
     "is_blocking": false,
@@ -2453,7 +2542,7 @@
     "completed_reductions": [],
     "component_id": null,
     "current_disposition": "open",
-    "current_pain": "N5",
+    "current_pain": "N2",
     "cve": "CVE-0000-1010",
     "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
     "days_since_first_detected": 0,
@@ -2518,7 +2607,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1010",
     "group_deadline": false,
-    "historical_pain": "N5",
+    "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": false,
@@ -2530,23 +2627,23 @@
     "likely_exploitable": false,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-11-19T12:00:00+00:00",
+     "estimated_time": "2027-05-14T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 0d of 16d allowed",
-    "pain": "N5",
+    "overdue_explanation": "within Class C SLA: 0d of 192d allowed",
+    "pain": "N2",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": false,
-      "pain": "N5",
+      "pain": "N2",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-11-19T12:00:00+00:00",
-    "remediation_sla_days": 16,
+    "remediation_due_at": "2027-05-14T12:00:00+00:00",
+    "remediation_sla_days": 192,
     "resource": "nowhere",
     "source": "grype",
     "supplementary_info": "",
@@ -2595,7 +2692,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2642,6 +2739,14 @@
     "group": "CVE-0000-1011",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "package-host-unrecorded",
     "is_blocking": false,
@@ -2714,7 +2819,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2792,6 +2897,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -2864,7 +2977,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -2916,6 +3029,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -2975,7 +3096,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "mitigated",
-    "current_pain": "N1",
+    "current_pain": "N0",
     "cve": "CVE-0000-1012",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
     "days_since_first_detected": 20,
@@ -2992,7 +3113,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3045,7 +3166,15 @@
     "fully_mitigated": true,
     "group": "CVE-0000-1012",
     "group_deadline": false,
-    "historical_pain": "N1",
+    "historical_pain": "N0",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -3070,13 +3199,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (mitigated); tracked as None",
-    "pain": "N1",
+    "pain": "N0",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": false,
-      "pain": "N1",
+      "pain": "N0",
       "reason": "first evaluation"
      }
     ],
@@ -3109,7 +3238,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N2",
+    "current_pain": "N3",
     "cve": "CVE-0000-1013",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
     "days_since_first_detected": 0,
@@ -3130,7 +3259,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3183,7 +3312,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1013",
     "group_deadline": false,
-    "historical_pain": "N2",
+    "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "mitigation",
     "is_blocking": false,
@@ -3206,23 +3343,23 @@
      "verified_on": "2026-10-31T00:00:00+00:00"
     },
     "next_reduction": {
-     "estimated_time": "2027-05-14T12:00:00+00:00",
+     "estimated_time": "2027-03-11T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 0d of 192d allowed",
-    "pain": "N2",
+    "overdue_explanation": "within Class C SLA: 0d of 128d allowed",
+    "pain": "N3",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": false,
-      "pain": "N2",
+      "pain": "N3",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2027-05-14T12:00:00+00:00",
-    "remediation_sla_days": 192,
+    "remediation_due_at": "2027-03-11T12:00:00+00:00",
+    "remediation_sla_days": 128,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -3271,7 +3408,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3349,6 +3486,14 @@
     "group": "CVE-0000-1014",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -3436,7 +3581,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3514,6 +3659,14 @@
     "group": "CVE-0000-1015",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": true,
@@ -3572,25 +3725,18 @@
     "clock_basis": [
      {
       "mitigation": null,
-      "start": "2026-10-04T12:00:00+00:00"
+      "start": "2026-10-25T12:00:00+00:00"
      }
     ],
-    "clock_start": "2026-10-04T12:00:00+00:00",
+    "clock_start": "2026-10-25T12:00:00+00:00",
     "completed_evaluation": "2026-11-03T12:00:00+00:00",
-    "completed_reductions": [
-     {
-      "at": "2026-11-03T12:00:00+00:00",
-      "from": "N3",
-      "reason": "re-evaluation: pain N3->N2",
-      "to": "N2"
-     }
-    ],
+    "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N2",
+    "current_pain": "N3",
     "cve": "CVE-0000-1016",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-    "days_since_first_detected": 30,
+    "days_since_first_detected": 9,
     "decision_id": null,
     "description": "",
     "disposition_record": null,
@@ -3608,7 +3754,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3654,14 +3800,22 @@
      }
     },
     "final_disposition": "open",
-    "first_detected": "2026-10-04T12:00:00+00:00",
-    "first_evaluated": "2026-10-04T12:00:00+00:00",
+    "first_detected": "2026-10-25T12:00:00+00:00",
+    "first_evaluated": "2026-10-25T12:00:00+00:00",
     "fix_state": null,
     "fix_versions": null,
     "fully_mitigated": false,
     "group": "CVE-0000-1016",
     "group_deadline": false,
     "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -3685,15 +3839,15 @@
      "void_reason": "fingerprint differs"
     },
     "next_reduction": {
-     "estimated_time": "2026-11-21T12:00:00+00:00",
+     "estimated_time": "2026-11-10T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 30d of 48d allowed",
-    "pain": "N2",
+    "overdue_explanation": "within Class C SLA: 9d of 16d allowed",
+    "pain": "N3",
     "rating_history": [
      {
-      "at": "2026-10-04T12:00:00+00:00",
+      "at": "2026-10-25T12:00:00+00:00",
       "irv": true,
       "lev": true,
       "pain": "N3",
@@ -3703,19 +3857,12 @@
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N2",
-      "reason": "re-evaluation: pain N3->N2"
-     },
-     {
-      "at": "2026-11-03T12:00:00+00:00",
-      "irv": true,
-      "lev": true,
-      "pain": "N2",
-      "reason": "mitigation MIT-5 void; clock returns to 2026-10-04T12:00:00+00:00"
+      "pain": "N3",
+      "reason": "mitigation MIT-5 void; clock returns to 2026-10-25T12:00:00+00:00"
      }
     ],
-    "remediation_due_at": "2026-11-21T12:00:00+00:00",
-    "remediation_sla_days": 48,
+    "remediation_due_at": "2026-11-10T12:00:00+00:00",
+    "remediation_sla_days": 16,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -3743,7 +3890,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "mitigated",
-    "current_pain": "N1",
+    "current_pain": "N0",
     "cve": "CVE-0000-1017",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
     "days_since_first_detected": 0,
@@ -3760,7 +3907,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3813,7 +3960,15 @@
     "fully_mitigated": true,
     "group": "CVE-0000-1017",
     "group_deadline": false,
-    "historical_pain": "N1",
+    "historical_pain": "N0",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "cvss-base-score",
+     "base_score": 7.5,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -3827,13 +3982,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (mitigated); tracked as None",
-    "pain": "N1",
+    "pain": "N0",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": false,
-      "pain": "N1",
+      "pain": "N0",
       "reason": "first evaluation"
      }
     ],
@@ -3897,7 +4052,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -3975,6 +4130,14 @@
     "group": "CVE-0000-1020",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "mitigation",
     "is_blocking": false,
@@ -4068,7 +4231,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4146,6 +4309,14 @@
     "group": "CVE-0000-1021",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -4228,7 +4399,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4306,6 +4477,14 @@
     "group": "CVE-0000-1022",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "mitigation",
     "is_blocking": false,
@@ -4372,7 +4551,7 @@
     "completed_reductions": [],
     "component_id": "cmp-int",
     "current_disposition": "mitigated",
-    "current_pain": "N1",
+    "current_pain": "N0",
     "cve": "CVE-0000-1023",
     "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
     "days_since_first_detected": 0,
@@ -4399,7 +4578,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4476,7 +4655,15 @@
     "fully_mitigated": true,
     "group": "CVE-0000-1023",
     "group_deadline": false,
-    "historical_pain": "N1",
+    "historical_pain": "N0",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -4501,13 +4688,13 @@
     "next_reduction": null,
     "occurrences": 1,
     "overdue_explanation": "documented suppression (mitigated); tracked as DEC-905",
-    "pain": "N1",
+    "pain": "N0",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": false,
-      "pain": "N1",
+      "pain": "N0",
       "reason": "first evaluation"
      }
     ],
@@ -4567,7 +4754,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4645,6 +4832,14 @@
     "group": "CVE-0000-1024",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -4727,7 +4922,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4805,6 +5000,14 @@
     "group": "CVE-0000-1025",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -4848,7 +5051,7 @@
     "acceptance_explanation": null,
     "accepted": false,
     "accepted_at": null,
-    "block_reason": "past Class C SLA (100d > 32d from 2026-07-26T12:00:00+00:00 for PAIN=N3, LEV=True, IRV=False)",
+    "block_reason": "past Class C SLA (100d > 8d from 2026-07-26T12:00:00+00:00 for PAIN=N4, LEV=True, IRV=False)",
     "clock_basis": [
      {
       "mitigation": null,
@@ -4860,7 +5063,7 @@
     "completed_reductions": [],
     "component_id": "cmp-int",
     "current_disposition": "vendor-dependency",
-    "current_pain": "N3",
+    "current_pain": "N4",
     "cve": "CVE-0000-1026",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
     "days_since_first_detected": 100,
@@ -4891,7 +5094,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -4968,7 +5171,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1026",
     "group_deadline": false,
-    "historical_pain": "N3",
+    "historical_pain": "N4",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.8,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": true,
@@ -4980,23 +5191,23 @@
     "likely_exploitable": true,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-08-27T12:00:00+00:00",
+     "estimated_time": "2026-08-03T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "past Class C SLA (100d > 32d from 2026-07-26T12:00:00+00:00 for PAIN=N3, LEV=True, IRV=False)",
-    "pain": "N3",
+    "overdue_explanation": "past Class C SLA (100d > 8d from 2026-07-26T12:00:00+00:00 for PAIN=N4, LEV=True, IRV=False)",
+    "pain": "N4",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": false,
       "lev": true,
-      "pain": "N3",
+      "pain": "N4",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-08-27T12:00:00+00:00",
-    "remediation_sla_days": 32,
+    "remediation_due_at": "2026-08-03T12:00:00+00:00",
+    "remediation_sla_days": 8,
     "resource": "aws_s3_bucket.internal",
     "source": "grype",
     "supplementary_info": "",
@@ -5051,7 +5262,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5131,6 +5342,14 @@
     "group": "CVE-0000-1027",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -5213,7 +5432,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5291,6 +5510,14 @@
     "group": "CVE-0000-1028",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -5373,7 +5600,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5451,6 +5678,14 @@
     "group": "CVE-0000-1029",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -5533,7 +5768,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5611,6 +5846,14 @@
     "group": "CVE-0000-1030",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -5693,7 +5936,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5771,6 +6014,14 @@
     "group": "CVE-0000-1031",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -5853,7 +6104,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -5931,6 +6182,14 @@
     "group": "CVE-0000-1032",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6013,7 +6272,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6091,6 +6350,14 @@
     "group": "CVE-0000-1033",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6173,7 +6440,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6227,6 +6494,7 @@
     "group": "CVE-0000-1034",
     "group_deadline": false,
     "historical_pain": null,
+    "impact_inputs": null,
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6306,7 +6574,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6384,6 +6652,14 @@
     "group": "CVE-0000-1035",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6456,7 +6732,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6534,6 +6810,14 @@
     "group": "CVE-0000-1036",
     "group_deadline": false,
     "historical_pain": "N3",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "High",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "High",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6616,7 +6900,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6668,6 +6952,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6750,7 +7042,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6802,6 +7094,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -6884,7 +7184,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -6936,6 +7236,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7018,7 +7326,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7096,6 +7404,7 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": null,
+    "impact_inputs": null,
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7175,7 +7484,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7253,6 +7562,7 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": null,
+    "impact_inputs": null,
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7305,7 +7615,7 @@
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N3",
+    "current_pain": "N4",
     "cve": "CVE-0000-1040",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
     "days_since_first_detected": 1,
@@ -7322,7 +7632,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7375,7 +7685,15 @@
     "fully_mitigated": false,
     "group": "CVE-0000-1040",
     "group_deadline": false,
-    "historical_pain": "N3",
+    "historical_pain": "N4",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.8,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7387,23 +7705,23 @@
     "likely_exploitable": true,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-11-18T12:00:00+00:00",
+     "estimated_time": "2026-11-06T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 1d of 16d allowed",
-    "pain": "N3",
+    "overdue_explanation": "within Class C SLA: 1d of 4d allowed",
+    "pain": "N4",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N3",
+      "pain": "N4",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-11-18T12:00:00+00:00",
-    "remediation_sla_days": 16,
+    "remediation_due_at": "2026-11-06T12:00:00+00:00",
+    "remediation_sla_days": 4,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -7452,7 +7770,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7530,6 +7848,14 @@
     "group": "CVE-0000-1041",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": true,
@@ -7606,7 +7932,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7684,6 +8010,14 @@
     "group": "CVE-0000-1042",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": true,
@@ -7760,7 +8094,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7838,6 +8172,14 @@
     "group": "CVE-0000-1043",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7885,18 +8227,18 @@
     "clock_basis": [
      {
       "mitigation": null,
-      "start": "2026-10-20T12:00:00+00:00"
+      "start": "2026-10-31T12:00:00+00:00"
      }
     ],
-    "clock_start": "2026-10-20T12:00:00+00:00",
+    "clock_start": "2026-10-31T12:00:00+00:00",
     "completed_evaluation": "2026-11-03T12:00:00+00:00",
     "completed_reductions": [],
     "component_id": "cmp-pub",
     "current_disposition": "open",
-    "current_pain": "N3",
+    "current_pain": "N4",
     "cve": "CVE-0000-1044",
     "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    "days_since_first_detected": 14,
+    "days_since_first_detected": 3,
     "decision_id": null,
     "description": "",
     "disposition_record": null,
@@ -7910,7 +8252,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -7956,14 +8298,22 @@
      }
     },
     "final_disposition": "open",
-    "first_detected": "2026-10-20T12:00:00+00:00",
-    "first_evaluated": "2026-10-20T12:00:00+00:00",
+    "first_detected": "2026-10-31T12:00:00+00:00",
+    "first_evaluated": "2026-10-31T12:00:00+00:00",
     "fix_state": null,
     "fix_versions": null,
     "fully_mitigated": false,
     "group": "CVE-0000-1044",
     "group_deadline": false,
-    "historical_pain": "N3",
+    "historical_pain": "N4",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.8,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -7975,23 +8325,23 @@
     "likely_exploitable": true,
     "mitigation": null,
     "next_reduction": {
-     "estimated_time": "2026-11-05T12:00:00+00:00",
+     "estimated_time": "2026-11-04T12:00:00+00:00",
      "target_pain": "remediated"
     },
     "occurrences": 1,
-    "overdue_explanation": "within Class C SLA: 14d of 16d allowed",
-    "pain": "N3",
+    "overdue_explanation": "within Class C SLA: 3d of 4d allowed",
+    "pain": "N4",
     "rating_history": [
      {
       "at": "2026-11-03T12:00:00+00:00",
       "irv": true,
       "lev": true,
-      "pain": "N3",
+      "pain": "N4",
       "reason": "first evaluation"
      }
     ],
-    "remediation_due_at": "2026-11-05T12:00:00+00:00",
-    "remediation_sla_days": 16,
+    "remediation_due_at": "2026-11-04T12:00:00+00:00",
+    "remediation_sla_days": 4,
     "resource": "aws_s3_bucket.public",
     "source": "grype",
     "supplementary_info": "",
@@ -8036,7 +8386,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8088,6 +8438,14 @@
     "group": null,
     "group_deadline": false,
     "historical_pain": "N1",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Low",
+     "band_source": "scanner-severity",
+     "base_score": null,
+     "initial": "Low",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -8157,7 +8515,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8235,6 +8593,14 @@
     "group": "CVE-0000-1045",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -8307,7 +8673,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -8385,6 +8751,14 @@
     "group": "CVE-0000-1046",
     "group_deadline": false,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -8442,7 +8816,7 @@
     "current_disposition": "open",
     "current_pain": "N5",
     "cve": "CVE-0000-1050",
-    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
     "days_since_first_detected": 0,
     "decision_id": null,
     "description": "",
@@ -8484,8 +8858,8 @@
      "privilege": {
       "source": "CVSS vector",
       "value": {
-       "required": "high",
-       "scope_changed": false
+       "required": "none",
+       "scope_changed": true
       }
      },
      "proximate": {
@@ -8506,6 +8880,14 @@
     "group": "CVE-0000-1050",
     "group_deadline": true,
     "historical_pain": "N5",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.3,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": false,
@@ -8537,7 +8919,7 @@
     "resource": "pkg:npm/b@1",
     "source": "grype",
     "supplementary_info": "",
-    "technical_impact": "partial",
+    "technical_impact": "total",
     "title": "",
     "tool_id": "CVE-0000-1050",
     "tracking_id": "ovr",
@@ -8563,7 +8945,7 @@
     "current_disposition": "open",
     "current_pain": "N5",
     "cve": "CVE-0000-1051",
-    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
     "days_since_first_detected": 0,
     "decision_id": null,
     "description": "",
@@ -8605,8 +8987,8 @@
      "privilege": {
       "source": "CVSS vector",
       "value": {
-       "required": "high",
-       "scope_changed": false
+       "required": "none",
+       "scope_changed": true
       }
      },
      "proximate": {
@@ -8627,6 +9009,14 @@
     "group": "CVE-0000-1051",
     "group_deadline": false,
     "historical_pain": "N5",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.3,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": true,
@@ -8658,7 +9048,7 @@
     "resource": "pkg:npm/c@1",
     "source": "grype",
     "supplementary_info": "",
-    "technical_impact": "partial",
+    "technical_impact": "total",
     "title": "",
     "tool_id": "CVE-0000-1051",
     "tracking_id": "ovr-lapsed",
@@ -8684,7 +9074,7 @@
     "current_disposition": "open",
     "current_pain": "N5",
     "cve": "CVE-0000-1050",
-    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
     "days_since_first_detected": 0,
     "decision_id": null,
     "description": "",
@@ -8726,8 +9116,8 @@
      "privilege": {
       "source": "CVSS vector",
       "value": {
-       "required": "high",
-       "scope_changed": false
+       "required": "none",
+       "scope_changed": true
       }
      },
      "proximate": {
@@ -8748,6 +9138,14 @@
     "group": "CVE-0000-1050",
     "group_deadline": false,
     "historical_pain": "N5",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.3,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": true,
@@ -8779,7 +9177,7 @@
     "resource": "pkg:npm/excluded@1",
     "source": "grype",
     "supplementary_info": "",
-    "technical_impact": "partial",
+    "technical_impact": "total",
     "title": "",
     "tool_id": "CVE-0000-1050",
     "tracking_id": "ovr-excluded",
@@ -8805,7 +9203,7 @@
     "current_disposition": "open",
     "current_pain": "N5",
     "cve": "CVE-0000-1052",
-    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
     "days_since_first_detected": 0,
     "decision_id": null,
     "description": "",
@@ -8847,8 +9245,8 @@
      "privilege": {
       "source": "CVSS vector",
       "value": {
-       "required": "high",
-       "scope_changed": false
+       "required": "none",
+       "scope_changed": true
       }
      },
      "proximate": {
@@ -8869,6 +9267,14 @@
     "group": "CVE-0000-1052",
     "group_deadline": false,
     "historical_pain": "N5",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Critical",
+     "band_source": "cvss-base-score",
+     "base_score": 9.3,
+     "initial": "Critical",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": true,
@@ -8900,7 +9306,7 @@
     "resource": "pkg:npm/d@1",
     "source": "grype",
     "supplementary_info": "",
-    "technical_impact": "partial",
+    "technical_impact": "total",
     "title": "",
     "tool_id": "CVE-0000-1052",
     "tracking_id": "ovr-kev",
@@ -8945,7 +9351,7 @@
       "value": {
        "agency_scope": "single",
        "data_sensitivity": "public",
-       "mission_criticality": "low"
+       "mission_criticality": "critical"
       }
      },
      "detectability": {
@@ -9023,6 +9429,14 @@
     "group": "CVE-0000-1050",
     "group_deadline": true,
     "historical_pain": "N2",
+    "impact_inputs": {
+     "agencies": "one",
+     "band": "Medium",
+     "band_source": "cvss-base-score",
+     "base_score": 5.1,
+     "initial": "Medium",
+     "tier": "critical"
+    },
     "internet_reachable": false,
     "irv_basis": "inventory",
     "is_blocking": false,
@@ -9144,6 +9558,14 @@
     "group": "CVE-0000-1053",
     "group_deadline": false,
     "historical_pain": "N1",
+    "impact_inputs": {
+     "agencies": "many",
+     "band": "Low",
+     "band_source": "cvss-base-score",
+     "base_score": 0.0,
+     "initial": "Low",
+     "tier": "critical"
+    },
     "internet_reachable": true,
     "irv_basis": "unresolved",
     "is_blocking": false,
@@ -9253,10 +9675,10 @@
    "blocking": 8,
    "by_pain": {
     "N1": 4,
-    "N2": 34,
-    "N3": 4,
-    "N4": 0,
-    "N5": 5
+    "N2": 30,
+    "N3": 6,
+    "N4": 3,
+    "N5": 4
    },
    "dispositioned_findings": 11,
    "kev": 2,

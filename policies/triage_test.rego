@@ -23,7 +23,13 @@ rules := {"FRR": {
 		"4": cells(4, 8, 64),
 		"5": cells(2, 4, 16),
 	}}}}}}}},
-	"VER": {"data": {"all": {"TFR": {"VER-TFR-MAV": {"timeframe_type": "days", "timeframe_num": 192}}}}},
+	"VER": {"data": {"all": {
+		"TFR": {"VER-TFR-MAV": {"timeframe_type": "days", "timeframe_num": 192}},
+		"EVA": {"VER-EVA-EPA": {"following_information_bullets": [
+			"**N0**: extremely unlikely", "**N1**: minimal", "**N2**: narrow",
+			"**N3**: disruptive, one agency", "**N4**: debilitating, one", "**N5**: debilitating, many",
+		]}},
+	}}},
 }}
 
 base := {
@@ -59,7 +65,7 @@ test_fully_mitigated_first if {
 	d := one({"is_kev": true, "fully_mitigated": true})
 	d.lev == false
 	d.lev_basis == "fully-mitigated"
-	d.pain == "N1"
+	d.pain == "N0"
 	d.needs_remediation == false
 }
 
