@@ -78,3 +78,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-037](SCN-2026-037-security-settings-comparison.md) | Adaptive | Live security settings exported and compared with the Secure Configuration Guide | Closed 2026-12-15, verified |
 | [SCN-2026-038](SCN-2026-038-scg-customer-scope.md) | Adaptive | Secure Configuration Guide re-scoped to what customers get | Open |
 | [SCN-2026-039](SCN-2026-039-false-positives-reclassified.md) | Adaptive | Ten false-positive decisions reclassified as accepted risks | Open |
+| [SCN-2026-040](SCN-2026-040-classification-provenance-tags.md) | Adaptive | Every resource records who classified its data and who judged its criticality | Open |

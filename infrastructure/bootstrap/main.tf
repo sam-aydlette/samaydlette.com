@@ -40,6 +40,10 @@ locals {
     Owner       = "sam-aydlette"
     AgencyScope = "multi" # SIMULATED (operator, 2026-12-15); no agency uses it
     OwnerRole   = "platform-operator"
+    # Who classified the data and who judged the criticality (the main stack's
+    # classification_constant carries the same values).
+    DataClassifiedBy    = "isso"
+    CriticalityJudgedBy = "isso"
   }
 
   bootstrap_cls = {
