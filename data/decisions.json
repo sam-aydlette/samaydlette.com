@@ -1581,6 +1581,37 @@
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"
       }
+    },
+    {
+      "id": "DEC-053",
+      "title": "GuardDuty: root user console sign-in on 2026-12-15",
+      "disposition": "accepted",
+      "status": "in-force",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-15 (the last root call GuardDuty saw was at 14:22 UTC) to delete an orphaned customer-managed IAM policy left from 2025, outside Terraform and attached to nothing. Neither the operator's CLI user nor the operator-admin role may delete it: operator-admin's policy delete is scoped to policies the bootstrap stack names, and widening it for one cleanup was declined. This is the break-glass path the operator-elevation runbook names. GuardDuty recorded the sign-in on one of the findings DEC-052 had tracked, which re-keyed it to this day; DEC-052 still covers the other. Root sign-in is accepted one sign-in at a time, as in DEC-050 and DEC-052. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "controls": [
+        "ac-2",
+        "ac-6",
+        "au-6",
+        "ia-2"
+      ],
+      "applies_to": {
+        "check_ids": [],
+        "vuln_ids": [
+          "guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-15"
+        ],
+        "resources": [
+          "aws-account::root"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15",
+      "original_detection_date": "2026-12-15",
+      "source": {
+        "detector": "Amazon GuardDuty (threat detection)",
+        "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
     }
   ]
 }

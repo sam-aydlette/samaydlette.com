@@ -46,7 +46,7 @@ def _env():
 
 def test_the_committed_register_loads_and_matches_its_schema():
     reg = _decisions.load()
-    assert len(reg["decisions"]) == 51  # 37 carried over from the POA&M, 14 new
+    assert len(reg["decisions"]) == 52  # 37 carried over from the POA&M, 15 new
     jsonschema = pytest.importorskip("jsonschema")
     jsonschema.validate(json.loads(REGISTER.read_text()), json.loads(SCHEMA.read_text()))
 
@@ -180,7 +180,7 @@ def test_the_check_maps_are_the_ones_the_poam_held():
     assert {c: d for c, d in was_fp.items() if d in RECLASSIFIED}.items() <= accepted.items()
 
 
-def test_the_only_new_records_are_the_known_fourteen():
+def test_the_only_new_records_are_the_known_fifteen():
     new = [r for r in _decisions.load()["decisions"] if not r.get("former_id")]
     assert [(r["id"], r["disposition"], r["applies_to"]["vuln_ids"]) for r in new] == [
         ("DEC-039", "false-positive", ["zap-10099"]), ("DEC-040", "false-positive", ["zap-10036-2"]),
@@ -195,7 +195,8 @@ def test_the_only_new_records_are_the_known_fourteen():
         # CloudFront access logs delivered by standard logging v2 (2026-12-04).
         ("DEC-051", "false-positive", []),
         # Root sign-in to remove the operator user's lost MFA device (SCN-2026-026).
-        ("DEC-052", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-10"])]
+        ("DEC-052", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-10"]),
+        ("DEC-053", "accepted", ["guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-15"])]
     assert all(r["decided_by"] == "Sam Aydlette" for r in new)
 
 
