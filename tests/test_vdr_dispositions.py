@@ -1,15 +1,18 @@
 # =============================================================================
-# Task 8: false-positive reclassification in the VDR.
-# The four checks recorded as false positives in data/decisions.json
-# (CKV_AWS_144/23/174/50) must be reported as false-positives, NOT as
-# risk-accepted suppressions (which would carry a null decision_id and overstate
-# open risk). Verifies the partition against the real .checkov.yaml + register.
+# False positives versus risk-accepted suppressions in the VDR.
+# A check whose decision record is a false positive (the scanner's statement is
+# wrong) is reported as false-positive, never as a risk-accepted suppression.
+# Since 2026-12-15 every check skipped centrally in .checkov.yaml is a true
+# finding declined for design or cost (risk-accepted); the false positives that
+# remain are inline skips (DEC-027, DEC-051). The partition is shown against the
+# real register with a .checkov.yaml that skips one of each.
 # =============================================================================
 import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-FP_CKVS = {"CKV_AWS_144", "CKV_AWS_23", "CKV_AWS_174", "CKV_AWS_50"}
+FP_CKVS = {"CKV_AWS_86", "CKV_AWS_287", "CKV_AWS_355", "CKV_AWS_356"}
+RECLASSIFIED_CKVS = {"CKV_AWS_144", "CKV_AWS_23", "CKV_AWS_174", "CKV_AWS_50", "CKV_AWS_115", "CKV_AWS_272"}
 
 
 def _vdr():
@@ -23,25 +26,32 @@ vdr = _vdr()
 CHECKOV = str(REPO / ".checkov.yaml")
 
 
+def _mixed_checkov(tmp_path):
+    p = tmp_path / ".checkov.yaml"
+    p.write_text("skip-check:\n  - CKV_AWS_86\n  - CKV_AWS_68\n")
+    return str(p)
+
+
 def test_fp_register_loaded_from_the_decision_register():
     fp = vdr.false_positive_checks()
-    assert FP_CKVS <= fp, f"FP register missing some of {FP_CKVS}: got {fp}"
+    assert fp == FP_CKVS, f"FP register: got {fp}"
+    assert not (RECLASSIFIED_CKVS & fp)
 
 
-def test_fp_checks_reported_as_false_positive_not_risk_accepted():
-    fps = vdr.ingest_false_positives(CHECKOV)
-    fp_ids = {r["tracking_id"] for r in fps}
-    assert FP_CKVS <= fp_ids
-    assert all(r["current_disposition"] == "false-positive" for r in fps if r["tracking_id"] in FP_CKVS)
-    # Disposition model: a false positive is tracked as an OPEN POA&M item and
-    # carries a decision_id (it is not dropped to an untracked list).
-    assert all(r["decision_id"] for r in fps), [r["tracking_id"] for r in fps if not r["decision_id"]]
+def test_fp_checks_reported_as_false_positive_not_risk_accepted(tmp_path):
+    fps = vdr.ingest_false_positives(_mixed_checkov(tmp_path))
+    assert [r["tracking_id"] for r in fps] == ["CKV_AWS_86"]
+    assert all(r["current_disposition"] == "false-positive" and r["decision_id"] for r in fps)
 
 
-def test_fp_checks_excluded_from_risk_accepted():
-    supp = vdr.ingest_suppressions(CHECKOV)
-    ra_ids = {r["tracking_id"] for r in supp}
-    assert not (FP_CKVS & ra_ids), f"FP checks leaked into risk-accepted: {FP_CKVS & ra_ids}"
+def test_fp_checks_excluded_from_risk_accepted(tmp_path):
+    ra_ids = {r["tracking_id"] for r in vdr.ingest_suppressions(_mixed_checkov(tmp_path))}
+    assert ra_ids == {"CKV_AWS_68"}
+
+
+def test_every_central_skip_is_now_risk_accepted():
+    assert vdr.ingest_false_positives(CHECKOV) == []
+    assert RECLASSIFIED_CKVS <= {r["tracking_id"] for r in vdr.ingest_suppressions(CHECKOV)}
 
 
 def test_no_risk_accepted_suppression_has_null_decision_id():
@@ -56,10 +66,10 @@ def test_classify_inline_and_tfsec_findings_map_to_their_decision():
     assert vdr.classify_finding("CKV2_AWS_56") == ("risk-accepted", "DEC-026")
     assert vdr.classify_finding("CKV_AWS_355") == ("false-positive", "DEC-027")
     assert vdr.classify_finding("CKV_AWS_356") == ("false-positive", "DEC-027")
-    assert vdr.classify_finding("CKV2_AWS_62") == ("false-positive", "DEC-004")
+    assert vdr.classify_finding("CKV2_AWS_62") == ("risk-accepted", "DEC-004")
     # tfsec AVD ids route through their Checkov equivalent.
-    assert vdr.classify_finding("AVD-AWS-0089") == ("false-positive", "DEC-028")
-    assert vdr.classify_finding("AVD-AWS-0132") == ("false-positive", "DEC-029")
+    assert vdr.classify_finding("AVD-AWS-0089") == ("risk-accepted", "DEC-028")
+    assert vdr.classify_finding("AVD-AWS-0132") == ("risk-accepted", "DEC-029")
 
 
 def test_classify_unmapped_finding_is_open():

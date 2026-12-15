@@ -127,8 +127,8 @@ def cases():
         config_finding("c-ra", "CKV_AWS_68"),
         config_finding("c-ra-lapsed", "CKV_AWS_310"),
         config_finding("c-ra-tfsec", "CKV_AWS_117", resource="aws_lambda_function.app"),
-        config_finding("c-fp", "CKV_AWS_144", resource="aws_s3_bucket.internal"),
-        config_finding("c-fp-norecord", "CKV_AWS_23", resource="aws_s3_bucket.internal"),
+        config_finding("c-fp", "CKV_AWS_86", resource="aws_s3_bucket.internal"),
+        config_finding("c-fp-norecord", "CKV_AWS_355", resource="aws_s3_bucket.internal"),
         # Deadlines and blocking
         vuln("n5-block", "CVE-0000-1040", resource="aws_s3_bucket.public", cvss_vector=FULL),
         vuln("overdue", "CVE-0000-1041", resource="aws_s3_bucket.internal", cvss_vector=LOCAL),
@@ -183,7 +183,7 @@ def cases():
         "DEC-009": {"id": "DEC-009", "decided_by": "Operator", "decided_on": "2025-01-01",
                      "review_by": "2026-06-01"},
         "DEC-010": {"id": "DEC-010"},
-        "DEC-003": {"id": "DEC-003", **rec},
+        "DEC-051": {"id": "DEC-051", **rec},
     }
     overrides = {
         "OVR-1": {"advisory": "CVE-0000-1050", "selector": "pkg:npm/*", "exclusions": ["pkg:npm/excluded@1"],
