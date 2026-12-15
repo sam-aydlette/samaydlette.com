@@ -59,11 +59,14 @@ terraform {
 # classification so the reconciliation gate (PR-D Part 2) can assert live tags ==
 # inventory. The build-time OPA completeness rule (policies.rego) fails the build
 # if any taggable resource is missing a classification key, so a new resource
-# cannot ship unclassified. AgencyScope is hardwired single (single operator, no
-# agency data); OwnerRole is a role label, never a personal identifier.
+# cannot ship unclassified. AgencyScope is SIMULATED multi (no agency uses the
+# offering; the demonstration rates findings as if several did). ExposureIntent is
+# the method's Figure 6 intent. OwnerRole is a role label, never a personal identifier.
 locals {
   classification_constant = {
-    AgencyScope = "single"
+    # SIMULATED: rated as if the offering served several agencies (operator,
+    # 2026-12-15). No agency uses it.
+    AgencyScope = "multi"
     OwnerRole   = "platform-operator"
   }
 
@@ -72,25 +75,27 @@ locals {
   # derived classification in the canonical inventory.
   cls = {
     # KMS keys: low-confidentiality (public) control-plane key material.
-    identity_secrets_public = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets" }
+    identity_secrets_public = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets", ExposureIntent = "internal" }
     # IAM roles, Secrets Manager: moderate-confidentiality (internal) credentials.
-    identity_secrets_internal = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets" }
+    identity_secrets_internal = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "identity-secrets", ExposureIntent = "internal" }
     # Log groups, the log bucket, the internal compliance Lambda.
-    security_tooling = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "security-tooling" }
+    security_tooling = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "security-tooling", ExposureIntent = "internal" }
     # The compliance DLQ (not an inventory component; classified for completeness).
-    security_tooling_internal = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "security-tooling" }
+    security_tooling_internal = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "security-tooling", ExposureIntent = "internal" }
     # The Silk Reeling app Lambda: reachable through its API, and it handles
     # signed-in users' requests, so internal (moderate confidentiality).
-    app_tier = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "app-tier" }
+    app_tier = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "app-tier", ExposureIntent = "public-backed", ExposureRationale = "Invoked only through the Silk Reeling API" }
     # The website bucket: public site content, reached only through CloudFront.
-    site_content = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "internal-tooling" }
+    site_content = { DataSensitivity = "public", MissionCriticality = "moderate", InternetReachable = "false", Archetype = "internal-tooling", ExposureIntent = "public-backed", ExposureRationale = "Read only by CloudFront through origin access control" }
     # The public API Gateway (and its stage): internet-reachable, and it carries
     # signed-in users' requests to the app, so internal like the app Lambda.
-    public_edge = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "public-edge" }
+    public_edge = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "public-edge", ExposureIntent = "public-edge", ExposureRationale = "The Silk Reeling API: internet requests land here" }
     # The daily EventBridge schedule.
-    internal_tooling_low = { DataSensitivity = "public", MissionCriticality = "low", InternetReachable = "false", Archetype = "internal-tooling" }
-    # The Cognito user pool: identity provider, reachable, holds credentials.
-    identity_provider = { DataSensitivity = "internal", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "identity-secrets" }
+    internal_tooling_low = { DataSensitivity = "public", MissionCriticality = "low", InternetReachable = "false", Archetype = "internal-tooling", ExposureIntent = "internal" }
+    # The Cognito user pool: identity provider, reachable, holds credentials, and
+    # each user's email address: PII (NIST SP 800-122), low impact. Its users are
+    # the operator's test accounts standing in for agency users (ISSO, 2026-12-15).
+    identity_provider = { DataSensitivity = "pii", MissionCriticality = "moderate", InternetReachable = "true", Archetype = "identity-secrets", ExposureIntent = "public-edge", ExposureRationale = "The hosted sign-in page: internet requests land here" }
   }
 }
 
@@ -137,7 +142,6 @@ resource "aws_s3_bucket" "website" {
     Owner              = var.owner
     AutomationExempt   = "false"
     ComplianceScope    = "Section508"
-    ExposureIntent     = "public-backed"
     # ReceivesFrom declares each information flow into a component, as
     # "<sender ARN>:<data classes it carries>" (classes joined with +, never
     # above the receiver's DataSensitivity). CloudFront reads the site's pages.
