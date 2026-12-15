@@ -86,20 +86,63 @@ def test_resource_override_does_not_bleed_onto_same_named_siblings():
 
 def test_data_sensitivity_does_not_drift_from_fips199_confidentiality():
     """data_sensitivity must stay consistent with the MAS FIPS-199 confidentiality
-    category so the two cannot diverge: low/not-applicable -> public, moderate -> internal."""
+    category so the two cannot diverge: low/not-applicable -> public, moderate -> internal.
+    The only exception is a declared class in DATA_SENSITIVITY_OVERRIDES."""
     comps = ksi.build_cloud_components(_state(), {})
     allowed = {"low": {"public"}, "not-applicable": {"public"},
                "moderate": {"internal"}, "high": {"pii", "cui"}}
     for c in comps:
         conf = c["security_category"]["confidentiality"]
         ds = c["attributes"]["classification"]["data_sensitivity"]
+        if (c["type"], c["attributes"].get("tf_name")) in ksi.DATA_SENSITIVITY_OVERRIDES:
+            # A declared data class (the pool's PII) is the one governed exception.
+            assert ds == ksi.DATA_SENSITIVITY_OVERRIDES[(c["type"], c["attributes"]["tf_name"])]
+            continue
         assert ds in allowed[conf], f"{c['component_id']}: conf={conf} but data_sensitivity={ds}"
 
 
-def test_agency_scope_hardwired_single():
-    """Single operator, no agency data: m is always 0, so every resource is single-scope."""
+def test_agency_scope_is_the_simulated_multi_agency_value():
+    """No agency uses the offering; the demonstration rates every resource as if
+    several did (operator, 2026-12-15), so m is 1 everywhere."""
     for cls in _by_tf_name().values():
-        assert cls["agency_scope"] == "single"
+        assert cls["agency_scope"] == ksi.SIMULATED_AGENCY_SCOPE == "multi"
+
+
+def test_the_user_pool_holds_pii_and_nothing_else_is_overridden():
+    """The pool holds email addresses, PII under OMB's definition. The override is
+    keyed by (type, tf_name), so the same-named Lambda and API keep their derived class."""
+    cls = _by_tf_name()
+    assert cls[("identity_provider", "silk_reeling")]["data_sensitivity"] == "pii"
+    assert cls[("function", "silk_reeling")]["data_sensitivity"] != "pii"
+    assert cls[("api_gateway", "silk_reeling")]["data_sensitivity"] != "pii"
+
+
+def test_exposure_intent_follows_type_and_reachability():
+    """Figure 6: front doors are public-edge, a reachable non-front-door is
+    public-backed, the site bucket is public-backed by declaration, the rest internal."""
+    cls = _by_tf_name()
+    assert cls[("api_gateway", "silk_reeling")]["exposure_intent"] == "public-edge"
+    assert cls[("identity_provider", "silk_reeling")]["exposure_intent"] == "public-edge"
+    assert cls[("function", "silk_reeling")]["exposure_intent"] == "public-backed"
+    assert cls[("function", "opa_compliance")]["exposure_intent"] == "internal"
+    assert ksi.exposure_intent("object_store", "website", False) == "public-backed"
+    assert ksi.exposure_intent("object_store", "logs", False) == "internal"
+    assert ksi.exposure_intent("cdn_distribution", "website", True) == "public-edge"
+
+
+def test_terraform_profiles_carry_the_intent_the_inventory_derives():
+    """Reconcile invariant (i) compares live ExposureIntent to the inventory, so every
+    main-stack tag profile must state one, and the pool's profile must say pii."""
+    import re
+    main = (REPO / "infrastructure" / "main.tf").read_text()
+    block = main[main.index("  cls = {"):main.index("# Main AWS connection")]
+    profiles = dict(re.findall(r"    (\w+) = \{([^}]*)\}", block))
+    assert profiles
+    for name, body in profiles.items():
+        assert "ExposureIntent" in body, name
+    assert 'DataSensitivity = "pii"' in profiles["identity_provider"]
+    assert 'ExposureIntent = "public-edge"' in profiles["identity_provider"]
+    assert 'ExposureIntent = "public-backed"' in profiles["app_tier"]
 
 
 def test_owner_is_a_role_not_a_personal_identifier():

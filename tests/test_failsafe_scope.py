@@ -30,3 +30,12 @@ def test_unresolved_debilitating_finding_can_reach_n5():
 
 def test_methodology_publishes_the_deviation():
     assert "default decision tables" in vdr.PAIN_CLASSIFIER_DEVIATION
+
+
+def test_the_report_labels_agency_scope_as_simulated():
+    """The multi-agency scope is a demonstration value, never a claim of agency
+    customers, so the published methodology must say so."""
+    assert vdr.AGENCY_SCOPE_NOTE.startswith("SIMULATED:")
+    assert "No agency uses this offering" in vdr.AGENCY_SCOPE_NOTE
+    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    assert '"agency_scope": AGENCY_SCOPE_NOTE,' in src

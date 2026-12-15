@@ -1855,6 +1855,12 @@ def requirement_triplet(classification, config):
     return rw[ds], rw[mc], rw[mc]
 
 
+# Published in the methodology block: the multi-agency scope is a demonstration
+# value (operator, 2026-12-15), never a claim of agency customers.
+AGENCY_SCOPE_NOTE = ("SIMULATED: every component is rated multi-agency (scope flag m = 1) so the "
+                     "demonstration exercises the multi-agency term. No agency uses this offering.")
+
+
 def scope_flag(classification, config):
     """The multi-agency scope term m (REQ-PAI-3, T44): 1 for an asset tagged
     multi-agency or with no declared scope (missing is treated as multi-agency);
@@ -2592,6 +2598,7 @@ def main():
     report["methodology"] = {
         "pain_classifier": "cvss-environmental",
         "pain_classifier_deviation": PAIN_CLASSIFIER_DEVIATION,
+        "agency_scope": AGENCY_SCOPE_NOTE,
         "pain_classifier_fallback": ("governed per-check vector for config findings; severity-proxy "
                                      "where neither applies; total technical impact where no severity exists"),
         "lev_method": ("Figure 7, first match deciding: fully mitigated -> known exploited -> exploitation "
