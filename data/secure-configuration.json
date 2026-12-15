@@ -1,6 +1,56 @@
 {
-  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). scripts/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Each setting's `expected` is the machine-comparable form of its recommendation: `source` runtime (the runtime emitter exports the named facts of the selected inventory components to /.well-known/security-settings.json), github (the nightly's GitHub settings read) or not-observed (with the reason); `assert` lists fact, op (eq, gte, empty, eq_fact) and value, and `when` limits it to components where a fact holds. scripts/compare-scg.py compares. Raise version on every change to a recommended value; the release history comes from this file's git log.",
-  "version": "1.1.0",
+  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). `customer` is the guide proper: what a customer of the offering gets and can configure in its tenant (FRD-TLA: a top-level administrative account is the most privileged account within the offering for a customer organization). `accounts` and `settings` are the provider's own hardening baseline, published for transparency and compared live; they are not customer settings. scripts/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Each setting's `expected` is the machine-comparable form of its recommendation: `source` runtime (the runtime emitter exports the named facts of the selected inventory components to /.well-known/security-settings.json), github (the nightly's GitHub settings read) or not-observed (with the reason); `assert` lists fact, op (eq, gte, empty, eq_fact) and value, and `when` limits it to components where a fact holds. scripts/compare-scg.py compares. Raise version on every change to a recommended value; the release history comes from this file's git log.",
+  "version": "1.2.0",
+  "customer": {
+    "offering": "Silk Reeling, the one application in this offering that customers sign in to. The website and its published evidence need no account.",
+    "top_level_administrative_accounts": "None. A customer organization gets no account that controls its tenant: there is no tenant administration, no customer-managed users and no customer-adjustable organization setting.",
+    "privileged_accounts": "None. Every customer account has the same single role; the app has no administrator role, and only the provider (the operator, through AWS) can create, change or remove accounts.",
+    "accounts": [
+      {
+        "id": "silk-reeling-user",
+        "name": "Silk Reeling user",
+        "named": "A user of the Silk Reeling app, identified by email address, held in the app's Cognito user pool. The app has no real users; the operator uses it for testing, and its data stands in for customer data in this demonstration.",
+        "access": "Sign in at /silk-reeling/, which hands off to the pool's hosted sign-in page, with the email address, the password and a TOTP code from an authenticator app.",
+        "configure": "There is no self sign-up: the provider creates the account with a temporary password, valid for 7 days. At first sign-in the user sets a new password and enrolls an authenticator app; both are required.",
+        "operate": "The user signs in with all three factors every time. A forgotten password is reset by a code sent to the verified email address.",
+        "decommission": "Ask the operator (contact in /.well-known/security.txt) to delete the account; the user cannot delete it."
+      }
+    ],
+    "settings": [
+      {
+        "id": "customer-mfa",
+        "setting": "Second factor at sign-in",
+        "changed_by": "provider",
+        "recommended": "Required for every user (TOTP); a user cannot turn it off.",
+        "implication": "Without it, a stolen password alone opens the account.",
+        "baseline": "user-pool-mfa"
+      },
+      {
+        "id": "customer-authenticator",
+        "setting": "The user's authenticator app",
+        "changed_by": "user",
+        "recommended": "Enroll an authenticator app at first sign-in; keep it on a device only the user holds.",
+        "implication": "Whoever holds the enrolled device and the password can sign in.",
+        "not_observed": "The enrolled device is the user's own; no API the provider runs reports it, and the pool refuses sign-in without one."
+      },
+      {
+        "id": "customer-password",
+        "setting": "The user's password",
+        "changed_by": "user",
+        "recommended": "At least 14 characters with lower and upper case, a number and a symbol (enforced by the pool); unique to this app.",
+        "implication": "A reused or weak password is the first factor an attacker needs.",
+        "not_observed": "The pool's password policy is not in the runtime export; the policy is set in infrastructure/cognito.tf and the user's password is never readable."
+      },
+      {
+        "id": "customer-recovery",
+        "setting": "Account recovery",
+        "changed_by": "provider",
+        "recommended": "Recovery only by a code sent to the verified email address.",
+        "implication": "Whoever controls the email address can reset the password, though not the second factor.",
+        "not_observed": "The recovery setting is not in the runtime export; it is set in infrastructure/cognito.tf."
+      }
+    ]
+  },
   "accounts": [
     {
       "id": "aws-root",
