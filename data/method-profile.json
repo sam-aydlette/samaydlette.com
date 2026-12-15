@@ -539,7 +539,8 @@
     "T82": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_findings_that_meet_each_others_precondition_in_a_cycle_stay_lev"
+        "tests/test_settings_lev.py::test_t82_findings_that_meet_each_others_precondition_only_in_a_cycle_are_nlev",
+        "tests/test_settings_lev.py::test_t82_a_cycle_with_a_foothold_behind_it_is_lev"
       ]
     },
     "T83": {

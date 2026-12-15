@@ -145,11 +145,24 @@ def test_a_chain_settles_through_a_setting_that_is_itself_nlev():
     assert calls == 2
 
 
-def test_findings_that_meet_each_others_precondition_in_a_cycle_stay_lev():
+def test_t82_findings_that_meet_each_others_precondition_only_in_a_cycle_are_nlev():
+    """Each assumes the attacker already has what the other would give; with no
+    foothold behind either, neither is likely (REQ-LEV-11, revised 2026-12-15)."""
     items = [_item("a", "aws::x::a", setting=_setting(["aws::x::b"])),
              _item("b", "aws::x::b", setting=_setting(["aws::x::a"]))]
     ds, _ = _decide(items)
+    assert ds["a"]["lev"] is False and ds["b"]["lev"] is False
+    assert ds["a"]["lev_basis"] == "precondition-not-met"
+
+
+def test_t82_a_cycle_with_a_foothold_behind_it_is_lev():
+    """The same cycle, with a likely-exploited CVE on a holder of a: both LEV."""
+    items = [_item("a", "aws::x::a", setting=_setting(["aws::x::b", "aws::x::c"])),
+             _item("b", "aws::x::b", setting=_setting(["aws::x::a"])),
+             _item("hot", "aws::x::c", cve="CVE-2026-4", epss=0.9)]
+    ds, _ = _decide(items)
     assert ds["a"]["lev"] is True and ds["b"]["lev"] is True
+    assert vdr.setting_block(items[1], ds["b"])["met_by"] == {"finding": "a"}
 
 
 def test_a_false_positive_upstream_meets_nothing():

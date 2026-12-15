@@ -1660,9 +1660,12 @@ def settle_settings(items, decide):
     evaluations of the policy. The first gives every setting all the findings on
     its upstream components as candidates, as if each were likely exploitable;
     only a setting that comes back "precondition-met" depends on the chain.
-    Among those, the chain is settled by iteration from every finding LEV: a
-    setting stays likely exploitable while a finding upstream is, so findings that
-    meet each other's precondition in a cycle stay likely exploitable. A false
+    Among those, the chain is settled from footholds, where a likely threat actor
+    starts: a finding likely exploitable for a reason of its own (the floor,
+    observed exploitation, a score at or above the threshold, no record in force,
+    unresolved holders). A chained setting is likely exploitable only if its chain
+    reaches back to a foothold; findings that meet each other's precondition only
+    in a cycle are not (the paper's REQ-LEV-11, revised 2026-12-15). A false
     positive is not a weakness, so it never meets a precondition. The second
     evaluation hands each chained setting the upstream findings that stayed
     likely exploitable. With no settings, one evaluation."""
@@ -1692,17 +1695,12 @@ def settle_settings(items, decide):
             return False
         return fid in lev_chain if fid in chained else bool(d["lev"])
 
-    lev_chain = set(chained)
+    lev_chain: set = set()
     while True:
         nxt = {fid for fid, ups in chained.items() if any(counts(u, lev_chain) for u in ups)}
         if nxt == lev_chain:
             break
         lev_chain = nxt
-    if all(fid in lev_chain for fid in chained):
-        for it in settings:
-            if it["id"] in chained:
-                it["setting"]["upstream_lev"] = [u for u in chained[it["id"]] if counts(u, lev_chain)]
-        return first
     for it in settings:
         if it["id"] in chained:
             it["setting"]["upstream_lev"] = [u for u in chained[it["id"]] if counts(u, lev_chain)]
@@ -2777,8 +2775,9 @@ def main():
         "setting_lev_method": ("a finding with no advisory is a setting: fully mitigated -> exploitation observed "
                                "-> floor (network precondition on a reachable component) -> override -> no check "
                                "record in force = LEV -> holders, senders or identities unresolved = LEV -> an open "
-                               "LEV finding upstream = LEV -> else NLEV; the chain is settled by iteration from "
-                               "every finding LEV (REQ-LEV-9 to REQ-LEV-12)"),
+                               "LEV finding upstream = LEV -> else NLEV; the chain is settled from footholds (findings "
+                               "LEV for a reason of their own), so a cycle with no foothold behind it is NLEV "
+                               "(REQ-LEV-9 to REQ-LEV-12)"),
         "check_vectors_in_force": len(check_vectors),
         "check_vectors_sha256": hashlib.sha256(Path(args.check_vectors or DEFAULT_CHECK_VECTORS).read_bytes()).hexdigest(),
         "lev_overrides_in_force": len(lev_overrides),
