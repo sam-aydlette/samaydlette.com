@@ -1378,9 +1378,9 @@ ACCOUNT_IN_ARN = re.compile(r"^arn:aws[a-z-]*:[a-z0-9-]+:[a-z0-9-]*:(\d{12}):")
 #     component (aws:SourceArn, or a Lambda permission's source_arn);
 #   - role trust policies naming an inventoried principal or OIDC provider, a
 #     function's execution role, and group membership.
-# Holding is transitive through identities: whoever can act as a role, user,
-# group or function also holds what it holds. Reading an identity (iam:GetRole)
-# is access to it, but not acting as it. Conditions are ignored, so a holder set
+# Only actions that can change a component or act through it count; reads do
+# not (operator decision, 2026-12-15). Holding is transitive through identities:
+# whoever can act as a role, user, group or function also holds what it holds. Conditions are ignored, so a holder set
 # can only be too large, never too small. A policy whose body is not in either
 # state (an attached policy managed outside Terraform, or an AWS-managed policy)
 # is read as granting every action on every resource. The root user holds
@@ -1463,7 +1463,7 @@ def _service_of(arn):
 
 
 # ARN service -> the action prefixes that act on it, where the two differ.
-_ACTION_PREFIXES = {"execute-api": ("execute-api", "apigateway"), "apigateway": ("apigateway",),
+_ACTION_PREFIXES = {"execute-api": ("execute-api", "apigateway"), "apigateway": ("apigateway",), "iam": ("iam", "sts"),
                     "cloudwatch": ("cloudwatch",), "events": ("events",), "route53": ("route53",)}
 
 
@@ -1475,6 +1475,23 @@ def _acts_on(actions, arn):
         if any(_iam_match(service, pfx) for pfx in prefixes):
             return True
     return False
+
+
+# Verbs that only read. A principal holds a component only through an action
+# that can change it or act through it (write, delete, invoke, assume, decrypt,
+# update code): someone who can only read cannot exploit a missing backup, lock
+# or log (operator decision, 2026-12-15). A wildcard verb could be a write.
+_READ_VERBS = ("get", "list", "describe", "batchget", "search", "lookup", "view", "head", "query", "scan",
+               "filter", "select")
+
+
+def _is_read(action):
+    verb = action.split(":", 1)[1] if ":" in action else ""
+    return bool(verb) and not verb.startswith("*") and verb.lower().startswith(_READ_VERBS)
+
+
+def _acting(actions):
+    return [a for a in actions if not _is_read(a)]
 
 
 def _covers(actions, wanted):
@@ -1597,7 +1614,9 @@ def apply_holders(components, states):
             target = by_arn.get(f"arn:aws:s3:::{key}") if t == "aws_s3_bucket_policy" else by_arn.get(str(key))
             if not target:
                 continue
-            for _a, _r, principals, sources in _read(v["policy"], _ANYONE):
+            for actions, _r, principals, sources in _read(v["policy"], _ANYONE):
+                if not _acting(actions):
+                    continue
                 for kind, value in principals:
                     h = principal_of(kind, value)
                     if h == "service":
@@ -1613,7 +1632,7 @@ def apply_holders(components, states):
     for principal, stmts in grants.items():
         for actions, res, _p, _s in stmts:
             for arn, target in by_arn.items():
-                if target == principal or not _acts_on(actions, arn) \
+                if target == principal or not _acts_on(_acting(actions), arn) \
                         or not any(_resource_matches(p, arn) for p in res):
                     continue
                 add(access, target, principal)

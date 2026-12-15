@@ -59,7 +59,8 @@ def _components():
 def _base(*extra):
     return _state(
         ("aws_iam_role", "app", {"arn": ROLE, "assume_role_policy": _trust({"Service": "lambda.amazonaws.com"})}),
-        ("aws_iam_role_policy", "app", {"role": "app-role", "policy": _doc(_allow("s3:GetObject", BUCKET + "/*"))}),
+        ("aws_iam_role_policy", "app", {"role": "app-role", "policy": _doc(_allow(["s3:GetObject", "s3:PutObject"],
+                                                                              BUCKET + "/*"))}),
         ("aws_lambda_function", "app", {"arn": FN, "role": ROLE}),
         ("aws_iam_role", "logs", {"arn": LOGS_ROLE, "assume_role_policy": _trust({"Service": "lambda.amazonaws.com"})}),
         ("aws_iam_role_policy", "logs", {"role": "logs-role", "policy": _doc(_allow("logs:*", "*"))}),
@@ -90,20 +91,32 @@ def test_a_grant_on_another_service_is_not_access():
     assert "aws::iam_role::logs" not in attrs["aws::object_store::site"]["held_by"]
 
 
-def test_a_read_only_managed_policy_reads_everything():
+def test_a_read_only_managed_policy_holds_nothing():
+    """Reading cannot exploit a missing backup, lock or log (operator, 2026-12-15)."""
     attrs, _ = _held(_base())
-    assert {"aws::iam_group::readers", "aws::iam_user::reader"} <= set(attrs["aws::object_store::site"]["held_by"])
-    assert "aws::iam_group::readers" in attrs["aws::iam_role::app"]["held_by"]
+    for cid in ("aws::object_store::site", "aws::iam_role::app"):
+        assert not {"aws::iam_group::readers", "aws::iam_user::reader"} & set(attrs[cid]["held_by"]), cid
+
+
+def test_a_principal_that_can_only_read_the_bucket_does_not_hold_it():
+    state = _base(("aws_iam_user_policy", "peek", {"user": "reader",
+                                                   "policy": _doc(_allow(["s3:GetObject", "s3:ListBucket"], BUCKET))}))
+    attrs, _ = _held(state)
+    assert "aws::iam_user::reader" not in attrs["aws::object_store::site"]["held_by"]
+
+
+def test_a_wildcard_verb_could_write_so_it_holds():
+    state = _base(("aws_iam_user_policy", "all", {"user": "reader", "policy": _doc(_allow("s3:*", BUCKET))}))
+    attrs, _ = _held(state)
+    assert "aws::iam_user::reader" in attrs["aws::object_store::site"]["held_by"]
 
 
 def test_reading_an_identity_is_not_acting_as_it():
-    """A user who may only read the app role (iam:GetRole) does not gain what the
-    role holds. Without the read-only group, the user holds the role, not the bucket."""
+    """A user who may only read the app role (iam:GetRole) holds neither the role
+    nor what it holds."""
     state = _base(("aws_iam_user_policy", "peek", {"user": "reader", "policy": _doc(_allow("iam:GetRole", ROLE))}))
-    state["values"]["root_module"]["resources"] = [
-        r for r in state["values"]["root_module"]["resources"] if r["type"] != "aws_iam_group_policy_attachment"]
     attrs, _ = _held(state)
-    assert "aws::iam_user::reader" in attrs["aws::iam_role::app"]["held_by"]
+    assert "aws::iam_user::reader" not in attrs["aws::iam_role::app"]["held_by"]
     assert "aws::iam_user::reader" not in attrs["aws::object_store::site"]["held_by"]
 
 
@@ -126,11 +139,15 @@ def test_acting_as_an_identity_passes_on_what_it_holds():
 
 
 def test_a_service_acting_for_a_named_component_holds_through_it():
-    """A bucket policy letting CloudFront read, for this distribution only."""
-    policy = _doc(_allow("s3:GetObject", BUCKET + "/*", Principal={"Service": "cloudfront.amazonaws.com"},
-                         Condition={"StringEquals": {"AWS:SourceArn": CDN}}))
-    attrs, _ = _held(_base(("aws_s3_bucket_policy", "site", {"bucket": "site-bucket", "policy": policy})))
+    """A bucket policy letting a service write for this distribution only names the
+    distribution; one letting it only read names no holder."""
+    def policy(action):
+        return _doc(_allow(action, BUCKET + "/*", Principal={"Service": "cloudfront.amazonaws.com"},
+                           Condition={"StringEquals": {"AWS:SourceArn": CDN}}))
+    attrs, _ = _held(_base(("aws_s3_bucket_policy", "site", {"bucket": "site-bucket", "policy": policy("s3:PutObject")})))
     assert "aws::cdn_distribution::site" in attrs["aws::object_store::site"]["held_by"]
+    attrs, _ = _held(_base(("aws_s3_bucket_policy", "site", {"bucket": "site-bucket", "policy": policy("s3:GetObject")})))
+    assert "aws::cdn_distribution::site" not in attrs["aws::object_store::site"]["held_by"]
 
 
 def test_an_api_invoke_permission_names_its_api_by_id():
