@@ -135,6 +135,11 @@ MIGRATED_ON = "2026-11-04"  # the date in poam-items-2026-11-04.json
 # origin was added, and it also covered CKV_AWS_86, which is CloudFront access
 # logging, not origin failover (now DEC-051).
 CORRECTED = {"DEC-009": {"justification": True, "check_ids": {"CKV_AWS_86"}}}
+# Reclassified false-positive -> risk-accepted on 2026-12-15 (operator decision: a false
+# positive is a finding whose statement is wrong; a true finding declined for design or
+# cost is an accepted risk). Each record keeps its justification and appends the update.
+RECLASSIFIED = {"DEC-003", "DEC-004", "DEC-008", "DEC-012", "DEC-014", "DEC-015", "DEC-028", "DEC-029", "DEC-030",
+                "DEC-043"}
 
 
 def test_every_poam_item_landed_in_the_register_with_its_decision():
@@ -149,7 +154,8 @@ def test_every_poam_item_landed_in_the_register_with_its_decision():
         closed_later = (i["category"] != "closed" and r["status"] == "closed" and r["disposition"] == "remediated"
                         and str(r.get("closed_on") or "") > MIGRATED_ON)
         if not closed_later:
-            assert r["disposition"] == POAM_TO_DISPOSITION[i["category"]], i["id"]
+            expected = "risk-accepted" if r["id"] in RECLASSIFIED else POAM_TO_DISPOSITION[i["category"]]
+            assert r["disposition"] == expected, i["id"]
             assert r["status"] == ("closed" if i["category"] == "closed" else "in-force"), i["id"]
         assert r["title"] == i["title"], i["id"]
         if not CORRECTED.get(r["id"], {}).get("justification"):
@@ -169,7 +175,9 @@ def test_the_check_maps_are_the_ones_the_poam_held():
     rename = lambda m: {c: "DEC-" + p.split("-")[1] for c, p in m.items()  # noqa: E731
                         if (c, "DEC-" + p.split("-")[1]) not in dropped}
     assert rename(frozen["risk_accepted"]).items() <= accepted.items()
-    assert rename(frozen["false_positive"]).items() <= false_pos.items()
+    was_fp = rename(frozen["false_positive"])
+    assert {c: d for c, d in was_fp.items() if d not in RECLASSIFIED}.items() <= false_pos.items()
+    assert {c: d for c, d in was_fp.items() if d in RECLASSIFIED}.items() <= accepted.items()
 
 
 def test_the_only_new_records_are_the_known_fourteen():
@@ -179,7 +187,7 @@ def test_the_only_new_records_are_the_known_fourteen():
         ("DEC-041", "accepted", ["access-analyzer-20ea0634-7fe0-4393-97f2-54ad79e36462",
                                  "access-analyzer-c471f183-d7c4-4d8e-8577-0569f2f2bb1e",
                                  "access-analyzer-d5125db0-4daf-4b87-af6a-6a2432b98664"]),
-        ("DEC-042", "risk-accepted", []), ("DEC-043", "false-positive", []),
+        ("DEC-042", "risk-accepted", []), ("DEC-043", "risk-accepted", []),
         # The Security Hub triage (2026-11-23), keyed by Security Hub control ID.
         ("DEC-044", "risk-accepted", []), ("DEC-045", "risk-accepted", []), ("DEC-046", "risk-accepted", []),
         ("DEC-047", "risk-accepted", []), ("DEC-048", "risk-accepted", []), ("DEC-049", "risk-accepted", []),
@@ -233,3 +241,12 @@ def test_a_migrated_record_closed_before_the_migration_date_still_fails(monkeypa
     monkeypatch.setattr(_decisions, "load", lambda *a, **k: fake)
     with pytest.raises(AssertionError):
         test_every_poam_item_landed_in_the_register_with_its_decision()
+
+
+def test_a_reclassified_record_keeps_its_history_and_states_its_residual():
+    by_id = {r["id"]: r for r in _decisions.load()["decisions"]}
+    for i in sorted(RECLASSIFIED):
+        r = by_id[i]
+        assert r["disposition"] == "risk-accepted" and r["accepted_by"] == "role:senior-official", i
+        assert "Update 2026-12-15: reclassified from false-positive to risk-accepted" in r["justification"], i
+        assert "Residual:" in r["justification"], i
