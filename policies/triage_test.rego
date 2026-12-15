@@ -360,3 +360,72 @@ test_observed_reachability_beats_not_reachable_mitigation if {
 	})
 	d.irv_basis == "observed"
 }
+
+# ---- a setting: the check record's precondition (REQ-LEV-9 to REQ-LEV-12) --------
+setting(pre, upstream, upstream_lev) := {
+	"advisory": "CKV_X", "resource": "aws_s3_bucket.b", "metrics": no_impact,
+	"setting": {"check_id": "CKV_X", "precondition": pre, "upstream": upstream, "upstream_lev": upstream_lev},
+}
+
+test_setting_with_no_record_is_lev if {
+	d := one(setting(null, null, []))
+	d.lev == true
+	d.lev_basis == "no-check-record"
+}
+
+test_setting_with_unresolved_holders_is_lev if {
+	d := one(setting("credential", null, []))
+	d.lev == true
+	d.lev_basis == "precondition-unresolved"
+}
+
+test_setting_met_upstream_is_lev if {
+	d := one(setting("credential", ["role"], ["f9"]))
+	d.lev == true
+	d.lev_basis == "precondition-met"
+}
+
+test_setting_with_nothing_lev_upstream_is_nlev if {
+	d := one(setting("credential", ["role"], []))
+	d.lev == false
+	d.lev_basis == "precondition-not-met"
+}
+
+test_setting_network_on_a_reachable_component_is_the_floor if {
+	d := one(object.union(setting("network", [], []), {"reach": {"observed": true, "component_id": "c", "is_package": false, "declared": true}}))
+	d.lev == true
+	d.lev_basis == "floor-network-precondition"
+}
+
+test_setting_network_unreachable_and_unresolved_is_lev if {
+	d := one(object.union(setting("network", null, []), {"reach": {"observed": false, "component_id": "c", "is_package": false, "declared": false}}))
+	d.lev_basis == "precondition-unresolved"
+}
+
+test_setting_fully_mitigated_first if {
+	d := one(object.union(setting("credential", ["role"], ["f9"]), {"fully_mitigated": true}))
+	d.lev == false
+	d.lev_basis == "fully-mitigated"
+}
+
+test_setting_exploitation_observed_before_the_record if {
+	d := one(object.union(setting("credential", ["role"], []), {"exploitation": "active"}))
+	d.lev_basis == "exploitation-observed"
+}
+
+setting_override := {"o1": {
+	"advisory": "CKV_X", "selector": "*", "lev": false, "review_by": "2027-01-01",
+	"justification": "j", "decided_by": "x", "decided_on": "2026-01-01",
+}}
+
+test_an_override_never_clears_the_network_floor if {
+	item := object.union(object.union(base, setting("network", [], [])), {"reach": {"observed": true, "component_id": "c", "is_package": false, "declared": true}})
+	d := run([item], setting_override)[0]
+	d.lev_basis == "floor-network-precondition"
+}
+
+test_an_override_applies_before_the_record if {
+	d := run([object.union(base, setting(null, null, []))], setting_override)[0]
+	d.lev == false
+	d.lev_basis == "override"
+}

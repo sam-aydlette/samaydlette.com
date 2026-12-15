@@ -1457,7 +1457,7 @@ def assess_exploitation(findings, inventory):
 
 
 def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
-                check_decision=None, register=None, clock=None, kev_due=None):
+                check_decision=None, register=None, clock=None, kev_due=None, setting=None):
     """The facts the triage policy decides one finding from."""
     cve = f.get("cve")
     scores = epss_scores or {}
@@ -1482,6 +1482,7 @@ def triage_item(f, kind, *, pain, is_kev, epss_scores, reach, mitigation=None,
         "clock": clock,
         # VER-EVA-GRV: findings of one CVE are one vulnerability across resources.
         "group": f.get("cve") if kind == "finding" else None,
+        "setting": setting,
     }
 
 
@@ -1585,6 +1586,156 @@ def apply_check_vector(finding, vectors):
     out["cvss_vector"] = vectors[finding["tool_id"]]["vector"]
     out["vector_source"] = "governed-check-vector"
     return out
+
+
+# =============================================================================
+# CHECK RECORDS: a setting's precondition (method REQ-LEV-10 to REQ-LEV-12)
+# =============================================================================
+DEFAULT_CHECK_RECORDS = Path(__file__).resolve().parent.parent / "data" / "check-records.json"
+PRECONDITIONS = ("network", "credential", "account")
+_CHECK_RECORD_FIELDS = ("precondition", "justification", "decided_by", "decided_on", "review_by")
+
+
+def load_check_records(path=None, today=None):
+    """{check_id: record} with `in_force` and `state` added. A record past its
+    review_by is kept but not in force. Fails closed on an unreadable file, an
+    unknown precondition, a missing field or a bad date."""
+    p = Path(path) if path else DEFAULT_CHECK_RECORDS
+    today = today or datetime.now(timezone.utc).date()
+    try:
+        doc = json.loads(p.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"::error::check records at {p} unreadable: {exc} (fail-closed)") from exc
+    out = {}
+    for check_id, r in (doc.get("records") or {}).items():
+        for k in _CHECK_RECORD_FIELDS:
+            if r.get(k) in (None, ""):
+                raise SystemExit(f"::error::check record {check_id} lacks {k} (fail-closed)")
+        if r["precondition"] not in PRECONDITIONS:
+            raise SystemExit(f"::error::check record {check_id}: precondition {r['precondition']!r} is not one of "
+                             f"{', '.join(PRECONDITIONS)} (fail-closed)")
+        _parse_day(r["decided_on"], f"check record {check_id}")
+        review = _parse_day(r["review_by"], f"check record {check_id}")
+        in_force = review >= today
+        out[check_id] = {**r, "in_force": in_force,
+                         "state": "in force" if in_force else f"review_by {r['review_by']} has passed"}
+    return out
+
+
+def setting_upstream(precondition, cid, inventory):
+    """The components a precondition is checked against (REQ-LEV-11), or None when
+    they cannot be resolved. credential: the component's holders (held_by);
+    account: every identity in the account; network: the component's senders,
+    which the inventory does not record, so a network precondition is resolved
+    only by the floor (a reachable component) and is otherwise unresolved."""
+    if precondition is None or cid is None or inventory is None:
+        return None
+    comps = inventory.get("components") or {}
+    attrs = (comps.get(cid) or {}).get("attributes") or {}
+    if precondition == "credential":
+        held = attrs.get("held_by")
+        return None if not isinstance(held, list) else sorted(set(held) - {cid})
+    if precondition == "account":
+        account = next((c for c in comps.values() if c.get("type") == "account"), None)
+        ids = ((account or {}).get("attributes") or {}).get("identities")
+        return None if not isinstance(ids, list) else sorted(set(ids) - {cid})
+    return None
+
+
+def setting_facts(f, cid, inventory, check_records):
+    """What the triage policy decides a setting's LEV from. None for a finding
+    with an advisory (a CVE), which Figure 7 decides."""
+    if check_records is None or f.get("cve"):
+        return None
+    rec = check_records.get(f.get("tool_id"))
+    pre = rec["precondition"] if rec and rec["in_force"] else None
+    return {"check_id": f.get("tool_id"),
+            "record": ({k: rec[k] for k in ("precondition", "decided_by", "decided_on", "review_by", "in_force",
+                                            "state")} if rec else None),
+            "precondition": pre, "upstream": setting_upstream(pre, cid, inventory), "upstream_lev": []}
+
+
+def settle_settings(items, decide):
+    """Decide every item, settling the settings' chain (REQ-LEV-11) in at most two
+    evaluations of the policy. The first gives every setting all the findings on
+    its upstream components as candidates, as if each were likely exploitable;
+    only a setting that comes back "precondition-met" depends on the chain.
+    Among those, the chain is settled by iteration from every finding LEV: a
+    setting stays likely exploitable while a finding upstream is, so findings that
+    meet each other's precondition in a cycle stay likely exploitable. A false
+    positive is not a weakness, so it never meets a precondition. The second
+    evaluation hands each chained setting the upstream findings that stayed
+    likely exploitable. With no settings, one evaluation."""
+    settings = [it for it in items if it.get("setting")]
+    if not settings:
+        return decide(items)
+    on = {}
+    for it in items:
+        cid = (it.get("reach") or {}).get("component_id")
+        if cid:
+            on.setdefault(cid, []).append(it["id"])
+
+    def upstream_findings(it):
+        s = it["setting"]
+        return sorted({fid for c in s["upstream"] or () for fid in on.get(c, ()) if fid != it["id"]})
+
+    for it in settings:
+        it["setting"]["upstream_lev"] = upstream_findings(it)
+    first = decide(items)
+    by_id = {it["id"]: d for it, d in zip(items, first, strict=True)}
+    chained = {it["id"]: upstream_findings(it) for it in settings
+               if by_id[it["id"]]["lev_basis"] == "precondition-met"}
+
+    def counts(fid, lev_chain):
+        d = by_id[fid]
+        if d.get("disposition") == "false-positive":
+            return False
+        return fid in lev_chain if fid in chained else bool(d["lev"])
+
+    lev_chain = set(chained)
+    while True:
+        nxt = {fid for fid, ups in chained.items() if any(counts(u, lev_chain) for u in ups)}
+        if nxt == lev_chain:
+            break
+        lev_chain = nxt
+    if all(fid in lev_chain for fid in chained):
+        for it in settings:
+            if it["id"] in chained:
+                it["setting"]["upstream_lev"] = [u for u in chained[it["id"]] if counts(u, lev_chain)]
+        return first
+    for it in settings:
+        if it["id"] in chained:
+            it["setting"]["upstream_lev"] = [u for u in chained[it["id"]] if counts(u, lev_chain)]
+    return decide(items)
+
+
+def settings_without_record(items):
+    """The coverage gap (T77): checks whose findings have no check record in force."""
+    return sorted({it["setting"]["check_id"] for it in items
+                   if it.get("setting") and not it["setting"]["precondition"] and it["setting"]["check_id"]})
+
+
+def setting_block(item, decision):
+    """The record and chain a setting publishes (REQ-LEV-12)."""
+    s = item.get("setting")
+    if not s:
+        return None
+    met = None
+    if decision["lev_basis"] == "precondition-met" and s["upstream_lev"]:
+        fid = s["upstream_lev"][0]
+        met = {"finding": fid}
+    return {"check_id": s["check_id"],
+            "record": s["record"] if s["record"] else "not recorded",
+            "precondition": s["precondition"],
+            "checked": s["upstream"],
+            "met_by": met}
+
+
+def _setting_field(item, decision):
+    """{"setting": block} for a setting, {} otherwise (a finding with an advisory,
+    or a build run without check records)."""
+    block = setting_block(item or {}, decision)
+    return {"setting": block} if block else {}
 
 
 def load_lev_overrides(path=None):
@@ -2071,7 +2222,7 @@ BLOCK_RULE_CHECK = {"kev": "vdr.kev", "top-impact-lev-irv": "vdr.top-impact-lev-
 def build_report(findings, suppressions, kev_cves, ledger, index=None, config=None,
                  epss_scores=None, disposition_register=None, check_vectors=None,
                  lev_overrides=None, inventory=None, now=None, mitigations=None, runtime=None,
-                 decision_records=None):
+                 decision_records=None, check_records=None):
     # index: inventory classification index (asset CR/IR/AR source). config: the
     # governed PAIN config. epss_scores: {cve: probability} for the LEV union.
     # disposition_register: the operator vulnerability disposition register.
@@ -2160,6 +2311,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         items.append(triage_item(
             f, "finding", pain=assign_pain(f, index, config), is_kev=is_kev, epss_scores=epss_scores,
             reach=reach_facts(f, cid, inv), mitigation=mit, check_decision=check_decision, kev_due=kev_due,
+            setting=setting_facts(f, cid, inventory, check_records),
             register=({"key": reg[0], "entry": reg[1]} if reg else None),
             clock={"start_ns": _triage.to_ns(clk["start_dt"]),
                    "first_evaluated_ns": _triage.to_ns(clk["first_evaluated_dt"])}))
@@ -2174,12 +2326,21 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         s = {**s, "_classification": classification_for(s, inventory, index)}
         s_pain = assign_pain(s, index, config) if s.get("cvss_vector") else s.get("pain")
         items.append(triage_item(s, "suppression", pain=s_pain, is_kev=s.get("is_kev", False),
-                                 epss_scores=epss_scores, reach=reach_facts(s, s_cid, inv)))
+                                 epss_scores=epss_scores, reach=reach_facts(s, s_cid, inv),
+                                 setting=setting_facts(s, s_cid, inventory, check_records)))
         sup_prepared.append((s, s_cid, s_pain))
 
     # 2. Decisions: one evaluation of policies/triage.rego for the whole report.
-    decisions = _triage.decide(items, now=now, epss_threshold=config["epss_threshold"],
-                               margin_days=margin_days, lev_overrides=lev_overrides)
+    #    A setting's LEV depends on its upstream findings' LEV, so the chain is
+    #    settled by iteration (settle_settings); with no settings, once.
+    def _decide(batch):
+        return _triage.decide(batch, now=now, epss_threshold=config["epss_threshold"],
+                              margin_days=margin_days, lev_overrides=lev_overrides)
+    decisions = settle_settings(items, _decide)
+    without_record = settings_without_record(items)
+    if check_records is not None:
+        summary["settings_without_check_record"] = without_record
+    item_by_id = {it["id"]: it for it in items}
 
     # 3. Publish.
     classifications = {}
@@ -2265,6 +2426,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "likely_exploitable": lev,
             "lev_basis": d["lev_basis"],
             "lev_override": d["lev_override"],
+            **_setting_field(item_by_id.get(f["tracking_id"]), d),
             "epss": epss_used,
             "cvss_vector": f.get("cvss_vector"),
             "vector_source": f.get("vector_source") or ("scanner" if f.get("cvss_vector") else None),
@@ -2350,6 +2512,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
             "irv_basis": d["irv_basis"],
             "likely_exploitable": d["lev"],
             "lev_basis": d["lev_basis"],
+            **_setting_field(item_by_id.get(s["tracking_id"]), d),
             "cvss_vector": s.get("cvss_vector"),
             "vector_source": s.get("vector_source"),
             "is_kev": s.get("is_kev", False),
@@ -2480,6 +2643,7 @@ def main():
     parser.add_argument("--runtime-pubkey", default=None, help="Pinned public key record the runtime signal is verified against (default infrastructure/keys/runtime-signing-key.json).")
     parser.add_argument("--fingerprint", default=None, metavar="COMPONENT_ID", help="Print the fingerprint of one --ksi-signal component (for a new mitigation record) and exit.")
     parser.add_argument("--lev-overrides", default=None, help="LEV override decision records (default data/lev-overrides.json).")
+    parser.add_argument("--check-records", default=None, help="Check records: each configuration check's precondition (default data/check-records.json).")
     parser.add_argument("--epss", default=None, help="EPSS scores (FIRST epss_scores-current.csv, optionally gzipped, or JSON). Enables the EPSS likely-exploitable union (EPSS >= threshold OR active); without it, LEV falls back to the severity proxy.")
     parser.add_argument("--checkov-yaml", default=".checkov.yaml", help="Path to .checkov.yaml whose skip-check list defines suppressions (default: .checkov.yaml in CWD)")
     parser.add_argument("--previous-vdr", default=None, help="Path to previous VDR report; preserves first_detected timestamps across builds for SLA-clock enforcement.")
@@ -2565,6 +2729,7 @@ def main():
 
     check_vectors = load_check_vectors(args.check_vectors)
     lev_overrides = load_lev_overrides(args.lev_overrides)
+    check_records = load_check_records(args.check_records)
     inventory = load_inventory(args.ksi_signal)
     findings, exploitation = assess_exploitation(findings, inventory)
     report, blocking = build_report(findings, suppressions, kev_cves, ledger,
@@ -2572,7 +2737,7 @@ def main():
                                     epss_scores=epss_scores,
                                     disposition_register=disposition_register,
                                     check_vectors=check_vectors,
-                                    lev_overrides=lev_overrides,
+                                    lev_overrides=lev_overrides, check_records=check_records,
                                     inventory=inventory,
                                     mitigations=load_mitigations(args.mitigations),
                                     runtime=load_runtime_signal(args.runtime_signal, args.runtime_pubkey))
@@ -2607,6 +2772,13 @@ def main():
                        "-> EPSS >= threshold -> no score = LEV"),
         "epss_feed": {"model_version": getattr(epss_scores, "model_version", None),
                       "score_date": getattr(epss_scores, "score_date", None)},
+        "check_records_in_force": sum(1 for r in check_records.values() if r["in_force"]),
+        "check_records_sha256": hashlib.sha256(Path(args.check_records or DEFAULT_CHECK_RECORDS).read_bytes()).hexdigest(),
+        "setting_lev_method": ("a finding with no advisory is a setting: fully mitigated -> exploitation observed "
+                               "-> floor (network precondition on a reachable component) -> override -> no check "
+                               "record in force = LEV -> holders, senders or identities unresolved = LEV -> an open "
+                               "LEV finding upstream = LEV -> else NLEV; the chain is settled by iteration from "
+                               "every finding LEV (REQ-LEV-9 to REQ-LEV-12)"),
         "check_vectors_in_force": len(check_vectors),
         "check_vectors_sha256": hashlib.sha256(Path(args.check_vectors or DEFAULT_CHECK_VECTORS).read_bytes()).hexdigest(),
         "lev_overrides_in_force": len(lev_overrides),

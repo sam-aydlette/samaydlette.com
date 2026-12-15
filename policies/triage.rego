@@ -281,8 +281,45 @@ override(item) := ids[0] if {
 	count(ids) > 0
 }
 
-lev(item, irv) := [overrides[oid].lev == true, "override", oid] if {
+# ---- 4b. a setting (method REQ-LEV-9 to REQ-LEV-12) ----------------------------------
+# A finding with no advisory is decided by its check's record instead of a
+# prediction score: what an attacker must already have (network, credential or
+# account) and whether anything upstream already gives it to them. The report
+# builder settles the chain by iteration and hands each setting the open likely-
+# exploitable findings on its upstream components (upstream_lev); upstream null
+# means the holders, senders or identities cannot be resolved.
+preconditions := {"network", "credential", "account"}
+
+is_setting(item) if object.get(item, "setting", null) != null
+
+# Before any override: fully mitigated, exploitation observed, and the floor (a
+# network precondition on a reachable component, which no override clears).
+setting_first(item, irv) := [false, "fully-mitigated"] if {
+	fully_mitigated(item)
+} else := [true, "exploitation-observed"] if {
+	exploited(item)
+} else := [true, "floor-network-precondition"] if {
+	item.setting.precondition == "network"
+	irv == true
+}
+
+# After an override: every reason to say LEV before the one reason not to.
+setting_rest(item) := [true, "no-check-record"] if {
+	not item.setting.precondition in preconditions
+} else := [true, "precondition-unresolved"] if {
+	item.setting.upstream == null
+} else := [true, "precondition-met"] if {
+	count(item.setting.upstream_lev) > 0
+} else := [false, "precondition-not-met"]
+
+lev(item, irv) := [l[0], l[1], null] if {
+	is_setting(item)
+	l := after_mitigation(item, setting_first(item, irv))
+} else := [overrides[oid].lev == true, "override", oid] if {
 	oid := override(item)
+} else := [l[0], l[1], null] if {
+	is_setting(item)
+	l := after_mitigation(item, setting_rest(item))
 } else := [l[0], l[1], null] if {
 	l := after_mitigation(item, figure7(item, irv))
 }

@@ -490,54 +490,63 @@
       ]
     },
     "T75": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No check record or holder resolution, so a credential-precondition finding cannot be rated NLEV on its holders, and no record version is published with the finding."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t75_a_credential_setting_with_no_lev_holder_is_nlev_and_publishes_its_record"
+      ]
     },
     "T76": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No resolution of who holds access to a component, so a holder's open LEV finding is not read."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t76_a_lev_holder_makes_a_credential_setting_lev_and_the_block_names_it",
+        "tests/test_holders.py::test_a_role_granted_on_the_bucket_holds_it_and_so_does_the_function_running_as_it"
+      ]
     },
     "T77": {
-      "status": "partial",
+      "status": "implemented",
       "pytest": [
-        "tests/test_figure7_lev.py::test_config_finding_without_vector_is_lev"
-      ],
-      "reason": "A configuration finding with no governed check vector is LEV (no-score). The missing record is not published as a coverage gap."
+        "tests/test_settings_lev.py::test_t77_a_check_with_no_record_is_lev_and_listed_as_a_coverage_gap"
+      ]
     },
     "T78": {
-      "status": "partial",
+      "status": "implemented",
       "pytest": [
-        "tests/test_figure7_lev.py::test_lapsed_vector_is_not_in_force",
-        "tests/test_figure7_lev.py::test_config_finding_without_vector_is_lev"
-      ],
-      "reason": "A check vector past its review date is not in force, so the finding falls back to LEV; the governed record is a check vector, not the method's check record."
+        "tests/test_settings_lev.py::test_t78_a_record_past_review_by_leaves_the_finding_lev",
+        "tests/test_settings_lev.py::test_a_record_past_review_by_is_kept_but_not_in_force"
+      ]
     },
     "T79": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). Reachability comes from the inventory's internet_reachable flag, with no public-backed declaration, so the IRV floor for a public-backed component is not applied to configuration findings."
+      "status": "partial",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t79_a_network_setting_on_a_reachable_component_is_the_floor_and_no_override_clears_it"
+      ],
+      "reason": "A network setting on a reachable component is the floor and no override clears it. Reachability still comes from the inventory's internet_reachable flag, which is false for the public-backed site bucket, so the floor is not applied to a public-backed component whose flag says unreachable."
     },
     "T80": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No sender resolution for a network-precondition record."
+      "status": "partial",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t80_a_network_setting_inside_with_no_recorded_senders_is_lev"
+      ],
+      "reason": "The inventory records no senders (no declared flows), so a network setting on an unreachable component is unresolved and LEV. The NLEV half, a component whose senders all lack an open LEV finding, needs declared flows."
     },
     "T81": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No holder resolution, so unresolvable holders are not detected."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t81_holders_that_cannot_be_resolved_are_lev",
+        "tests/test_holders.py::test_a_trust_naming_a_principal_outside_the_inventory_leaves_what_the_role_holds_unresolved"
+      ]
     },
     "T82": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Configuration findings are rated LEV from governed check vectors and a no-direct-impact basis, not from a check record's precondition (network, credential or account). No holder resolution, so mutual access between two findings' components is not read."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_settings_lev.py::test_findings_that_meet_each_others_precondition_in_a_cycle_stay_lev"
+      ]
     },
     "T83": {
-      "status": "not-implemented",
-      "pytest": [],
-      "reason": "Exploitation intelligence is read for CVEs (KEV, observed exploitation); no feed reports a configuration setting being exploited, and there are no credential records."
+      "status": "implemented",
+      "pytest": [
+        "tests/test_settings_lev.py::test_t83_observed_exploitation_of_a_setting_is_lev"
+      ]
     },
     "T84": {
       "status": "not-implemented",
