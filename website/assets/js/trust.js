@@ -492,7 +492,8 @@ function render(doc, live) {
     drawFeed('all');
 
     // ---- Q3: am I affected ----
-    const rank = (f) => (f.is_kev ? 0 : 10) + PAIN.indexOf(f.pain);
+    // An unrated finding (a false positive) ranks after every rated one.
+    const rank = (f) => (f.is_kev ? 0 : 10) + (PAIN.includes(f.pain) ? PAIN.indexOf(f.pain) : PAIN.length);
     let appLabel = 'Whole offering', seatLabel = '';
     function drawApp(appId) {
         const app = apps.find((a) => a.id === appId);
@@ -515,7 +516,7 @@ function render(doc, live) {
             svc ? ['Services', svc.label, 'its boundary group'] : ['Services', pick ? 'not recorded' : '—', pick ? 'no boundary group' : '', !!pick],
             ['Component', pick ? nodes[pick.component_id].name : '—', pick ? `${groupOf(pick)} group` : ''],
             ['Owner', owning?.owner_role || 'not recorded', owning?.owner_role ? 'a role; one person holds them all' : 'no role recorded', !!owning && !owning.owner_role],
-            ['Finding', pick ? pick.title : 'none in scope', pick ? `impact ${pick.pain} of N1–N5${pick.is_kev ? ', KEV' : ''}, ${pick.final_disposition || 'undecided'}${pick.decision_id ? ` (${pick.decision_id})` : ''}` : ''],
+            ['Finding', pick ? pick.title : 'none in scope', pick ? `impact ${pick.pain || 'not rated'} of N1–N5${pick.is_kev ? ', KEV' : ''}, ${pick.final_disposition || 'undecided'}${pick.decision_id ? ` (${pick.decision_id})` : ''}` : ''],
         ];
         slot('walk').replaceChildren(...hops.map(([k, v, s, miss], i) => el('li', { class: miss ? 'miss' : null },
             el('span', { class: 'k', text: `${i + 1} · ${k}` }), el('span', { class: 'v', text: v }), el('span', { class: 's', text: s }),

@@ -138,13 +138,15 @@ def detail(f):
         "vulnerabilityDescription": _description(f) or tid,
         "potentialAgencyImpact": (f"Potential Agency Impact {pain} "
                                   f"(technical impact {f.get('technical_impact') or 'not rated'}; "
-                                  "see VER-EVA-EPA for the N-rating scale)."),
+                                  "see VER-EVA-EPA for the N-rating scale)." if pain is not None else
+                                  "Not rated: a false positive is set aside before rating."),
         "evaluationCompletedAt": _ts(f.get("first_evaluated") or f.get("completed_evaluation"),
                                      f"{tid}.first_evaluated"),
         "isInternetReachable": _flag(f, "internet_reachable"),
         "isLikelyExploitable": _flag(f, "likely_exploitable"),
-        "currentRating": _rating(pain),
     }
+    if pain is not None:
+        rec["currentRating"] = _rating(pain)
     over = {"isOverdue": bool(f.get("is_overdue"))}
     if f.get("overdue_explanation"):
         over["explanation"] = f["overdue_explanation"]
@@ -318,7 +320,7 @@ def render_markdown(title, rule, records, accepted=False):
         out.append("| `{t}` | {at} | {irv} | {lev} | N{n} | {od} | {last} |".format(
             t=d["providerTrackingId"], at=d["detection"]["detectedAt"][:10],
             irv="yes" if d["isInternetReachable"] else "no", lev="yes" if d["isLikelyExploitable"] else "no",
-            n=d["currentRating"], od="yes" if d["overdueStatus"]["isOverdue"] else "no",
+            n=d.get("currentRating", "not rated"), od="yes" if d["overdueStatus"]["isOverdue"] else "no",
             last=last.replace("|", "\\|").replace("\n", " ")))
     return "\n".join(out)
 

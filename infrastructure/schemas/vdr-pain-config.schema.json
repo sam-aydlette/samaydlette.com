@@ -168,9 +168,10 @@
       "required": [
         "low",
         "moderate",
-        "high"
+        "high",
+        "critical"
       ],
-      "description": "Maps the mission_criticality tag to a requirement level (drives IR and AR).",
+      "description": "Maps the mission_criticality tier (REQ-PAI-3: critical, high, moderate or low) to a requirement level (drives IR and AR).",
       "properties": {
         "low": {
           "enum": [
@@ -187,6 +188,13 @@
           ]
         },
         "high": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "critical": {
           "enum": [
             "low",
             "medium",

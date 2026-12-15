@@ -93,6 +93,7 @@ cell_name(false, _) := "nlev"
 
 # Days, or null for a level with no timeframe (N1: routine operations).
 timeframe(pain, lev, irv) := d if {
+	is_string(pain)
 	cell := pvr[substring(pain, 1, -1)][cell_name(lev, irv)]
 	cell.timeframe_type == "days"
 	d := cell.timeframe_num
@@ -120,6 +121,7 @@ errors contains msg if {
 	some i, item in input.items
 	item.kind == "finding"
 	d := decisions[i]
+	d.pain != null
 	d.pain != lowest_level
 	d.sla_days == null
 	msg := sprintf("%v: no Class %v timeframe for %v/%v/%v in data.rules", [d.id, upper(input.cert_class), d.pain, d.lev, d.irv])
@@ -200,6 +202,12 @@ fm_bool(item) if {
 impact(item) := lowest_level if {
 	fully_mitigated(item)
 } else := item.pain
+
+# REQ-PAI-1, T86: a false positive is set aside before rating. It stays listed
+# with its reason and is not rated.
+rated(_, "false-positive") := null
+
+rated(pain, disposition) := pain if disposition != "false-positive"
 
 # ---- 3. reachability -------------------------------------------------------------
 reach(item) := [true, "observed"] if {
@@ -529,12 +537,12 @@ decide(item) := {
 	"block_rule": rule,
 } if {
 	fm := fm_bool(item)
-	pain := impact(item)
 	r := irv(item)
 	l := lev(item, r[0])
 	rec := record(item)
 	dsp := disposed(item)
 	disposition := final_disposition(dsp[0], fm)
+	pain := rated(impact(item), disposition)
 	closed := closed_bool(disposition, fm)
 	needs := needs_remediation(disposition, fm)
 	sla := timeframe(pain, l[0], r[0])

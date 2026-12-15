@@ -154,10 +154,10 @@ def test_owner_is_a_role_not_a_personal_identifier():
 
 def test_failsafe_scores_unknown_type_loudly():
     """An untagged/unknown-type resource must resolve to the conservative default
-    (never lower risk): cui / high / internet-reachable."""
+    (never lower risk): cui / critical / internet-reachable."""
     comp = {"type": "totally_unknown_type", "attributes": {}}
     ksi.apply_classification_defaults(comp)
     cls = comp["attributes"]["classification"]
     assert cls["data_sensitivity"] == "cui"
-    assert cls["mission_criticality"] == "high"
+    assert cls["mission_criticality"] == "critical"
     assert cls["internet_reachable"] is True

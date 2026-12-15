@@ -12,7 +12,7 @@ TOTAL = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
 
 def test_failsafe_is_multi_agency_mission_critical():
     fs = vdr._FAILSAFE_CLASSIFICATION
-    assert fs["agency_scope"] == "multi" and fs["mission_criticality"] == "high"
+    assert fs["agency_scope"] == "multi" and fs["mission_criticality"] == "critical"
 
 
 def test_t44_missing_scope_is_multi_agency():

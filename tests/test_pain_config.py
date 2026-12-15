@@ -46,7 +46,7 @@ def test_multi_agency_default_is_hardwired_zero():
 def test_tag_to_requirement_maps_cover_every_tag_value():
     cfg, _ = vdr.load_pain_config(str(CONFIG))
     assert set(cfg["data_sensitivity_to_requirement"]) == {"public", "internal", "pii", "cui"}
-    assert set(cfg["mission_criticality_to_requirement"]) == {"low", "moderate", "high"}
+    assert set(cfg["mission_criticality_to_requirement"]) == {"low", "moderate", "high", "critical"}
     levels = set(cfg["requirement_weights"])
     for v in cfg["data_sensitivity_to_requirement"].values():
         assert v in levels
