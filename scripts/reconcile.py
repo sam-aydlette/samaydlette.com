@@ -228,6 +228,7 @@ CLASSIFICATION_TAG_MAP = {
     "mission_criticality": "MissionCriticality",
     "internet_reachable": "InternetReachable",
     "agency_scope": "AgencyScope",
+    "exposure_intent": "ExposureIntent",
     "owner": "OwnerRole",
     "archetype": "Archetype",
 }

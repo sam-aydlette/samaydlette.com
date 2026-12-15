@@ -4,7 +4,12 @@
 # =============================================================================
 # Writes the Secure Configuration Guide as JSON (SCG-ENH-MRG) and Markdown
 # from data/secure-configuration.json and the cryptographic modules in
-# data/cds/offering.json. The deploy publishes both under /.well-known/
+# data/cds/offering.json. The guide proper is the register's `customer`
+# section: what a customer of the offering gets and can configure (FRD-TLA
+# places top-level administrative accounts within the offering, for a customer
+# organization). The register's `accounts` and `settings` are the provider's
+# own hardening baseline, published beside it and compared live, and labelled
+# as not customer settings. The deploy publishes both under /.well-known/
 # (SCG-CSO-PUB), and the CPO links the Markdown (SCG-CSO-AUP). The release
 # history is the register's git log (SCG-ENH-VRH), so the build refuses a
 # shallow clone. Fails closed on an incomplete entry: a guide with a blank
@@ -32,6 +37,9 @@ POLICY_DIR = REPO / "infrastructure" / "policy"
 BASE = "https://samaydlette.com/.well-known/"
 
 ACCOUNT_FIELDS = ("id", "kind", "name", "named", "access", "configure", "operate", "decommission")
+CUSTOMER_FIELDS = ("offering", "top_level_administrative_accounts", "privileged_accounts")
+CUSTOMER_SETTING_FIELDS = ("id", "setting", "recommended", "implication", "changed_by")
+CHANGED_BY = ("user", "provider")
 SETTING_FIELDS = ("id", "account", "operable_by", "setting", "recommended", "implication", "set_by")
 KINDS = ("top-level", "privileged")
 CMVP_STATUSES = ("validated", "not-validated", "not-confirmed")
@@ -82,8 +90,36 @@ def known_checks(policy_dir=POLICY_DIR, gates=GATES):
     return ids
 
 
+def _customer_errors(reg):
+    """The guide proper (SCG-CSO-RSC): the customer's accounts and settings. Each
+    customer setting is compared through a baseline setting's `expected` or says
+    why it is not observed (SCG-ENH-MRG)."""
+    c = reg.get("customer")
+    if not isinstance(c, dict):
+        return ["the register has no customer section"]
+    errors = [f"customer section has no {f}" for f in CUSTOMER_FIELDS if not str(c.get(f, "")).strip()]
+    if not c.get("accounts"):
+        errors.append("customer section names no account")
+    for a in c.get("accounts") or []:
+        errors += [f"customer account {a.get('id')!r} has no {f}"
+                   for f in ACCOUNT_FIELDS if f != "kind" and not str(a.get(f, "")).strip()]
+    baseline = {s.get("id"): s for s in reg.get("settings", [])}
+    for s in c.get("settings") or []:
+        sid = s.get("id")
+        errors += [f"customer setting {sid!r} has no {f}"
+                   for f in CUSTOMER_SETTING_FIELDS if not str(s.get(f, "")).strip()]
+        if s.get("changed_by") not in CHANGED_BY:
+            errors.append(f"customer setting {sid!r} changed_by {s.get('changed_by')!r} is not one of {CHANGED_BY}")
+        if s.get("baseline"):
+            if s["baseline"] not in baseline:
+                errors.append(f"customer setting {sid!r} names unknown baseline setting {s['baseline']!r}")
+        elif not str(s.get("not_observed", "")).strip():
+            errors.append(f"customer setting {sid!r} has neither a baseline setting nor a not_observed reason")
+    return errors
+
+
 def validate(reg, modules, checks):
-    errors = []
+    errors = _customer_errors(reg)
     if not str(reg.get("version", "")).strip():
         errors.append("the register has no version")
     accounts = reg.get("accounts", [])
@@ -155,17 +191,24 @@ def build(reg, modules, history):
     accounts = {a["id"]: a for a in reg["accounts"]}
     settings = [dict(s, account_name=accounts[s["account"]]["name"],
                      checked_live=bool(s["checked_by"])) for s in reg["settings"]]
+    by_id = {s["id"]: s for s in settings}
+    customer = dict(reg["customer"], settings=[
+        dict(s, expected=by_id[s["baseline"]]["expected"]) if s.get("baseline") else s
+        for s in reg["customer"]["settings"]])
     return {
         "guide_type": "secure-configuration-guide",
         "fedramp_id": fedramp_id(),  # CDS-CSO-FID
-        "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-VRH", "SCG-ENH-EXP",
-                  "SCG-ENH-CMP", "CMU-CSO-CMD"],
+        "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-EXP", "CMU-CSO-CMD"],
         "version": reg["version"],
         "last_changed": history[0]["date"],
         "release_history": history,
         "how_to_obtain_and_use": {
             "obtain": [BASE + "secure-configuration-guide.json", BASE + "secure-configuration-guide.md"],
-            "use": ("Each setting, by its stable `id`, gives its recommended value in prose and in `expected`, "
+            "use": ("`customer` is the guide for customers: the accounts a customer gets, that it gets no top-level "
+                    "administrative or privileged account, and the settings that protect its account, each with "
+                    "who changes it and how it is compared (through a baseline setting's `expected`, or "
+                    "`not_observed` with the reason). `accounts` and `settings` are the provider's own hardening "
+                    "baseline, not customer settings. Each setting, by its stable `id`, gives its recommended value in prose and in `expected`, "
                     "its machine-comparable form: the facts to read, from the runtime emitter's export "
                     "(" + BASE + "security-settings.json) or the nightly's GitHub read, and the value each must "
                     "have; `not-observed` says why a setting cannot be read. scripts/compare-scg.py in the "
@@ -173,6 +216,10 @@ def build(reg, modules, history):
                     "day (scg.compare). `checked_by` names the checks that already read the setting live. "
                     "`release_history` lists every change to the register."),
         },
+        "customer": customer,
+        "provider_baseline": ("`accounts` and `settings` below are the provider's own accounts and their "
+                              "hardening baseline, published for transparency and compared live twice a day. "
+                              "No customer can operate them."),
         "accounts": reg["accounts"],
         "settings": settings,
         "cryptographic_modules": modules,
@@ -198,14 +245,29 @@ def markdown(g):
            "Both forms are public, with no access request: "
            + " and ".join(f"<{u}>" for u in g["how_to_obtain_and_use"]["obtain"]) + ".", "",
            g["how_to_obtain_and_use"]["use"], "",
-           "## Accounts", ""]
-    for a in g["accounts"]:
-        out += [f"### {a['name']} ({a['kind']})", "", a["named"], "",
+           "## For customers (SCG-CSO-RSC)", "", g["customer"]["offering"], "",
+           f"- **Top-level administrative accounts:** {g['customer']['top_level_administrative_accounts']}",
+           f"- **Privileged accounts:** {g['customer']['privileged_accounts']}", ""]
+    for a in g["customer"]["accounts"]:
+        out += [f"### {a['name']}", "", a["named"], "",
                 f"- **Access:** {a['access']}", f"- **Configure:** {a['configure']}",
                 f"- **Operate:** {a['operate']}", f"- **Decommission:** {a['decommission']}", ""]
-    for kind, title in (("top-level", "Settings only a top-level administrative account can change"),
-                        ("privileged", "Settings privileged accounts change")):
-        out += [f"## {title}", "", "| Setting | Account | Recommended | Why it matters | Set by | Checked live by | "
+    out += ["### Settings that protect a customer account", "",
+            "| Setting | Changed by | Recommended | Why it matters | Compared against |", "|---|---|---|---|---|"]
+    for s in g["customer"]["settings"]:
+        compared = _expected_text(s["expected"]) if s.get("expected") else "not observed: " + s["not_observed"]
+        out.append("| {} | {} | {} | {} | {} |".format(
+            *(str(v).replace("|", "\\|") for v in (s["setting"], s["changed_by"], s["recommended"],
+                                                    s["implication"], compared))))
+    out += ["", "## Provider hardening baseline (not customer settings)", "", g["provider_baseline"], "",
+            "### Provider accounts", ""]
+    for a in g["accounts"]:
+        out += [f"#### {a['name']} ({a['kind']})", "", a["named"], "",
+                f"- **Access:** {a['access']}", f"- **Configure:** {a['configure']}",
+                f"- **Operate:** {a['operate']}", f"- **Decommission:** {a['decommission']}", ""]
+    for kind, title in (("top-level", "Provider settings only a top-level account can change"),
+                        ("privileged", "Provider settings privileged accounts change")):
+        out += [f"### {title}", "", "| Setting | Account | Recommended | Why it matters | Set by | Checked live by | "
                 "Compared against |", "|---|---|---|---|---|---|---|"]
         for s in g["settings"]:
             if s["operable_by"] == kind:

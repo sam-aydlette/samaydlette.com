@@ -113,7 +113,7 @@ resource "aws_securityhub_standards_subscription" "nist_800_53" {
 # --- Amazon GuardDuty -------------------------------------------------------
 
 resource "aws_guardduty_detector" "this" {
-  # checkov:skip=CKV2_AWS_3:False positive, DEC-043: a single account with no AWS Organization; the detector covers the account in us-east-2.
+  # checkov:skip=CKV2_AWS_3:Risk-accepted, DEC-043: a single account with no AWS Organization; the detector covers the account in us-east-2.
   enable = true
 
   # security_tooling_internal: findings describe threats to this account's

@@ -1732,7 +1732,7 @@
     {
       "frr_id": "SCG-CSO-AUP",
       "status": "Implemented",
-      "implementation": "The Certification Package Overview's secureConfigurationGuidance entry links the published guide, and the guide opens with how to obtain both forms and how to compare a live setting against it.",
+      "implementation": "The Certification Package Overview's secureConfigurationGuidance entry links the published guide, and the guide opens with how to obtain both forms, that its customer section is the guide for customers, and how each customer setting is compared.",
       "evidence": [
         {
           "kind": "test",
@@ -1753,7 +1753,7 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
@@ -1776,25 +1776,29 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
       "frr_id": "SCG-CSO-RSC",
       "status": "Implemented",
-      "implementation": "The Secure Configuration Guide is built on every deploy from data/secure-configuration.json by scripts/build-scg.py. It names the two top-level administrative accounts (the AWS root user and the GitHub repository owner) and the privileged accounts, says how each is named and how to access, configure, operate and decommission it, and lists each security setting with the account that can change it, its recommended value, its security implication, what sets it and the live checks that read it; settings no check reads are published as not checked live. The build fails on a blank recommendation, an unknown account or check, or a guide without a top-level setting.",
+      "implementation": "The Secure Configuration Guide is built on every deploy from data/secure-configuration.json by scripts/build-scg.py. Its customer section, first in both forms, states that customers get no top-level administrative or privileged account and why, names the one customer account (the Silk Reeling user), says how to access, configure, operate and decommission it, and lists the settings that protect it with who changes each, its recommended value and its security implication. The provider's own accounts and settings follow, labelled as a hardening baseline that no customer operates. The build fails on a register without the customer section, without a statement on top-level accounts, or with a blank recommendation.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_register_without_a_customer_section_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_the_customer_section_must_say_whether_customers_get_top_level_accounts"
+        },
         {
           "kind": "test",
           "ref": "tests/test_scg.py::test_a_setting_without_a_recommended_value_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_setting_citing_an_unknown_check_is_refused"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/test_scg.py::test_a_guide_without_a_top_level_setting_is_refused"
+          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
         },
         {
           "kind": "step",
@@ -1807,70 +1811,51 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
       "frr_id": "SCG-CSO-SDF",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/security-settings.json; a recorded decision; step deploy-with-opa.yml#Compare live security settings with the secure configuration guide; 2 test(s)."
+      "status": "Not Applicable",
+      "not_applicable": "FRD-TLA places top-level administrative accounts within the offering, for a customer organization. This offering gives customers none, and no privileged accounts: there is no tenant administration, every Silk Reeling user has the same single role, and only the provider creates, changes or removes accounts (the guide's customer section says so). There is no customer account whose settings could be provisioned to secure defaults. The settings a customer depends on (MFA required, the password policy, email-only recovery) are set by the provider in infrastructure/cognito.tf for every user from creation.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-15"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-15"
+      }
     },
     {
       "frr_id": "SCG-ENH-API",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; step deploy-with-opa.yml#Compare live security settings with the secure configuration guide; 1 test(s)."
+      "not_demonstrated": "Customers can view the settings that protect their account through the published, signed JSON (the guide and security-settings.json), but cannot view or adjust their own settings through an API: the app's client grants no aws.cognito.signin.user.admin scope, so a user's token cannot call ChangePassword or the software-token calls, and the password and authenticator are changed only through the hosted sign-in. Missing: that scope on the client and a page that uses it, both buildable by one engineer.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-15"
+      }
     },
     {
       "frr_id": "SCG-ENH-CMP",
-      "status": "Partially Implemented",
-      "partial": {
-        "met": "scripts/compare-scg.py compares every observable setting with the guide's expected value, using the runtime export only when its signature verifies and it is fresh, and the evidence nightly runs it twice a day as scg.compare (pipeline, block, after publishing): drift, a value not read or a stale or unverified export fails the run and opens its alert. Anyone can run the same script against the two public files.",
-        "missing": "Four of the guide's 17 settings are not observed, each with its reason in the guide: account closure and the root credentials (no API reports them), the default workflow token permissions (repository admin access), the owner's GitHub two-factor setting (not reported to a repository token) and the account-level S3 Block Public Access (not read by the runtime emitter). For the password policy only the minimum length is read.",
-        "plan": "As for SCG-ENH-EXP: read the two remaining AWS settings, then the comparison covers them with no change.",
-        "by": "TBD"
-      },
-      "evidence": [
-        {
-          "kind": "test",
-          "ref": "tests/test_compare_scg.py::test_a_drifted_setting_fails_and_is_named"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/test_compare_scg.py::test_a_stale_export_is_not_used"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/test_compare_scg.py::test_an_export_whose_signature_does_not_verify_is_not_used"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/test_compare_scg.py::test_a_github_setting_that_drifts_fails"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Live settings match the secure configuration guide (SCG-ENH-CMP)"
-        },
-        {
-          "kind": "artifact",
-          "ref": ".well-known/security-settings.json"
-        }
-      ],
+      "status": "Not Applicable",
+      "not_applicable": "FRD-TLA places top-level administrative accounts within the offering, for a customer organization. This offering gives customers none, and no privileged accounts: there is no tenant administration, every Silk Reeling user has the same single role, and only the provider creates, changes or removes accounts (the guide's customer section says so). There is nothing of the customer's to compare. The provider's own baseline is still compared with its expected values twice a day (scg.compare), as provider hardening evidence.",
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       },
       "approval": {
         "by": "Sam Aydlette",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
       "frr_id": "SCG-ENH-EXP",
       "status": "Partially Implemented",
       "partial": {
-        "met": "The daily runtime emitter exports the live value of every AWS setting the guide says it reads to /.well-known/security-settings.json, signed with the runtime signal's KMS key: only the named facts of the selected inventory components, with any value it could not read listed as such. The GitHub settings are read through GitHub's API by the nightly.",
-        "missing": "Four of the guide's 17 settings are not observed, each with its reason in the guide: account closure and the root credentials (no API reports them), the default workflow token permissions (repository admin access), the owner's GitHub two-factor setting (not reported to a repository token) and the account-level S3 Block Public Access (not read by the runtime emitter). For the password policy only the minimum length is read.",
-        "plan": "Read the account-level S3 Block Public Access and the rest of the password policy in the runtime emitter (two read-only IAM actions); the GitHub admin-only settings need an admin-scoped credential, and account closure has no API.",
+        "met": "The daily runtime emitter exports, signed, to /.well-known/security-settings.json the live value of the customer-facing settings it reads: the app's user pool requires MFA and has deletion protection on. It exports the provider baseline's AWS settings the same way.",
+        "missing": "Two customer-facing settings are not exported: the user pool's password policy and its account-recovery setting. A user's own authenticator and password are never readable, by design.",
+        "plan": "Add the pool's password policy and recovery setting to the facts the runtime emitter reads from the user pool (the same read it already makes), then name them in the guide.",
         "by": "TBD"
       },
       "evidence": [
@@ -1885,18 +1870,26 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       },
       "approval": {
         "by": "Sam Aydlette",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
       "frr_id": "SCG-ENH-MRG",
       "status": "Implemented",
-      "implementation": "Every setting in the published guide carries `expected`, its machine-comparable form: the facts to read (from the runtime emitter's export or the nightly's GitHub read), the operator (eq, gte, empty, eq_fact) and the value; a setting nothing can read is marked not-observed with its reason. scripts/compare-scg.py uses exactly this form. The build fails on a setting without one, an unknown operator, a GitHub fact the nightly does not read, or a runtime setting that selects no inventory type.",
+      "implementation": "The JSON guide gives every customer setting a machine-comparable form: either the `expected` of the baseline setting it rests on (the facts to read from the runtime export, the operator and the value), or `not_observed` with the reason; the provider baseline's settings carry the same `expected` form. scripts/compare-scg.py uses exactly this form. The build fails on a customer setting with neither, a baseline setting that does not exist, a setting without `expected`, an unknown operator or a GitHub fact the nightly does not read.",
       "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_customer_setting_neither_compared_nor_explained_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_scg.py::test_a_customer_setting_naming_an_unknown_baseline_is_refused"
+        },
         {
           "kind": "test",
           "ref": "tests/test_scg.py::test_every_setting_has_a_machine_comparable_expected_value"
@@ -1906,10 +1899,6 @@
           "ref": "tests/test_scg.py::test_an_unknown_operator_is_refused"
         },
         {
-          "kind": "test",
-          "ref": "tests/test_scg.py::test_a_github_fact_the_nightly_does_not_read_is_refused"
-        },
-        {
           "kind": "step",
           "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
@@ -1920,34 +1909,20 @@
       ],
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
       }
     },
     {
       "frr_id": "SCG-ENH-VRH",
-      "status": "Implemented",
-      "implementation": "The guide carries the register's version and a release history built from every commit that changed data/secure-configuration.json; the build refuses a shallow clone or a register with no history.",
-      "evidence": [
-        {
-          "kind": "test",
-          "ref": "tests/test_scg.py::test_the_release_history_is_the_registers_git_log"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/test_scg.py::test_a_register_with_no_history_is_refused"
-        },
-        {
-          "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
-        },
-        {
-          "kind": "artifact",
-          "ref": ".well-known/secure-configuration-guide.json"
-        }
-      ],
+      "status": "Not Applicable",
+      "not_applicable": "FRD-TLA places top-level administrative accounts within the offering, for a customer organization. This offering gives customers none, and no privileged accounts: there is no tenant administration, every Silk Reeling user has the same single role, and only the provider creates, changes or removes accounts (the guide's customer section says so). The guide still carries a version and a release history built from the register's git log.",
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-14"
+        "on": "2026-12-15"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-15"
       }
     },
     {

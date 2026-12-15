@@ -45,11 +45,11 @@ skip-check:
   # with a customer-managed CMK (compliance Lambda → at_rest CMK; silk-reeling
   # Lambda → silk_reeling CMK). CKV_AWS_173 passes, so the skip is removed.
 
-  # FALSE POSITIVE (was POAM-012, Task 8b) — reserved concurrency maps to SC-5
+  # RISK-ACCEPTED (was POAM-012, Task 8b) — reserved concurrency maps to SC-5
   # (DoS), but the compliance monitor is a daily EventBridge-triggered internal
   # function with no DoS exposure (SC-5 met at the boundary via CloudFront/API
   # Gateway throttling + Shield); the check is N/A here (and moot — the account is
-  # hard-capped at 10 concurrency). False positive: DEC-012 in data/decisions.json.
+  # hard-capped at 10 concurrency). Risk-accepted: DEC-012 in data/decisions.json.
   - CKV_AWS_115
 
   # POAM-013 CLOSED (Task 8b) — the compliance Lambda now has an SQS dead-letter
@@ -58,12 +58,12 @@ skip-check:
   # POAM-014 — Lambda X-Ray tracing not enabled (AU-2). Observability concern, not security control.
   - CKV_AWS_50
 
-  # FALSE POSITIVE (was POAM-015, Task 8b) — CKV_AWS_272 flags the absence of AWS
+  # RISK-ACCEPTED (was POAM-015, Task 8b) — CKV_AWS_272 flags the absence of AWS
   # Signer specifically; no control mandates that one tool. SI-7/SA-12 software
   # integrity is met via the Sigstore source-signing chain (deploy-time KSI signal
   # Sigstore-signed + anchored in Rekor; Wasm policy bytes verify against the
   # canonical inventory hash) + the OIDC/GitOps chain of custody (no out-of-band
-  # code path). False positive: DEC-015 in data/decisions.json.
+  # code path). Risk-accepted: DEC-015 in data/decisions.json.
   - CKV_AWS_272
 
   # POAM-017 CLOSED (Task 7) — every log group now has 365-day retention (AU-11);

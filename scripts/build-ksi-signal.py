@@ -920,8 +920,9 @@ def apply_mas_defaults(component):
 #
 # data_sensitivity is kept consistent with the MAS FIPS-199 confidentiality
 # category above (low -> public, moderate -> internal) so the two cannot drift.
-# This system holds no PII/CUI, so no resource uses those values. agency_scope
-# is hardwired "single" (single operator, no agency data — m is always 0).
+# The one exception is the Silk Reeling user pool, which holds email addresses
+# (PII; DATA_SENSITIVITY_OVERRIDES). No resource holds CUI. agency_scope is
+# SIMULATED "multi" (no agency uses the offering; m is 1 for the demonstration).
 # owner is a governed ROLE label, never a personal identifier (public repo).
 OPERATOR_ROLE = "platform-operator"
 
@@ -999,6 +1000,41 @@ CLASSIFICATION_OVERRIDES = {
     ("object_store", "tfstate"): {"archetype": "platform-foundation"},
 }
 
+# Data classes the FIPS-199 derivation cannot express. The Silk Reeling user pool
+# holds each user's email address, which is PII under OMB's definition (NIST SP
+# 800-122 sec. 2.1 lists email address). Its users are the operator's own test
+# accounts, standing in for agency users; email only, low confidentiality impact
+# (SP 800-122 sec. 3.3). Declared by the ISSO, 2026-12-15.
+DATA_SENSITIVITY_OVERRIDES = {
+    ("identity_provider", "silk_reeling"): "pii",
+}
+
+# Types that are themselves where internet traffic lands (the method's Figure 6
+# public-edge). A reachable component of any other type is reached through one of
+# these, so it is public-backed; an unreachable one is internal.
+FRONT_DOOR_TYPES = frozenset({"cdn_distribution", "api_gateway", "identity_provider", "dns_zone"})
+
+# Exposure intents the reachability flag cannot express: the site bucket has no
+# path of its own (internet_reachable false) but backs CloudFront.
+EXPOSURE_INTENT_OVERRIDES = {
+    ("object_store", "website"): "public-backed",
+}
+
+# Agency scope is SIMULATED: the proof of concept rates its findings as if the
+# offering served several agencies (operator, 2026-12-15). No agency uses it.
+SIMULATED_AGENCY_SCOPE = "multi"
+
+
+def exposure_intent(ctype, tf_name, internet_reachable):
+    """The method's exposure intent (Figure 6): public-edge, public-backed or internal."""
+    override = EXPOSURE_INTENT_OVERRIDES.get((ctype, tf_name))
+    if override:
+        return override
+    if not internet_reachable:
+        return "internal"
+    return "public-edge" if ctype in FRONT_DOOR_TYPES else "public-backed"
+
+
 # Conservative fail-safe for an untagged/unknown-type resource: assume the worst
 # so it scores loudly and surfaces for classification (never lowers risk).
 CLASSIFICATION_FAILSAFE = {
@@ -1016,8 +1052,9 @@ def apply_classification_defaults(component):
     FIPS-199 security_category (set by apply_mas_defaults) so they cannot drift.
     internet_reachable and archetype come from the per-type baseline, then any
     per-resource override keyed by attributes.tf_name. An unknown type resolves
-    to the conservative fail-safe. agency_scope and owner are system-wide
-    constants today. Lives under attributes (free-form by schema) — no schema
+    to the conservative fail-safe. exposure_intent follows reachability and type
+    (Figure 6). agency_scope is simulated multi-agency, and owner a system-wide
+    constant. The user pool's data class is PII (DATA_SENSITIVITY_OVERRIDES). Lives under attributes (free-form by schema) — no schema
     change needed.
     """
     component.setdefault("attributes", {})
@@ -1036,12 +1073,18 @@ def apply_classification_defaults(component):
             "internet_reachable": internet_reachable,
             "archetype": archetype,
         }
-        override = CLASSIFICATION_OVERRIDES.get(
-            (component["type"], component["attributes"].get("tf_name")))
+        key = (component["type"], component["attributes"].get("tf_name"))
+        override = CLASSIFICATION_OVERRIDES.get(key)
         if override:
             classification.update(override)
-    # Hardwired for this system: single operator, no agency data (m == 0).
-    classification["agency_scope"] = "single"
+        if key in DATA_SENSITIVITY_OVERRIDES:
+            classification["data_sensitivity"] = DATA_SENSITIVITY_OVERRIDES[key]
+    classification["exposure_intent"] = (
+        "public-edge" if base is None else
+        exposure_intent(component["type"], component["attributes"].get("tf_name"),
+                        classification["internet_reachable"]))
+    # Simulated for the demonstration: several agencies (m == 1). No agency uses it.
+    classification["agency_scope"] = SIMULATED_AGENCY_SCOPE
     classification["owner"] = OPERATOR_ROLE
     component["attributes"]["classification"] = classification
 
