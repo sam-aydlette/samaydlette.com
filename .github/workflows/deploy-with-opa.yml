@@ -87,6 +87,13 @@ env:
   # screen (infrastructure/schemas/gitleaks.toml).
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  # tfsec, pinned: the binary is downloaded from its GitHub release and checked
+  # against this SHA-256 (the release's tfsec_checksums.txt for v1.28.14,
+  # verified 2026-12-16). Replaces aquasecurity/tfsec-action, which resolved the
+  # latest release at run time and built a container from Docker Hub; both
+  # failed runs on 2026-12-16. Refresh version and hash together.
+  TFSEC_VERSION: 1.28.14
+  TFSEC_SHA256: a32d0799bbefababaa4fcd814da9f4d251cd932789590b99d1d5fcb89ace6f68
   # Published SHA-256 of regal_Linux_x86_64 for REGAL_VERSION above. Refresh
   # together; source: the release's checksums.txt on github.com/open-policy-agent/regal
   REGAL_SHA256: 6769dcd8e88bc5ba5ff4fac500e4a99d55b3eec3d1d0842833d84f6820a2a80f
@@ -2097,14 +2104,13 @@ jobs:
       run: rm -f infrastructure/imports.tf
 
     - name: Run tfsec
-      uses: aquasecurity/tfsec-action@b466648d6e39e7c75324f25d83891162a721f2d6 # v1.0.3
-      with:
-        # Authenticate the action's "resolve latest tfsec release" GitHub API
-        # call — anonymous requests get rate-limited on shared runners and the
-        # step then dies with "jq: Cannot iterate over null" before scanning.
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        soft_fail: true
-        additional_args: --format json --out tfsec-results.json
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/tfsec" \
+          "https://github.com/aquasecurity/tfsec/releases/download/v${{ env.TFSEC_VERSION }}/tfsec-linux-amd64"
+        echo "${{ env.TFSEC_SHA256 }}  $RUNNER_TEMP/tfsec" | sha256sum -c -
+        chmod +x "$RUNNER_TEMP/tfsec"
+        # As the action ran it: soft-fail, JSON out, from the repo root.
+        "$RUNNER_TEMP/tfsec" . --soft-fail --format json --out tfsec-results.json
 
     # Another security scanner with different focus.
     # Newer versions of bridgecrewio/checkov-action treat output_file_path
