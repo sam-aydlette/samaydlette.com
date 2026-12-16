@@ -184,8 +184,8 @@ def applicable_provider_rules(rules_dir=RULES_DIR, cls=None):
 
     Applicability is read from the corpus's own subset metadata (types, paths,
     classes, affects) and a rule's per-class `applicable` flag, never from a
-    list kept here, so a re-pinned corpus that
-    adds or retires a rule changes the set. A subset in a 20x-relevant section
+    list kept here, so a re-pinned corpus that adds or retires a rule changes
+    the set. A subset in a 20x-relevant section
     with no applicability block fails closed: it can't be decided either way."""
     cls = cls or cert_class()
     rules, _ = load_rules(rules_dir)
