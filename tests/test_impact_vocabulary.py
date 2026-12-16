@@ -86,9 +86,10 @@ def test_t86_the_rating_history_records_the_change_to_not_rated():
 
 
 def test_the_isso_judged_the_accounts_criticality():
-    """The account carries no tags, so its judgment is declared in the builder;
-    with it, the account keeps its derived tier instead of inheriting one."""
+    """The account carries no tags, so its judgment is declared in the builder.
+    Criticality is to the system, and the account can act on every component."""
     comp = ksi.build_account_component([{"component_id": "aws::iam_role::x", "type": "iam_role",
                                          "native_id": "arn:aws:iam::123456789012:role/x", "attributes": {}}])
     assert comp is not None
     assert comp["attributes"]["classification"]["criticality_judged_by"] == "isso"
+    assert comp["attributes"]["classification"]["mission_criticality"] == "critical"

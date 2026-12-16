@@ -1715,9 +1715,10 @@ def apply_holders(components, states):
     return unresolved
 
 
-# Who judged the account's criticality (REQ-PAI-3, REQ-PAI-8): declared here
-# because the account has no resource tags to carry it.
-ACCOUNT_CLASSIFICATION_AUTHORS = {"criticality_judged_by": "isso"}
+# The account's criticality and who judged it (REQ-PAI-3), declared here because
+# the account has no resource tags. Criticality is to the system: the account can
+# act on every component, so it is critical (ISSO, 2026-12-15).
+ACCOUNT_CLASSIFICATION_AUTHORS = {"mission_criticality": "critical", "criticality_judged_by": "isso"}
 
 
 def build_account_component(components):
@@ -1743,8 +1744,6 @@ def build_account_component(components):
     apply_mas_defaults(component)
     apply_iiw_defaults(component)
     apply_classification_defaults(component)
-    # The account is not a Terraform resource, so it carries no CriticalityJudgedBy
-    # tag. The ISSO judged its criticality as derived (operator, 2026-12-15).
     component["attributes"]["classification"].update(ACCOUNT_CLASSIFICATION_AUTHORS)
     return component
 
