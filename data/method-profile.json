@@ -1,12 +1,12 @@
 {
   "$comment": "REQ-GOV-2. The profile this pipeline conforms to: each Appendix B conformance test (T1-T91) of the published method, mapped to the pytest tests that implement it, or the reason none does. scripts/build-conformance.py runs the mapped tests on every deploy and publishes signed results. Changing a status is a decision: update decided_on.",
-  "profile_version": "vdr-method/2026-11-04.1",
+  "profile_version": "vdr-method/2026-12-16.1",
   "method": {
     "path": "website/research/vulnerability-evidence.html",
     "appendix": "B"
   },
   "decided_by": "Sam Aydlette",
-  "decided_on": "2026-11-04",
+  "decided_on": "2026-12-16",
   "review_by": "2027-01-20",
   "tests": {
     "T1": {
