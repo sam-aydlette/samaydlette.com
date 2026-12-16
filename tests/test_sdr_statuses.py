@@ -56,7 +56,7 @@ def test_the_published_record_validates_and_names_fedramps_schema(inputs):
 
 def test_the_fedramp_section_validates_against_fedramps_schema(inputs):
     doc = sdr.build_fedramp(*inputs)
-    assert len(doc["fedRampRequirements"]) == 154
+    assert len(doc["fedRampRequirements"]) == 161
     assert len(doc["keySecurityIndicators"]) == 46
 
 
@@ -137,7 +137,7 @@ def test_a_status_outside_fedramps_enum_fails_the_build(inputs, monkeypatch):
 def test_the_summary_counts_every_rule_and_ksi(inputs):
     frr, applicable, ksi, _ = inputs
     s = sdr.status_summary(frr, applicable, ksi)
-    assert s["rules"]["rules"] == 154
+    assert s["rules"]["rules"] == 161
     assert s["ksis"]["total"] == 46
     assert s["ksis"]["by_status"]["Implemented"] == 1
 
@@ -190,4 +190,4 @@ def test_no_previous_statuses_is_reported_not_read_as_clean(inputs, previous):
 def test_the_readable_record_has_a_row_per_rule(inputs):
     doc = sdr.build_fedramp(*inputs)
     lines = sdr._rule_lines(doc)
-    assert sum(1 for x in lines if x.startswith("| `")) == 154
+    assert sum(1 for x in lines if x.startswith("| `")) == 161

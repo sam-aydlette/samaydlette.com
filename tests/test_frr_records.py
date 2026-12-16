@@ -38,8 +38,8 @@ def test_applicable_rules_come_from_the_pinned_corpus(applicable):
     forces = {}
     for r in applicable.values():
         forces[r["force"]] = forces.get(r["force"], 0) + 1
-    assert len(applicable) == 154
-    assert forces == {"MUST": 90, "SHOULD": 40, "MAY": 15, "MUST NOT": 5, "SHOULD NOT": 4}
+    assert len(applicable) == 161
+    assert forces == {"MUST": 94, "SHOULD": 41, "MAY": 15, "MUST NOT": 6, "SHOULD NOT": 5}
 
 
 # --- the committed register --------------------------------------------------------
@@ -69,8 +69,8 @@ def test_the_committed_records_only_wait_on_the_operator(committed, resolve):
 
 def test_summary_counts_add_up(committed, applicable):
     s = _frr.summary(committed, applicable)
-    assert sum(s["by_status"].values()) == s["rules"] == 154
-    assert sum(sum(v.values()) for v in s["by_force"].values()) == 154
+    assert sum(s["by_status"].values()) == s["rules"] == 161
+    assert sum(sum(v.values()) for v in s["by_force"].values()) == 161
 
 
 # --- shape: known-bad inputs fail closed --------------------------------------------

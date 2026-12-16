@@ -881,6 +881,36 @@
       "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); 6 test(s)."
     },
     {
+      "frr_id": "CDS-TRC-NAA",
+      "status": "Implemented",
+      "implementation": "The trust center (/trust/) and every FedRAMP Certification Data artifact under /.well-known/ are served publicly over HTTPS with no account, login or agreement of any kind. After every deploy the external verifier step fetches the published evidence anonymously from the live site, as any outside party would, and fails the deploy if it cannot. No agency representative is asked to accept anything.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-center.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+        }
+      ]
+    },
+    {
+      "frr_id": "CDS-TRC-NDA",
+      "status": "Implemented",
+      "implementation": "The trust center (/trust/) and every FedRAMP Certification Data artifact under /.well-known/ are served publicly over HTTPS with no account, login or agreement of any kind. After every deploy the external verifier step fetches the published evidence anonymously from the live site, as any outside party would, and fails the deploy if it cannot. FedRAMP is not asked to accept anything on behalf of the General Services Administration.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-center.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+        }
+      ]
+    },
+    {
       "frr_id": "CDS-TRC-PAC",
       "status": "Not Demonstrated",
       "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/assessor-guide.json; artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); 2 test(s)."
@@ -929,24 +959,6 @@
       "approval": {
         "by": "Sam Aydlette",
         "on": "2026-12-11"
-      }
-    },
-    {
-      "frr_id": "CDS-UTC-AAD",
-      "status": "Impractical",
-      "impractical": {
-        "reasons": [
-          "no-outside-party"
-        ],
-        "why": "The rule needs an agency customer, and the operator does not engage FedRAMP or any federal agency about this system."
-      },
-      "proposal": {
-        "by": "AI-drafted",
-        "on": "2026-11-07"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
-        "on": "2026-11-09"
       }
     },
     {
@@ -1202,6 +1214,45 @@
       "approval": {
         "by": "Sam Aydlette",
         "on": "2026-11-09"
+      }
+    },
+    {
+      "frr_id": "FRC-CCL-DCC",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a change to, or cancellation of, a FedRAMP Certification; this system holds no FedRAMP Certification to upgrade, downgrade or cancel.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
+      }
+    },
+    {
+      "frr_id": "FRC-CCL-DNP",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a change to, or cancellation of, a FedRAMP Certification; this system holds no FedRAMP Certification to upgrade, downgrade or cancel.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
+      }
+    },
+    {
+      "frr_id": "FRC-CCL-UCC",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a change to, or cancellation of, a FedRAMP Certification; this system holds no FedRAMP Certification to upgrade, downgrade or cancel.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
       }
     },
     {
@@ -1727,6 +1778,45 @@
       "approval": {
         "by": "Sam Aydlette",
         "on": "2026-11-09"
+      }
+    },
+    {
+      "frr_id": "MKT-IIP-AGU",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a listing in the Initial Implementation Phase; this system is not listed in the FedRAMP Marketplace and the operator does not engage FedRAMP about it.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
+      }
+    },
+    {
+      "frr_id": "MKT-IIP-DCP",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a listing in the Initial Implementation Phase; this system is not listed in the FedRAMP Marketplace and the operator does not engage FedRAMP about it.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
+      }
+    },
+    {
+      "frr_id": "MKT-IIP-DLA",
+      "status": "Not Applicable",
+      "not_applicable": "The trigger is a listing in the Initial Implementation Phase; this system is not listed in the FedRAMP Marketplace and the operator does not engage FedRAMP about it.",
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-16"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-16"
       }
     },
     {

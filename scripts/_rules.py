@@ -133,9 +133,15 @@ def impact_levels(rules_dir=RULES_DIR, cls=None):
     return levels
 
 
+def _for_class(rule, cls):
+    """A rule as it reads for one class. A class entry in varies_by_class
+    overrides only the fields it names; the rest come from the rule itself."""
+    return {**rule, **((rule.get("varies_by_class") or {}).get(cls) or {})}
+
+
 def _class_or_flat(rule, rule_id, cls):
     cls = cls or cert_class()
-    cell = (rule.get("varies_by_class") or {}).get(cls, rule)
+    cell = _for_class(rule, cls)
     return _days(cell, f"{rule_id} Class {cls.upper()}")
 
 
@@ -177,8 +183,9 @@ def applicable_provider_rules(rules_dir=RULES_DIR, cls=None):
     class (SDR-CSO-FRR, FRC-CSO-FCP).
 
     Applicability is read from the corpus's own subset metadata (types, paths,
-    classes, affects), never from a list kept here, so a re-pinned corpus that
-    adds or retires a rule changes the set. A subset in a 20x-relevant section
+    classes, affects) and a rule's per-class `applicable` flag, never from a
+    list kept here, so a re-pinned corpus that adds or retires a rule changes
+    the set. A subset in a 20x-relevant section
     with no applicability block fails closed: it can't be decided either way."""
     cls = cls or cert_class()
     rules, _ = load_rules(rules_dir)
@@ -192,14 +199,16 @@ def applicable_provider_rules(rules_dir=RULES_DIR, cls=None):
                 app = _subset_applicability(family, scope, subset)
                 if app is None:
                     _fail(f"FRR/{fam_id}/{scope}/{subset} has no applicability metadata")
-                if not (CERT_TYPE in app.get("types", []) and CERT_PATH in app.get("paths", [])
-                        and cls.upper() in app.get("classes", [])
-                        and "Providers" in app.get("affects", [])):
-                    continue
+                in_subset = (CERT_TYPE in app.get("types", []) and CERT_PATH in app.get("paths", [])
+                             and cls.upper() in app.get("classes", [])
+                             and "Providers" in app.get("affects", []))
                 for rid, rule in members.items():
                     if "Providers" not in (rule.get("affects") or []):
                         continue
-                    cell = (rule.get("varies_by_class") or {}).get(cls, rule)
+                    cell = _for_class(rule, cls)
+                    # A class entry's `applicable` overrides subset membership.
+                    if cell.get("applicable", in_subset) is not True:
+                        continue
                     force, statement = cell.get("force"), cell.get("statement")
                     if not isinstance(force, str) or not isinstance(statement, str):
                         _fail(f"{rid} has no Class {cls.upper()} statement and force")
