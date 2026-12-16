@@ -7,7 +7,7 @@ This document satisfies KSI-SCR-MIT and KSI-SCR-MON.
 The system depends on a small, named set of third-party components:
 
 - **npm packages** in the runtime KSI Lambda — listed in `infrastructure/lambda/package-lock.json`. Currently the AWS SDK v3 clients for S3 and CloudFront, transitively about 108 packages.
-- **GitHub Actions** in the deploy workflow — pinned to specific SHAs for the load-bearing actions (`actions/checkout`, `setup-terraform`, `setup-node`, `configure-aws-credentials`, `upload-artifact`, `download-artifact`, `tfsec-action`, `checkov-action`, `codeql-action`, `github-script`). The cosign installer is currently tag-pinned with a TODO to SHA-pin.
+- **GitHub Actions** in the deploy workflow — pinned to specific SHAs for the load-bearing actions (`actions/checkout`, `setup-terraform`, `setup-node`, `configure-aws-credentials`, `upload-artifact`, `download-artifact`, `checkov-action`, `codeql-action`, `github-script`). The cosign installer is currently tag-pinned with a TODO to SHA-pin.
 - **Terraform providers** — `hashicorp/aws` and `hashicorp/archive`, version-constrained in `infrastructure/main.tf`.
 - **OPA binary** — pinned to a specific version with a SHA-256 check in the workflow.
 - **Cosign binary** — installed via the Sigstore action; the binary version is pinned by the action's release.
@@ -29,7 +29,7 @@ Multiple gates run automatically:
 - **Dependabot vulnerability alerts** (configured via [`.github/dependabot.yml`](../.github/dependabot.yml)) — on by default for npm and GitHub Actions; alerts are emailed to the repo owner and surfaced in the GitHub Security tab.
 - **Dependabot version updates** — weekly PRs for npm dependencies in `infrastructure/lambda/`, weekly for pinned GitHub Actions, monthly for Terraform providers.
 - **Checkov** (in the `security-scan` CI job, on every pull request) — policy-as-code scanner over the Terraform configuration with a SARIF report uploaded to GitHub's Security tab.
-- **tfsec** (in the `security-scan` CI job, on every pull request) — Terraform-specific static analysis covering AWS misconfigurations.
+- **tfsec** (in the `security-scan` CI job, on every pull request, and the evidence nightly; a pinned release binary checked against its SHA-256) — Terraform-specific static analysis covering AWS misconfigurations.
 - **Syft + Grype SCA** (in the deploy workflow, when the Silk Reeling app is built) — Syft generates a CycloneDX SBOM of the assembled Lambda artifact (`_pkg`, including the `pip`-installed Python dependencies) and of the frontend dependency tree (`_silk_src/frontend`, which carries a `package-lock.json`); Grype scans the SBOMs for known vulnerabilities. The merged Grype output (`grype.json`) is fed to the VDR aggregator (`scripts/build-vdr-report.py --grype`), so Python (PyPI) and client-side JS CVEs are evaluated on the same PAIN/IRV/LEV/KEV scale as every other source and are subject to the same Class C SLAs. This closes the detection gap the Silk Reeling app would otherwise open: its dependency ecosystems (PyPI, the SPA's npm tree) are not covered by the Dependabot configuration in this repo, because the app's manifests live in the separate `silk-reeling-mirror` source repo and are pulled in only at build time (`VDR-CSO-DET`).
 - **Secret scanning** — GitHub-default, with push protection enabled.
 
