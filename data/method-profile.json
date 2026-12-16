@@ -572,19 +572,19 @@
     "T87": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t87_an_unjudged_role_held_by_a_critical_function_is_rated_critical_and_queued"
+        "tests/test_impact_model.py::test_t87_a_role_a_critical_function_holds_keeps_its_own_tier_and_is_not_queued"
       ]
     },
     "T88": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t88_once_someone_judged_the_role_it_is_rated_as_declared_and_not_queued"
+        "tests/test_impact_model.py::test_t88_a_judgment_does_not_lower_a_job_below_the_role_it_holds"
       ]
     },
     "T89": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical"
+        "tests/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical_and_queued"
       ]
     }
   }

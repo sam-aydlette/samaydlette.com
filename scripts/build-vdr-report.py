@@ -1344,10 +1344,10 @@ def load_inventory(ksi_signal_path):
                 types[cid] = comp.get("type")
                 components[cid] = comp
         validations = sig.get("validations") or []
-        # REQ-PAI-8: an unjudged tier takes a more critical neighbour's.
-        for cid, (tier, source) in inherit_criticality(sig.get("components") or []).items():
+        # REQ-PAI-8: a component is at least as critical as what it can act on.
+        for cid, (tier, by) in blast_radius(sig.get("components") or []).items():
             if classes.get(cid):
-                classes[cid] = {**classes[cid], "_inherited_tier": tier, "_inherited_from": source}
+                classes[cid] = {**classes[cid], "_blast_tier": tier, "_blast_from": by}
     # components and validations: what a mitigation's control and deploy-time
     # verifying check are read from.
     return {"index": build_component_index(ksi_signal_path) if p else {},
@@ -1796,49 +1796,57 @@ def agencies(classification):
 _TIER_RANK = {"low": 0, "moderate": 1, "high": 2, "critical": 3}
 
 
-def inherit_criticality(components):
-    """REQ-PAI-8: a component that a more critical component holds access to, or
-    that holds access to a more critical one, is rated at that component's tier
-    until a declaration names who judged its own criticality. {component_id:
-    (tier, inherited_from)} for each such component. Neighbours are read from the
-    inventory's held_by (who holds access to whom); a neighbour's own tier, with
-    the PII/CUI floor, is what is inherited, one step at a time, and the most
-    critical neighbour wins (ties go to the first by component_id)."""
-    tiers, judged, neighbours = {}, set(), {}
+def blast_radius(components):
+    """REQ-PAI-8: criticality is to the system, so a component is at least as
+    critical as every component it can act on (its blast radius). What it can act
+    on is read from the inventory's held_by (a component's held_by names who can
+    act on it), followed through every step, so a job that can take a role that
+    can change a PII pool reaches the pool. Being acted on raises nothing. A
+    declared tier can raise a component above this floor, never lower it.
+    {component_id: (tier, [components at that tier it can act on])} for each
+    component the floor raises above its own tier, the PII/CUI floor included."""
+    tiers, acts = {}, {}
     for comp in components:
         cid = comp.get("component_id")
         cls = (comp.get("attributes") or {}).get("classification")
-        if not cid or not cls:
-            continue
-        tiers[cid] = criticality(cls)
-        if cls.get("criticality_judged_by"):
-            judged.add(cid)
+        if cid and cls:
+            tiers[cid] = criticality(cls)
     for comp in components:
         cid = comp.get("component_id")
         for holder in (comp.get("attributes") or {}).get("held_by") or []:
             if cid in tiers and holder in tiers and holder != cid:
-                neighbours.setdefault(cid, set()).add(holder)
-                neighbours.setdefault(holder, set()).add(cid)
+                acts.setdefault(holder, set()).add(cid)
     out = {}
     for cid, tier in tiers.items():
-        if cid in judged:
+        reach, stack = set(), [cid]
+        while stack:
+            for nxt in acts.get(stack.pop(), ()):
+                if nxt not in reach and nxt != cid:
+                    reach.add(nxt)
+                    stack.append(nxt)
+        if not reach:
             continue
-        above = sorted((n for n in neighbours.get(cid, ()) if _TIER_RANK[tiers[n]] > _TIER_RANK[tier]),
-                       key=lambda n: (-_TIER_RANK[tiers[n]], n))
-        if above:
-            out[cid] = (tiers[above[0]], above[0])
+        top = max((tiers[n] for n in reach), key=lambda x: _TIER_RANK[x])
+        if _TIER_RANK[top] > _TIER_RANK[tier]:
+            out[cid] = (top, sorted(n for n in reach if tiers[n] == top))
     return out
 
 
+def _judged(components):
+    return {c.get("component_id") for c in components
+            if ((c.get("attributes") or {}).get("classification") or {}).get("criticality_judged_by")}
+
+
 def criticality_queue(ksi_signal_path):
-    """REQ-PAI-8: [{component_id, tier, inherited_from}] for every component that
-    takes a more critical neighbour's tier because no one has judged its own."""
+    """REQ-PAI-8: [{component_id, tier, raised_by}] for every component whose
+    blast radius raises its tier while no one has judged its criticality."""
     try:
         comps = json.loads(Path(ksi_signal_path).read_text()).get("components") or []
     except (OSError, json.JSONDecodeError):
         return []
-    return [{"component_id": cid, "tier": tier, "inherited_from": source}
-            for cid, (tier, source) in sorted(inherit_criticality(comps).items())]
+    judged = _judged(comps)
+    return [{"component_id": cid, "tier": tier, "raised_by": by}
+            for cid, (tier, by) in sorted(blast_radius(comps).items()) if cid not in judged]
 
 
 def build_classification_index(ksi_signal_path):
@@ -1855,14 +1863,14 @@ def build_classification_index(ksi_signal_path):
         sig = json.loads(p.read_text())
     except json.JSONDecodeError:
         return index
-    inherited = inherit_criticality(sig.get("components") or [])
+    raised = blast_radius(sig.get("components") or [])
     for comp in sig.get("components") or []:
         cls = (comp.get("attributes") or {}).get("classification")
         if not cls:
             continue
-        if comp.get("component_id") in inherited:
-            tier, source = inherited[comp["component_id"]]
-            cls = {**cls, "_inherited_tier": tier, "_inherited_from": source}
+        if comp.get("component_id") in raised:
+            tier, by = raised[comp["component_id"]]
+            cls = {**cls, "_blast_tier": tier, "_blast_from": by}
         attrs = comp.get("attributes") or {}
         keys = set()
         cid = comp.get("component_id")
@@ -2090,15 +2098,18 @@ def severity_band(finding, config):
 
 def impact_basis(finding, index, config):
     """Every input to the rating, so it can be checked by hand (REQ-PAI-1): the
-    band and where it came from, the tier (declared, floored or inherited) and
-    the number of agencies, the initial score and the rating."""
+    band and where it came from, the tier with its basis (as declared, with the
+    PII/CUI floor, and the components that raised it, REQ-PAI-8), the number of
+    agencies, the initial score and the rating."""
     band, source, score = severity_band(finding, config)
     cls = finding.get("_classification") or resolve_classification(finding, index)
     tier = criticality(cls)
     basis = {"band": band, "band_source": source, "base_score": score}
-    if cls.get("_inherited_tier") and _TIER_RANK[cls["_inherited_tier"]] > _TIER_RANK[tier]:
-        tier = cls["_inherited_tier"]
-        basis["tier_inherited_from"] = cls["_inherited_from"]
+    tier_basis = {"declared": tier}
+    if cls.get("_blast_tier") and _TIER_RANK[cls["_blast_tier"]] > _TIER_RANK[tier]:
+        tier = cls["_blast_tier"]
+        tier_basis["raised_by"] = list(cls["_blast_from"])
+    basis["tier_basis"] = tier_basis
     scope = agencies(cls)
     initial = config["combining_table"][band][tier]
     basis.update({"tier": tier, "agencies": scope, "initial": initial,
@@ -2810,7 +2821,7 @@ def main():
         "pain_classifier_method": ("severity band from the CVSS base score (a governed per-check vector for "
                                    "configuration findings), else the scanner's severity, else Critical -> "
                                    "combining table by criticality tier (PII or CUI, or no tier, is critical; "
-                                   "an unjudged tier inherits a more critical neighbour's, REQ-PAI-8) -> scale "
+                                   "a component is at least as critical as what it can act on, REQ-PAI-8) -> scale "
                                    "mapping by number of agencies; a fully mitigated finding takes the scale's "
                                    "lowest level and a false positive is not rated (REQ-PAI-1)"),
         "agency_scope": AGENCY_SCOPE_NOTE,
