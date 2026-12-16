@@ -1098,11 +1098,23 @@ CLASSIFICATION_AUTHOR_TAGS = {"data_classified_by": "DataClassifiedBy",
                               "criticality_judged_by": "CriticalityJudgedBy"}
 
 
+# Who judged criticality for the types that carry no CriticalityJudgedBy tag as
+# built here: IAM groups, inline and group policies, and the Security Hub account
+# take no tags, and the DNS zone and certificate are read as data sources. The
+# ISSO judged them (operator, 2026-12-16); the tier each is rated at is its
+# declared tier raised by what it can act on, published as tier_basis (REQ-PAI-8).
+CRITICALITY_JUDGED_BY_TYPE = {t: "isso" for t in
+                              ("iam_group", "iam_policy", "dns_zone", "tls_certificate", "security_hub")}
+
+
 def apply_classification_authors(component, values):
     tags = (values or {}).get("tags_all") or (values or {}).get("tags") or {}
+    cls = component["attributes"]["classification"]
     for key, tag in CLASSIFICATION_AUTHOR_TAGS.items():
         if isinstance(tags.get(tag), str) and tags[tag]:
-            component["attributes"]["classification"][key] = tags[tag]
+            cls[key] = tags[tag]
+    if not cls.get("criticality_judged_by") and component.get("type") in CRITICALITY_JUDGED_BY_TYPE:
+        cls["criticality_judged_by"] = CRITICALITY_JUDGED_BY_TYPE[component["type"]]
 
 
 # =============================================================================

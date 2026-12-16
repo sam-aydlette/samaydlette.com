@@ -93,3 +93,19 @@ def test_the_isso_judged_the_accounts_criticality():
     assert comp is not None
     assert comp["attributes"]["classification"]["criticality_judged_by"] == "isso"
     assert comp["attributes"]["classification"]["mission_criticality"] == "critical"
+
+
+def test_the_isso_judged_the_types_that_carry_no_tag():
+    for typ in ("iam_group", "iam_policy", "dns_zone", "tls_certificate", "security_hub"):
+        comp = {"type": typ, "attributes": {"classification": {}}}
+        ksi.apply_classification_authors(comp, {})
+        assert comp["attributes"]["classification"]["criticality_judged_by"] == "isso", typ
+
+
+def test_a_tag_still_wins_and_a_taggable_type_without_one_stays_unjudged():
+    comp = {"type": "iam_policy", "attributes": {"classification": {}}}
+    ksi.apply_classification_authors(comp, {"tags_all": {"CriticalityJudgedBy": "mission-owner"}})
+    assert comp["attributes"]["classification"]["criticality_judged_by"] == "mission-owner"
+    comp = {"type": "iam_role", "attributes": {"classification": {}}}
+    ksi.apply_classification_authors(comp, {})
+    assert "criticality_judged_by" not in comp["attributes"]["classification"]
