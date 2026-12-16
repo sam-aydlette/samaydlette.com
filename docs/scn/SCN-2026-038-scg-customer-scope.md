@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-038 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-16, verified.** |
 | **Date initiated** | 2026-12-15 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -71,4 +71,18 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-16, on the deploy of 1cefc38 (run 49861102732):
+
+1. The published guide is version 1.2.0, with the customer section first, and
+   verify-published passes.
+2. The published SDR shows Secure Defaults (SCG-CSO-SDF), Comparison Capability
+   (SCG-ENH-CMP) and Versioning and Release History (SCG-ENH-VRH) Not
+   Applicable; Recommended Secure Configuration (SCG-CSO-RSC), Public Secure
+   Configuration Guidance (SCG-CSO-PUB), Use Instructions (SCG-CSO-AUP) and
+   Machine-Readable Guidance (SCG-ENH-MRG) Implemented; Export Capability
+   (SCG-ENH-EXP) Partially Implemented; and API Capability (SCG-ENH-API) Not
+   Demonstrated (published as Not Implemented in FedRAMP's schema). Rules 47
+   Implemented, 15 Partially Implemented, 34 Not Demonstrated, 38 Impractical,
+   20 Not Applicable.
+3. The evidence nightly after the deploy (run 49867646750) ran `scg.compare`,
+   and the status beacon lists it as `pass`.

@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-039 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-16, verified.** |
 | **Date initiated** | 2026-12-15 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -65,4 +65,16 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-16, on the deploy of 1cefc38 (run 49861102732):
+
+1. The deploy and the evidence nightly after it (run 49867646750) passed every
+   gate. Two scheduled nightlies on 2026-12-16 failed first, for reasons outside
+   this change: a newly published advisory against a CI tool's dependency
+   (fixed in #724) and a corrupted download of the tfsec binary (the release
+   matches its published checksum; the next run passed).
+2. The published VDR report shows all 36 findings under the ten records as
+   risk-accepted (DEC-012 and DEC-015 match no current finding). With one new
+   accepted root sign-in (DEC-053), 87 findings are 24 false positive, 58
+   risk-accepted and 5 accepted. The accepted-vulnerability report lists the
+   ten records.
+3. verify-published: PASS.
