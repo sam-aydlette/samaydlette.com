@@ -1,5 +1,5 @@
 {
-  "$comment": "REQ-GOV-2. The profile this pipeline conforms to: each Appendix B conformance test (T1-T89) of the published method, mapped to the pytest tests that implement it, or the reason none does. scripts/build-conformance.py runs the mapped tests on every deploy and publishes signed results. Changing a status is a decision: update decided_on.",
+  "$comment": "REQ-GOV-2. The profile this pipeline conforms to: each Appendix B conformance test (T1-T91) of the published method, mapped to the pytest tests that implement it, or the reason none does. scripts/build-conformance.py runs the mapped tests on every deploy and publishes signed results. Changing a status is a decision: update decided_on.",
   "profile_version": "vdr-method/2026-11-04.1",
   "method": {
     "path": "website/research/vulnerability-evidence.html",
@@ -586,6 +586,16 @@
       "pytest": [
         "tests/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical_and_queued"
       ]
+    },
+    "T90": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "No component here is undeclared: a governed per-type default gives every component an exposure intent, and an unknown type takes the fail-safe public-edge rather than observed reachability."
+    },
+    "T91": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "As T90: no component is undeclared, so observed reachability never decides one."
     }
   }
 }
