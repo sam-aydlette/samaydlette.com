@@ -53,4 +53,17 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-16, on the deploy of 1cefc38 (run 49861102732):
+
+1. The published `conformance-results.json` lists T1 to T89: 32 implemented,
+   17 partial, 38 not implemented, 2 not applicable. All 49 mapped tests pass;
+   none fails.
+2. The published ratings follow the current paper: the default combining table
+   and scale mapping (#719, #720), likely exploitability of settings by check
+   record from footholds (#718), acting-only holders (#717), and criticality to
+   the system with the blast-radius floor (#721 to #723). Every rated finding
+   publishes its impact inputs and the basis of its tier.
+
+The last change (this record's closing PR) names the new profile,
+`vdr-method/2026-12-16.1`, decided by the operator on 2026-12-16. The record
+closes when a deploy publishes it in the VDR and the conformance results.
