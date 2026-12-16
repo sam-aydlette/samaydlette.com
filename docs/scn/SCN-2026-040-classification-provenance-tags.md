@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-040 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-16, verified.** |
 | **Date initiated** | 2026-12-15 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -49,4 +49,13 @@ It is not Transformative:
 
 ## 4. Verification and closure
 
-Not yet verified.
+Verified 2026-12-16:
+
+1. The deploy plans applied only tag updates in place (the main stack through
+   the gated deploy; the bootstrap stack by the operator on 2026-12-15).
+2. The deploy of 1cefc38 (run 49861102732) planned the bootstrap stack
+   read-only and reports it in sync: no pending changes.
+3. A live read of resource tags shows `DataClassifiedBy = isso` and
+   `CriticalityJudgedBy = isso` on all seven IAM roles across both stacks, all
+   four S3 buckets and all three Lambda functions. The published inventory
+   records a criticality judge for every Terraform component.
