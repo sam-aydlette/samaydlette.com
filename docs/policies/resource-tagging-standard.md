@@ -48,8 +48,13 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
   its tier. This system's high-water mark is `moderate` (driven by integrity —
   defacement is the worst realistic outcome); availability is genuinely low
   everywhere (a personal site tolerates downtime within its declared RTO).
-  `CriticalityJudgedBy` names who judged the tier; a component with no such
-  declaration takes a more critical neighbour's tier and is queued (REQ-PAI-8).
+  Criticality is to the system, so the rating also applies a blast-radius
+  floor: a component is at least as critical as every component it can act on,
+  read from the inventory's holders through every step (REQ-PAI-8, operator
+  decision, 2026-12-15). Being acted on raises nothing. A declared tier can sit
+  above the floor, never below it, and each rating names the components that
+  raised its tier. `CriticalityJudgedBy` names who judged the tier; a component
+  the floor raises with no such declaration is queued.
 - **`agency_scope`** is **simulated `multi`** for every resource. This is a
   single-operator proof of concept with **no federal data and no agency
   sponsor**: no agency uses it. So that the demonstration exercises the
