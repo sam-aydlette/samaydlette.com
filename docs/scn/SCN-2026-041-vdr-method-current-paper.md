@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-041 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open.** Closes when the verification plan passes. |
+| **Status** | **Closed 2026-12-16, verified.** |
 | **Date initiated** | 2026-12-15 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -64,6 +64,9 @@ Verified 2026-12-16, on the deploy of 1cefc38 (run 49861102732):
    the system with the blast-radius floor (#721 to #723). Every rated finding
    publishes its impact inputs and the basis of its tier.
 
-The last change (this record's closing PR) names the new profile,
-`vdr-method/2026-12-16.1`, decided by the operator on 2026-12-16. The record
-closes when a deploy publishes it in the VDR and the conformance results.
+3. The deploy of b1b74ce (run 49907889995) publishes the new profile,
+   `vdr-method/2026-12-16.1`, decided by the operator on 2026-12-16, in both the
+   VDR and the conformance results. The results list T1 to T91: 32
+   implemented, 17 partial, 40 not implemented, 2 not applicable. All 49
+   mapped tests pass; none fails.
+4. `make -C infrastructure verify-published`, run from that commit, passes.
