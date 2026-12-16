@@ -1,7 +1,7 @@
 """REQ-GOV-2: every output names the profile version it conforms to and carries
 the signed results of that version's conformance tests.
 
-data/method-profile.json maps Appendix B (T1-T89) to the tests that implement
+data/method-profile.json maps Appendix B (T1-T91) to the tests that implement
 them; scripts/build-conformance.py runs them and records the results. These
 tests pin the profile's validation (fail closed), the result logic, and that the
 outputs carry the profile.
@@ -108,7 +108,7 @@ def test_results_name_the_profile_and_the_method_they_were_built_against():
     assert doc["schema"] == "conformance-results/1" and doc["profile_version"] == prof["profile_version"]
     assert len(doc["method"]["sha256"]) == 64 and doc["commit"] == "c" * 40
     s = doc["summary"]
-    assert s["implemented"] + s["partial"] + s["not-implemented"] + s["not-applicable"] == 89
+    assert s["implemented"] + s["partial"] + s["not-implemented"] + s["not-applicable"] == 91
 
 
 def test_the_vdr_names_the_conformance_results_and_refuses_a_missing_file(tmp_path):

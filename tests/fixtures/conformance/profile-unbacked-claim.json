@@ -569,6 +569,16 @@
       "status": "not-implemented",
       "pytest": [],
       "reason": "Impact is rated by the CVSS-Environmental function (CR/IR/AR re-weighting, published as a REQ-PAI-4 deviation), not by the base-score band moved down one band per criticality tier and placed by agency count. No inherited criticality along access from a build job to the role it holds."
+    },
+    "T90": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "fixture"
+    },
+    "T91": {
+      "status": "not-implemented",
+      "pytest": [],
+      "reason": "fixture"
     }
   }
 }

@@ -2,7 +2,7 @@
 """Run the method's conformance tests and record the results (REQ-GOV-2).
 
 data/method-profile.json names the profile version this pipeline conforms to,
-and maps each conformance test of the method (Appendix B, T1-T89) to the pytest
+and maps each conformance test of the method (Appendix B, T1-T91) to the pytest
 tests that implement it, or records why none does:
 
     implemented      the mapped tests construct the scenario and assert its outcome
@@ -33,7 +33,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_PROFILE = REPO / "data" / "method-profile.json"
-IDS = [f"T{i}" for i in range(1, 90)]
+IDS = [f"T{i}" for i in range(1, 92)]
 STATUSES = ("implemented", "partial", "not-implemented", "not-applicable")
 NODE_RE = re.compile(r"^tests/[A-Za-z0-9_/]+\.py::[A-Za-z_][A-Za-z0-9_]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
