@@ -132,3 +132,46 @@ def test_the_triage_policy_takes_the_class_from_the_profile(monkeypatch, tmp_pat
     monkeypatch.setattr(vdr._rules, "PROFILE", _profile(tmp_path, "Class B"))
     b = vdr.class_sla_days("N2", True, True)
     assert b == rules.class_timeframes(RULES_DIR, cls="b")[("N2", True, True)] and b != c
+
+
+def _corpus(tmp_path, rule):
+    """A one-rule corpus in a 20x Program Class C provider subset, pinned so the
+    loader accepts it."""
+    import hashlib
+    doc = {"FRR": {"ZZZ": {
+        "info": {"subsets": {"CSO": {"applicability": {
+            "types": ["20x"], "paths": ["Program"], "classes": ["B", "C"], "affects": ["Providers"]}}}},
+        "data": {"all": {"CSO": {"ZZZ-CSO-ONE": rule}}}}}}
+    raw = json.dumps(doc).encode()
+    (tmp_path / "fedramp-consolidated-rules.json").write_bytes(raw)
+    (tmp_path / "SOURCES.json").write_text(json.dumps({
+        "repository": "test", "commit": "0" * 40, "version": "test",
+        "sha256": hashlib.sha256(raw).hexdigest()}))
+    return tmp_path
+
+
+def test_a_class_entry_inherits_the_fields_it_does_not_name(tmp_path):
+    # CR26.v33: an override replaces only the fields it names.
+    d = _corpus(tmp_path, {"affects": ["Providers"], "force": "SHOULD", "statement": "common",
+                           "varies_by_class": {"c": {"statement": "class c"}}})
+    assert rules.applicable_provider_rules(d, cls="c")["ZZZ-CSO-ONE"] == {"family": "ZZZ", "subset": "CSO", "name": "", "statement": "class c", "force": "SHOULD"}
+    assert rules.applicable_provider_rules(d, cls="b")["ZZZ-CSO-ONE"]["statement"] == "common"
+
+
+def test_a_class_entry_can_exclude_or_include_a_rule(tmp_path):
+    base = {"affects": ["Providers"], "force": "MUST", "statement": "s"}
+    (tmp_path / "off").mkdir()
+    off = _corpus(tmp_path / "off", {**base, "varies_by_class": {"c": {"applicable": False}}})
+    with pytest.raises(SystemExit, match="no provider rules apply"):
+        rules.applicable_provider_rules(off, cls="c")
+    assert "ZZZ-CSO-ONE" in rules.applicable_provider_rules(off, cls="b")
+    (tmp_path / "on").mkdir()
+    on = _corpus(tmp_path / "on", {**base, "varies_by_class": {"d": {"applicable": True}}})
+    assert "ZZZ-CSO-ONE" in rules.applicable_provider_rules(on, cls="d")
+
+
+def test_a_window_inherits_its_unit_from_the_rule(tmp_path):
+    d = _corpus(tmp_path, {"affects": ["Providers"], "force": "SHOULD", "statement": "s",
+                           "timeframe_type": "days", "varies_by_class": {"c": {"timeframe_num": 5}}})
+    assert rules._class_or_flat(rules.load_rules(d)[0]["FRR"]["ZZZ"]["data"]["all"]["CSO"]["ZZZ-CSO-ONE"],
+                                "ZZZ-CSO-ONE", "c") == 5
