@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-046 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-17, verified.** |
 | **Date initiated** | 2026-12-17 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -57,3 +57,16 @@ It is not Transformative:
    still has the four Checkov equivalents above under their decisions.
 2. The published KSI method results name `check:checkov`.
 3. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-17, on the deploy of 567e84c (run 50148823375):
+
+1. The published VDR has 81 findings (87 before), none from tfsec; the Checkov
+   equivalents remain under their decisions: CKV_AWS_35 and CKV_AWS_145
+   (DEC-029), CKV2_AWS_10 (DEC-032), CKV_AWS_18 (DEC-028).
+2. The published Security Decision Record names the method `check:checkov`;
+   `check:checkov-tfsec` no longer appears.
+3. `make -C infrastructure verify-published`, run from that commit, passes.
+4. The retired AVD check vectors and check records (#738) matched no finding
+   after this deploy, so their removal changes no published output.
