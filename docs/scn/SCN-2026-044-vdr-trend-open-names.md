@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-044 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-17, verified.** |
 | **Date initiated** | 2026-12-17 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -44,3 +44,14 @@ It is not Transformative:
    or `by_pain`.
 2. The published trend keeps every point it had before the deploy.
 3. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-17, on the deploy of 8b5f8c6 (run 50127055147):
+
+1. The published trend has `schema_version` 2.0.0, and every one of its 154
+   points carries `open_findings` and `open_by_pain`; none carries
+   `total_findings` or `by_pain`.
+2. The series is unbroken from its first backfilled point (2026-05-08) to the
+   deploy date.
+3. `make -C infrastructure verify-published`, run from that commit, passes.
