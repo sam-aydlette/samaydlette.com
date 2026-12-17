@@ -1788,11 +1788,16 @@ def load_bootstrap_state(bootstrap_dir="bootstrap"):
     named, else `terraform show -json`. None when neither is available."""
     snapshot = os.environ.get("BOOTSTRAP_STATE_JSON")
     if snapshot:
+        # A named snapshot is CI's one read of the trust root. If it is missing,
+        # empty or unparseable, publishing would drop the highest-privilege
+        # identities from the inventory without anyone noticing, so stop.
         try:
-            return json.loads(Path(snapshot).read_text())
+            state = json.loads(Path(snapshot).read_text())
         except (OSError, json.JSONDecodeError) as exc:
-            print(f"warning: bootstrap state snapshot {snapshot} unreadable: {exc}", file=sys.stderr)
-            return None
+            raise SystemExit(f"error: bootstrap state snapshot {snapshot} unreadable: {exc}") from exc
+        if not state:
+            raise SystemExit(f"error: bootstrap state snapshot {snapshot} is empty")
+        return state
     return run_terraform([f"-chdir={bootstrap_dir}", "show", "-json"])
 
 
@@ -1804,7 +1809,7 @@ def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap", state=Fal
     from the application module. These are the highest-privilege identities
     governing the production system, so they belong in the canonical inventory.
 
-    Best-effort: reads the bootstrap state via `terraform -chdir=<dir> show
+    Best-effort when no snapshot is named: reads the bootstrap state via `terraform -chdir=<dir> show
     -json` and reuses the same normalization as the application module. No-ops
     (returns []) when the bootstrap state is not available locally — the same
     bootstrap-before-state-backend chicken-and-egg the SBOM loaders tolerate —
@@ -1814,8 +1819,8 @@ def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap", state=Fal
     When BOOTSTRAP_STATE_JSON names a file, that snapshot is used instead, and
     terraform is not run: CI reads the bootstrap state once and hands the same
     snapshot to the boundary map, so the two cannot describe different moments.
-    A named file that is missing means the snapshot could not be taken, and the
-    components are omitted, exactly as the boundary map omits them."""
+    A named file that is missing, empty or unparseable stops the build: the
+    trust root would otherwise drop out of the inventory silently."""
     if state is False:
         state = load_bootstrap_state(bootstrap_dir)
     if not state:

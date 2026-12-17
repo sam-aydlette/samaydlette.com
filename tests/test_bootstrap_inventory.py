@@ -7,6 +7,7 @@
 # =============================================================================
 import importlib.util
 from pathlib import Path
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -118,9 +119,26 @@ def test_a_named_snapshot_is_read_instead_of_running_terraform(tmp_path, monkeyp
         raise AssertionError("terraform was run despite a snapshot")
     monkeypatch.setattr(bks, "run_terraform", no_terraform)
     assert {c["type"] for c in bks.build_bootstrap_components()} >= {"oidc_provider", "iam_role"}
-    # A named snapshot that could not be taken omits the components; it never
-    # falls back to a second, later read.
-    monkeypatch.setenv("BOOTSTRAP_STATE_JSON", str(tmp_path / "missing.json"))
+
+
+@pytest.mark.parametrize("content", [None, "", "{}", "not json"])
+def test_a_named_snapshot_that_cannot_be_read_stops_the_build(tmp_path, monkeypatch, content):
+    # Omitting the trust root would publish an inventory without the
+    # highest-privilege identities, and reconciliation would not notice. It
+    # never falls back to a second, later read either.
+    snap = tmp_path / "tfstate-bootstrap.json"
+    if content is not None:
+        snap.write_text(content)
+    monkeypatch.setenv("BOOTSTRAP_STATE_JSON", str(snap))
+    monkeypatch.setattr(bks, "run_terraform", lambda _args: BOOTSTRAP_STATE)
+    with pytest.raises(SystemExit, match="bootstrap state snapshot"):
+        bks.build_bootstrap_components()
+
+
+def test_without_a_named_snapshot_a_local_run_stays_best_effort(monkeypatch):
+    # A developer without access to the bootstrap state still gets a valid signal.
+    monkeypatch.delenv("BOOTSTRAP_STATE_JSON", raising=False)
+    monkeypatch.setattr(bks, "run_terraform", lambda _args: None)
     assert bks.build_bootstrap_components() == []
 
 
