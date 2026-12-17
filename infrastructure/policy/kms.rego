@@ -63,8 +63,8 @@ _names_one_signer(r) if {
 #   id: signing_key_signer_not_pinned
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-12, au-10]
-#   ksi_ids: [KSI-SVC-VRI]
+#   nist_controls: [sc-12, ac-6]
+#   ksi_ids: [KSI-SVC-ASM, KSI-IAM-ELP]
 #   resource_types: [aws_kms_key]
 violations contains violation if {
 	gate.is_plan_input
