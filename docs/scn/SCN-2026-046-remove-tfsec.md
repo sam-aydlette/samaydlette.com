@@ -45,6 +45,12 @@ It is not Transformative:
   IAM wildcards are reported by Checkov (CKV_AWS_355, CKV_AWS_356) under DEC-027;
   Lambda tracing by Checkov CKV_AWS_50, skipped in `.checkov.yaml` under DEC-014.
 
+- **Retired records:** with tfsec gone, nothing matches the AVD-AWS-0015,
+  AVD-AWS-0089, AVD-AWS-0132 and AVD-AWS-0162 entries in the check vectors
+  (`infrastructure/schemas/check-vectors.json`) and the check records
+  (`data/check-records.json`). The operator directed their retirement
+  (2026-12-17); each Checkov equivalent keeps its own vector and record.
+
 ### Verification plan (post-implementation)
 
 1. The deploy succeeds and the published VDR has no finding from tfsec, and
