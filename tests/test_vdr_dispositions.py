@@ -61,15 +61,14 @@ def test_no_risk_accepted_suppression_has_null_decision_id():
     assert null_refs == [], f"risk-accepted suppressions with null decision_id: {null_refs}"
 
 
-def test_classify_inline_and_tfsec_findings_map_to_their_decision():
+def test_classify_inline_findings_map_to_their_decision():
     # The audit's orphaned-open findings classify to their decision record.
     assert vdr.classify_finding("CKV2_AWS_56") == ("risk-accepted", "DEC-026")
     assert vdr.classify_finding("CKV_AWS_355") == ("false-positive", "DEC-027")
     assert vdr.classify_finding("CKV_AWS_356") == ("false-positive", "DEC-027")
     assert vdr.classify_finding("CKV2_AWS_62") == ("risk-accepted", "DEC-004")
-    # tfsec AVD ids route through their Checkov equivalent.
-    assert vdr.classify_finding("AVD-AWS-0089") == ("risk-accepted", "DEC-028")
-    assert vdr.classify_finding("AVD-AWS-0132") == ("risk-accepted", "DEC-029")
+    assert vdr.classify_finding("CKV_AWS_18") == ("risk-accepted", "DEC-028")
+    assert vdr.classify_finding("CKV_AWS_145") == ("risk-accepted", "DEC-029")
 
 
 def test_classify_unmapped_finding_is_open():
@@ -79,12 +78,12 @@ def test_classify_unmapped_finding_is_open():
 
 
 def test_build_report_gives_every_finding_a_decision_id_or_open():
-    # An inline-suppressed checkov finding and a tfsec finding must not surface
+    # An inline-suppressed checkov finding and a risk-accepted one must not surface
     # as orphaned-open: each carries its decision_id and a non-open disposition.
     findings = [
         {"source": "checkov", "tool_id": "CKV_AWS_356", "tracking_id": "checkov-CKV_AWS_356-r1",
          "severity": "MEDIUM", "resource": "infrastructure/bootstrap/main.tf"},
-        {"source": "tfsec", "tool_id": "AVD-AWS-0132", "tracking_id": "tfsec-AVD-AWS-0132-logs",
+        {"source": "checkov", "tool_id": "CKV_AWS_145", "tracking_id": "checkov-CKV_AWS_145-logs",
          "severity": "LOW", "resource": "aws_s3_bucket.logs"},
     ]
     report, blocking = vdr.build_report(findings, [], set(), {})
@@ -92,7 +91,7 @@ def test_build_report_gives_every_finding_a_decision_id_or_open():
     by_id = {f["tracking_id"]: f for f in report["findings"]}
     assert by_id["checkov-CKV_AWS_356-r1"]["decision_id"] == "DEC-027"
     assert by_id["checkov-CKV_AWS_356-r1"]["final_disposition"] == "false-positive"
-    assert by_id["tfsec-AVD-AWS-0132-logs"]["decision_id"] == "DEC-029"
+    assert by_id["checkov-CKV_AWS_145-logs"]["decision_id"] == "DEC-029"
     assert report["summary"]["open_findings"] == 0  # none open
     assert report["summary"]["dispositioned_findings"] == 2
 

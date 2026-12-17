@@ -4,7 +4,7 @@
 # Weekly OWASP ZAP baseline scan against the live site, in CI. This mechanizes
 # SA-11(8): a dynamic analysis tool runs on a schedule and its findings are
 # documented (the ZAP action maintains a tracking issue, which the operator
-# records as decisions in data/decisions.json). SAST (Checkov, tfsec) and SCA (Syft, Grype) run on
+# records as decisions in data/decisions.json). SAST (Checkov) and SCA (Syft, Grype) run on
 # every deploy in deploy-with-opa.yml; this adds the dynamic layer.
 #
 # Weekly, so the latest report is always inside the VDR builder's 14-day DAST

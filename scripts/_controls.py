@@ -565,7 +565,7 @@ FAMILY_DEFAULTS = {
         "statement": (
             "Risk assessment is performed via the OPA gate at deploy "
             "time, automated SCA via Dependabot, and IaC scanning via "
-            "Checkov + tfsec in CI. Findings are surfaced through "
+            "Checkov in CI. Findings are surfaced through "
             "GitHub Security and reviewed against severity gates. "
             "Annual review is recorded in docs/security-review.md."
         ),

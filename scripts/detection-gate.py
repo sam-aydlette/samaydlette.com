@@ -13,7 +13,6 @@ input it is given:
     dependabot    the open-alerts list: a JSON array (fetched, with the token that can read it)
     previous-vdr  the published VDR (the first-detected ledger): an object with findings[]
     checkov       Checkov SARIF: runs[] present, not the old empty "fallback" document
-    tfsec         tfsec JSON: an object with a results key
     inspector     Amazon Inspector: the account and its Lambda scanning ENABLED, at
                   least one Lambda covered and every covered one scanning (ACTIVE),
                   and a findings list
@@ -51,7 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _gates  # noqa: E402
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "detection-feeds.json"
-FEEDS = ("kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "tfsec", "inspector", "access-analyzer",
+FEEDS = ("kev", "epss", "grype", "dependabot", "previous-vdr", "checkov", "inspector", "access-analyzer",
          "security-hub", "guardduty")
 # The one Security Hub standard the hub must run (infrastructure/security-services.tf).
 NIST_800_53_R5 = "standards/nist-800-53/v/5.0.0"
@@ -227,16 +226,6 @@ def check_checkov(path):
     return {**r, "count": sum(len(run.get("results") or []) for run in runs)}
 
 
-def check_tfsec(path):
-    doc, problem = _load_json(path)
-    r = {"feed": "tfsec", "file": str(path)}
-    if problem:
-        return {**r, "problem": problem}
-    if not isinstance(doc, dict) or "results" not in doc or not isinstance(doc["results"], (list, type(None))):
-        return {**r, "problem": "no results key"}
-    return {**r, "count": len(doc["results"] or [])}
-
-
 def check_inspector(path):
     doc, problem = _load_json(path)
     r = {"feed": "inspector", "file": str(path)}
@@ -337,8 +326,6 @@ def evaluate(args, cfg, now):
         results.append(check_previous_vdr(args.previous_vdr))
     if args.checkov:
         results.append(check_checkov(args.checkov))
-    if args.tfsec:
-        results.append(check_tfsec(args.tfsec))
     if args.inspector:
         results.append(check_inspector(args.inspector))
     if args.access_analyzer:
@@ -358,7 +345,6 @@ def main(argv=None):
     ap.add_argument("--dependabot")
     ap.add_argument("--previous-vdr")
     ap.add_argument("--checkov")
-    ap.add_argument("--tfsec")
     ap.add_argument("--inspector", help="Amazon Inspector status, coverage and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--access-analyzer", help="IAM Access Analyzer analyzer and findings (scripts/fetch-aws-feeds.sh)")
     ap.add_argument("--security-hub", help="AWS Security Hub hub, standards and failed findings (scripts/fetch-aws-feeds.sh)")

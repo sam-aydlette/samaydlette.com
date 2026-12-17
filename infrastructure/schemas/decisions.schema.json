@@ -43,7 +43,7 @@
         "applies_to": {
           "type": "object",
           "properties": {
-            "check_ids": {"$ref": "#/$defs/ids", "description": "Checkov/tfsec check IDs this record suppresses or classifies."},
+            "check_ids": {"$ref": "#/$defs/ids", "description": "Checkov check IDs this record suppresses or classifies."},
             "vuln_ids": {"$ref": "#/$defs/ids", "description": "The ID the vulnerability gate resolves for a finding: its CVE when it has one, else the scanner tracking ID (e.g. grype-{vuln-id}-{purl}, zap-{alert-ref}), else the tool ID."},
             "resources": {"$ref": "#/$defs/ids"}
           },

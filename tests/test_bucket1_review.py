@@ -98,17 +98,6 @@ def test_same_address_in_two_root_modules_is_two_findings(tmp_path):
     assert len(vdr.dedupe_findings(fs)) == 2
 
 
-def test_tfsec_identity_includes_the_root_module(tmp_path):
-    p = tmp_path / "t.json"
-    p.write_text(json.dumps({"results": [
-        {"rule_id": "AVD-AWS-0089", "resource": "aws_s3_bucket.logs",
-         "location": {"filename": "/github/workspace/infrastructure/main.tf", "start_line": 3}},
-        {"rule_id": "AVD-AWS-0089", "resource": "aws_s3_bucket.logs",
-         "location": {"filename": "/github/workspace/infrastructure/bootstrap/main.tf", "start_line": 3}}]}))
-    ids = [f["tracking_id"] for f in vdr.ingest_tfsec(str(p))]
-    assert ids[0] == "tfsec-AVD-AWS-0089-aws_s3_bucket.logs" and len(set(ids)) == 2
-
-
 # 4 ---------------------------------------------------------------------------------
 def test_override_never_clears_observed_exploitation():
     ov = {"O1": {"advisory": "CVE-0000-0001", "selector": "*", "exclusions": [], "lev": False,

@@ -61,7 +61,7 @@ passed with `--findings`:
 
 | Part | Platform | Files |
 |---|---|---|
-| Scanner and threat-intelligence feeds (Grype, Dependabot, ZAP, Checkov, tfsec, KEV, EPSS) | any | `scripts/fetch-detection-feeds.sh` |
+| Scanner and threat-intelligence feeds (Grype, Dependabot, ZAP, Checkov, KEV, EPSS) | any | `scripts/fetch-detection-feeds.sh` |
 | AWS service findings (Inspector, Access Analyzer) | AWS | `scripts/fetch-aws-feeds.sh` fetches; `scripts/aws-findings-adapter.py` normalizes |
 | Scoring, decisions, the vulnerability gate, the VDR | any | `scripts/build-vdr-report.py`, `scripts/vuln-gate.py`, `data/decisions.json` |
 

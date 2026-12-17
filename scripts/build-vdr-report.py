@@ -20,7 +20,6 @@
 #                             Reeling app's Python (Lambda) and JS (SPA)
 #                             dependency trees that Dependabot does not watch.
 #   --checkov PATH            Checkov SARIF or JSON output
-#   --tfsec PATH              tfsec JSON output
 #   --kev PATH                CISA KEV catalog JSON (cisa.gov format)
 #   --checkov-yaml PATH       Path to .checkov.yaml; the skip-check list is
 #                             read and each entry becomes a risk-accepted entry
@@ -138,7 +137,7 @@ def load_pain_config(path=None):
 
 
 # =============================================================================
-# CHECKOV/TFSEC CHECK ID → DECISION (data/decisions.json)
+# CHECKOV CHECK ID → DECISION (data/decisions.json)
 # =============================================================================
 # Every suppressed configuration check resolves to one in-force record in the
 # decision register (CR26; it replaced the POA&M): risk-accepted (a real
@@ -158,23 +157,6 @@ def use_decisions(path):
     RISK_ACCEPTED_BY_CHECK_ID, FALSE_POSITIVE_BY_CHECK_ID = _decisions.check_maps(DECISIONS)
 
 
-# tfsec (Aqua AVD-*) rule IDs → their Checkov equivalent, so a tfsec finding for
-# the same condition routes to the same decision as the Checkov check. Without this
-# tfsec findings have no suppression path and surface as orphaned-open (the
-# AVD-AWS-0089 / AVD-AWS-0132 log-bucket findings in the audit).
-TFSEC_TO_CHECKOV = {
-    "AVD-AWS-0089": "CKV_AWS_18",   # S3 server access logging enabled
-    "AVD-AWS-0132": "CKV_AWS_145",  # S3 encryption uses a customer-managed key
-    "AVD-AWS-0015": "CKV_AWS_35",   # CloudTrail log files use a customer-managed key
-    "AVD-AWS-0162": "CKV2_AWS_10",  # CloudTrail CloudWatch Logs integration
-}
-
-
-def normalize_check_id(tool_id):
-    """Map a tfsec AVD id to its Checkov equivalent; pass other ids through."""
-    return TFSEC_TO_CHECKOV.get(tool_id, tool_id)
-
-
 def classify_finding(tool_id):
     """Return (disposition, decision_id) for a config-scanner finding.
 
@@ -182,7 +164,7 @@ def classify_finding(tool_id):
     suppression, else (None, None) for a genuinely-open finding that must be
     remediated or given a decision record (the reconciliation gate fails closed
     on any VDR finding left without a decision_id)."""
-    cid = normalize_check_id(tool_id or "")
+    cid = tool_id or ""
     if cid in RISK_ACCEPTED_BY_CHECK_ID:
         return ("risk-accepted", RISK_ACCEPTED_BY_CHECK_ID[cid])
     if cid in FALSE_POSITIVE_BY_CHECK_ID:
@@ -397,7 +379,7 @@ def mitigation_state(finding, mitigations, inventory, runtime, today):
     name the finding, the first valid one (by ID) is used, else the first; a
     void record never hides a valid one. `matched` lists every ID that named it."""
     keys = {register_vuln_id(finding), finding.get("tracking_id"),
-            normalize_check_id(finding.get("tool_id") or "")}
+            finding.get("tool_id") or ""}
     states = [_mitigation_state_one(mid, m, inventory, runtime, today)
               for mid, m in sorted(mitigations.items()) if m["finding"] in keys]
     if not states:
@@ -761,31 +743,6 @@ def ingest_false_positives(checkov_yaml):
         "current_disposition": "false-positive",
         "explanation": "Investigated; recorded as a false positive in the decision register.",
     } for c in ids if c in fp]
-
-
-def ingest_tfsec(path):
-    """Load tfsec JSON output."""
-    if not path or not Path(path).exists():
-        return []
-    try:
-        doc = json.loads(Path(path).read_text())
-    except json.JSONDecodeError:
-        return []
-    findings = []
-    for r in doc.get("results") or []:
-        findings.append({
-            "source": "tfsec",
-            "tool_id": r.get("rule_id", "tfsec"),
-            "tracking_id": (f"tfsec-{r.get('rule_id','x')}-{_scoped(r['resource'], r.get('location',{}).get('filename'))}"
-                            if r.get("resource")
-                            else f"tfsec-{r.get('rule_id','x')}-{r.get('location',{}).get('filename','x')}-{r.get('location',{}).get('start_line','0')}"),
-            "legacy_tracking_id": f"tfsec-{r.get('rule_id','x')}-{r.get('location',{}).get('filename','x')}-{r.get('location',{}).get('start_line','0')}",
-            "title": r.get("description", "tfsec-finding"),
-            "description": r.get("resolution") or r.get("rule_description", ""),
-            "severity": (r.get("severity") or "MEDIUM").upper(),
-            "resource": r.get("resource") or "",
-        })
-    return findings
 
 
 def ingest_dependabot(path):
@@ -1408,8 +1365,8 @@ NOT_EXPLOITATION_CLASSES = ("Policy:",)
 def assess_exploitation(findings, inventory):
     """VDR-CSO-RES, "assess exploitation of": mark a vulnerability exploitation
     "active" when a GuardDuty threat finding (any class but Policy) names the same inventory
-    component. Both resolve through the inventory, so a Terraform address (Checkov,
-    tfsec) and an ARN (GuardDuty, Security Hub) of one resource meet. The policy
+    component. Both resolve through the inventory, so a Terraform address
+    (Checkov) and an ARN (GuardDuty, Security Hub) of one resource meet. The policy
     then decides the finding likely exploitable (exploitation-observed). It only
     adds: a finding already marked keeps its mark, and none is cleared. A finding
     whose component does not resolve cannot be assessed and is counted as such.
@@ -1512,7 +1469,7 @@ def is_likely_exploitable(finding, epss_scores, epss_threshold, is_kev=False, ir
 # =============================================================================
 # GOVERNED PER-CHECK VECTORS AND LEV OVERRIDES
 # =============================================================================
-# Config checks (Checkov, tfsec) carry no CVE and so no published vector. Each
+# Config checks (Checkov) carry no CVE and so no published vector. Each
 # check ID gets a CVSS vector decided once, by a named person, and reviewed on a
 # date; the pipeline applies it to every finding of that check. An entry without
 # decided_by/decided_on, or past review_by, is not in force. The vector drives
@@ -2333,8 +2290,8 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         kev_due = kev_cves.get(f["cve"]) if is_kev and isinstance(kev_cves, dict) else None
 
         # Disposition facts. A config finding whose check is a documented
-        # suppression (centralized .checkov.yaml, inline #checkov:skip=, or a
-        # tfsec/AVD equivalent) carries its decision record; a vulnerability
+        # suppression (centralized .checkov.yaml or inline #checkov:skip=)
+        # carries its decision record; a vulnerability
         # (Grype/Dependabot/ZAP) carries its register entry. Whether either is in
         # force is decided by the policy (REQ-DSP-1, REQ-DSP-2, T16).
         check_disposition, check_ref = classify_finding(f.get("tool_id"))
@@ -2681,7 +2638,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--opa", default="validations.json", help="OPA gate output (default: validations.json in CWD)")
     parser.add_argument("--checkov", default=None, help="Checkov SARIF or JSON output")
-    parser.add_argument("--tfsec", default=None, help="tfsec JSON output")
     parser.add_argument("--dependabot", default=None, help="Dependabot alerts JSON")
     parser.add_argument("--grype", default=None, help="Grype SCA scan output (grype -o json)")
     parser.add_argument("--zap", default=None, help="OWASP ZAP JSON report (committed monthly DAST scan)")
@@ -2729,7 +2685,6 @@ def main():
     findings = []
     findings.extend(ingest_opa(args.opa))
     findings.extend(ingest_checkov(args.checkov))
-    findings.extend(ingest_tfsec(args.tfsec))
     findings.extend(ingest_dependabot(args.dependabot))
     findings.extend(ingest_grype(args.grype))
     for path in args.findings:

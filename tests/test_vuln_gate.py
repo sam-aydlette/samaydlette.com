@@ -168,10 +168,10 @@ def test_non_passing_disposition_confers_nothing():
 
 
 def test_config_findings_never_use_the_register():
-    # Checkov/tfsec/OPA findings stay on classify_finding; the register path must
+    # Checkov/OPA findings stay on classify_finding; the register path must
     # not become a second, ungoverned suppression route for config scanners.
     reg = {"CKV_AWS_999": {"disposition": "false-positive", "decision_id": "DEC-034"}}
-    for source in ("checkov", "tfsec", "opa"):
+    for source in ("checkov", "opa"):
         finding = {"source": source, "tracking_id": "CKV_AWS_999", "tool_id": "CKV_AWS_999"}
         assert vdr_builder.classify_vulnerability(finding, reg) == (None, None), source
 

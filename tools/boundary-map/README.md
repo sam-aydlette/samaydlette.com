@@ -36,7 +36,7 @@ section differs, and `incomplete` otherwise.
 | `ksi_catalog` | FedRAMP/rules at upstream HEAD, direct | Every KSI the signal claims exists in FedRAMP's current rules. TAP's KSI catalog collector fails the current upstream schema, so this one is read directly. |
 
 Not covered by any source today: the availability numbers, the OPA and Terraform
-verdicts themselves, the Checkov and tfsec findings, framework coverage counts,
+verdicts themselves, the Checkov findings, framework coverage counts,
 human-process KSIs and lockfile completeness.
 
 The report fails closed on any ARN, account ID or email address. GitHub run IDs

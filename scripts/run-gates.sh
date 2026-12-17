@@ -108,7 +108,7 @@ case "$cmd" in
       --kev kev-catalog.json --epss epss-scores.csv.gz \
       --grype "${grype_files[@]}" \
       --dependabot dependabot-alerts.json --previous-vdr previous-vdr-report.json \
-      --checkov checkov-results.sarif --tfsec tfsec-results.json \
+      --checkov checkov-results.sarif \
       --inspector inspector-findings.json --access-analyzer access-analyzer-findings.json \
       --security-hub security-hub-findings.json --guardduty guardduty-findings.json \
       --output detection.json
@@ -130,7 +130,6 @@ case "$cmd" in
       --guardduty guardduty-findings.json --output aws-findings.json
     python3 "$here/build-vdr-report.py" \
       --checkov checkov-results.sarif \
-      --tfsec tfsec-results.json \
       --checkov-yaml ../.checkov.yaml \
       --previous-vdr previous-vdr-report.json \
       --dependabot dependabot-alerts.json \

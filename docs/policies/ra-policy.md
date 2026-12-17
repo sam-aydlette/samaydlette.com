@@ -2,7 +2,7 @@
 
 Risk assessment is continuous and automated. Three sources feed the running risk picture:
 
-- **SAST/SCA tooling:** Dependabot for npm dependencies, Checkov and tfsec for Terraform, the OPA gate for in-house policy violations. All four run on every PR.
+- **SAST/SCA tooling:** Dependabot for npm dependencies, Checkov for Terraform, the OPA gate for in-house policy violations. All three run on every PR.
 - **VDR-aligned aggregation:** the build-time VDR aggregator collects findings across the SAST/SCA tools, classifies each detected vulnerability into the FedRAMP Potential Adverse Impact (PAIN) scale (N1–N5 per `VER-EVA-EPA`), determines internet-reachability (IRV per `VER-EVA-EIR`) and likely-exploitability (LEV per `VER-EVA-ELX`), and emits `/.well-known/vdr-report.json`. The build is the report (`VER-RPT-PER`, `VER-TFR-MHR`). The build blocks if any finding exceeds the Class C remediation timeframes (`VDR-TFR-PVR` Class C):
   - N5 + LEV + IRV: 2 days
   - N5 + LEV + NIRV: 4 days

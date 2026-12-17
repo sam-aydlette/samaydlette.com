@@ -64,7 +64,7 @@ cd infrastructure && terraform init -backend=false
 make plan   # or: terraform plan -var create_silk_reeling=true -var silk_reeling_package_path=./silk-reeling.zip
 ```
 
-Watch the OPA gate (`scripts/terraform-plan.sh`), Checkov, and tfsec evaluate the
+Watch the OPA gate (`scripts/terraform-plan.sh`) and Checkov evaluate the
 new resources, and review the generated VDR.
 
 ## Expected findings

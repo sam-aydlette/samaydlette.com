@@ -122,17 +122,6 @@ def test_checkov_file_outside_repo_is_not_read(tmp_path):
     assert f["resource"] == "../../etc/passwd" and f["tracking_id"].endswith("../../etc/passwd")
 
 
-def test_tfsec_id_survives_a_line_move(tmp_path):
-    def run(line):
-        p = tmp_path / f"t{line}.json"
-        p.write_text(json.dumps({"results": [{"rule_id": "AVD-AWS-0089", "resource": "aws_s3_bucket.logs",
-                                              "severity": "LOW", "location": {"filename": "/w/x.tf", "start_line": line}}]}))
-        return vdr.ingest_tfsec(str(p))[0]
-    a, b = run(10), run(42)
-    assert a["tracking_id"] == b["tracking_id"] == "tfsec-AVD-AWS-0089-aws_s3_bucket.logs"
-    assert a["legacy_tracking_id"] != b["legacy_tracking_id"]
-
-
 def test_clock_carries_over_from_the_legacy_id():
     ledger = {"checkov-CKV_X-infrastructure/x.tf": {"first_detected": "2026-01-01T00:00:00+00:00",
                                                    "first_evaluated": "2026-01-01T00:00:00+00:00"}}
@@ -142,7 +131,7 @@ def test_clock_carries_over_from_the_legacy_id():
 
 
 def test_no_terraform_outside_infrastructure():
-    """The SAST scans (Checkov `directory: .`, tfsec at the repo root) read every
+    """The SAST scans (Checkov `directory: .`) reads every
     .tf file in the repository, and their findings feed the published VDR. A
     Terraform test fixture would become production findings with no POA&M
     reference and fail reconciliation; fixtures use the .tf.fixture suffix."""

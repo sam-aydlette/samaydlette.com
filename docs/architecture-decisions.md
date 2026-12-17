@@ -137,7 +137,7 @@ Token threat model, sized to the system's actual blast radius. Methodology: STRI
 - Side-channel attacks on the underlying AWS infrastructure (inherited from AWS authorization)
 - Insider threat on the operator's personal endpoints (operator's laptop is outside system boundary)
 
-**Vulnerability analysis** is automated through the SAST/SCA tools described under SA-11 (Checkov, tfsec, Dependabot). Annual review of the threat model occurs in [`security-review.md`](security-review.md).
+**Vulnerability analysis** is automated through the SAST/SCA tools described under SA-11 (Checkov, Dependabot). Annual review of the threat model occurs in [`security-review.md`](security-review.md).
 
 ## Communication integrity (KSI-SVC-VCM, mod-only)
 
