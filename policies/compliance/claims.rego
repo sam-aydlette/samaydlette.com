@@ -91,7 +91,7 @@ deny contains {"frr_id": r.frr_id, "why": "Partially Implemented without evidenc
 deny contains {"frr_id": r.frr_id, "why": sprintf("Partially Implemented without %s", [k])} if {
 	some r in input.records
 	r.status == "Partially Implemented"
-	some k in ["met", "missing", "plan", "by"]
+	some k in ["met", "missing", "reason", "risk", "plan", "by"]
 	not object.get(object.get(r, "partial", {}), k, false)
 }
 

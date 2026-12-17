@@ -100,17 +100,22 @@ BAD_SHAPES = {
     "impractical with an unknown field": {"status": "Impractical", "implementation": None,
                                           "impractical": {"reasons": ["one-person"], "excuse": "x"}},
     "partial without a plan": {"status": "Partially Implemented", "implementation": None,
-                               "partial": {"met": "m", "missing": "x", "by": "TBD"}},
+                               "partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "by": "TBD"}},
     "partial with a vague date": {"status": "Partially Implemented", "implementation": None,
-                                  "partial": {"met": "m", "missing": "x", "plan": "p", "by": "soon"}},
-    "partial on an implemented record": {"partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"}},
+                                  "partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "soon"}},
+    "partial without its reason and risk": {"status": "Partially Implemented", "implementation": None,
+                                            "partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"}},
+    "partial with a blank risk": {"status": "Partially Implemented", "implementation": None,
+                                  "partial": {"met": "m", "missing": "x", "reason": "r", "risk": " ", "plan": "p",
+                                              "by": "TBD"}},
+    "partial on an implemented record": {"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "TBD"}},
 }
 
 
 @pytest.mark.parametrize("by", ["2027-01-31", "TBD"])
 def test_a_partially_implemented_record_with_a_plan_is_valid(by):
     rec = {"frr_id": "X-ONE", "status": "Partially Implemented",
-           "partial": {"met": "m", "missing": "x", "plan": "p", "by": by},
+           "partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": by},
            "evidence": [{"kind": "test", "ref": GOOD_TEST}]}
     _frr.validate(_doc(rec), SMALL)
 

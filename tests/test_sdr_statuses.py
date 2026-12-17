@@ -71,6 +71,10 @@ def test_rule_statuses_map_to_fedramps_enum_and_keep_ours(inputs):
             assert item["frrImplementationStatus"] == "Implemented"
         elif rec["status"] == "Partially Implemented":
             assert item["frrImplementationStatus"] == "Partially Implemented"
+            text = item["frrImplementation"][0]  # SDR-CSO-FRR: both explanations, the risk specific to the rule
+            assert f"Met: {rec['partial']['met']}" in text
+            assert f"Reason not fully implemented: {rec['partial']['reason']}" in text
+            assert f"Resulting risk to customers: {rec['partial']['risk']}" in text and sdr.NOT_FOLLOWED_RISK not in text
         else:
             assert item["frrImplementationStatus"] == "Not Implemented"
 
@@ -88,7 +92,8 @@ def test_ksi_statuses_map_to_fedramps_enum(inputs):
 
 
 _APM_CUT = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented",
-            "partial": {"met": "MFA everywhere.", "missing": "Phishing resistance.", "plan": "FIDO keys.",
+            "partial": {"met": "MFA everywhere.", "missing": "Phishing resistance.",
+                        "reason": "No keys yet.", "risk": "Relayed codes.", "plan": "FIDO keys.",
                         "by": "2027-01-31"},
             "approval": {"by": "Sam Aydlette", "on": "2026-12-11"}}
 
@@ -107,6 +112,8 @@ def test_a_partially_implemented_ksi_publishes_its_plan_under_the_same_status(in
     text = " ".join(item["ksiImplementation"])
     assert "Missing: Phishing resistance." in text and "Plan to Implemented: FIDO keys." in text
     assert "Target date: 2027-01-31." in text
+    assert "Reason not fully implemented: No keys yet." in text
+    assert "Resulting risk to customers: Relayed codes." in text and sdr.NOT_FOLLOWED_RISK not in text
     assert "Plan accepted by a senior official: Sam Aydlette, 2026-12-11." in item["ksiValidation"]
 
 

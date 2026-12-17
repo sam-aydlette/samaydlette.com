@@ -37,11 +37,13 @@
           "partial": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["met", "missing", "plan", "by"],
-            "description": "Partially Implemented: what is met, what is missing, the plan to Implemented and its date or TBD. Not met.",
+            "required": ["met", "missing", "reason", "risk", "plan", "by"],
+            "description": "Partially Implemented: what is met, what is missing, the reason it is not fully implemented and the resulting risk to customers (SDR-CSO-FRR), the plan to Implemented and its date or TBD. Not met.",
             "properties": {
               "met": {"$ref": "#/$defs/text"},
               "missing": {"$ref": "#/$defs/text"},
+              "reason": {"$ref": "#/$defs/text"},
+              "risk": {"$ref": "#/$defs/text"},
               "plan": {"$ref": "#/$defs/text"},
               "by": {"type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2}|TBD)$"}
             }

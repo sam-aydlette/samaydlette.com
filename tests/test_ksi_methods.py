@@ -118,7 +118,7 @@ def test_an_unsigned_impractical_entry_is_not_approved_and_reaches_the_policy_as
     assert km._scope(entries) == {"not_applicable": [], "impractical": entries, "partial": []}
 
 
-_PARTIAL = {"met": "m", "missing": "x", "plan": "p", "by": "2027-01-31"}
+_PARTIAL = {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "2027-01-31"}
 
 
 @pytest.mark.parametrize("by", ["2027-01-31", "TBD"])
@@ -137,6 +137,9 @@ def test_a_partial_entry_reaches_the_policy_as_partial(tmp_path, by):
     {"partial": {k: v for k, v in _PARTIAL.items() if k != "plan"}},
     {"partial": {k: v for k, v in _PARTIAL.items() if k != "by"}},
     {"partial": _PARTIAL | {"missing": " "}},
+    {"partial": {k: v for k, v in _PARTIAL.items() if k != "reason"}},
+    {"partial": {k: v for k, v in _PARTIAL.items() if k != "risk"}},
+    {"partial": _PARTIAL | {"risk": " "}},
     {"partial": _PARTIAL | {"by": "end of January"}},
     {"partial": _PARTIAL | {"by": "tbd"}},
     {"status": "Not Demonstrated"},

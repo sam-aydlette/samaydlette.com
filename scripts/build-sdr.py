@@ -165,9 +165,18 @@ STAGE_SOURCE = {"plan": "/.well-known/ksi-signal.json", "deploy": "/.well-known/
 
 NOT_FOLLOWED_RISK = ("Resulting risk to customers: this system has no agency customers or federal data, so no agency "
                      "carries this risk. A real customer would lose the assurance this rule provides.")
+NO_CUSTOMERS = "(This system has no agency customers; a real customer would carry this risk.)"
 NOT_APPLICABLE_RISK = "Resulting risk to customers: none, because the rule's trigger cannot happen in this system."
 NO_INDEPENDENT_WORK = ("No independent verification or validation was performed (cost $0), so there are no assessor "
                        "comments to respond to.")
+
+
+def _partial_text(p):
+    """SDR-CSO-FRR: a partial implementation explains both how the rule is implemented
+    and the reason and resulting risk to customers for what is not."""
+    return (f"Met: {p['met']} Missing: {p['missing']} Reason not fully implemented: {p['reason']} "
+            f"Resulting risk to customers: {p['risk']} {NO_CUSTOMERS} Plan to Implemented: {p['plan']} "
+            f"Target date: {p['by']}. Not met.")
 
 
 def _frr_item(rec, rule):
@@ -175,9 +184,7 @@ def _frr_item(rec, rule):
     if st == "Implemented":
         text = rec["implementation"]
     elif st == "Partially Implemented":
-        p = rec["partial"]
-        text = (f"Partially Implemented: Met: {p['met']} Missing: {p['missing']} Plan to Implemented: {p['plan']} "
-                f"Target date: {p['by']}. Not met.")
+        text = f"Partially Implemented: {_partial_text(rec['partial'])}"
     elif st == "Not Demonstrated":
         text = f"Not Demonstrated: {rec['not_demonstrated']}"
     elif st == "Impractical":
@@ -187,7 +194,7 @@ def _frr_item(rec, rule):
                 + (f" Built anyway: {imp['built']}" if imp.get("built") else ""))
     else:
         text = f"Not Applicable: {rec['not_applicable']}"
-    if st != "Implemented":
+    if st not in ("Implemented", "Partially Implemented"):
         text += f" {NOT_APPLICABLE_RISK if st == 'Not Applicable' else NOT_FOLLOWED_RISK}"
     accepted = rec.get("approval") or rec.get("acceptance")
     item = {"frrID": rec["frr_id"], "frrImplementation": [text],
@@ -278,8 +285,7 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
         if part:
             item["ksiImplementation"].append(
                 f"Partially Implemented: {n} automated method{'s pass' if n != 1 else ' passes'} and none fail. "
-                f"Met: {part['met']} Missing: {part['missing']} Plan to Implemented: {part['plan']} "
-                f"Target date: {part['by']}. Not met. {NOT_FOLLOWED_RISK}")
+                f"{_partial_text(part)}")
             item["ksiValidation"].append(f"Plan accepted by a senior official: {cut['approval']['by']}, "
                                          f"{cut['approval']['on']}.")
         else:

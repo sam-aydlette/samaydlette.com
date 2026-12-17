@@ -6,8 +6,10 @@ Class C), with one of five statuses (CLAUDE.md, proof-of-concept latitude):
   Implemented       a real mechanism ran on real inputs, and evidence exists;
   Partially Implemented
                     a real mechanism covers part of the rule, with evidence;
-                    `partial` says what is met, what is missing, the plan to
-                    Implemented and its date (or TBD). Not met;
+                    `partial` says what is met, what is missing, the reason
+                    it is not fully implemented and the resulting risk to
+                    customers (SDR-CSO-FRR), the plan to Implemented and its
+                    date (or TBD). Not met;
   Not Demonstrated  buildable and not built yet; `not_demonstrated` says what
                     is missing; `acceptance` records a senior official's
                     acceptance of that gap, which does not make the rule met;
@@ -60,7 +62,7 @@ EVIDENCE_KINDS = ("test", "step", "artifact", "decision")
 SIGNOFF_KEYS = {"by", "on"}
 ACCEPTANCE_KEYS = {"by", "on", "review_by"}
 IMPRACTICAL_KEYS = {"reasons", "why", "cost", "built"}
-PARTIAL_KEYS = {"met", "missing", "plan", "by"}
+PARTIAL_KEYS = {"met", "missing", "reason", "risk", "plan", "by"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 TOP_KEYS = {"$schema", "$comment", "schema", "basis", "records"}
@@ -192,10 +194,12 @@ def _impractical(v, rid):
 
 
 def _partial(v, rid):
-    """What is met, what is missing, the plan to Implemented, and its date or TBD."""
+    """What is met, what is missing, the reason and the resulting risk to customers
+    (SDR-CSO-FRR: a partial implementation explains both), the plan to Implemented,
+    and its date or TBD."""
     if not isinstance(v, dict) or set(v) != PARTIAL_KEYS:
-        _fail(f"{rid}: partial must be {{met, missing, plan, by}}")
-    for k in ("met", "missing", "plan"):
+        _fail(f"{rid}: partial must be {{met, missing, reason, risk, plan, by}}")
+    for k in ("met", "missing", "reason", "risk", "plan"):
         _text(v, k, f"{rid} partial")
     if v["by"] != "TBD" and not (isinstance(v["by"], str) and DATE_RE.match(v["by"])):
         _fail(f"{rid}: partial.by must be a date (YYYY-MM-DD) or TBD")

@@ -28,7 +28,7 @@ test_not_demonstrated_saying_what_is_missing if {
 
 partial_rec := {
 	"frr_id": "A", "status": "Partially Implemented", "evidence": [ok_ev],
-	"partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"},
+	"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "TBD"},
 	"proposal": signoff, "approval": signoff,
 }
 
@@ -41,8 +41,13 @@ test_partially_implemented_without_evidence if {
 }
 
 test_partially_implemented_without_a_plan if {
-	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "by": "TBD"}})
+	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "by": "TBD"}})
 	denies(rec) == {"Partially Implemented without plan"}
+}
+
+test_partially_implemented_without_its_reason_and_risk if {
+	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"}})
+	denies(rec) == {"Partially Implemented without reason", "Partially Implemented without risk"}
 }
 
 test_partially_implemented_waits_on_the_operator if {

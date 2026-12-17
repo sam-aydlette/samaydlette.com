@@ -103,7 +103,8 @@ def _is_date(value):
 def load_applicability(path=APPLICABILITY_PATH, known=None):
     """The KSI scope decisions: Not Applicable (the missing trigger), Impractical
     (its reasons and why, plus the cost when no-budget), or Partially Implemented
-    (what is met, what is missing, the plan to Implemented and its date or TBD).
+    (what is met, what is missing, the reason and the resulting risk to customers,
+    the plan to Implemented and its date or TBD).
     Approved only when the operator signed them."""
     doc = _json(path, "KSI applicability")
     if doc.get("schema") != "ksi-applicability/3" or not isinstance(doc.get("ksis"), list):
@@ -133,11 +134,13 @@ def load_applicability(path=APPLICABILITY_PATH, known=None):
         elif status == "Partially Implemented":
             part = k.get("partial")
             if "not_applicable" in k or "impractical" in k or not isinstance(part, dict) \
-                    or set(part) != {"met", "missing", "plan", "by"} \
-                    or not all(isinstance(part[f], str) and part[f].strip() for f in ("met", "missing", "plan")) \
+                    or set(part) != {"met", "missing", "reason", "risk", "plan", "by"} \
+                    or not all(isinstance(part[f], str) and part[f].strip()
+                               for f in ("met", "missing", "reason", "risk", "plan")) \
                     or not (part["by"] == "TBD" or _is_date(part["by"])):
-                _fail(f"{path}: {kid} is Partially Implemented and must give what is met, what is missing, the plan "
-                      "to Implemented and its date (YYYY-MM-DD or TBD), and nothing else")
+                _fail(f"{path}: {kid} is Partially Implemented and must give what is met, what is missing, the reason, "
+                      "the resulting risk to customers, the plan to Implemented and its date (YYYY-MM-DD or TBD), "
+                      "and nothing else")
             entry = {"ksi_id": kid, "status": status}
         else:
             _fail(f"{path}: {kid} status must be Not Applicable, Impractical or Partially Implemented; "
