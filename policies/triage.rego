@@ -384,7 +384,7 @@ fix_state_word(item) := item.fix_state if {
 	truthy(object.get(item, "fix_state", null))
 } else := "unknown"
 
-# A check-ID decision record (Checkov/tfsec map): only its own lapse applies.
+# A check-ID decision record (Checkov): only its own lapse applies.
 check_record(item) := record_status(object.union(item.check_decision.record, {"disposition": "accepted"}), item) if {
 	item.check_decision != null
 }

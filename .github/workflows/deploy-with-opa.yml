@@ -87,13 +87,6 @@ env:
   # screen (infrastructure/schemas/gitleaks.toml).
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-  # tfsec, pinned: the binary is downloaded from its GitHub release and checked
-  # against this SHA-256 (the release's tfsec_checksums.txt for v1.28.14,
-  # verified 2026-12-16). Replaces aquasecurity/tfsec-action, which resolved the
-  # latest release at run time and built a container from Docker Hub; both
-  # failed runs on 2026-12-16. Refresh version and hash together.
-  TFSEC_VERSION: 1.28.14
-  TFSEC_SHA256: a32d0799bbefababaa4fcd814da9f4d251cd932789590b99d1d5fcb89ace6f68
   # Published SHA-256 of regal_Linux_x86_64 for REGAL_VERSION above. Refresh
   # together; source: the release's checksums.txt on github.com/open-policy-agent/regal
   REGAL_SHA256: 6769dcd8e88bc5ba5ff4fac500e4a99d55b3eec3d1d0842833d84f6820a2a80f
@@ -734,7 +727,7 @@ jobs:
         name: terraform-plan
         path: infrastructure/
 
-    # SAST results from the security-scan job (Checkov SARIF + tfsec JSON).
+    # SAST results from the security-scan job (Checkov SARIF).
     # Consumed by the VDR aggregator step further down.
     - name: Download SAST Results Artifact
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -1238,7 +1231,7 @@ jobs:
     # -------------------------------------------------------------------------
     # BUILD THE VDR REPORT  (published after the reconciliation gate) (FedRAMP 20x VDR-RPT-PER, VDR-TFR-MHR)
     # -------------------------------------------------------------------------
-    # Aggregates SAST/SCA findings (currently OPA gate; Checkov, tfsec, and
+    # Aggregates SAST/SCA findings (currently OPA gate; Checkov and
     # Dependabot are wired in via optional --flags as those tools are added
     # to the workflow), classifies each per VDR-EVA-* (PAIN N1-N5, IRV, LEV),
     # and emits a Class C-tiered report. The build is the report. If any
@@ -2095,25 +2088,8 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    # Scan infrastructure code for security issues
-    # tfsec (end of life) cannot parse Terraform import blocks and aborts the
-    # whole scan on them, which would drop every tfsec finding from the VDR.
-    # They live only in infrastructure/imports.tf (one-time adoptions, no
-    # security-relevant configuration); this job's checkout is scan-only, so
-    # removing the file here changes nothing that is planned or applied.
-    - name: Hide import blocks from tfsec
-      run: rm -f infrastructure/imports.tf
-
-    - name: Run tfsec
-      run: |
-        curl -fsSL --retry 3 -o "$RUNNER_TEMP/tfsec" \
-          "https://github.com/aquasecurity/tfsec/releases/download/v${{ env.TFSEC_VERSION }}/tfsec-linux-amd64"
-        echo "${{ env.TFSEC_SHA256 }}  $RUNNER_TEMP/tfsec" | sha256sum -c -
-        chmod +x "$RUNNER_TEMP/tfsec"
-        # As the action ran it: soft-fail, JSON out, from the repo root.
-        "$RUNNER_TEMP/tfsec" . --soft-fail --format json --out tfsec-results.json
-
-    # Another security scanner with different focus.
+    # Scan infrastructure code for security issues. Checkov is the one
+    # Terraform scanner (tfsec, end of life, was removed in SCN-2026-046).
     # Newer versions of bridgecrewio/checkov-action treat output_file_path
     # as a directory and write the SARIF inside it (e.g. results/results_sarif.sarif).
     # We point it at a directory and locate the SARIF afterwards.
@@ -2131,7 +2107,7 @@ jobs:
     # No empty stand-in: a scanner that produced nothing leaves no file, so the
     # upload below and the deploy's detection gate (G7) fail instead of
     # recording "no findings".
-    - name: Locate SARIF and tfsec files
+    - name: Locate the Checkov SARIF
       if: always()
       run: |
         SARIF_FOUND=$(find checkov-out -name "*.sarif" -type f 2>/dev/null | head -n1 || true)
@@ -2140,11 +2116,6 @@ jobs:
           echo "Located Checkov SARIF at $SARIF_FOUND, copied to checkov-results.sarif ($(wc -c < checkov-results.sarif) bytes)"
         else
           echo "::error::No SARIF produced by Checkov."
-        fi
-        if [ -f tfsec-results.json ]; then
-          echo "tfsec JSON size: $(wc -c < tfsec-results.json) bytes"
-        else
-          echo "::error::No tfsec output."
         fi
 
     # Upload results to GitHub Security tab
@@ -2162,9 +2133,7 @@ jobs:
       if: always()
       with:
         name: sast-results
-        path: |
-          checkov-results.sarif
-          tfsec-results.json
+        path: checkov-results.sarif
         retention-days: 5
 
   # ===========================================================================

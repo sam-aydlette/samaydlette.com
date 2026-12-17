@@ -1,9 +1,8 @@
 # =============================================================================
 # ONE-TIME ADOPTION OF EXISTING RESOURCES (import blocks, Terraform >= 1.5)
 # =============================================================================
-# Kept in their own file because tfsec (end of life) cannot parse import blocks;
-# the Security Scan excludes this file only. Once a deploy has applied them they
-# are no-ops; remove them (and this file) in a later change.
+# Kept in their own file. Once a deploy has applied them they are no-ops;
+# remove them (and this file) in a later change.
 # =============================================================================
 
 # One-time adoption of the existing records (Terraform >= 1.5). Once a deploy

@@ -2,7 +2,7 @@
 
 Continuous integrity monitoring runs across three layers:
 
-- **Code:** SAST (Checkov, tfsec, OPA gate) + SCA (Dependabot). See RA.
+- **Code:** SAST (Checkov, OPA gate) + SCA (Dependabot). See RA.
 - **Configuration:** the runtime KSI emitter revalidates the live cloud configuration daily and publishes `/.well-known/ksi-signal-runtime.json`. Drift between the deploy-time signal and the runtime signal is publicly detectable.
 - **Content:** every published HTML artifact is content-hashed, the canonical inventory carries the hash, and the Sigstore signature binds the inventory to the published bundle.
 

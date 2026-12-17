@@ -383,7 +383,7 @@
               {
                 "uuid": "cb539814-8a64-59a8-85fc-659aadc74ccf",
                 "control-id": "sr-2",
-                "description": "The supply-chain risk management plan is documented in `docs/supply-chain.md`. It describes in-scope third-party components (npm, GitHub Actions, Terraform providers, OPA, cosign), the risk-identification approach (PURL-based inventory in the canonical KSI signal), the monitoring approach (Dependabot + Checkov + tfsec), and the inheritance from AWS for AWS-side supply chain.",
+                "description": "The supply-chain risk management plan is documented in `docs/supply-chain.md`. It describes in-scope third-party components (npm, GitHub Actions, Terraform providers, OPA, cosign), the risk-identification approach (PURL-based inventory in the canonical KSI signal), the monitoring approach (Dependabot + Checkov), and the inheritance from AWS for AWS-side supply chain.",
                 "props": [
                   {
                     "name": "implementation-status",
@@ -938,7 +938,7 @@
               {
                 "uuid": "9fa18501-8b9e-5c54-be51-87f9f3508043",
                 "control-id": "cm-4",
-                "description": "Security impact analysis is performed by three CI gates on every pull request: OPA over the Terraform plan and content; Checkov and tfsec over the Terraform configuration. Results are surfaced in the GitHub Security tab. Changes producing any HIGH-severity finding cannot merge without explicit override.",
+                "description": "Security impact analysis is performed by CI gates on every pull request: OPA over the Terraform plan and content; Checkov over the Terraform configuration. Results are surfaced in the GitHub Security tab. Changes producing any HIGH-severity finding cannot merge without explicit override.",
                 "props": [
                   {
                     "name": "implementation-status",
@@ -1268,7 +1268,7 @@
               {
                 "uuid": "48320ed0-9c9d-5ce2-b82e-0761476be8f5",
                 "control-id": "ra-5",
-                "description": "Vulnerability scanning is automated via three tools: Dependabot (GitHub Advisory Database, scoped to npm + GitHub Actions + Terraform per .github/dependabot.yml); Checkov (Terraform IaC scanning in the security-scan CI job); tfsec (Terraform-specific static analysis in the same job). Results are surfaced in the GitHub Security tab. The PURL-based canonical inventory enables external vulnerability correlation without depending on GitHub's tooling.",
+                "description": "Vulnerability scanning is automated via these tools: Dependabot (GitHub Advisory Database, scoped to npm + GitHub Actions + Terraform per .github/dependabot.yml); Checkov (Terraform IaC scanning in the security-scan CI job). Results are surfaced in the GitHub Security tab. The PURL-based canonical inventory enables external vulnerability correlation without depending on GitHub's tooling.",
                 "props": [
                   {
                     "name": "implementation-status",
@@ -1298,7 +1298,7 @@
               {
                 "uuid": "64416b8a-d845-5ec4-b6e5-d3d055f11b34",
                 "control-id": "sa-11",
-                "description": "Developer testing and evaluation: every pull request to `main` runs the OPA gate (configuration), Checkov (IaC scanning), tfsec (Terraform-specific scanning), and Dependabot (SCA via the GitHub Advisory Database). Static-analysis findings are surfaced in the GitHub Security tab. Tests gate merges; failing PRs cannot reach production.",
+                "description": "Developer testing and evaluation: every pull request to `main` runs the OPA gate (configuration), Checkov (IaC scanning), and Dependabot (SCA via the GitHub Advisory Database). Static-analysis findings are surfaced in the GitHub Security tab. Tests gate merges; failing PRs cannot reach production.",
                 "props": [
                   {
                     "name": "implementation-status",
@@ -1313,7 +1313,7 @@
               {
                 "uuid": "abce4ef5-c817-5074-b783-1a5e58c4ef76",
                 "control-id": "sa-11.1",
-                "description": "Static code analysis: Checkov and tfsec run as required CI checks on every pull request, scanning Terraform and associated configuration. Results are uploaded to the GitHub Security tab as SARIF reports.",
+                "description": "Static code analysis: Checkov runs as a required CI check on every pull request, scanning Terraform and associated configuration. Results are uploaded to the GitHub Security tab as SARIF reports.",
                 "props": [
                   {
                     "name": "implementation-status",
@@ -1343,7 +1343,7 @@
               {
                 "uuid": "6bac8a57-e3e7-58bb-bbc9-3ee6f09e2e66",
                 "control-id": "sa-15",
-                "description": "Development process, standards, and tools: the gitops workflow (PR \u2192 OPA gate \u2192 review \u2192 merge \u2192 deploy) is the development standard. Tools (Terraform, OPA, Checkov, tfsec, Dependabot, cosign) are documented in this SSP and in the README. The operator follows a consistent process for every change.",
+                "description": "Development process, standards, and tools: the gitops workflow (PR \u2192 OPA gate \u2192 review \u2192 merge \u2192 deploy) is the development standard. Tools (Terraform, OPA, Checkov, Dependabot, cosign) are documented in this SSP and in the README. The operator follows a consistent process for every change.",
                 "props": [
                   {
                     "name": "implementation-status",

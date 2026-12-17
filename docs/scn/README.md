@@ -84,3 +84,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-043](SCN-2026-043-partial-reason-risk.md) | Adaptive | Partially Implemented records state their reason and resulting risk | Closed 2026-12-17, verified |
 | [SCN-2026-044](SCN-2026-044-vdr-trend-open-names.md) | Adaptive | The VDR trend names its open-finding counts for what they count | Closed 2026-12-17, verified |
 | [SCN-2026-045](SCN-2026-045-trust-root-read-fails-closed.md) | Adaptive | A deploy that cannot read the trust-root state stops | Open |
+| [SCN-2026-046](SCN-2026-046-remove-tfsec.md) | Adaptive | Checkov is the one Terraform scanner; tfsec is removed | Open |

@@ -18,8 +18,6 @@
 # inline annotations are not honored by Checkov; centralized configuration
 # is the supported path.
 #
-# tfsec exclusions live in .tfsec/config.yml at the repo root.
-#
 # Each suppression is a decision record in data/decisions.json (former IDs
 # POAM-003 through POAM-018) with full rationale.
 # =============================================================================

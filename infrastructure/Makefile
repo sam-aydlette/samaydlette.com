@@ -243,12 +243,6 @@ fmt:
 # Security scan
 security-scan:
 	@echo "Running security scans..."
-	@if command -v tfsec >/dev/null 2>&1; then \
-		echo "Running tfsec..."; \
-		tfsec .; \
-	else \
-		echo "tfsec not installed. Install with: go install github.com/aquasecurity/tfsec/cmd/tfsec@latest"; \
-	fi
 	@if command -v checkov >/dev/null 2>&1; then \
 		echo "Running checkov..."; \
 		checkov -f main.tf; \

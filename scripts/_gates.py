@@ -94,7 +94,6 @@ CHECKS = {
     "detection.dependabot": "G7",
     "detection.previous-vdr": "G7",
     "detection.checkov": "G7",
-    "detection.tfsec": "G7",
     "detection.inspector": "G7",
     "detection.access-analyzer": "G7",
     "detection.security-hub": "G7",

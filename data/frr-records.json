@@ -1355,7 +1355,7 @@
     {
       "frr_id": "FRC-CSO-MRA",
       "status": "Implemented",
-      "implementation": "The provider stays accountable for the package's accuracy and completeness, including what tools supply. Accountability: the CPO names the accountable official, and every package file is signed by the deploy workflow's pinned identity and versioned by its commit. Accuracy: every artifact is derived from one inventory and reconciled against live AWS before publication; third-party scanner output (Grype, Dependabot, Checkov, tfsec, ZAP) enters only through the detection gate; the claims gate fails a rule record that claims more than its evidence; and after publication the deploy reruns the verifier a third party would. Completeness: every rule and KSI has a record, every governed artifact must be published inside its freshness window, and every report must carry the offering's FedRAMP ID.",
+      "implementation": "The provider stays accountable for the package's accuracy and completeness, including what tools supply. Accountability: the CPO names the accountable official, and every package file is signed by the deploy workflow's pinned identity and versioned by its commit. Accuracy: every artifact is derived from one inventory and reconciled against live AWS before publication; third-party scanner output (Grype, Dependabot, Checkov, ZAP) enters only through the detection gate; the claims gate fails a rule record that claims more than its evidence; and after publication the deploy reruns the verifier a third party would. Completeness: every rule and KSI has a record, every governed artifact must be published inside its freshness window, and every report must carry the offering's FedRAMP ID.",
       "evidence": [
         {
           "kind": "step",
@@ -2686,7 +2686,7 @@
     {
       "frr_id": "VDR-TFR-PCD",
       "status": "Implemented",
-      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources not likely to drift are therefore scanned daily, more often than the monthly SHOULD.",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources not likely to drift are therefore scanned daily, more often than the monthly SHOULD.",
       "evidence": [
         {
           "kind": "step",
@@ -2721,7 +2721,7 @@
     {
       "frr_id": "VDR-TFR-PDD",
       "status": "Implemented",
-      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources likely to drift are therefore scanned daily; ZAP, the slowest scanner, runs weekly against the live site and the build fails on a ZAP report older than 14 days.",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. Resources likely to drift are therefore scanned daily; ZAP, the slowest scanner, runs weekly against the live site and the build fails on a ZAP report older than 14 days.",
       "evidence": [
         {
           "kind": "step",
@@ -2764,7 +2764,7 @@
     {
       "frr_id": "VDR-TFR-PSD",
       "status": "Implemented",
-      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, tfsec, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. No sampling is used: every resource is scanned at least daily, which covers any representative sample more often than every 3 days (the operator's reading, 2026-12-04).",
+      "implementation": "Detection runs on every information resource at least daily, not by drift class or by sample: each deploy and the twice-daily nightly run Grype, Checkov, Dependabot and the KEV and EPSS feeds, and read Inspector (which scans the Lambda functions continuously), Access Analyzer, Security Hub and GuardDuty live. The VDR is built only when the detection gate (G7) finds every feed present, well-formed and fresh, and the watchdog pages the operator when the published VDR is more than 24 hours old. No sampling is used: every resource is scanned at least daily, which covers any representative sample more often than every 3 days (the operator's reading, 2026-12-04).",
       "evidence": [
         {
           "kind": "step",
@@ -2822,7 +2822,7 @@
     {
       "frr_id": "VDR-TFR-RMN",
       "status": "Implemented",
-      "implementation": "N1 findings get no timeframe (policies/triage.rego timeframe(): 'null for a level with no timeframe (N1: routine operations)'), yet scripts/vuln-gate.py and reconcile.py invariant (h) still need every finding fixed or dispositioned by an in-force decision with review_by. Both N1 findings (tfsec-AVD-AWS-0162, zap-10036-2) carry decisions DEC-032/DEC-040.",
+      "implementation": "N1 findings get no timeframe (policies/triage.rego timeframe(): 'null for a level with no timeframe (N1: routine operations)'), yet scripts/vuln-gate.py and reconcile.py invariant (h) still need every finding fixed or dispositioned by an in-force decision with review_by. Both N1 findings (checkov-CKV2_AWS_10, zap-10036-2) carry decisions DEC-032/DEC-040.",
       "evidence": [
         {
           "kind": "test",

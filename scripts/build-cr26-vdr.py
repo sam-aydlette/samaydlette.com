@@ -54,7 +54,6 @@ FINAL = {"false-positive": "False Positive", "remediated": "Remediated"}
 SOURCES = {
     "checkov": "Checkov (infrastructure-as-code static analysis)",
     "checkov-suppression": "Checkov (infrastructure-as-code static analysis; suppressed check)",
-    "tfsec": "tfsec (infrastructure-as-code static analysis)",
     "zap": "OWASP ZAP (dynamic application scan)",
     "grype": "Grype (software composition analysis)",
     "dependabot": "GitHub Dependabot (software composition analysis)",

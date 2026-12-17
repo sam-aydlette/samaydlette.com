@@ -29,7 +29,7 @@ BY_KEY = {m["key"]: m for m in METHODS}
 STATEMENTS = sdr.ksi_statements()
 
 IMPLEMENTED = {"status": "Implemented", "passing": 2, "failing": [], "methods": [
-    {"method": "check:checkov-tfsec", "stage": "deploy", "passed": True},
+    {"method": "check:checkov", "stage": "deploy", "passed": True},
     {"method": "opa:versioning_disabled", "stage": "live", "passed": True}]}
 SHORT = {"status": "Not Demonstrated", "passing": 1, "failing": ["check:grype@nightly"], "methods": [
     {"method": "check:grype", "stage": "deploy", "passed": True},
@@ -86,7 +86,7 @@ def test_a_ksi_with_no_objective_fails_the_build():
 
 def test_each_measure_says_what_it_does_and_how_often_it_runs():
     impl = item(IMPLEMENTED)["ksiImplementation"]
-    assert f"Measure: {BY_KEY['checkov-tfsec']['measure'].rstrip('.')}. Runs {sdr.STAGE_CYCLE['deploy']}." in impl
+    assert f"Measure: {BY_KEY['checkov']['measure'].rstrip('.')}. Runs {sdr.STAGE_CYCLE['deploy']}." in impl
     assert any("OPA rule versioning_disabled" in x and sdr.STAGE_CYCLE["live"] in x for x in impl)
 
 
@@ -94,7 +94,7 @@ def test_an_implemented_ksi_is_verified_and_validated_by_what_ran():
     v = item(IMPLEMENTED)["ksiValidation"]
     assert v[0].startswith("Verification: 2 automated methods pass")
     assert sdr.KSI_AUTOMATION in v
-    assert "Validation: check:checkov-tfsec@deploy passed on the results published in " \
+    assert "Validation: check:checkov@deploy passed on the results published in " \
            "/.well-known/ksi-signal.json." in v
 
 

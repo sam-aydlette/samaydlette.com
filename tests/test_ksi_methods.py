@@ -13,7 +13,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import _ksi_methods as km  # noqa: E402
 
 NOW = datetime(2026, 11, 7, 12, tzinfo=timezone.utc)
-FEEDS = [{"feed": f, "status": "ok"} for f in ("grype", "dependabot", "checkov", "tfsec")]
+FEEDS = [{"feed": f, "status": "ok"} for f in ("grype", "dependabot", "checkov")]
 
 
 def _iso(hours_ago):
@@ -53,7 +53,7 @@ def test_the_committed_registers_load():
     known = km.catalog_ksis()
     assert len(known) == 46
     assert {m["key"] for m in km.load_methods(known=known)} == {
-        "grype", "dependabot", "checkov-tfsec", "inspector", "access-analyzer", "runtime-divergence", "reconcile",
+        "grype", "dependabot", "checkov", "inspector", "access-analyzer", "runtime-divergence", "reconcile",
         "plan-gate"}
     scope = {e["ksi_id"]: e for e in km.load_applicability(known=known)}
     assert {k: (e["status"], e["approved"]) for k, e in scope.items()} == {
@@ -199,9 +199,9 @@ def test_a_failing_feed_fails_its_method():
 
 
 def test_a_missing_feed_is_not_a_method():
-    feeds = [f for f in FEEDS if f["feed"] != "tfsec"]
+    feeds = [f for f in FEEDS if f["feed"] != "checkov"]
     out = _status(vdr={"methodology": {"detection": {"feeds": feeds}}})["ksis"]["KSI-CNA-IBP"]
-    assert out["methods"] == [{"method": "check:checkov-tfsec", "stage": "nightly", "passed": True}]
+    assert out["methods"] == [{"method": "check:checkov", "stage": "nightly", "passed": True}]
 
 
 def test_divergence_fails_the_runtime_method():

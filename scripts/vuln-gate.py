@@ -25,7 +25,7 @@
 # either fix it, prove it is a false positive, or accept it as an operational
 # requirement. The gate forces that choice on every build.
 #
-# Config-scanner suppressions (Checkov/tfsec) are governed separately (.checkov.yaml
+# Config-scanner suppressions (Checkov) are governed separately (.checkov.yaml
 # + the register's check_ids + the reconciliation gate); this gate is for
 # vulnerabilities only.
 #
@@ -56,7 +56,7 @@ PASS_DISPOSITIONS = {"false-positive", "operational-requirement", "accepted",
                      "mitigated", "vendor-dependency"}
 
 # Sources that produce vulnerabilities (gated here). Config scanners
-# (opa/checkov/tfsec) are governed separately via .checkov.yaml + the VDR maps.
+# (opa/checkov) are governed separately via .checkov.yaml + the VDR maps.
 VULN_SOURCES = {"grype", "zap", "dependabot", "inspector", "access-analyzer", "guardduty"}
 
 # The scanner fix state a vendor dependency needs: no fix yet. "wont-fix" (none

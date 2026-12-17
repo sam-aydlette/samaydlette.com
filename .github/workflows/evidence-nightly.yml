@@ -105,13 +105,6 @@ env:
   # screen (infrastructure/schemas/gitleaks.toml).
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-  # tfsec, pinned: the binary is downloaded from its GitHub release and checked
-  # against this SHA-256 (the release's tfsec_checksums.txt for v1.28.14,
-  # verified 2026-12-16). Replaces aquasecurity/tfsec-action, which resolved the
-  # latest release at run time and built a container from Docker Hub; both
-  # failed runs on 2026-12-16. Refresh version and hash together.
-  TFSEC_VERSION: 1.28.14
-  TFSEC_SHA256: a32d0799bbefababaa4fcd814da9f4d251cd932789590b99d1d5fcb89ace6f68
   # The site bucket. Resolved as a literal rather than `terraform output` on
   # purpose: reading a Terraform output needs backend state access and a role
   # that can init the stack, which is exactly the blast radius this workflow
@@ -134,18 +127,18 @@ jobs:
   # ===========================================================================
   # JOB 1: SAST — the IaC scan axis, credential-free
   # ===========================================================================
-  # Checkov and tfsec are pure static analysis over the Terraform source. They
-  # need no AWS access at all, which is why they can run in an unprivileged job
+  # Checkov is pure static analysis over the Terraform source. It
+  # needs no AWS access at all, which is why they can run in an unprivileged job
   # here rather than being inherited from the deploy path.
   #
-  # They are NOT optional. The published VDR carries 31 Checkov and 6 tfsec
-  # findings; a nightly that skipped them would republish a report asserting
-  # those findings had disappeared. Same scanners, same pins, same soft-fail
+  # It is NOT optional. The published VDR carries Checkov findings; a nightly
+  # that skipped it would republish a report asserting those findings had
+  # disappeared. Same scanner, same pin, same soft-fail
   # posture as the deploy workflow's security-scan job — the VDR aggregator and
   # the vulnerability gate are what decide, not the scanners.
   # ===========================================================================
   sast:
-    name: SAST (Checkov + tfsec)
+    name: SAST (Checkov)
     # Every other job needs this one, so a skip here skips the whole run.
     if: >-
       github.event_name != 'workflow_run' || (
@@ -160,23 +153,6 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    # tfsec (end of life) cannot parse Terraform import blocks and aborts the
-    # whole scan on them, which would drop every tfsec finding from the VDR.
-    # They live only in infrastructure/imports.tf (one-time adoptions, no
-    # security-relevant configuration); this job's checkout is scan-only, so
-    # removing the file here changes nothing that is planned or applied.
-    - name: Hide import blocks from tfsec
-      run: rm -f infrastructure/imports.tf
-
-    - name: Run tfsec
-      run: |
-        curl -fsSL --retry 3 -o "$RUNNER_TEMP/tfsec" \
-          "https://github.com/aquasecurity/tfsec/releases/download/v${{ env.TFSEC_VERSION }}/tfsec-linux-amd64"
-        echo "${{ env.TFSEC_SHA256 }}  $RUNNER_TEMP/tfsec" | sha256sum -c -
-        chmod +x "$RUNNER_TEMP/tfsec"
-        # As the action ran it: soft-fail, JSON out, from the repo root.
-        "$RUNNER_TEMP/tfsec" . --soft-fail --format json --out tfsec-results.json
-
     - name: Run Checkov
       uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
       with:
@@ -189,7 +165,7 @@ jobs:
     # Copies the SARIF to a predictable path. A scanner that produced nothing
     # leaves no file: no empty stand-in is written, so the detection gate (G7)
     # in the refresh job fails the run rather than publishing "no findings".
-    - name: Locate SARIF and tfsec files
+    - name: Locate the Checkov SARIF
       if: always()
       run: |
         SARIF_FOUND=$(find checkov-out -name "*.sarif" -type f 2>/dev/null | head -n1 || true)
@@ -199,20 +175,13 @@ jobs:
         else
           echo "::warning::No SARIF produced by Checkov; the detection gate will fail the run."
         fi
-        if [ -f tfsec-results.json ]; then
-          echo "tfsec JSON size: $(wc -c < tfsec-results.json) bytes"
-        else
-          echo "::warning::No tfsec output; the detection gate will fail the run."
-        fi
 
     - name: Upload SAST artifacts for VDR aggregation
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: nightly-sast-results
-        path: |
-          checkov-results.sarif
-          tfsec-results.json
+        path: checkov-results.sarif
         retention-days: 5
 
   # ===========================================================================

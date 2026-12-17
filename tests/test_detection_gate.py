@@ -22,7 +22,7 @@ SCHEMA = REPO / "infrastructure" / "schemas" / "detection-feeds.schema.json"
 NOW = "2026-11-04T12:00:00+00:00"
 
 GOOD = {"kev": "kev.json", "epss": "epss.csv", "grype": "grype.json", "dependabot": "dependabot.json",
-        "previous-vdr": "previous-vdr.json", "checkov": "checkov.sarif", "tfsec": "tfsec.json",
+        "previous-vdr": "previous-vdr.json", "checkov": "checkov.sarif",
         "inspector": "inspector.json", "access-analyzer": "access-analyzer.json",
         "security-hub": "security-hub.json", "guardduty": "guardduty.json"}
 
@@ -79,7 +79,6 @@ def test_all_good_inputs_pass(tmp_path):
     ("dependabot", "dependabot-object.json", "not a JSON array"),
     ("previous-vdr", "previous-vdr-bad.json", "no findings[]"),
     ("checkov", "checkov-fallback.sarif", "the empty fallback document"),
-    ("tfsec", "absent.json", "missing"),
     ("inspector", "inspector-lambda-off.json", "Lambda scanning is not ENABLED"),
     ("inspector", "absent.json", "missing"),
     ("access-analyzer", "access-analyzer-inactive.json", "the analyzer is DISABLED, not ACTIVE"),

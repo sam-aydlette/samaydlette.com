@@ -4,7 +4,7 @@ Every human decision about a finding lives here, once: a false positive, an
 accepted risk, an operational requirement, a mitigation or a vendor dependency,
 and the remediated items kept as history. Each record has a stable ID
 (DEC-NNN), the decision fields (decided_by, decided_on, review_by), and what it
-applies to: scanner check IDs (Checkov/tfsec), vulnerability IDs
+applies to: scanner check IDs (Checkov), vulnerability IDs
 (CVE/GHSA/scanner tracking ID), and the resources it names.
 
 The VDR builder, the vulnerability gate, reconciliation and the trust center all
