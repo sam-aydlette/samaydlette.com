@@ -1,40 +1,8 @@
 {
   "$schema": "./check-vectors.schema.json",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Governed CVSS 3.1 base vectors for configuration checks, which carry no CVE and so no published vector. One vector per check ID, decided once by a named person and reviewed by a date; the VDR builder applies it to every finding of that check. It drives PAIN (CVSS-Environmental) and LEV (Figure 7: the floor, and the no-direct-impact rule). An entry without decided_by and decided_on is a proposal and is NOT in force; an entry past review_by lapses. Vectors marked AI-drafted were proposed for operator review.",
   "vectors": {
-    "AVD-AWS-0015": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "CloudTrail logs SSE-S3 instead of a customer-managed key: encrypted at rest; key custody only.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
-    "AVD-AWS-0089": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "Bucket access logging off: reduces detection only.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
-    "AVD-AWS-0132": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "SSE-S3 instead of a customer-managed key: data is encrypted at rest; key custody choice only.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
-    "AVD-AWS-0162": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "CloudTrail not streamed to CloudWatch Logs: reduces alerting only.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
     "CKV2_AWS_10": {
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
       "rationale": "CloudTrail not streamed to CloudWatch Logs: trail still written; reduces alerting only.",

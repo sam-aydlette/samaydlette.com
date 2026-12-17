@@ -1,6 +1,6 @@
 {
   "$comment": "Check records (method REQ-LEV-10): for each configuration check, what an attacker must already have before the setting helps them. network: reaching the component; credential: holding access to it; account: any identity in the account. A finding whose check has no record in force is likely exploitable. Decided by the ISSO (the operator) on 2026-12-15; each lapses at review_by. Read by scripts/build-vdr-report.py.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "records": {
     "10036-2": {
       "precondition": "network",
@@ -13,38 +13,6 @@
     "10099": {
       "precondition": "network",
       "justification": "ZAP: a source-disclosure pattern is visible to anyone who requests a page.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
-    "AVD-AWS-0015": {
-      "precondition": "credential",
-      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
-    "AVD-AWS-0089": {
-      "precondition": "credential",
-      "justification": "The log bucket does not log itself: a detection gap for whoever already has access to it.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
-    "AVD-AWS-0132": {
-      "precondition": "credential",
-      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
-    "AVD-AWS-0162": {
-      "precondition": "account",
-      "justification": "The trail has no CloudWatch Logs integration or SNS delivery notifications: an account-wide detection gap for any identity in the account.",
       "drafted_by": "AI-drafted for operator review",
       "decided_by": "Sam Aydlette",
       "decided_on": "2026-12-15",
