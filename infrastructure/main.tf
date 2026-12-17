@@ -799,8 +799,11 @@ resource "aws_kms_alias" "at_rest" {
 # the published public key instead of trusting the well-known URL. ECC NIST P-256
 # / SIGN_VERIFY; asymmetric keys do not support automatic rotation (rotation is a
 # manual new-key + re-publish-pubkey operation, recorded as a residual in
-# data/decisions.json). Key policy is root-enabled / IAM-governed; the Lambda role holds
-# kms:Sign + kms:GetPublicKey (above).
+# data/decisions.json). Key management is root-enabled / IAM-governed; the Lambda
+# role holds kms:Sign + kms:GetPublicKey (above). Signing is not IAM-governed: the
+# key policy denies kms:Sign to every principal but the runtime Lambda role, so a
+# valid signature means the runtime emitter signed, whatever IAM is later granted
+# (SCN-2026-047; infrastructure/policy/kms.rego).
 resource "aws_kms_key" "runtime_signing" {
   description              = "Asymmetric key for signing the runtime KSI signal (POAM-002)"
   customer_master_key_spec = "ECC_NIST_P256"
@@ -816,6 +819,14 @@ resource "aws_kms_key" "runtime_signing" {
         Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
         Action    = "kms:*"
         Resource  = "*"
+      },
+      {
+        Sid       = "OnlyTheRuntimeSigns"
+        Effect    = "Deny"
+        Principal = { AWS = "*" }
+        Action    = "kms:Sign"
+        Resource  = "*"
+        Condition = { ArnNotEquals = { "aws:PrincipalArn" = aws_iam_role.lambda_opa.arn } }
       },
     ]
   })
