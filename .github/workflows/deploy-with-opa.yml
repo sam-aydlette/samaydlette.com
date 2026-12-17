@@ -1131,9 +1131,10 @@ jobs:
     # The canonical inventory includes the CI/CD trust root (the bootstrap
     # stack's OIDC provider, CI roles and state backend) by reading that stack's
     # state. It is operator-applied and its state is remote and read-only to this
-    # role, so initialize it here. Best-effort, as build_bootstrap_components()
-    # always has been: when the state is not readable the builder omits those
-    # components and says so, rather than failing the deploy.
+    # role, so initialize it here. An unreadable state fails the deploy: the
+    # alternative is publishing an inventory without the highest-privilege
+    # identities, and reconciliation leaves the bootstrap stack out of scope, so
+    # nothing downstream would notice. A transient read failure clears on re-run.
     #
     # The state is read ONCE, here, into tfstate-bootstrap.json, and both the
     # inventory (BOOTSTRAP_STATE_JSON) and the boundary map read that file, so
@@ -1145,7 +1146,6 @@ jobs:
     # hold secret values: owner-only, never uploaded, deleted by the last step.
     - name: Read the trust-root state (bootstrap stack, read-only)
       working-directory: infrastructure/bootstrap
-      continue-on-error: true
       run: |
         umask 077
         if terraform init -input=false > /dev/null 2>&1 && terraform show -json > ../tfstate-bootstrap.json 2>/dev/null \
@@ -1158,7 +1158,8 @@ jobs:
           fi
         else
           rm -f ../tfstate-bootstrap.json
-          echo "::warning::Trust-root state not readable; the bootstrap identities are omitted from this inventory."
+          echo "::error::Trust-root state not readable; refusing to publish an inventory without the bootstrap identities. Re-run once the state is readable."
+          exit 1
         fi
 
     - name: Build deploy-time KSI signal
@@ -1167,8 +1168,8 @@ jobs:
         # Tells the emitter to pre-populate provenance.attestation with the
         # sidecar bundle URL before signing. The URL is well-known.
         KSI_SIGN: "1"
-        # The bootstrap state snapshot taken by the step above (absent when it
-        # was unreadable, in which case the builder omits those components).
+        # The bootstrap state snapshot taken by the step above. The builder
+        # fails if it is missing or empty.
         BOOTSTRAP_STATE_JSON: tfstate-bootstrap.json
       run: |
         echo "Building deploy-time KSI signal..."

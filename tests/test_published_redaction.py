@@ -92,7 +92,7 @@ def test_the_published_inventory_carries_no_account_id(tmp_path, monkeypatch):
     ]}}}
     monkeypatch.setattr(bks, "run_terraform", lambda args: state if args[0] == "show" else {})
     monkeypatch.setattr(bks, "build_live_log_groups", lambda _existing: [])
-    monkeypatch.setenv("BOOTSTRAP_STATE_JSON", str(tmp_path / "absent.json"))
+    monkeypatch.delenv("BOOTSTRAP_STATE_JSON", raising=False)
     monkeypatch.chdir(infra)
     bks.main()
     text = (infra / "ksi-signal.json").read_text()
