@@ -81,3 +81,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-040](SCN-2026-040-classification-provenance-tags.md) | Adaptive | Every resource records who classified its data and who judged its criticality | Closed 2026-12-16, verified |
 | [SCN-2026-041](SCN-2026-041-vdr-method-current-paper.md) | Adaptive | The vulnerability pipeline brought to the method paper's current version | Closed 2026-12-16, verified |
 | [SCN-2026-042](SCN-2026-042-cr26-v33.md) | Adaptive | FedRAMP Consolidated Rules pinned at CR26.v33 | Closed 2026-12-16, verified |
+| [SCN-2026-043](SCN-2026-043-partial-reason-risk.md) | Adaptive | Partially Implemented records state their reason and resulting risk | Open |
