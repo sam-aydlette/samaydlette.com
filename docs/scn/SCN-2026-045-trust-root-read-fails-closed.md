@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-045 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-17, verified.** |
 | **Date initiated** | 2026-12-17 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -47,3 +47,14 @@ It is not Transformative:
 1. The deploy succeeds and the published inventory still includes the
    bootstrap (CI/CD identity plane) components.
 2. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-17:
+
+1. The deploy of e1b6d63 (run 50142638319), the first with this change, read
+   the trust-root state and inventoried 38 bootstrap (CI/CD identity plane)
+   components, 4 more being already present from the application module.
+2. The published inventory after the deploy of 567e84c carries 42 bootstrap
+   components, including the OIDC provider and the CI roles.
+3. `make -C infrastructure verify-published`, run from 567e84c, passes.
