@@ -37,7 +37,7 @@ def run_merge(points_file, trend_file):
 
 def point(date, **kw):
     base = {"date": date, "unique_cves": 0, "open_cves": 0, "blocking": 0,
-            "kev": 0, "by_pain": {}, "total_findings": 0, "risk_accepted": 0}
+            "kev": 0, "open_by_pain": {}, "open_findings": 0, "risk_accepted": 0}
     base.update(kw)
     return base
 

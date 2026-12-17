@@ -8,14 +8,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 15
     },
     {
@@ -24,14 +24,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -40,14 +40,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -56,14 +56,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -72,14 +72,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -88,14 +88,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -104,14 +104,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -120,14 +120,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -136,14 +136,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -152,14 +152,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -168,14 +168,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -184,14 +184,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 18
     },
     {
@@ -200,14 +200,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 1,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 1,
+      "open_findings": 1,
       "risk_accepted": 14
     },
     {
@@ -216,14 +216,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 2,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 2,
+      "open_findings": 2,
       "risk_accepted": 12
     },
     {
@@ -232,14 +232,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 2,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 2,
+      "open_findings": 2,
       "risk_accepted": 12
     },
     {
@@ -248,14 +248,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 8,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 9,
+      "open_findings": 9,
       "risk_accepted": 5
     },
     {
@@ -264,14 +264,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 8,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 9,
+      "open_findings": 9,
       "risk_accepted": 3
     },
     {
@@ -280,14 +280,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -296,14 +296,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -312,14 +312,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -328,14 +328,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -344,14 +344,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -360,14 +360,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 17,
         "N3": 1,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 18,
+      "open_findings": 18,
       "risk_accepted": 3
     },
     {
@@ -376,14 +376,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -392,14 +392,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -408,14 +408,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -424,14 +424,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -440,14 +440,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -456,14 +456,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -472,14 +472,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -488,14 +488,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -504,14 +504,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -520,14 +520,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 10
     },
     {
@@ -536,14 +536,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -552,14 +552,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -568,14 +568,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -584,14 +584,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -600,14 +600,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -616,14 +616,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -632,14 +632,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -648,14 +648,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -664,14 +664,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -680,14 +680,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -696,14 +696,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -712,14 +712,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -728,14 +728,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -744,14 +744,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -760,14 +760,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -776,14 +776,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -792,14 +792,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -808,14 +808,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -824,14 +824,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -840,14 +840,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -856,14 +856,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -872,14 +872,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -888,14 +888,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -904,14 +904,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -920,14 +920,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -936,14 +936,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -952,14 +952,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -968,14 +968,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     },
     {
@@ -984,14 +984,14 @@
       "open_cves": 0,
       "blocking": 0,
       "kev": 0,
-      "by_pain": {
+      "open_by_pain": {
         "N1": 0,
         "N2": 0,
         "N3": 0,
         "N4": 0,
         "N5": 0
       },
-      "total_findings": 0,
+      "open_findings": 0,
       "risk_accepted": 13
     }
   ]

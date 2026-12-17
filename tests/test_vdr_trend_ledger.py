@@ -70,17 +70,33 @@ def test_same_day_upserts_instead_of_duplicating(tmp_path):
 def test_a_point_reads_the_renamed_summary_and_an_old_one_alike(tmp_path):
     # The report's summary renamed total_findings to open_findings and split
     # risk_accepted into risk_accepted_findings + suppressed_checks; the trend
-    # point keeps its names, so the series reads the same across the rename.
+    # point reads both shapes alike.
     trend, report = tmp_path / "trend.json", tmp_path / "r.json"
     report.write_text(json.dumps({
         "system_id": "urn:test:sys", "emitted_at": "2026-05-09T10:00:00+00:00",
         "summary": {"unique_cves": 0, "unique_cves_open": 0, "blocking": 0, "kev": 0, "by_pain": {},
                     "open_findings": 2, "risk_accepted_findings": 22, "suppressed_checks": 3}}))
     p = run_builder(report, trend)["points"][0]
-    assert (p["total_findings"], p["risk_accepted"]) == (2, 25)
+    assert (p["open_findings"], p["risk_accepted"]) == (2, 25)
     write_report(report, "2026-05-10", total_findings=2, risk_accepted=25)
     p = run_builder(report, trend)["points"][-1]
-    assert (p["total_findings"], p["risk_accepted"]) == (2, 25)
+    assert (p["open_findings"], p["risk_accepted"]) == (2, 25)
+
+
+def test_an_old_point_is_renamed_for_what_it_counts(tmp_path):
+    # total_findings and by_pain counted open findings only; a point written
+    # under those names is renamed on load, so the series has one shape.
+    trend, report = tmp_path / "trend.json", tmp_path / "r.json"
+    trend.write_text(json.dumps({"points": [{"date": "2026-05-08", "total_findings": 4,
+                                             "by_pain": {"N1": 4}, "risk_accepted": 15}]}))
+    write_report(report, "2026-05-09", open_findings=1, by_pain={"N2": 1})
+    out = run_builder(report, trend)
+    assert out["schema_version"] == "2.0.0"
+    old, new = out["points"]
+    assert (old["open_findings"], old["open_by_pain"], old["risk_accepted"]) == (4, {"N1": 4}, 15)
+    assert (new["open_findings"], new["open_by_pain"]) == (1, {"N2": 1})
+    for p in out["points"]:
+        assert not {"total_findings", "by_pain"} & set(p)
 
 
 def test_starting_from_a_seed_preserves_the_seed(tmp_path):
