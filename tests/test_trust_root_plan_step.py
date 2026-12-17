@@ -130,6 +130,20 @@ def test_the_deploy_reads_the_state_once_and_checks_the_plan_against_it(tmp_path
     assert snapshot.stat().st_mode & 0o077 == 0  # owner-only: state can hold secrets
 
 
+def test_an_unreadable_trust_root_state_fails_the_deploy(tmp_path):
+    # Not a warning: a deploy that cannot read the trust root must not publish
+    # an inventory without it.
+    step = deploy_step("Read the trust-root state (bootstrap stack, read-only)")
+    assert "continue-on-error" not in step
+    bin_dir, work = stubs(tmp_path, 43)
+    (bin_dir / "terraform").write_text("#!/bin/sh\nexit 1\n")
+    result = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=work,
+                            env={"PATH": f"{bin_dir}:/usr/bin:/bin"}, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "::error::Trust-root state not readable" in result.stdout
+    assert not (tmp_path / "infrastructure" / "tfstate-bootstrap.json").exists()
+
+
 def test_the_inventory_and_the_boundary_map_use_that_one_snapshot():
     ksi = deploy_step("Build deploy-time KSI signal")
     assert ksi["env"]["BOOTSTRAP_STATE_JSON"] == "tfstate-bootstrap.json"
