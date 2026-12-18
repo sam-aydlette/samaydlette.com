@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-068 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-18 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -54,3 +54,13 @@ It is not Transformative:
 2. The published Security Decision Record shows the seven rules Implemented with
    their evidence, and the trust center's rule counts change by seven.
 3. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of d35bed3 (run 50387644098).
+
+1. The deploy's claims gate passed.
+2. The published trust center reports 56 rules Implemented and 27 Not
+   Demonstrated (49 and 34 before), with the seven rules' evidence in the Security
+   Decision Record.
+3. `make -C infrastructure verify-published`, run from that commit, passes.
