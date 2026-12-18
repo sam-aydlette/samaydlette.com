@@ -60,10 +60,10 @@ done
 
 def test_every_listed_signature_is_checked_against_its_publisher(tmp_path):
     rows = _signed()
-    assert len(rows) == 28
+    assert len(rows) == 29
     _, lines = _run(tmp_path, _site(tmp_path))
     sig_lines = [line for line in lines if "bound to the published inventory" not in line]
-    assert len(sig_lines) == 28 and all(line.startswith("PASS") for line in sig_lines), sig_lines
+    assert len(sig_lines) == 29 and all(line.startswith("PASS") for line in sig_lines), sig_lines
     assert "PASS  vdr-status.json signed by the pinned nightly workflow on main" in sig_lines
 
 
@@ -132,3 +132,31 @@ def test_a_snapshot_file_changed_after_issue_fails(tmp_path):
     out, _ = _run(tmp_path, _issued_site(tmp_path, tamper=True))
     assert any(line.startswith("FAIL") and "differs from the SHA-256" in line for line in _issued_lines(out))
     assert out.returncode != 0
+
+
+def test_each_published_notification_is_checked_against_fedramps_scn_schema(tmp_path):
+    """SCN-CSO-INF: the verifier validates every notification, and an invalid one fails it."""
+    import json
+    built = tmp_path / "built"
+    built.mkdir()
+    signal = built / "ksi-signal.json"
+    signal.write_text('{"signal_id": "sig-1"}')
+    subprocess.run([sys.executable, str(REPO / "scripts" / "build-scn.py"), "--ksi-signal", str(signal),
+                    "--output", str(built / "n.json"), "--md-output", str(built / "n.md"),
+                    "--atom-output", str(built / "n.atom")], check=True, capture_output=True)
+    doc = json.loads((built / "n.json").read_text())
+    ok_line = "PASS  every significant change notification validates against FedRAMP's SCN schema"
+
+    (tmp_path / "good").mkdir()
+    (tmp_path / "bad").mkdir()
+    site = _site(tmp_path / "good")
+    (site / "significant-change-notifications.json").write_text(json.dumps(doc))
+    out, _ = _run(tmp_path / "good", site)
+    assert ok_line in out.stdout, out.stdout.split("== 4.", 1)[-1][:2000]
+
+    del doc["notifications"][0]["changeType"]
+    site = _site(tmp_path / "bad")
+    (site / "significant-change-notifications.json").write_text(json.dumps(doc))
+    out, _ = _run(tmp_path / "bad", site)
+    assert ok_line not in out.stdout
+    assert "FAIL  significant-change-notifications.json has no notifications, or one fails" in out.stdout
