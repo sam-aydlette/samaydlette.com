@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-006 |
 | **System** | samaydlette.com (FedRAMP 20x KSI Certification + OSCAL Rev 5 Moderate SSP) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Implemented and verified 2026-10-27.** Deployed through the gated pipeline; the post-implementation verification below passed. |
+| **Status** | **Closed 2026-10-27, verified.** **Implemented and verified 2026-10-27.** Deployed through the gated pipeline; the post-implementation verification below passed. |
 | **Date initiated** | 2026-10-26 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | CR26 corpus (`final_consolidated_rules_2026/2026-markdown`) |

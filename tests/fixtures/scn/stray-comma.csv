@@ -1,0 +1,2 @@
+scn_id,fedramp_id,assessor_name,related_vulnerability,scn_type,categorization_rationale,short_description,reason_for_change,customer_impact,plan_and_timeline,sia_reference,new_risks_summary,approver_name,approver_title,status,date_initiated,date_finished,notify_by
+SCN-TEST-001,ID,N/A,None,adaptive,why,a change with a comma, unquoted,because,none,one PR,docs/scn/x.md,none,Operator,Owner,Open,2026-12-01,,none

@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-004 |
 | **System** | samaydlette.com (FedRAMP 20x KSI Certification + OSCAL Rev 5 Moderate SSP) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | Implemented 2026-09-25; post-implementation verification complete 2026-09-25 (end-to-end alarm delivery). Inventory, SSP and boundary documentation brought into line with the change 2026-09-27. |
+| **Status** | **Closed 2026-09-25, verified.** Implemented 2026-09-25; post-implementation verification complete 2026-09-25 (end-to-end alarm delivery). Inventory, SSP and boundary documentation brought into line with the change 2026-09-27. |
 | **Date initiated** | 2026-09-25 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | CR26 corpus (`final_consolidated_rules_2026/2026-markdown`) |

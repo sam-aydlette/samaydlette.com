@@ -204,6 +204,16 @@ sys.exit(1 if errs else 0)' "$SCRIPTS" "$work/$art.json" "$kind"; then
     bad "$art.json does not validate against its FedRAMP schema"
   fi
 done
+# Each Significant Change Notification against FedRAMP's SCN schema (SCN-CSO-INF).
+if python3 -c 'import json,sys; sys.path.insert(0,sys.argv[1]); import _fedramp_schema as fs
+notes = json.load(open(sys.argv[2]))["notifications"]
+errs = [f"{n.get(\"providerExtensions\", {}).get(\"scnId\")}: {e}" for n in notes for e in fs.validate(n, "scn")]
+[print("        " + e) for e in errs[:5]]
+sys.exit(1 if errs or not notes else 0)' "$SCRIPTS" "$work/significant-change-notifications.json"; then
+  ok "every significant change notification validates against FedRAMP's SCN schema"
+else
+  bad "significant-change-notifications.json has no notifications, or one fails FedRAMP's SCN schema"
+fi
 # The VDT and AVI must describe the published VDR, not an earlier one.
 vdr_id=$(jq -r .report_id "$work/vdr-report.json")
 for art in vdr-detail-report vdr-accepted-vulnerabilities; do

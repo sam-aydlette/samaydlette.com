@@ -239,6 +239,38 @@
       "markdown": true
     },
     {
+      "path": ".well-known/significant-change-notifications.json", "generator": "scripts/build-scn.py",
+      "purpose": "Every Adaptive and Transformative change as a Significant Change Notification in FedRAMP's schema, with its type, reason, customer impact, plan, approver and record.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "signature": ".well-known/significant-change-notifications.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "markdown": true
+    },
+    {
+      "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/build-scn.py",
+      "purpose": "An Atom feed of the Significant Change Notifications, the notification mechanism the package documents.",
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "signature": ".well-known/significant-change-notifications-atom.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "note": "XML, so the object's last-modified time is used."
+    },
+    {
       "path": ".well-known/availability.json", "generator": "scripts/build-availability.py",
       "purpose": "Measured availability of the offering.",
       "certification_data": true,

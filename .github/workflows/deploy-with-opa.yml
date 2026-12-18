@@ -1379,6 +1379,19 @@ jobs:
           --md-output ongoing-certification-report.md
         jq '{next_ongoing_certification_report_date, next_quarterly_review_date}' ongoing-certification-report.json
 
+    # Every Adaptive and Transformative change in the SCN register, as a
+    # notification in FedRAMP's schema (SCN-CSO-INF), in JSON, Markdown and an
+    # Atom feed (SCN-CSO-HRM, SCN-CSO-NOM). Fails on a malformed register row.
+    - name: Build Significant Change Notifications
+      working-directory: infrastructure
+      run: |
+        python3 ../scripts/build-scn.py \
+          --scn-register ../docs/scn/scn-register.csv \
+          --ksi-signal ksi-signal.json \
+          --output significant-change-notifications.json \
+          --md-output significant-change-notifications.md \
+          --atom-output significant-change-notifications.atom
+
     - name: Build CDS certification-data artifacts (availability, policy index)
       working-directory: infrastructure
       run: |
@@ -1554,6 +1567,12 @@ jobs:
       run: |
         echo "Signing ongoing-certification-report.json with cosign keyless..."
         cosign sign-blob --yes --new-bundle-format --bundle ongoing-certification-report.bundle ongoing-certification-report.json
+
+    - name: Sign Significant Change Notifications
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
 
     - name: Sign CDS certification-data artifacts
       working-directory: infrastructure

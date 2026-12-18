@@ -55,6 +55,8 @@ def content_type(name):
         return "text/markdown; charset=utf-8"
     if name.endswith(".txt"):
         return "text/plain; charset=utf-8"
+    if name.endswith(".atom"):
+        return "application/atom+xml; charset=utf-8"
     if name.endswith(".csv"):
         return "text/csv"
     if name.endswith(".tar.gz"):
