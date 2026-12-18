@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-009 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Closed 2026-12-03, verified.** Initiated 2026-12-02. Adaptive changes joined it through their pull requests until 2026-12-03; from then on each change gets its own record (section 4). |
+| **Status** | **Closed 2026-12-04, verified.** Initiated 2026-12-02. Adaptive changes joined it through their pull requests until 2026-12-03; from then on each change gets its own record (section 4). |
 | **Date initiated** | 2026-12-02 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -71,4 +71,9 @@ It is not Transformative:
   as `docs/policies/cm-policy.md` describes. An open record that later changes
   join never finishes, so its notice after finishing (`SCN-ADP-NTF`) could never
   fall due. The next record is SCN-2026-010.
+- **Corrected** on 2026-12-18 (operator approved): this record first gave its
+  closure as 2026-12-03, the day of the decision above. #638 joined it and merged on
+  2026-12-04, and the record says #638 is verified with the deploy that closes it
+  (ed61193, 2026-12-04), so the closure is 2026-12-04. The record-agreement check
+  (`scripts/check-record-agreement.py`) found the mismatch.
 

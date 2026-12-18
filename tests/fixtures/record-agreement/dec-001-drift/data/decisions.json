@@ -1,0 +1,5 @@
+{"schema": "decisions/1", "decisions": [
+  {"id": "DEC-001", "former_id": "POAM-001", "title": "Long-lived deployer keys", "status": "closed",
+   "disposition": "remediated", "justification": "Known-bad: the migrated status date, not the closure.",
+   "closed_on": "2026-05-08"}
+]}
