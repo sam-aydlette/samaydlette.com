@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-047 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-17 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -51,3 +51,19 @@ It is not Transformative:
    only, and the live key policy carries the Deny.
 3. The next runtime signal is signed and verifies against the pinned key.
 4. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of bff6c20 (run 50178386213):
+
+1. The apply changed the key policy in place. It also changed the runtime
+   Lambda's code, because its package embeds the compiled `infrastructure/policy/`
+   directory and this change added `kms.rego` there, and the environment blocks
+   of the three Lambdas, which every deploy's plan shows. Nothing was added or
+   destroyed.
+2. The live key policy carries the `OnlyTheRuntimeSigns` Deny. The IAM policy
+   simulator, given the live key policy, allows `kms:Sign` for the runtime Lambda
+   role only: every other role and user in the account gets an explicit deny.
+3. The runtime signal signed after the apply verifies against the published
+   public key, which matches the live key.
+4. `make -C infrastructure verify-published`, run from that commit, passes.
