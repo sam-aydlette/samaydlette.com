@@ -2042,8 +2042,18 @@
     },
     {
       "frr_id": "SCN-CSO-ARI",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/significant-change-notifications.json; 1 test(s).",
+      "status": "Implemented",
+      "implementation": "Each notification carries additional information under providerExtensions: its status and verification, the full record and impact analysis it links, the approver and the new risks summary.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
+        }
+      ],
       "may_rationale": "Exercised. Change records add the boundary change, the security impact by control family and the verification result, so a reviewer can see why a change was classified as it was."
     },
     {
@@ -2085,34 +2095,158 @@
     },
     {
       "frr_id": "SCN-CSO-HIS",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/significant-change-notifications.json; 3 test(s)."
+      "status": "Implemented",
+      "implementation": "Every notification since the first (SCN-2026-001, 2026-06) stays published with the certification data: the register is append-only and the builder publishes every notifiable row, with none aged out. The system is younger than 12 months, so the full 12-month window cannot be shown before 2027-06; nothing in the mechanism removes an older notification, and a test holds that.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_an_old_notification_is_kept"
+        }
+      ]
     },
     {
       "frr_id": "SCN-CSO-HRM",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/scn-evaluations.json; artifact .well-known/significant-change-notifications.json; 2 test(s)."
+      "status": "Implemented",
+      "implementation": "The notifications are published as JSON in FedRAMP's schema, as Markdown beside it and as an Atom feed; their audit record, the evaluation log, is published as JSON and Markdown. All are signed.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.atom"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/scn-evaluations.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_every_notification_is_in_the_markdown_and_the_feed"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_the_cli_writes_all_three_views"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn_evaluations.py::test_json_and_markdown_carry_every_evaluation"
+        }
+      ]
     },
     {
       "frr_id": "SCN-CSO-INF",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/significant-change-notifications.json; 3 test(s)."
+      "status": "Implemented",
+      "implementation": "Every Adaptive and Transformative change in the SCN register (docs/scn/scn-register.csv) is published as a notification in FedRAMP's SCN schema with the information the rule lists: categorization and its rationale, description, reason, customer impact, plan and timeline, approver, and new risks. The deploy builds them from the register (scripts/build-scn.py), validates each against the vendored schema before writing, signs them, and verify-published validates the live copies again. A row missing required information stops the build. Live since the deploy of 99294f3 (2026-12-18).",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Sign Significant Change Notifications"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_every_registered_change_is_a_valid_notification"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_a_notification_missing_required_information_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_verify_published.py::test_each_published_notification_is_checked_against_fedramps_scn_schema"
+        }
+      ]
     },
     {
       "frr_id": "SCN-CSO-MAR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/scn-evaluations.json; step deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log; 5 test(s)."
+      "status": "Implemented",
+      "implementation": "The evaluation log (/.well-known/scn-evaluations.json) records the significant change evaluation of every pull request merged into main since the first SCN, rebuilt and signed on every deploy. A change merged after the impact analysis existed (scripts/sia.py) is evaluated again with the questions in force when it merged, recording the answers, the declared and derived types and whether they agree; earlier changes record their declared type. At the deploy of 99294f3 it held 451 entries, equal to the pull requests merged into main in that period, with no disagreement. It is public, so FedRAMP can read it without a request.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/scn-evaluations.json"
+        },
+        {
+          "kind": "step",
+          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn_evaluations.py::test_every_merged_change_is_evaluated_with_the_rules_in_force_when_it_merged"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn_evaluations.py::test_a_disagreement_is_recorded_not_hidden"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn_evaluations.py::test_a_merge_missing_from_history_fails_and_a_later_one_is_left_out"
+        }
+      ]
     },
     {
       "frr_id": "SCN-CSO-NOM",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/significant-change-notifications.atom; 2 test(s).",
+      "status": "Implemented",
+      "implementation": "The notification mechanism is the signed Atom feed of the notifications, beside the JSON and Markdown; the Certification Package Overview lists the notifications and the feed. With no agency customers, the public feed is the notification.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.atom"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/certification-package-overview.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_the_package_documents_the_notification_mechanism"
+        }
+      ],
       "may_rationale": "Exercised. Notice is given by a published, signed feed rather than email, because there are no agency customers to address; the mechanism is documented in the certification package."
     },
     {
       "frr_id": "SCN-RTR-NNR",
-      "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: 2 test(s)."
+      "status": "Implemented",
+      "implementation": "A change the evaluation types as routine recurring gets no formal notification: the builder publishes only Adaptive and Transformative rows, and the evaluation log records the routine recurring ones without notifying them.",
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/scn-evaluations.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/test_build_scn.py::test_a_routine_recurring_change_gets_no_notification"
+        }
+      ]
     },
     {
       "frr_id": "SCN-TRF-NAF",
