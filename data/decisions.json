@@ -8,7 +8,7 @@
       "title": "Long-lived AWS access keys for the deployer",
       "disposition": "remediated",
       "status": "closed",
-      "justification": "The CI deployer authenticates to AWS using an IAM user's access key + secret access key, stored in GitHub Actions encrypted secrets. If either secret leaks, the credentials remain valid until manually rotated. As an active compensating control while the OIDC migration is deferred, the operator rotates the AWS access key every 90 days; the procedure is documented in docs/policies/secure-configuration-guide.md and the rotation log is tracked in docs/security-review.md. The 90-day cadence bounds the leakage window but does not eliminate the standing-privilege surface; this POA&M item remains open until the OIDC migration is complete.",
+      "justification": "The CI deployer authenticates to AWS using an IAM user's access key + secret access key, stored in GitHub Actions encrypted secrets. If either secret leaks, the credentials remain valid until manually rotated. As an active compensating control while the OIDC migration is deferred, the operator rotates the AWS access key every 90 days; the procedure is documented in docs/policies/secure-configuration-guide.md and the rotation log is tracked in docs/security-review.md. The 90-day cadence bounds the leakage window but does not eliminate the standing-privilege surface; this POA&M item remains open until the OIDC migration is complete. Update 2026-12-18 (operator approved): that was the state when the item was opened. Remediated 2026-06-15 (#102, #106): CI assumes a deploy role through GitHub OIDC, and the IAM user, its access keys and both repository secrets were deleted (SCN-2026-051). closed_on is corrected from 2026-05-08, the POA&M's status date, which was not updated when the item closed.",
       "controls": [
         "ia-2",
         "ia-5",
@@ -23,7 +23,7 @@
           "github-secret::AWS_SECRET_ACCESS_KEY"
         ]
       },
-      "closed_on": "2026-05-08",
+      "closed_on": "2026-06-15",
       "original_detection_date": "2026-05-06",
       "remediation_plan": "Migrate to GitHub OIDC role assumption against AWS. Provision an aws_iam_openid_connect_provider for token.actions.githubusercontent.com and a deployer role whose trust policy restricts sub to repo:sam-aydlette/samaydlette.com:*. Switch the workflow's aws-actions/configure-aws-credentials step from access-key inputs to role-to-assume. Verify, then delete the IAM user and remove the GitHub Actions secrets.",
       "planned_completion": "2026-08-31",

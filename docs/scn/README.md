@@ -97,3 +97,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Open |
 | [SCN-2026-049](SCN-2026-049-evaluation-log.md) | Adaptive | The significant change evaluation log is published | Open |
 | [SCN-2026-050](SCN-2026-050-verifier-scn-check.md) | Adaptive | The external verifier's notification schema check runs | Open |
+| [SCN-2026-051](SCN-2026-051-deployer-oidc.md) | Adaptive | CI deploys through GitHub OIDC; the deployer's long-lived access keys are retired (recorded late) | Closed 2026-06-15, verified |
