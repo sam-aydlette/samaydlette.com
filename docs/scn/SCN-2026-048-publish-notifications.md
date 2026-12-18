@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-048 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-17 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -56,3 +56,17 @@ It is not Transformative:
 3. The published certification package overview lists the notifications and the feed.
 4. The trust center no longer lists closed, verified changes as unverified.
 5. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of 99294f3 (run 50312261321). The deploys of 895315f and d75bcb3 published the
+notifications but stopped at the external verifier's schema check, which did not
+compile (repaired under SCN-2026-050); this is the first deploy that ran it.
+
+1. `significant-change-notifications.json`, `.md` and `.atom` are served with their
+   signature bundle.
+2. `make -C infrastructure verify-published`, run from that commit, passes: every
+   notification validates against FedRAMP's SCN schema, and the signature verifies
+   against the pinned deploy workflow identity.
+3. The published certification package overview lists the notifications and the
+   feed.

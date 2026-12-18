@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-050 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-18 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -44,3 +44,11 @@ It is not Transformative:
 1. The next deploy succeeds, including the external verifier smoke test.
 2. `make -C infrastructure verify-published` passes, with the notification schema
    check reporting PASS.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of 99294f3 (run 50312261321).
+
+1. The deploy succeeded, including the external verifier smoke test.
+2. `make -C infrastructure verify-published`, run from that commit, passes, with
+   the notification schema check reporting PASS.

@@ -94,7 +94,7 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-045](SCN-2026-045-trust-root-read-fails-closed.md) | Adaptive | A deploy that cannot read the trust-root state stops | Closed 2026-12-17, verified |
 | [SCN-2026-046](SCN-2026-046-remove-tfsec.md) | Adaptive | Checkov is the one Terraform scanner; tfsec is removed | Closed 2026-12-17, verified |
 | [SCN-2026-047](SCN-2026-047-runtime-signer-pinned.md) | Adaptive | Only the runtime signs with the runtime signing key | Closed 2026-12-18, verified |
-| [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Open |
-| [SCN-2026-049](SCN-2026-049-evaluation-log.md) | Adaptive | The significant change evaluation log is published | Open |
-| [SCN-2026-050](SCN-2026-050-verifier-scn-check.md) | Adaptive | The external verifier's notification schema check runs | Open |
+| [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Closed 2026-12-18, verified |
+| [SCN-2026-049](SCN-2026-049-evaluation-log.md) | Adaptive | The significant change evaluation log is published | Closed 2026-12-18, verified |
+| [SCN-2026-050](SCN-2026-050-verifier-scn-check.md) | Adaptive | The external verifier's notification schema check runs | Closed 2026-12-18, verified |
 | [SCN-2026-051](SCN-2026-051-deployer-oidc.md) | Adaptive | CI deploys through GitHub OIDC; the deployer's long-lived access keys are retired (recorded late) | Closed 2026-06-15, verified |

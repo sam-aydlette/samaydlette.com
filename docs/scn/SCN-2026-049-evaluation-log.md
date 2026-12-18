@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-049 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-18 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -58,3 +58,16 @@ It is not Transformative:
    to the deployed commit, and no entry's declared and derived types disagree.
 4. The published certification package overview lists the log.
 5. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of 99294f3 (run 50312261321). The log was first published by the deploy of 895315f,
+which stopped at the verifier check repaired under SCN-2026-050.
+
+1. `scn-evaluations.json` and `.md` are served with their signature bundle.
+2. `make -C infrastructure verify-published`, run from that commit, passes; the log
+   is signed by the pinned deploy workflow on main.
+3. The log has 451 entries, equal to the pull requests merged into main since
+   2026-06-03 up to 99294f3 (counted separately from GitHub and git history), and
+   0 disagreements between declared and derived types.
+4. The published certification package overview lists the log.
