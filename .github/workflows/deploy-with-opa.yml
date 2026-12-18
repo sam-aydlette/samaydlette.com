@@ -329,7 +329,7 @@ jobs:
 
     # Connect to AWS using stored credentials
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
       # The OIDC AssumeRoleWithWebIdentity call to regional STS intermittently
       # times out from GitHub runners. retry-max-attempts rides through a brief
       # blip; timeout-minutes caps a real outage at a quick, re-runnable failure
@@ -687,7 +687,7 @@ jobs:
         cache-dependency-path: infrastructure/lambda/package-lock.json
 
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
       # See the compliance-check job: cap the intermittent OIDC/STS hang and
       # retry the assume-role call to ride through a brief blip.
       timeout-minutes: 6
