@@ -1382,15 +1382,31 @@ jobs:
     # Every Adaptive and Transformative change in the SCN register, as a
     # notification in FedRAMP's schema (SCN-CSO-INF), in JSON, Markdown and an
     # Atom feed (SCN-CSO-HRM, SCN-CSO-NOM). Fails on a malformed register row.
-    - name: Build Significant Change Notifications
+    # Then the evaluation log (SCN-CSO-MAR): every pull request merged into
+    # main since the first SCN, evaluated again with the rules in force when it
+    # merged. The descriptions are read through the job's existing
+    # pull-requests permission and written to a file, never interpolated.
+    - name: Build Significant Change Notifications and the evaluation log
       working-directory: infrastructure
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
+        set -euo pipefail
         python3 ../scripts/build-scn.py \
           --scn-register ../docs/scn/scn-register.csv \
           --ksi-signal ksi-signal.json \
           --output significant-change-notifications.json \
           --md-output significant-change-notifications.md \
           --atom-output significant-change-notifications.atom
+        gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&base=main&per_page=100" \
+          --jq '.[] | select(.merged_at != null) | {number, title, body, merged_at, merge_commit_sha, author: .user.login}' \
+          > merged-prs.jsonl
+        python3 ../scripts/build-scn-evaluations.py \
+          --prs merged-prs.jsonl \
+          --scn-register ../docs/scn/scn-register.csv \
+          --ksi-signal ksi-signal.json \
+          --output scn-evaluations.json \
+          --md-output scn-evaluations.md
 
     - name: Build CDS certification-data artifacts (availability, policy index)
       working-directory: infrastructure
@@ -1573,6 +1589,7 @@ jobs:
       run: |
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
+        cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
 
     - name: Sign CDS certification-data artifacts
       working-directory: infrastructure

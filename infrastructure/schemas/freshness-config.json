@@ -256,6 +256,23 @@
       "markdown": true
     },
     {
+      "path": ".well-known/scn-evaluations.json", "generator": "scripts/build-scn-evaluations.py",
+      "purpose": "The audit record of every significant change evaluation: each pull request merged since the first SCN, with its security impact analysis answers, declared type and derived type.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "signature": ".well-known/scn-evaluations.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "markdown": true
+    },
+    {
       "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/build-scn.py",
       "purpose": "An Atom feed of the Significant Change Notifications, the notification mechanism the package documents.",
       "cadence": "deploy",
