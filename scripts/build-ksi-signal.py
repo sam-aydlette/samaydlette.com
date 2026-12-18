@@ -1247,6 +1247,18 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         # finding) can be placed on the distribution that answers it.
         if normalized == "cdn_distribution" and values.get("aliases"):
             attrs["aliases"] = sorted(a for a in values["aliases"] if isinstance(a, str))
+        # The cryptographic facts the Bill of Materials (scripts/build-cbom.py)
+        # reads from the inventory: a key's spec and usage, and the TLS policy a
+        # distribution serves. Metadata only.
+        if normalized == "kms_key":
+            for src, dst in (("customer_master_key_spec", "key_spec"), ("key_usage", "key_usage"),
+                             ("enable_key_rotation", "key_rotation")):
+                if values.get(src) is not None:
+                    attrs[dst] = values[src]
+        if normalized == "cdn_distribution":
+            vc = (values.get("viewer_certificate") or [{}])[0] or {}
+            if vc.get("minimum_protocol_version"):
+                attrs["tls_min_version"] = vc["minimum_protocol_version"]
         # Pull a few common, non-sensitive identifying attributes if present.
         for key in ("region", "runtime", "function_name", "id", "domain_name"):
             if key in values and values[key] is not None:

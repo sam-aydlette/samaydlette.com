@@ -116,4 +116,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-063](SCN-2026-063-nightly-role.md) | Adaptive | The VDR refreshes nightly on its own unattended role (recorded late) | Closed 2026-08-25, verified |
 | [SCN-2026-064](SCN-2026-064-headers-tightened.md) | Adaptive | Response headers tightened on the site and the app (recorded late) | Closed 2026-11-05, verified |
 | [SCN-2026-065](SCN-2026-065-trust-root-observable.md) | Adaptive | CI reads the trust root's state, and the runtime checks the state bucket (recorded late) | Closed 2026-09-30, verified |
-| [SCN-2026-066](SCN-2026-066-record-agreement.md) | Adaptive | Records must agree with each other, the documentation and git | Open |
+| [SCN-2026-066](SCN-2026-066-record-agreement.md) | Adaptive | Records must agree with each other, the documentation and git | Closed 2026-12-18, verified |
+| [SCN-2026-067](SCN-2026-067-cbom.md) | Adaptive | A Cryptographic Bill of Materials is published | Open |

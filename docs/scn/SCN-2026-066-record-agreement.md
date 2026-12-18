@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-066 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-18, verified.** |
 | **Date initiated** | 2026-12-18 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -58,3 +58,13 @@ It is not Transformative:
 1. The pull request's `make gates STAGE=pr` runs `records.agree` and passes.
 2. After the deploy, the published notification for SCN-2026-009 shows the
    2026-12-04 closure, and this record appears; `verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-18, on the deploy of f1d3df6 (run 50363624791), which carried #745 to #748.
+
+1. The pull request's `make gates STAGE=pr` ran `records.agree` and passed, as it
+   has on every pull request since.
+2. The published notification for SCN-2026-009 shows the 2026-12-04 closure, and
+   this record's notification is published.
+3. `make -C infrastructure verify-published`, run from that commit, passes.
