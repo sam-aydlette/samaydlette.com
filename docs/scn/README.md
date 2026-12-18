@@ -26,6 +26,10 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
   rendering ([`scripts/build-scn-evaluations.py`](../../scripts/build-scn-evaluations.py)):
   each pull request merged since the first SCN, evaluated again with the questions in
   force when it merged, its answers, declared type and derived type.
+  Changes merged before the analysis existed (2026-06-03 to 2026-11-10) were reviewed on
+  2026-12-18; [`pre-analysis-review-2026-12-18.md`](pre-analysis-review-2026-12-18.md)
+  gives each flagged change its verdict, and the security-material ones are recorded
+  retroactively as SCN-2026-051 to -065, each stating that its notice was late.
   The register and the per-change records here are the durable, structured complement to
   that history for Adaptive and Transformative changes (which produce a SIA).
   Each Adaptive or Transformative change gets its own record, closed when that change is
@@ -98,3 +102,17 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-049](SCN-2026-049-evaluation-log.md) | Adaptive | The significant change evaluation log is published | Closed 2026-12-18, verified |
 | [SCN-2026-050](SCN-2026-050-verifier-scn-check.md) | Adaptive | The external verifier's notification schema check runs | Closed 2026-12-18, verified |
 | [SCN-2026-051](SCN-2026-051-deployer-oidc.md) | Adaptive | CI deploys through GitHub OIDC; the deployer's long-lived access keys are retired (recorded late) | Closed 2026-06-15, verified |
+| [SCN-2026-052](SCN-2026-052-at-rest-cmk.md) | Adaptive | Customer-managed keys encrypt every Lambda environment and log group (recorded late) | Closed 2026-06-17, verified |
+| [SCN-2026-053](SCN-2026-053-runtime-signal-signed.md) | Adaptive | The runtime KSI signal is signed with a KMS key (recorded late) | Closed 2026-06-17, verified |
+| [SCN-2026-054](SCN-2026-054-dnssec.md) | Adaptive | DNSSEC signs the hosted zone (recorded late) | Closed 2026-06-18, verified |
+| [SCN-2026-055](SCN-2026-055-audit-logging.md) | Adaptive | One-year log retention, API Gateway access logs and S3 server access logs (recorded late) | Closed 2026-06-18, verified |
+| [SCN-2026-056](SCN-2026-056-lifecycle-and-dlq.md) | Adaptive | Website bucket lifecycle and a dead-letter queue for the compliance Lambda (recorded late) | Closed 2026-06-18, verified |
+| [SCN-2026-057](SCN-2026-057-iam-hygiene.md) | Adaptive | Account password policy and a read-only IAM group (recorded late) | Closed 2026-06-29, verified |
+| [SCN-2026-058](SCN-2026-058-s3-tls-only.md) | Adaptive | S3 bucket policies refuse requests without TLS (recorded late) | Closed 2026-06-26, verified |
+| [SCN-2026-059](SCN-2026-059-sign-in-config.md) | Adaptive | Silk Reeling sign-in configuration is pinned and published (recorded late) | Closed 2026-06-27, verified |
+| [SCN-2026-060](SCN-2026-060-cloudfront-headers-csp.md) | Adaptive | CloudFront managed as code, with security headers and an enforcing CSP (recorded late) | Closed 2026-06-30, verified |
+| [SCN-2026-061](SCN-2026-061-evidence-signing-provenance.md) | Adaptive | The OPA policy bundle is signed, and artifacts carry provenance attestations (recorded late) | Closed 2026-06-30, verified |
+| [SCN-2026-062](SCN-2026-062-remote-state.md) | Adaptive | Terraform state moves to a remote, encrypted S3 backend (recorded late) | Closed 2026-06-30, verified |
+| [SCN-2026-063](SCN-2026-063-nightly-role.md) | Adaptive | The VDR refreshes nightly on its own unattended role (recorded late) | Closed 2026-08-25, verified |
+| [SCN-2026-064](SCN-2026-064-headers-tightened.md) | Adaptive | Response headers tightened on the site and the app (recorded late) | Closed 2026-11-05, verified |
+| [SCN-2026-065](SCN-2026-065-trust-root-observable.md) | Adaptive | CI reads the trust root's state, and the runtime checks the state bucket (recorded late) | Closed 2026-09-30, verified |
