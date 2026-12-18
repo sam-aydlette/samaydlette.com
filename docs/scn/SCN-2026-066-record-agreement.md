@@ -47,7 +47,7 @@ It is not Transformative:
 - **Limit:** the git-history comparison needs full history. CI checks out the
   latest commit only, so there it reports itself as skipped; it runs in a local
   `make check`.
-- **First finding:** SCN-2026-009 was closed on 2026-12-03 although #638, which
+- **First finding:** SCN-2026-009 gave 2026-12-03 as its closure date, although #638, which
   joined it, merged on 2026-12-04. Its closure is corrected to 2026-12-04, the
   deploy that carried #638, with the original date kept in a correction note.
 - **Published content:** SCN-2026-009's closure date changes in the published
