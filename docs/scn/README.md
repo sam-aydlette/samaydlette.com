@@ -89,5 +89,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-044](SCN-2026-044-vdr-trend-open-names.md) | Adaptive | The VDR trend names its open-finding counts for what they count | Closed 2026-12-17, verified |
 | [SCN-2026-045](SCN-2026-045-trust-root-read-fails-closed.md) | Adaptive | A deploy that cannot read the trust-root state stops | Closed 2026-12-17, verified |
 | [SCN-2026-046](SCN-2026-046-remove-tfsec.md) | Adaptive | Checkov is the one Terraform scanner; tfsec is removed | Closed 2026-12-17, verified |
-| [SCN-2026-047](SCN-2026-047-runtime-signer-pinned.md) | Adaptive | Only the runtime signs with the runtime signing key | Open |
+| [SCN-2026-047](SCN-2026-047-runtime-signer-pinned.md) | Adaptive | Only the runtime signs with the runtime signing key | Closed 2026-12-18, verified |
 | [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Open |
