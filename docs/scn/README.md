@@ -21,7 +21,11 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
   unanswered or the declared `SCN-Type:` disagrees. See
   [`docs/policies/cm-policy.md`](../policies/cm-policy.md).
 - **Audit records (`SCN-CSO-MAR`):** the pull requests, with their analyses and the
-  `scn-tag` check runs, are the audit record of SCN evaluation activity.
+  `scn-tag` check runs, are the audit record of SCN evaluation activity. Every deploy
+  publishes that record, signed, at `/.well-known/scn-evaluations.json` with a Markdown
+  rendering ([`scripts/build-scn-evaluations.py`](../../scripts/build-scn-evaluations.py)):
+  each pull request merged since the first SCN, evaluated again with the questions in
+  force when it merged, its answers, declared type and derived type.
   The register and the per-change records here are the durable, structured complement to
   that history for Adaptive and Transformative changes (which produce a SIA).
   Each Adaptive or Transformative change gets its own record, closed when that change is
@@ -91,3 +95,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-046](SCN-2026-046-remove-tfsec.md) | Adaptive | Checkov is the one Terraform scanner; tfsec is removed | Closed 2026-12-17, verified |
 | [SCN-2026-047](SCN-2026-047-runtime-signer-pinned.md) | Adaptive | Only the runtime signs with the runtime signing key | Open |
 | [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Open |
+| [SCN-2026-049](SCN-2026-049-evaluation-log.md) | Adaptive | The significant change evaluation log is published | Open |

@@ -37,6 +37,7 @@ CERTIFICATION_DATA = {
     "ksi-signal.json": "scripts/build-ksi-signal.py",
     "ongoing-certification-report.json": "scripts/build-ocr.py",
     "significant-change-notifications.json": "scripts/build-scn.py",
+    "scn-evaluations.json": "scripts/build-scn-evaluations.py",
     "ocr-issues.json": "scripts/issue-ocr.py",
     "availability.json": "scripts/build-availability.py",
     "policy-index.json": "scripts/build-policy-index.py",

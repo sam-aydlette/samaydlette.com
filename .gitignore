@@ -47,6 +47,9 @@ infrastructure/ongoing-certification-report.md
 infrastructure/significant-change-notifications.json
 infrastructure/significant-change-notifications.md
 infrastructure/significant-change-notifications.atom
+infrastructure/scn-evaluations.json
+infrastructure/scn-evaluations.md
+infrastructure/merged-prs.jsonl
 infrastructure/certification-package-overview.json
 infrastructure/certification-package-overview.md
 infrastructure/security-decision-record.json
