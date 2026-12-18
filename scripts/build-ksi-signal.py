@@ -1850,7 +1850,13 @@ def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap", state=Fal
     for c in comps:
         seen = by_native.get(c.get("native_id")) or by_cid.get(c.get("component_id"))
         if seen is not None:
-            seen.setdefault("attributes", {})["managed_by"] = "bootstrap"
+            attrs = seen.setdefault("attributes", {})
+            attrs["managed_by"] = "bootstrap"
+            # The managing stack holds settings a data source does not export
+            # (the distribution's TLS policy); carry over what the entry lacks.
+            for key in CRYPTO_ATTRIBUTES:
+                if key in c.get("attributes", {}) and key not in attrs:
+                    attrs[key] = c["attributes"][key]
             continue
         c.setdefault("attributes", {})["tf_module"] = "bootstrap"
         fresh.append(c)
@@ -1858,6 +1864,11 @@ def build_bootstrap_components(existing=(), bootstrap_dir="bootstrap", state=Fal
           f"({len(comps) - len(fresh)} already present from the application module)",
           file=sys.stderr)
     return fresh
+
+
+# The cryptographic facts the Bill of Materials reads (build_cloud_components
+# sets them from Terraform state).
+CRYPTO_ATTRIBUTES = ("key_spec", "key_usage", "key_rotation", "tls_min_version")
 
 
 # System name prefix: in-boundary AWS resources are named with it. Keep in sync
