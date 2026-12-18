@@ -207,7 +207,7 @@ done
 # Each Significant Change Notification against FedRAMP's SCN schema (SCN-CSO-INF).
 if python3 -c 'import json,sys; sys.path.insert(0,sys.argv[1]); import _fedramp_schema as fs
 notes = json.load(open(sys.argv[2]))["notifications"]
-errs = [f"{n.get(\"providerExtensions\", {}).get(\"scnId\")}: {e}" for n in notes for e in fs.validate(n, "scn")]
+errs = [str(n.get("providerExtensions", {}).get("scnId")) + ": " + e for n in notes for e in fs.validate(n, "scn")]
 [print("        " + e) for e in errs[:5]]
 sys.exit(1 if errs or not notes else 0)' "$SCRIPTS" "$work/significant-change-notifications.json"; then
   ok "every significant change notification validates against FedRAMP's SCN schema"
