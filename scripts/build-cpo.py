@@ -69,6 +69,9 @@ PACKAGE = [
     ("scn-evaluations.json", ["Significant Change Notifications"],
      "The audit record of every significant change evaluation (SCN-CSO-MAR): each merged change's security "
      "impact analysis answers, declared and derived type, with a Markdown rendering beside it. Signed."),
+    ("cbom.json", ["Cryptographic Bill of Materials"],
+     "Every cryptographic asset the system holds or relies on (CycloneDX 1.6): keys, the TLS certificate and "
+     "protocols, and signing algorithms, each marked for quantum vulnerability. Metadata only. Signed."),
     ("policy-index.json", ["Policies and Procedures"], "Policy and procedure index (CDS-CSO-IRP). Signed."),
     ("ocr-issues.json", ["Ongoing Certification Report"],
      "Every issued quarterly report, with the snapshot of this package frozen beside it and each file's "

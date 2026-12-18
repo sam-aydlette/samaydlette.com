@@ -1408,6 +1408,14 @@ jobs:
           --output scn-evaluations.json \
           --md-output scn-evaluations.md
 
+    # The Cryptographic Bill of Materials (CycloneDX 1.6): the keys, certificate,
+    # TLS protocols and signing algorithms the system holds or relies on, from
+    # the inventory, the served certificate and data/crypto-assets.json, each
+    # marked for quantum vulnerability. Metadata only; fails on an unknown.
+    - name: Build the Cryptographic Bill of Materials
+      working-directory: infrastructure
+      run: python3 ../scripts/build-cbom.py --ksi-signal ksi-signal.json --output cbom.json
+
     - name: Build CDS certification-data artifacts (availability, policy index)
       working-directory: infrastructure
       run: |
@@ -1590,6 +1598,10 @@ jobs:
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
         cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
+
+    - name: Sign the Cryptographic Bill of Materials
+      working-directory: infrastructure
+      run: cosign sign-blob --yes --new-bundle-format --bundle cbom.bundle cbom.json
 
     - name: Sign CDS certification-data artifacts
       working-directory: infrastructure

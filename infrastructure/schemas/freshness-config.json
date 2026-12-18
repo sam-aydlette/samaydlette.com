@@ -273,6 +273,22 @@
       "markdown": true
     },
     {
+      "path": ".well-known/cbom.json", "generator": "scripts/build-cbom.py",
+      "purpose": "The Cryptographic Bill of Materials: every cryptographic asset the system holds or relies on, with its algorithms and their quantum security.",
+      "certification_data": false,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "json",
+        "field": "metadata.timestamp"
+      },
+      "signed": true,
+      "signature": ".well-known/cbom.bundle",
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
       "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/build-scn.py",
       "purpose": "An Atom feed of the Significant Change Notifications, the notification mechanism the package documents.",
       "cadence": "deploy",

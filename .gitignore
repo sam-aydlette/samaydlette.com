@@ -50,6 +50,7 @@ infrastructure/significant-change-notifications.atom
 infrastructure/scn-evaluations.json
 infrastructure/scn-evaluations.md
 infrastructure/merged-prs.jsonl
+infrastructure/cbom.json
 infrastructure/certification-package-overview.json
 infrastructure/certification-package-overview.md
 infrastructure/security-decision-record.json
