@@ -1,0 +1,2 @@
+scn_id,fedramp_id,assessor_name,related_vulnerability,scn_type,categorization_rationale,short_description,reason_for_change,customer_impact,plan_and_timeline,sia_reference,new_risks_summary,approver_name,approver_title,status,date_initiated,date_finished,notify_by
+SCN-2099-001,,,,adaptive,,,,,,,,,,"Closed 2099-01-03, verified: fixture.",2099-01-01,2099-01-02,

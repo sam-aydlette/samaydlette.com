@@ -103,6 +103,7 @@ CHECKS = {
     "policy.wasm-safe": PIPELINE,
     "exceptions.register": PIPELINE,
     "scn.tag": PIPELINE,
+    "records.agree": PIPELINE,
     "inventory.signal": PIPELINE,
     "frr.claims": PIPELINE,
     "redaction.published": PIPELINE,

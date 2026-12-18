@@ -448,6 +448,8 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
         return _exceptions(tmp_path, e, monkeypatch, capsys)
     if check == "scn.tag":
         return _sia(tmp_path, e)
+    if check == "records.agree":
+        return _script(tmp_path, [str(s / "check-record-agreement.py"), "--root", fx])
     if check == "inventory.signal":
         return _script(tmp_path, [str(s / "validate-ksi-signal.py"), fx])
     if check == "frr.claims":
@@ -490,6 +492,7 @@ MARKERS = {
     "policy.wasm-safe": "format is not a string literal",
     "exceptions.register": "expired on 2026-01-01",
     "scn.tag": "`pipeline` must be answered",
+    "records.agree": "POAM-001 closed 2026-06-15",
     "inventory.signal": "duplicate native_id",
     "frr.claims": "SCN-CSO-EVA",
     "redaction.published": "account ID(s)",
@@ -572,7 +575,7 @@ RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detecti
         "vuln-gate.": "scripts/vuln-gate.py", "runtime-divergence.": "scripts/check-runtime-divergence.py",
         "reconcile.": "scripts/reconcile.py --artifacts-dir . --live", "opa.plan": "scripts/terraform-plan.sh",
         "policy.annotations": "make gates STAGE=pr", "policy.wasm-safe": "make gates STAGE=pr",
-        "exceptions.register": "make gates STAGE=pr", "scn.tag": "scripts/sia.py",
+        "exceptions.register": "make gates STAGE=pr", "records.agree": "make gates STAGE=pr", "scn.tag": "scripts/sia.py",
         "inventory.signal": "scripts/validate-ksi-signal.py", "frr.claims": "scripts/_frr.py --claims",
         "redaction.published": "scripts/check-published-redaction.py",
         "fedramp-id.published": "run-gates.sh fedrampid",
@@ -661,7 +664,7 @@ def test_a_bad_stage_owner_or_fixture_fails(tmp_path, field, value, msg):
 def test_the_pr_stage_runs_exactly_the_registered_scripts():
     runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(), "pr")
     assert runs == ["scripts/check-policy-annotations.py", "scripts/check-wasm-safe.py",
-                    "scripts/check-exceptions.py"]
+                    "scripts/check-exceptions.py", "scripts/check-record-agreement.py"]
     assert missing == ["opa.plan", "scn.tag"]
     assert covered == []
 
@@ -673,7 +676,7 @@ def test_pre_apply_runs_only_what_needs_the_deploy_context():
     assert runs == ["scripts/check-runtime-divergence.py", "scripts/run-gates.sh detection",
                     "scripts/run-gates.sh kev"]
     assert missing == []
-    assert covered == ["opa.plan", "policy.annotations", "policy.wasm-safe", "exceptions.register"]
+    assert covered == ["opa.plan", "policy.annotations", "policy.wasm-safe", "exceptions.register", "records.agree"]
 
 
 def test_post_apply_and_pre_publish_run_the_deploys_later_gates():
@@ -722,7 +725,7 @@ def test_the_runner_runs_every_gate_and_fails_if_any_failed(tmp_path):
     out = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "stage", "pr"],
                          env={**env, "PYTHON": str(stub)}, capture_output=True, text=True)
     assert out.returncode == 1
-    assert "3 gate(s) failed" in out.stderr
+    assert "4 gate(s) failed" in out.stderr
 
 
 def test_the_runner_runs_a_shell_gate_with_its_subcommand(tmp_path):
@@ -768,7 +771,7 @@ def test_the_runner_records_each_gates_result(tmp_path):
     rows = [json.loads(line) for line in results.read_text().splitlines()]
     assert [(r["run"], r["result"]) for r in rows] == [
         ("scripts/check-policy-annotations.py", "fail"), ("scripts/check-wasm-safe.py", "fail"),
-        ("scripts/check-exceptions.py", "fail")]
+        ("scripts/check-exceptions.py", "fail"), ("scripts/check-record-agreement.py", "fail")]
 
 
 @pytest.mark.parametrize("files,result", [(["clean.json"], "pass"), (["leaky.json"], "fail")])
