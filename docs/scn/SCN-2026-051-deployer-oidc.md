@@ -30,7 +30,10 @@ deploy role. That is an access and identity change, so it is Adaptive.
 It is not Transformative:
 - the cloud provider, region and service model are unchanged;
 - no customer-facing authentication changes;
-- no new external party (GitHub was already the CI provider);
+- no new external party: the GitHub Actions OIDC token issuer (`ext::github-oidc` in
+  `data/third-party-components.json`) was already in use for keyless signing since
+  2026-05-07; what is new is that AWS IAM trusts it, through a new identity provider
+  and deploy role;
 - no federal data, no class change.
 
 ## 2. Required information (SCN-CSO-INF)
