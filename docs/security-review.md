@@ -84,7 +84,7 @@ See README "Conscious Trade-offs for Budget Reality." Excluded controls (WAF, mu
 
 - Continue current control set
 - Verify runtime emitter has produced at least one drift signal event in a controlled test (deliberately misconfigure a non-production resource and confirm the daily Lambda flags it)
-- Close [POAM-001](../data/decisions.json) by completing the GitHub OIDC migration; until then, hold to the 90-day key-rotation cadence below
+- Close [DEC-001](../data/decisions.json) (formerly POAM-001) by completing the GitHub OIDC migration: done 2026-06-15 (#102, #106; SCN-2026-051), so the key-rotation cadence below no longer applies
 - Consider whether OSCAL artifact should be signed independently or covered by the same Sigstore bundle as the KSI signal
 - Cost target: maintain recurring overhead on the order of $30/year (KMS key, Secrets Manager, Route 53; serverless compute within the free tier)
 
@@ -104,8 +104,8 @@ Per CR26 `CCM-QTR-MTG`, the operator records a quarterly review of the runtime K
 
 ## AWS access key rotation log
 
-Rotation cadence: 90 days. Active compensating control while [POAM-001](../data/decisions.json) remains open. Procedure in the [Secure Configuration Guide](policies/secure-configuration-guide.md). Emergency rotations (suspected compromise) are logged here too with the trigger noted.
+Retired 2026-06-15. The 90-day rotation was the compensating control while [DEC-001](../data/decisions.json) (formerly POAM-001) was open; the deployer's access keys were deleted when CI moved to GitHub OIDC (#102, #106; SCN-2026-051), before the first rotation fell due. The log is kept as history.
 
 | Rotation date | Trigger | Outcome | Notes |
 | --- | --- | --- | --- |
-| _Pending first rotation_ | _scheduled_ | _—_ | First rotation due 90 days from initial key issuance. |
+| 2026-06-15 | retired | keys deleted | No rotation took place: the keys were deleted, with their IAM user and repository secrets, before the first was due. |
