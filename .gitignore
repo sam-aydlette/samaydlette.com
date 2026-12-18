@@ -44,6 +44,9 @@ infrastructure/ksi-signal.json
 # and published to /.well-known/; never committed — same policy as the OSCAL artifacts above)
 infrastructure/ongoing-certification-report.json
 infrastructure/ongoing-certification-report.md
+infrastructure/significant-change-notifications.json
+infrastructure/significant-change-notifications.md
+infrastructure/significant-change-notifications.atom
 infrastructure/certification-package-overview.json
 infrastructure/certification-package-overview.md
 infrastructure/security-decision-record.json

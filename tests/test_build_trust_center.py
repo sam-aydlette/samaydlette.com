@@ -165,6 +165,19 @@ def test_the_queue_holds_only_what_precedent_cannot_settle():
     assert all(d["why_yours"] for d in build()["decisions_pending"])
 
 
+@pytest.mark.parametrize("status, verified", [
+    ("Closed 2026-12-04, verified: VDR unchanged; verify-published PASS", True),
+    ("Implemented and verified 2026-09-28", True),
+    ("Open", False),
+    ("Closed 2026-12-04, not verified: the deploy failed", False),
+    ("Step 1 done; closed 2026-12-04, verified later", False),
+])
+def test_an_scn_is_verified_only_when_its_status_says_so(status, verified):
+    """The register's wording, "Closed <date>, verified", counts; an open or
+    unverified record stays in the decision queue."""
+    assert bool(btc.SCN_VERIFIED.search(status)) is verified
+
+
 def test_missing_decision_fields_are_gaps_never_guesses():
     doc = build()
     rec = next(e for e in doc["decision_log"] if e["id"] == "DEC-001")

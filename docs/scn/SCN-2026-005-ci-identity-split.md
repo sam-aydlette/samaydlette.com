@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-005 |
 | **System** | samaydlette.com (FedRAMP 20x KSI Certification + OSCAL Rev 5 Moderate SSP) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Implemented and verified 2026-09-28.** All three steps applied (#374, #375, #378); post-implementation verification complete (below). |
+| **Status** | **Closed 2026-09-28, verified.** **Implemented and verified 2026-09-28.** All three steps applied (#374, #375, #378); post-implementation verification complete (below). |
 | **Date initiated** | 2026-09-28 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | CR26 corpus (`final_consolidated_rules_2026/2026-markdown`) |

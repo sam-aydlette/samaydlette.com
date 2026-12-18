@@ -29,9 +29,13 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 - **Historical notifications (`SCN-CSO-HIS`):** at least **12 months** of SCNs are kept
   here with the FedRAMP Certification data. Rows are never deleted; superseded records
   are retained.
-- **Notification mechanism (`SCN-CSO-NOM`):** the system has no agency customers today,
-  so notification is met by publishing the updated certification data — the KSI signal,
-  SDR, CPO and VDR report at `/.well-known/` — alongside these records.
+- **Notifications and their mechanism (`SCN-CSO-INF`, `SCN-CSO-HRM`, `SCN-CSO-NOM`):**
+  every deploy publishes each Adaptive and Transformative row of the register as a
+  notification in FedRAMP's schema, signed, at
+  `/.well-known/significant-change-notifications.json`, with a Markdown rendering and an
+  Atom feed (`significant-change-notifications.atom`) beside it
+  ([`scripts/build-scn.py`](../../scripts/build-scn.py)). The certification package
+  overview lists them. There are no agency customers to address, so nothing is emailed.
 - **Emergency changes (`SCN-CSO-EMG`):** handled per the IR runbook
   ([`docs/incident-response.md`](../incident-response.md)); retroactive SCN materials are
   added here within the required window.
@@ -40,13 +44,13 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 
 | SCN ID | Type | Change | Status |
 | --- | --- | --- | --- |
-| [SCN-2026-001](SCN-2026-001-silk-reeling.md) | Adaptive | "Silk Reeling Mirror" gated app | Implemented + post-impl. verified 2026-06-08 (live since 2026-06-03) |
-| [SCN-2026-002](SCN-2026-002-cognito-auth.md) | Adaptive | Silk Reeling auth: Basic Auth → Cognito MFA + JWT authorizer (backfilled record) | Implemented 2026-06-22 (POAM-021/022/023 closed) + post-impl. verified 2026-07-06 |
-| [SCN-2026-003](SCN-2026-003-cloudtrail.md) | Adaptive | CloudTrail management-events trail | Implemented + post-impl. verified 2026-07-09 |
-| [SCN-2026-004](SCN-2026-004-evidence-alerting.md) | Adaptive | Evidence SLA watchdog and operator email alerting (backfilled record) | Implemented + post-impl. verified 2026-09-25 |
-| [SCN-2026-005](SCN-2026-005-ci-identity-split.md) | Adaptive | CI identity split: read-only plan role; deploy role trusts only the prod environment | Implemented and verified 2026-09-28 |
-| [SCN-2026-006](SCN-2026-006-remove-anthropic-interconnection.md) | Adaptive | Remove the Anthropic API interconnection; LLM feedback customer-configurable, off | Implemented (2026-10-27) |
-| [SCN-2026-008](SCN-2026-008-cr26-rule-statuses.md) | Adaptive | A status for every CR26 rule and KSI, decided in Rego; claims gate on the deploy | Implemented and verified 2026-12-02 |
+| [SCN-2026-001](SCN-2026-001-silk-reeling.md) | Adaptive | "Silk Reeling Mirror" gated app | Closed 2026-06-08, verified |
+| [SCN-2026-002](SCN-2026-002-cognito-auth.md) | Adaptive | Silk Reeling auth: Basic Auth → Cognito MFA + JWT authorizer (backfilled record) | Closed 2026-07-06, verified |
+| [SCN-2026-003](SCN-2026-003-cloudtrail.md) | Adaptive | CloudTrail management-events trail | Closed 2026-07-09, verified |
+| [SCN-2026-004](SCN-2026-004-evidence-alerting.md) | Adaptive | Evidence SLA watchdog and operator email alerting (backfilled record) | Closed 2026-09-25, verified |
+| [SCN-2026-005](SCN-2026-005-ci-identity-split.md) | Adaptive | CI identity split: read-only plan role; deploy role trusts only the prod environment | Closed 2026-09-28, verified |
+| [SCN-2026-006](SCN-2026-006-remove-anthropic-interconnection.md) | Adaptive | Remove the Anthropic API interconnection; LLM feedback customer-configurable, off | Closed 2026-10-27, verified |
+| [SCN-2026-008](SCN-2026-008-cr26-rule-statuses.md) | Adaptive | A status for every CR26 rule and KSI, decided in Rego; claims gate on the deploy | Closed 2026-12-02, verified |
 | [SCN-2026-009](SCN-2026-009-finding-placement.md) | Adaptive | Every VDR finding lands on an inventory component | Closed 2026-12-03, verified |
 | [SCN-2026-010](SCN-2026-010-trust-center-phone-and-refresh.md) | Adaptive | Trust Center on a phone and the interactive map; one-command corroboration refresh | Closed 2026-12-04, verified |
 | [SCN-2026-011](SCN-2026-011-status-decisions.md) | Adaptive | Operator status decisions of 2026-12-04; an Impractical status for KSIs | Closed 2026-12-04, verified |
@@ -86,3 +90,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-045](SCN-2026-045-trust-root-read-fails-closed.md) | Adaptive | A deploy that cannot read the trust-root state stops | Closed 2026-12-17, verified |
 | [SCN-2026-046](SCN-2026-046-remove-tfsec.md) | Adaptive | Checkov is the one Terraform scanner; tfsec is removed | Closed 2026-12-17, verified |
 | [SCN-2026-047](SCN-2026-047-runtime-signer-pinned.md) | Adaptive | Only the runtime signs with the runtime signing key | Open |
+| [SCN-2026-048](SCN-2026-048-publish-notifications.md) | Adaptive | Significant change notifications are published in FedRAMP's schema, with a feed | Open |

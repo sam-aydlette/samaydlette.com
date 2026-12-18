@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-008 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Implemented and verified 2026-12-02.** The operator recorded a decision on every Impractical and Not Applicable proposal on 2026-11-09; the post-implementation verification below passed. |
+| **Status** | **Closed 2026-12-02, verified.** **Implemented and verified 2026-12-02.** The operator recorded a decision on every Impractical and Not Applicable proposal on 2026-11-09; the post-implementation verification below passed. |
 | **Date initiated** | 2026-11-09 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | FedRAMP Consolidated Rules 2026.11.02.01 (`infrastructure/schemas/fedramp-rules/`) |

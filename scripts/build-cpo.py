@@ -61,6 +61,11 @@ PACKAGE = [
     ("ongoing-certification-report.json", ["Ongoing Certification Report"],
      "Ongoing Certification Report (CCM). Signed."),
     ("availability.json", ["Availability"], "Availability feed. Signed."),
+    ("significant-change-notifications.json", ["Significant Change Notifications"],
+     "Every Adaptive and Transformative change, each in FedRAMP's notification schema (SCN-CSO-INF), with a "
+     "Markdown rendering beside it. Signed."),
+    ("significant-change-notifications.atom", ["Significant Change Notifications"],
+     "The notification mechanism (SCN-CSO-NOM): an Atom feed of the same notifications to subscribe to. Signed."),
     ("policy-index.json", ["Policies and Procedures"], "Policy and procedure index (CDS-CSO-IRP). Signed."),
     ("ocr-issues.json", ["Ongoing Certification Report"],
      "Every issued quarterly report, with the snapshot of this package frozen beside it and each file's "

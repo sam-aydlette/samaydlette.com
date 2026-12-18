@@ -62,7 +62,9 @@ EXCEPTION_WARNING_DAYS = 30
 HISTORY_DAYS = 180
 
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-SCN_VERIFIED = re.compile(r"verification complete|implemented and verified", re.I)
+# A record is verified when its status says so: "Closed <date>, verified" (the
+# register's wording), or the older "verification complete" / "implemented and verified".
+SCN_VERIFIED = re.compile(r"^closed \d{4}-\d{2}-\d{2}, verified|verification complete|implemented and verified", re.I)
 DECISIONS_PATH = REPO / "data" / "decisions.json"
 
 WHY_YOURS = {

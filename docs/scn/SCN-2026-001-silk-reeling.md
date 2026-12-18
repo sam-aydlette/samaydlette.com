@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-001 |
 | **System** | samaydlette.com (FedRAMP 20x KSI Certification + OSCAL Rev 5 Moderate SSP) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | Implemented — **live in production** since 2026-06-03 (PR #82); latest redeploy 2026-06-06. The `create_silk_reeling` Terraform variable defaults to `false`, but the production deploy pipeline sets it `true`, so the app is active (`/silk-reeling/` serves the Basic Auth gate). |
+| **Status** | **Closed 2026-06-08, verified.** Implemented — **live in production** since 2026-06-03 (PR #82); latest redeploy 2026-06-06. The `create_silk_reeling` Terraform variable defaults to `false`, but the production deploy pipeline sets it `true`, so the app is active (`/silk-reeling/` serves the Basic Auth gate). |
 | **Date initiated** | 2026-06-07 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 | **Authoritative source** | CR26 corpus (`consolidated_rules_2026/2026-markdown`) |
