@@ -225,11 +225,11 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 
 | Path | Producer | Cadence | Signed |
 |------|----------|---------|--------|
-| `/.well-known/ksi-signal.json` | CI emitter, `scripts/build-ksi-signal.py` | Every push to `main` | Yes (Sigstore keyless via GitHub OIDC) |
-| `/.well-known/ksi-signal.bundle` | `cosign sign-blob` in CI | Every push to `main` | (the bundle itself) |
+| `/.well-known/ksi-signal.json` | CI emitter, `scripts/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
+| `/.well-known/ksi-signal.bundle` | `cosign sign-blob` in CI | Every deploy (started by hand from `main`) | (the bundle itself) |
 | `/.well-known/ksi-signal-runtime.json` | Lambda, `infrastructure/lambda/index.js` | EventBridge schedule (default daily) | No (PoC) — implicitly trusted via S3 + IAM |
 | `/.well-known/ksi-signal.schema.json` | Static, `infrastructure/schemas/` | Republished on each deploy | No (informational) |
-| `/.well-known/security-decision-record.json` | CI generator, `scripts/build-sdr.py` | Every push to `main` | Yes (Sigstore keyless, plus an in-toto attestation) |
+| `/.well-known/security-decision-record.json` | CI generator, `scripts/build-sdr.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless, plus an in-toto attestation) |
 
 ## File Structure
 

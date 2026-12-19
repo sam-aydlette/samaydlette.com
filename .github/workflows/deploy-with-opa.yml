@@ -609,7 +609,8 @@ jobs:
   apps:
     name: Apps
     needs: [compliance-check]
-    if: github.ref == 'refs/heads/main' && needs.compliance-check.outputs.compliant == 'true'
+    # Builds and scans exactly what the deploy will ship, so it runs when the deploy does.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && needs.compliance-check.outputs.compliant == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/app-build.yml
@@ -645,8 +646,10 @@ jobs:
       GATE_EVENTS_FILE: /tmp/gate-events.jsonl
       GATE_RESULTS_FILE: /tmp/gate-results.jsonl
     needs: [test, compliance-check, security-scan, apps]
-    # IMPORTANT: Only deploy if on main branch AND security check passed
-    if: github.ref == 'refs/heads/main' && needs.compliance-check.outputs.compliant == 'true'
+    # IMPORTANT: Only deploy from main, when the security check passed, and only when a person
+    # started the run (workflow_dispatch). A merge runs the checks but does not deploy, so a batch
+    # of merges ships as one deploy and one prod approval.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && needs.compliance-check.outputs.compliant == 'true'
     environment: ${{ github.event.inputs.environment || 'prod' }}
 
     steps:
@@ -2174,7 +2177,7 @@ jobs:
         sarif_file: checkov-results.sarif
 
     # Share the SAST output with the deploy job so it can be ingested by the
-    # VDR aggregator. The deploy job runs on push to main; the artifact is the
+    # VDR aggregator. The deploy job runs when started on main; the artifact is the
     # transport between the two jobs.
     - name: Upload SAST artifacts for VDR aggregation
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
