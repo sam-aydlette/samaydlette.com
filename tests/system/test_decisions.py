@@ -1,4 +1,4 @@
-"""The decision register (data/decisions.json) replaces the POA&M (CR26).
+"""The decision register (data/system/decisions.json) replaces the POA&M (CR26).
 
 Every human decision about a finding lives in one register, read by the VDR
 builder, the vulnerability gate, reconciliation and the trust center through
@@ -24,7 +24,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "decisions"
 MIG = REPO / "tests" / "system" / "fixtures" / "migration"
-REGISTER = REPO / "data" / "decisions.json"
+REGISTER = REPO / "data" / "system" / "decisions.json"
 SCHEMA = REPO / "infrastructure" / "schemas" / "decisions.schema.json"
 
 sys.path.insert(0, str(REPO / "scripts"))
@@ -106,9 +106,11 @@ def test_every_consumer_stops_on_a_known_bad_register(tmp_path, fixture, reason)
 
 def test_the_trust_center_and_ocr_read_the_register_through_the_same_loader():
     # Both read their other inputs first, so they are not driven from a bad
-    # register alone above; they call the loader the other consumers do.
-    for script in ("build-trust-center.py", "build-ocr.py"):
+    # register alone above; they call the loader the other consumers do. The
+    # trust center reads it through its package inputs (build-trust-center-inputs.py).
+    for script in ("build-trust-center-inputs.py", "build-ocr.py"):
         assert "_decisions.load(" in (REPO / "scripts" / script).read_text(), script
+    assert "decision-log.json" in (REPO / "scripts" / "build-trust-center.py").read_text()
 
 
 def _findings(tmp_path):
@@ -217,7 +219,7 @@ def test_the_poam_is_neither_built_nor_published_nor_watched():
 def test_external_verification_reads_the_register_at_the_published_commit():
     # Not the verifier's working copy: the register the published set was built with.
     text = (REPO / "scripts" / "verify-published.sh").read_text()
-    assert 'git -C "$SCRIPTS/.." show "$commit:data/decisions.json"' in text
+    assert 'git -C "$SCRIPTS/.." show "$commit:data/system/decisions.json"' in text
     assert "'^[0-9a-f]{40}$'" in text and '--decisions "$work/decisions.json"' in text
 
 

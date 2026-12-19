@@ -138,7 +138,7 @@ def load_pain_config(path=None):
 
 
 # =============================================================================
-# CHECKOV CHECK ID → DECISION (data/decisions.json)
+# CHECKOV CHECK ID → DECISION (data/system/decisions.json)
 # =============================================================================
 # Every suppressed configuration check resolves to one in-force record in the
 # decision register (CR26; it replaced the POA&M): risk-accepted (a real
@@ -174,7 +174,7 @@ def classify_finding(tool_id):
 
 
 # =============================================================================
-# VULNERABILITY DECISIONS (data/decisions.json, applies_to.vuln_ids)
+# VULNERABILITY DECISIONS (data/system/decisions.json, applies_to.vuln_ids)
 # =============================================================================
 # A vulnerability from an SCA or DAST scanner (Grype/Dependabot/ZAP) has no
 # check ID; it is decided by a record in the decision register that names it in
@@ -2546,7 +2546,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
         "emitted_at": now.isoformat(),
         "system_id": "urn:samaydlette:website-prod",
         "ksi_signal_ref": "/.well-known/ksi-signal.json",
-        "decision_register": "data/decisions.json",
+        "decision_register": "data/system/decisions.json",
         "class": cls,
         "impact_level": _profile["impact_level"],
         "summary": summary,
@@ -2661,7 +2661,7 @@ def main():
     parser.add_argument("--md-output", default="vdr-report.md", help="Human-readable VDR rendering path (VER-TFR-MHR); empty to skip")
     parser.add_argument("--ksi-signal", default="ksi-signal.json", help="Canonical inventory; its signal_id binds this VDR to one inventory (reconciliation invariant e)")
     parser.add_argument("--pain-config", default=None, help="Governed PAIN classifier config (default: infrastructure/schemas/vdr-pain-config.json). Loaded and validated fail-closed; recorded in the report methodology block.")
-    parser.add_argument("--decisions", default=None, help="Decision register (default: data/decisions.json). The same file scripts/vuln-gate.py and reconciliation read; a decided finding carries its disposition and decision_id into the report. Missing or invalid: the build fails.")
+    parser.add_argument("--decisions", default=None, help="Decision register (default: data/system/decisions.json). The same file scripts/vuln-gate.py and reconciliation read; a decided finding carries its disposition and decision_id into the report. Missing or invalid: the build fails.")
     args = parser.parse_args()
     if args.decisions:
         use_decisions(args.decisions)

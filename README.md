@@ -64,7 +64,7 @@ passed with `--findings`:
 |---|---|---|
 | Scanner and threat-intelligence feeds (Grype, Dependabot, ZAP, Checkov, KEV, EPSS) | any | `scripts/fetch-detection-feeds.sh` |
 | AWS service findings (Inspector, Access Analyzer) | AWS | `scripts/fetch-aws-feeds.sh` fetches; `scripts/aws-findings-adapter.py` normalizes |
-| Scoring, decisions, the vulnerability gate, the VDR | any | `scripts/build-vdr-report.py`, `scripts/vuln-gate.py`, `data/decisions.json` |
+| Scoring, decisions, the vulnerability gate, the VDR | any | `scripts/build-vdr-report.py`, `scripts/vuln-gate.py`, `data/system/decisions.json` |
 
 Each detection feed's platform is recorded in
 [`infrastructure/schemas/detection-feeds.json`](infrastructure/schemas/detection-feeds.json).
@@ -146,7 +146,7 @@ The repository ships a documentation set that closes 27 KSI indicators with rati
 | [`docs/security-review.md`](docs/security-review.md) | KSI-PIY-RIS | Annual security review template + first entry |
 | [`docs/supply-chain.md`](docs/supply-chain.md) | KSI-SCR-MIT, KSI-SCR-MON | SCRM with Dependabot config in `.github/dependabot.yml` |
 | [`docs/training-log.md`](docs/training-log.md) | KSI-CED-RAT | Self-attested training log |
-| [`data/decisions.json`](data/decisions.json) | (cross-cutting — meta) | The decision register: every decision about a finding (false positive, accepted risk, operational requirement, remediation history), with who decided, when, and the review date. Replaced the POA&M under CR26 |
+| [`data/system/decisions.json`](data/system/decisions.json) | (cross-cutting — meta) | The decision register: every decision about a finding (false positive, accepted risk, operational requirement, remediation history), with who decided, when, and the review date. Replaced the POA&M under CR26 |
 | [`docs/policies/`](docs/policies/) | NIST 800-53 Rev 5 *-1 controls (AC-1, AT-1, ... SR-1, PT-1) | Per-family policy and procedures docs, plus the FedRAMP 20x Secure Configuration Guide. Each file integrates the relevant 20x rules (SCN, VDR, MAS, SCG, CCM, ICP, FSI, UCM) and cites AWS authorization package AGENCYAMAZONEW for inherited families |
 | [`docs/continuous-monitoring-plan.md`](docs/continuous-monitoring-plan.md) | CA-7, KSI-MLA, FedRAMP 20x CCM | Continuous Monitoring strategy and mechanisms (deploy-time gate, runtime emitter, VDR aggregator, annual review) |
 | [`docs/privacy-threshold-analysis.md`](docs/privacy-threshold-analysis.md) | PT-1 (negative determination) | PTA: no PII processed; full PIA not required |
@@ -188,7 +188,7 @@ The repository ships a documentation set that closes 27 KSI indicators with rati
 
 ### Recorded decisions
 
-The authoritative register is [`data/decisions.json`](data/decisions.json). Under CR26 the POA&M is retired (2026-11-04): open findings and their deadlines are in the published VDR report, and every human decision about a finding is a record in the register. Records carried over from the POA&M keep their number (POAM-007 is DEC-007) and their old ID in `former_id`; POAM-016 was retired before the migration. The register holds closed remediations, documented false positives, and in-force risk acceptances, each with its rationale and a review date.
+The authoritative register is [`data/system/decisions.json`](data/system/decisions.json). Under CR26 the POA&M is retired (2026-11-04): open findings and their deadlines are in the published VDR report, and every human decision about a finding is a record in the register. Records carried over from the POA&M keep their number (POAM-007 is DEC-007) and their old ID in `former_id`; POAM-016 was retired before the migration. The register holds closed remediations, documented false positives, and in-force risk acceptances, each with its rationale and a review date.
 
 Two early items this README used to track as open are now closed:
 
@@ -454,12 +454,12 @@ over the served bytes. Anyone can run it.
 
 | Feature | Security Benefit | Annual Cost | Decision | Record |
 |---------|------------------|-------------|----------|-------|
-| CloudFront WAF | DDoS/attack protection | +$120 | **Risk-accepted** — managed interfaces + Shield Standard + throttling cover SC-7/SC-5; WAF's incremental layer-7 filtering is the documented residual | [DEC-007](data/decisions.json) |
-| Lambda in VPC | Network isolation | +$540 | **Risk-accepted** — no sensitive data processing | [DEC-010](data/decisions.json) |
-| S3 access logging | Detailed audit trail | ~$0 at current traffic | **Implemented** (2026-06-18) — S3 server-access + CloudFront logs delivered to a dedicated locked-down log bucket | [DEC-005](data/decisions.json) (closed) |
+| CloudFront WAF | DDoS/attack protection | +$120 | **Risk-accepted** — managed interfaces + Shield Standard + throttling cover SC-7/SC-5; WAF's incremental layer-7 filtering is the documented residual | [DEC-007](data/system/decisions.json) |
+| Lambda in VPC | Network isolation | +$540 | **Risk-accepted** — no sensitive data processing | [DEC-010](data/system/decisions.json) |
+| S3 access logging | Detailed audit trail | ~$0 at current traffic | **Implemented** (2026-06-18) — S3 server-access + CloudFront logs delivered to a dedicated locked-down log bucket | [DEC-005](data/system/decisions.json) (closed) |
 | Multi-region active-passive | Regional failover | +$300 | **Risk-accepted** — declared 21-day RTO accommodates regional failure ([recovery plan](docs/recovery-plan.md)) | POAM-016 (retired) |
 
-The full register of dispositions — closed remediations, documented false positives, and open risk acceptances, including the scanner suppressions carried with inline rationale — lives in [`data/decisions.json`](data/decisions.json). This table is the budget-context summary; the register is authoritative.
+The full register of dispositions — closed remediations, documented false positives, and open risk acceptances, including the scanner suppressions carried with inline rationale — lives in [`data/system/decisions.json`](data/system/decisions.json). This table is the budget-context summary; the register is authoritative.
 
 ## When Things Break (And They Will)
 

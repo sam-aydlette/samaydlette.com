@@ -17,7 +17,7 @@
 #   (c) suppressions   — every suppressed Checkov finding is categorized as
 #                        exactly one of risk-accepted / false-positive /
 #                        remediated, consistently across .checkov.yaml, the
-#                        decision register (data/decisions.json), and the VDR
+#                        decision register (data/system/decisions.json), and the VDR
 #   (d) impact level   — one identical impact level across signal, VDR, SDR,
 #                        CPO and dashboard; nothing asserts the system is Low
 #   (e) binding        — the VDR, SDR and CPO are built from one inventory
@@ -346,7 +346,7 @@ def parse_checkov_skips(checkov_yaml_text):
 def check_c_suppressions(checkov_skips, register, vdr):
     """Every suppressed Checkov finding is categorized exactly once and the
     sources agree. The categories come from the decision register
-    (data/decisions.json, in-force records' applies_to.check_ids):
+    (data/system/decisions.json, in-force records' applies_to.check_ids):
       risk-accepted  -> the check resolves to a risk-accepted record, and that
                         record's ID is a non-null decision_id in the VDR
       false-positive -> the check resolves to a false-positive record
@@ -364,7 +364,7 @@ def check_c_suppressions(checkov_skips, register, vdr):
             continue
         if not is_fp and not is_ra:
             violations.append(f"(c) suppressed {ckv} is uncategorized (no in-force risk-accepted or "
-                              "false-positive record in data/decisions.json)")
+                              "false-positive record in data/system/decisions.json)")
             continue
         if is_ra and dec_id not in vdr_decision_ids:
             violations.append(f"(c) {ckv} -> {dec_id} but {dec_id} has no non-null decision_id in the VDR")
@@ -443,7 +443,7 @@ def _all_vdr_findings(vdr):
 def check_h_finding_coverage(vdr, register):
     """(h) Every VDR finding — open, risk-accepted, or false-positive — must
     carry a decision_id that resolves to an in-force record in the decision
-    register (data/decisions.json). This is the invariant whose absence let 18
+    register (data/system/decisions.json). This is the invariant whose absence let 18
     inline-suppressed / tfsec findings publish as open with a null reference: a
     suppressed finding with no recorded decision, and an open finding with no
     decision, both fail closed here."""
@@ -665,7 +665,7 @@ INVARIANT_TITLES = {
     "e": "Every artifact is built from one inventory",
     "f": "Staged artifacts carry this build's commit",
     # (g) is retired: it held two copies of the POA&M in parity, and the POA&M
-    # was replaced by one decision register (data/decisions.json).
+    # was replaced by one decision register (data/system/decisions.json).
     "h": "Every VDR finding resolves to an in-force decision record",
     "i": "Live resource tags match the inventory's classification",
     "j": "Every decision reference resolves",

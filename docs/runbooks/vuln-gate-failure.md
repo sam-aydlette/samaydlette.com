@@ -1,6 +1,6 @@
 # Runbook: the vulnerability gate failed
 
-The vulnerability gate (`scripts/vuln-gate.py`) fails a run when a scanner reports a vulnerability that is neither fixed nor covered by an in-force decision in `data/decisions.json`, the decision register. It runs on every deploy and every night in `evidence-nightly.yml`. When it fails on the nightly, the published VDR stops refreshing, and the 24-hour reporting policy is breached one day later.
+The vulnerability gate (`scripts/vuln-gate.py`) fails a run when a scanner reports a vulnerability that is neither fixed nor covered by an in-force decision in `data/system/decisions.json`, the decision register. It runs on every deploy and every night in `evidence-nightly.yml`. When it fails on the nightly, the published VDR stops refreshing, and the 24-hour reporting policy is breached one day later.
 
 A failing gate is not an outage. It is the system refusing to publish evidence that is out of date with respect to a known vulnerability. The job is to make the finding go away honestly: fix it, or record why it does not apply.
 
@@ -24,7 +24,7 @@ The alert issue lists each finding the gate named, for example
 
 ### Record a decision: the finding does not apply, or cannot be fixed yet
 
-Add a record to `data/decisions.json` with the next free `DEC-NNN` ID. Put the exact ID the gate printed in `applies_to.vuln_ids`:
+Add a record to `data/system/decisions.json` with the next free `DEC-NNN` ID. Put the exact ID the gate printed in `applies_to.vuln_ids`:
 
 ```json
 {
@@ -60,7 +60,7 @@ Remediation timeframes come from FedRAMP's machine-readable rules (VDR-TFR-PVR, 
 ## 4. Close the loop
 
 - Once a nightly passes, close the alert issue.
-- When a fix removes a package that had a disposition, close its record in `data/decisions.json` (`status: closed`, `disposition: remediated`, `closed_on`), so the register describes the system as it is.
+- When a fix removes a package that had a disposition, close its record in `data/system/decisions.json` (`status: closed`, `disposition: remediated`, `closed_on`), so the register describes the system as it is.
 
 ## Why the drift check still ran
 

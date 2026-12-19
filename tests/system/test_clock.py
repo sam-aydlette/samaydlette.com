@@ -232,7 +232,7 @@ def test_risk_accepted_record_keeps_its_dates():
 
 
 def test_suppression_detection_time_comes_from_its_decision_record(tmp_path):
-    reg = json.loads((REPO / "data" / "decisions.json").read_text())
+    reg = json.loads((REPO / "data" / "system" / "decisions.json").read_text())
     dec_id = vdr.RISK_ACCEPTED_BY_CHECK_ID["CKV_AWS_68"]
     next(r for r in reg["decisions"] if r["id"] == dec_id)["original_detection_date"] = "2026-05-01"
     rec = tmp_path / "decisions.json"
@@ -241,7 +241,7 @@ def test_suppression_detection_time_comes_from_its_decision_record(tmp_path):
     try:
         sup = {s["tool_id"]: s for s in vdr.ingest_suppressions(str(REPO / ".checkov.yaml"))}
     finally:
-        vdr.use_decisions(REPO / "data" / "decisions.json")
+        vdr.use_decisions(REPO / "data" / "system" / "decisions.json")
     assert sup["CKV_AWS_68"]["detected_at"] == "2026-05-01T00:00:00+00:00"
 
 

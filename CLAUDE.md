@@ -165,7 +165,7 @@ Leave out anything that doesn't help the operator understand what changed, what 
 - **Never hand-edit generated artifacts** (anything under `/.well-known/`; the generated block of `website/feed.xml`). Change the generator and regenerate.
 - **Never disable, weaken or bypass the reconciliation gate, the OPA gate or any other gate** to make a build pass. Fix the cause or raise it.
 - **Site content is inventoried content.** Every `*.html` under `website/` is hashed into the inventory, so editing or adding a page is a pipeline change. The pipeline handles it; never hand-add an inventory entry.
-- **A decision about a finding lives only in `data/decisions.json`**, referenced by its `DEC-NNN` ID.
+- **A decision about a finding lives only in `data/system/decisions.json`**, referenced by its `DEC-NNN` ID.
 - **Deploys are human-started and human-approved.** Merging to `main` runs the checks but does not deploy: a person starts a deploy (`gh workflow run deploy-with-opa.yml`), and its `deploy` job waits for a reviewer on the `prod` environment. The unattended production writes are the scheduled evidence workflows (`evidence-nightly.yml` and any added later), each with its own narrow role; never widen one (the trade-off is spelled out in `compliance-pipeline`).
 - **There is no local publish path.** `make -C infrastructure deploy` refuses by design. `make -C infrastructure pipeline` runs `terraform apply` against production: never run it to "check" anything.
 - **The impact level is FIPS 199 Moderate** (the operator approves the categorization, acting as a simulated Authorizing Official), and the system follows the **FedRAMP 20x Class C** requirements. The class is an assurance level, not an impact level: never present one as the other, and never relabel the impact level down.
@@ -214,5 +214,5 @@ Confirm against the working tree, and fix this table when it is wrong.
 
 - `website/research/authorization-boundary.html` and the Trust Center: why the system is built this way.
 - `docs/architecture-decisions.md`: settled decisions. Don't relitigate one unless asked.
-- `data/decisions.json` and the published `/.well-known/` artifacts: current compliance posture.
+- `data/system/decisions.json` and the published `/.well-known/` artifacts: current compliance posture.
 - A remediation prompt or SAR, when one is provided with a task.

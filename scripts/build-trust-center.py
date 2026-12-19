@@ -22,14 +22,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-import importlib.util
 import json
 import os
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 SCHEMA = "trust-center/1"
@@ -42,10 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 # FRESHNESS_CONFIG names another file (tests); it is validated the same way.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _freshness import load_freshness_config  # noqa: E402
-import _decisions  # noqa: E402
 from _common import fedramp_id  # noqa: E402
-import _gates  # noqa: E402
-import _apps  # noqa: E402
 import _rules  # noqa: E402
 
 FRESHNESS: dict[str, Any] = load_freshness_config(os.environ.get("FRESHNESS_CONFIG") or None)
@@ -65,7 +60,7 @@ ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A record is verified when its status says so: "Closed <date>, verified" (the
 # register's wording), or the older "verification complete" / "implemented and verified".
 SCN_VERIFIED = re.compile(r"^closed \d{4}-\d{2}-\d{2}, verified|verification complete|implemented and verified", re.I)
-DECISIONS_PATH = REPO / "data" / "decisions.json"
+PACKAGE = REPO / "build" / "package"
 
 WHY_YOURS = {
     "vdr_blocking": "The vulnerability gate stops deploys on this finding. Fixing, dispositioning or accepting it is a person's call.",
@@ -112,7 +107,7 @@ OPTIONS = {
                       "Accept the gap for a stated period, recording the decision"],
     "trust_root_change": ["Apply the merged trust-root change from a synced tree",
                           "Revert the merged change"],
-    "boundary_unclassified": ["Classify the resource in docs/boundary/boundary-classification.json",
+    "boundary_unclassified": ["Classify the resource in {classification}",
                               "Remove the resource"],
     "boundary_untagged": ["Add the classification tags in Terraform",
                           "Record why the resource carries no classification"],
@@ -128,7 +123,7 @@ OPTIONS = {
     "vulnerability_evidence_stale": ["Investigate and rerun the nightly vulnerability scan",
                                      "Accept reliance on the last published evidence for a stated period, recording the decision"],
     "gate_detect_recover": ["Repair the failed check so the next run passes it",
-                            "Return the check to block mode in infrastructure/schemas/gate-modes.json",
+                            "Return the check to block mode in {gate_modes}",
                             "Renew the detect-and-recover decision with a reason and review date"],
     "decision_records_incomplete": ["Record who decided, when and the review date on each record",
                                     "Retire the decisions no one will own"],
@@ -145,6 +140,11 @@ OPTIONS = {
 # An observed kind whose artifact carries no timestamp falls back to the
 # inventory's emitted_at; with neither, the build fails rather than guess.
 SINCE_BASES = ("recorded", "derived", "observed", "first_observed")
+def options(sources: dict[str, str]) -> dict[str, list[str]]:
+    """OPTIONS with the registers they name filled in from the package inputs' source paths."""
+    return {k: [o.format_map(sources) for o in v] for k, v in OPTIONS.items()}
+
+
 SINCE_SOURCE = {
     "vdr_blocking": "The finding's first_detected; else the VDR's emitted_at (observed).",
     "vdr_undispositioned": "The finding's first_detected; else the VDR's emitted_at (observed).",
@@ -174,14 +174,6 @@ MANUAL_SETTINGS = {
 }
 
 
-def _load_module(name: str, path: Path) -> ModuleType:
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def _parse_time(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
@@ -208,7 +200,7 @@ def _props(item: dict[str, Any]) -> dict[str, str]:
 
 
 def register_items(decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The decision register's records (data/decisions.json), flattened for the
+    """The decision register's records (data/system/decisions.json), flattened for the
     queue, the precedent count and the decision log. In force reads as open."""
     out = []
     for r in decisions:
@@ -226,20 +218,6 @@ def register_items(decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def read_scn_register(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
-
-
-def read_checkov_skips(path: Path) -> list[str]:
-    """The check ids under skip-check in .checkov.yaml (no YAML dependency in the deploy job)."""
-    skips: list[str] = []
-    in_block = False
-    for line in path.read_text().splitlines():
-        if re.match(r"^skip-check:\s*$", line):
-            in_block = True
-        elif in_block and re.match(r"^\S", line):
-            in_block = False
-        elif in_block and (m := re.match(r"^\s*-\s*(CKV\w+)", line)):
-            skips.append(m.group(1))
-    return skips
 
 
 def _brief(text: str, limit: int = 400) -> str:
@@ -391,7 +369,7 @@ def build_picture(inp: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
             add(id_, label, "not_observed", "Configured by hand; this build could not check it.")
         else:
             add(id_, label, c.get("status", "not_observed"), c.get("detail", ""), manual.get("checked_at"),
-                "scripts/check-manual-settings.py")
+                inp["sources"]["manual_settings"])
     return picture
 
 
@@ -443,6 +421,9 @@ def build_decisions_pending(inp: dict[str, Any], now: datetime, log: list[dict[s
                             log_gaps: dict[str, int]) -> list[dict[str, Any]]:
     out = _queue_items(inp, now, log, log_gaps)
     _settle_since(out, inp, now)
+    table = options(inp["sources"])
+    for item in out:  # options that name a register name it from the package inputs
+        item["options"] = list(table[item["kind"]])
     return out
 
 
@@ -455,7 +436,7 @@ def gate_events(inp: dict[str, Any]) -> dict[str, dict[str, Any]]:
     for src in sources:
         for e in src if isinstance(src, list) else []:
             # Read back from published JSON: only checks the register knows, with a real time.
-            if (not isinstance(e, dict) or e.get("check") not in _gates.CHECKS
+            if (not isinstance(e, dict) or e.get("check") not in set(inp["gate_checks"])
                     or not _parse_time(e.get("at"))):
                 continue
             prior = events.get(e["check"])
@@ -474,7 +455,7 @@ def _queue_items(inp: dict[str, Any], now: datetime, log: list[dict[str, Any]],
         out.append(_decision("gate_detect_recover", check,
                              f"{e.get('gate', '?')} {check} failed and ran in detect-and-recover: "
                              f"{_brief(str(e.get('detail', '')), 160)}",
-                             since=e["at"], refs=["infrastructure/schemas/gate-modes.json"]))
+                             since=e["at"], refs=[inp["sources"]["gate_modes"]]))
 
     for f in inp["vdr"].get("findings", []):
         if f.get("is_blocking"):
@@ -493,7 +474,7 @@ def _queue_items(inp: dict[str, Any], now: datetime, log: list[dict[str, Any]],
         due = _parse_date(p["scheduled_completion"])
         if p["status"] == "open" and due and due < today:
             out.append(_decision("decision_overdue", p["id"], p["title"], since=due.isoformat(), basis="recorded",
-                                 due=due.isoformat(), refs=["data/decisions.json"]))
+                                 due=due.isoformat(), refs=[inp["sources"]["decisions"]]))
 
     for e in inp["exceptions"]:
         exp = _parse_date(e.get("expiry"))
@@ -592,22 +573,22 @@ def build_policy_catalog(inp: dict[str, Any]) -> dict[str, Any]:
                 {"name": "Remediation SLA (FedRAMP Class C)", "value": "2 to 192 days by PAIN, internet reachability and exploitability; none for N1", "source": "FedRAMP machine-readable rules (VDR-TFR-PVR), pinned in infrastructure/schemas/fedramp-rules/"},
                 {"name": "Vulnerability evidence freshness", "value": f"{VDR_MAX_AGE_HOURS:g} hours", "source": FRESHNESS_SOURCE},
                 {"name": "Runtime evidence freshness", "value": f"{RUNTIME_MAX_AGE_HOURS:g} hours", "source": FRESHNESS_SOURCE},
-                {"name": "Runtime divergence pre-flight staleness", "value": "48 hours", "source": "scripts/check-runtime-divergence.py"},
+                {"name": "Runtime divergence pre-flight staleness", "value": "48 hours", "source": inp["sources"]["runtime_divergence"]},
                 {"name": "Independent corroboration freshness", "value": f"{CORROBORATION_MAX_AGE_DAYS:g} days", "source": FRESHNESS_SOURCE},
                 {"name": "Published evidence freshness (every /.well-known/ output)",
                  "value": f"{len(FRESHNESS['windows'])} artifacts, {min(FRESHNESS['windows'].values()):g} to {max(FRESHNESS['windows'].values()):g} hours",
                  "source": FRESHNESS_SOURCE},
                 {"name": "Exception renewal warning", "value": f"{EXCEPTION_WARNING_DAYS} days before expiry", "source": "scripts/build-trust-center.py"},
-                {"name": "Minimum TLS policy", "value": str(config.get("tls", {}).get("minimum")), "source": "infrastructure/policy/config/data.json"},
-                {"name": "Required resource tags", "value": ", ".join(config.get("required_tags", [])), "source": "infrastructure/policy/config/data.json"},
+                {"name": "Minimum TLS policy", "value": str(config.get("tls", {}).get("minimum")), "source": inp["sources"]["policy_config"]},
+                {"name": "Required resource tags", "value": ", ".join(config.get("required_tags", [])), "source": inp["sources"]["policy_config"]},
             ],
         },
         "precedent": {
             "about": "Recorded human decisions the automation applies again without asking: the same finding, the same answer.",
             "registers": [
-                {"name": "Decision register (in force)", "entries": len(in_force), "source": "data/decisions.json"},
-                {"name": "Policy exceptions", "entries": len(inp["exceptions"]), "source": "infrastructure/policy/exceptions/data.json"},
-                {"name": "Checkov suppressions", "entries": len(inp["checkov_skips"]), "source": ".checkov.yaml"},
+                {"name": "Decision register (in force)", "entries": len(in_force), "source": inp["sources"]["decisions"]},
+                {"name": "Policy exceptions", "entries": len(inp["exceptions"]), "source": inp["sources"]["exceptions"]},
+                {"name": "Checkov suppressions", "entries": len(inp["checkov_skips"]), "source": inp["sources"]["checkov"]},
             ],
         },
         "escalation": {
@@ -642,7 +623,7 @@ def build_decision_log(inp: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[
     for e in inp["exceptions"]:
         add("policy_exception", f"{e.get('rule_id')}:{e.get('resource')}", f"{e.get('rule_id')} on {e.get('resource')}",
             "excepted", decided_by=e.get("decided_by"), decided_on=e.get("decided_on"), reasoning=e.get("justification", ""),
-            review_by=e.get("expiry"), source="infrastructure/policy/exceptions/data.json", ticket=e.get("ticket"))
+            review_by=e.get("expiry"), source=inp["sources"]["exceptions"], ticket=e.get("ticket"))
     for p in register_items(inp["decisions"]):
         if p["status"] != "open":
             continue
@@ -651,7 +632,7 @@ def build_decision_log(inp: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[
         applies = p["applies_to"]
         add("decision", p["id"], p["title"], p["disposition"], decided_by=p["decided_by"],
             decided_on=p["decided_on"], reasoning=p["description"], review_by=p["review_by"],
-            source="data/decisions.json", former_id=p["former_id"],
+            source=inp["sources"]["decisions"], former_id=p["former_id"],
             applies_to=sorted(applies.get("check_ids", []) + applies.get("vuln_ids", [])))
     for row in inp["scn_register"]:
         m = SCN_VERIFIED.search(row.get("status", ""))
@@ -945,7 +926,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         # was deployed. The reasons travel with the data (one source of truth).
         "live_queue": {
             "why_yours": WHY_YOURS,
-            "options": OPTIONS,
+            "options": options(inp["sources"]),
             "since_source": SINCE_SOURCE,
             "exception_warning_days": EXCEPTION_WARNING_DAYS,
             "decision_due": [{"id": p["id"], "title": p["title"], "due": d.isoformat()}
@@ -989,18 +970,15 @@ def main() -> None:
     ap.add_argument("--trust-root-plan", default="trust-root-plan.json")
     ap.add_argument("--runtime", default="ksi-signal-runtime.json", help="the published runtime signal (optional)")
     ap.add_argument("--vdr-status", default="vdr-status.json", help="the nightly status beacon (optional)")
-    ap.add_argument("--manual-settings", default="manual-settings.json", help="scripts/check-manual-settings.py output (optional)")
+    ap.add_argument("--manual-settings", default="manual-settings.json", help="the manual-settings check's output (optional)")
     ap.add_argument("--sdr", default="security-decision-record.json", help="this build's SDR (its status_summary)")
     ap.add_argument("--corroboration", default="boundary-corroboration.json", help="tools/boundary-map/corroborate.py output (optional)")
     ap.add_argument("--previous", default="trust-center-previous.json", help="the last published trust center (optional)")
-    ap.add_argument("--decisions", default=str(DECISIONS_PATH))
-    ap.add_argument("--exceptions", default=str(REPO / "infrastructure" / "policy" / "exceptions" / "data.json"))
-    ap.add_argument("--policy-config", default=str(REPO / "infrastructure" / "policy" / "config" / "data.json"))
-    ap.add_argument("--policy-dir", default=str(REPO / "infrastructure" / "policy"))
-    ap.add_argument("--checkov-config", default=str(REPO / ".checkov.yaml"))
-    ap.add_argument("--apps", default=str(REPO / "data" / "apps.json"))
+    ap.add_argument("--decision-log", default=str(PACKAGE / "decision-log.json"),
+                    help="scripts/build-trust-center-inputs.py output: the decision register's records")
+    ap.add_argument("--inputs", default=str(PACKAGE / "trust-center-inputs.json"),
+                    help="scripts/build-trust-center-inputs.py output: the system registers the trust center shows")
     ap.add_argument("--offering", default=str(REPO / "data" / "cds" / "offering.json"))
-    ap.add_argument("--classification", default=str(REPO / "docs" / "boundary" / "boundary-classification.json"))
     ap.add_argument("--ksi-catalog", default=str(REPO / "infrastructure" / "schemas" / "ksi-catalog.json"))
     ap.add_argument("--framing", default=str(REPO / "data" / "trust-center-framing.json"))
     ap.add_argument("--scn-register", default=str(REPO / "docs" / "scn" / "scn-register.csv"))
@@ -1022,13 +1000,12 @@ def main() -> None:
                 sys.exit(f"build-trust-center: {path} is not JSON")
             return None
 
-    annotations = _load_module("check_policy_annotations", REPO / "scripts" / "check-policy-annotations.py")
     figures = None
     if not a.no_figures:
         import _controls
         figures = framework_figures(_controls.load(a.ksi_signal))
 
-    apps_doc = _apps.load(Path(a.apps))
+    tc_inputs = load(a.inputs)
     inp = {
         "signal": load(a.ksi_signal), "vdr": load(a.vdr),
         "reconcile": load(a.reconcile_report), "boundary_map": load(a.boundary_map),
@@ -1037,18 +1014,20 @@ def main() -> None:
         "previous": load(a.previous, required=False),
         "manual_settings": load(a.manual_settings, required=False),
         "corroboration": load(a.corroboration, required=False),
-        "decisions": _decisions.load(a.decisions)["decisions"],
-        "exceptions": load(a.exceptions) or [],
-        "policy_config": load(a.policy_config) or {},
-        "rules": annotations.load_rule_annotations(a.policy_dir),
+        "decisions": load(a.decision_log)["decisions"],
+        "sources": tc_inputs["sources"],
+        "gate_checks": tc_inputs["gate_checks"],
+        "exceptions": tc_inputs["exceptions"] or [],
+        "policy_config": tc_inputs["policy_config"] or {},
+        "rules": tc_inputs["rules"],
         "scn_register": read_scn_register(Path(a.scn_register)),
-        "checkov_skips": read_checkov_skips(Path(a.checkov_config)),
+        "checkov_skips": tc_inputs["checkov_skips"],
         "figures": figures,
         "sdr": load(a.sdr),
-        "apps": apps_doc["apps"],
-        "shared_owner_role": apps_doc.get("shared_owner_role"),
+        "apps": tc_inputs["apps"],
+        "shared_owner_role": tc_inputs.get("shared_owner_role"),
         "offering": load(a.offering),
-        "classification": load(a.classification),
+        "classification": tc_inputs["classification"],
         "ksi_catalog": load(a.ksi_catalog),
         "framing": load(a.framing),
         "rule_ids": frr_ids(_rules.load_rules()[0]),

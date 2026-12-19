@@ -165,13 +165,15 @@ done
 
 echo ""
 echo "== 3. Cross-artifact consistency (AWS-free reconciliation, invariants b–j and l) =="
-# The decision register is not a published artifact; it is data/decisions.json
-# at the commit the (signature-verified) inventory names. Read it from this
-# clone at that commit, never from the working copy, which may be any version.
+# The decision register is not a published artifact; it is data/system/decisions.json
+# (data/decisions.json before the layer restructure moved it) at the commit the
+# (signature-verified) inventory names. Read it from this clone at that commit,
+# never from the working copy, which may be any version.
 commit=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["provenance"]["source"]["commit"])' "$work/ksi-signal.json" 2>/dev/null || true)
 if ! printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$'; then
   bad "the published inventory names no source commit"
-elif ! git -C "$SCRIPTS/.." show "$commit:data/decisions.json" > "$work/decisions.json" 2>/dev/null; then
+elif ! git -C "$SCRIPTS/.." show "$commit:data/system/decisions.json" > "$work/decisions.json" 2>/dev/null \
+     && ! git -C "$SCRIPTS/.." show "$commit:data/decisions.json" > "$work/decisions.json" 2>/dev/null; then
   bad "decision register at the published commit $commit is not in this clone (git fetch origin main)"
 elif python3 "$SCRIPTS/reconcile.py" --artifacts-dir "$work" --decisions "$work/decisions.json" >/dev/null 2>&1; then
   ok "published set reconciles: one inventory, one commit, VDR, SDR, CPO and decision register coherent"

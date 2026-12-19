@@ -18,9 +18,9 @@ def tree(tmp_path, prose="", status="Closed 2099-01-03, verified: fixture.", rea
          closed_on="2026-06-15", decision_text=""):
     root = tmp_path / "t"
     shutil.copytree(FIX, root)
-    dec = json.loads((root / "data" / "decisions.json").read_text())
+    dec = json.loads((root / "data" / "system" / "decisions.json").read_text())
     dec["decisions"][0].update(closed_on=closed_on, justification="j " + decision_text)
-    (root / "data" / "decisions.json").write_text(json.dumps(dec))
+    (root / "data" / "system" / "decisions.json").write_text(json.dumps(dec))
     reg = root / "docs" / "scn" / "scn-register.csv"
     rows = list(csv.DictReader(reg.open()))
     rows[0]["status"] = status
@@ -50,7 +50,7 @@ def test_the_dec_001_drift_fails(tmp_path):
 
 
 def test_agreeing_prose_passes_and_counts(tmp_path):
-    stats, problems = run(tree(tmp_path, "Moved to OIDC ([POAM-001](data/decisions.json), closed 2026-06-15).\n"))
+    stats, problems = run(tree(tmp_path, "Moved to OIDC ([POAM-001](data/system/decisions.json), closed 2026-06-15).\n"))
     assert problems == [] and stats["checked"] >= 1
 
 

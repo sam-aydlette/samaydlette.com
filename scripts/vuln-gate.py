@@ -6,7 +6,7 @@
 # severity (Critical/High/Medium/Low) fails the build unless it is handled.
 # A vulnerability is handled only if it is:
 #   - remediated  (no longer reported by the scanner — it simply isn't here), or
-#   - decided by an in-force record in data/decisions.json that names it in
+#   - decided by an in-force record in data/system/decisions.json that names it in
 #     applies_to.vuln_ids (review_by not passed), with one of:
 #       false-positive          (the reason lives in the scanned artifact; a
 #                                false positive naming a control does not pass)
@@ -32,7 +32,7 @@
 # Usage:
 #   vuln-gate.py --vdr infrastructure/vdr-report.json        # read VDR CVEs
 #   vuln-gate.py --findings findings.json                    # raw list (tests)
-#   [--register data/decisions.json]
+#   [--register data/system/decisions.json]
 #
 # Exit 0 if every vulnerability is handled; exit 1 (with a remediate-or-
 # categorize report) if any is not.

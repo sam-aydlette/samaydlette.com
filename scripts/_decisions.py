@@ -1,4 +1,4 @@
-"""The decision register: data/decisions.json (CR26; replaces the POA&M).
+"""The decision register: data/system/decisions.json (CR26; replaces the POA&M).
 
 Every human decision about a finding lives here, once: a false positive, an
 accepted risk, an operational requirement, a mitigation or a vendor dependency,
@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_PATH = REPO / "data" / "decisions.json"
+DEFAULT_PATH = REPO / "data" / "system" / "decisions.json"
 SCHEMA_PATH = REPO / "infrastructure" / "schemas" / "decisions.schema.json"
 
 ID_RE = re.compile(r"^DEC-\d{3}$")
@@ -48,7 +48,7 @@ def _fail(msg):
     raise SystemExit(f"::error::decision register: {msg} (fail-closed)")
 
 
-def validate(doc, where="data/decisions.json"):
+def validate(doc, where="data/system/decisions.json"):
     """Structural checks the schema states, enforced at build time without a
     jsonschema dependency (the deploy job installs none)."""
     if not isinstance(doc, dict) or doc.get("schema") != "decisions/1":

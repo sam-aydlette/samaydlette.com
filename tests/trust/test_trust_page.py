@@ -105,8 +105,8 @@ def doc(**over) -> dict:
         "decisions_pending": [{"kind": "trust_root_change", "id": "aws_iam_role.x", "title": "t", "why_yours": "w"},
                               {"kind": "decision_overdue", "id": "DEC-STALE", "title": "deploy-time copy", "why_yours": "w"}],
         "decision_log": [
-            {"kind": "decision", "id": "DEC-010", "subject": "Lambda VPC", "review_by": "2026-09-01", "source": "data/decisions.json"},
-            {"kind": "decision", "id": "DEC-011", "subject": "Later", "review_by": "2027-06-01", "source": "data/decisions.json"},
+            {"kind": "decision", "id": "DEC-010", "subject": "Lambda VPC", "review_by": "2026-09-01", "source": "data/system/decisions.json"},
+            {"kind": "decision", "id": "DEC-011", "subject": "Later", "review_by": "2027-06-01", "source": "data/system/decisions.json"},
             {"kind": "policy_exception", "id": "a11y_error:page.html", "subject": "a11y_error on page.html", "review_by": "2026-10-20", "ticket": "DEC-033"},
             {"kind": "significant_change", "id": "SCN-1", "subject": "s", "review_by": None},
         ],

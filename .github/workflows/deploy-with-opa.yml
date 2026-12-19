@@ -1519,7 +1519,7 @@ jobs:
     # post-apply, through the same runner as `make gates` locally, each with its
     # arguments in scripts/run-gates.sh: the inventory gate (the KSI signal is
     # well formed), the vulnerability gate (every vulnerability fixed or
-    # categorized in data/decisions.json), the rule claims gate (the register
+    # categorized in data/system/decisions.json), the rule claims gate (the register
     # claims only what its fields support) and the reconciliation gate (every
     # cross-artifact invariant, live). They run after the artifacts they read are
     # built, and before the trust center, which reports the reconciliation
@@ -1557,6 +1557,9 @@ jobs:
         # The independent corroboration (RAMPART on TAP) is run by the operator and
         # committed; it is published as committed, signed with everything else.
         if [ -f ../docs/boundary/corroboration.json ]; then cp ../docs/boundary/corroboration.json boundary-corroboration.json; fi
+        # The system registers the trust center shows, as package output: the
+        # trust center reads no system register directly (layers.json).
+        python3 ../scripts/build-trust-center-inputs.py
         python3 ../scripts/build-trust-center.py \
           --runtime runtime-observed.json --vdr-status vdr-status-observed.json \
           --previous trust-center-previous.json --manual-settings manual-settings.json \
@@ -1716,7 +1719,7 @@ jobs:
         done <<< "$objects"
 
         # Retired artifacts (CR26): the OSCAL POA&M was replaced by the decision
-        # register (data/decisions.json) on 2026-11-04, and the OSCAL SSP by the
+        # register (data/system/decisions.json) on 2026-11-04, and the OSCAL SSP by the
         # SDR (per-KSI and per-Rev5-control records) and CPO on 2026-11-05. Their
         # published copies are deleted rather than left to go stale unwatched;
         # the round-trip step below asserts they are gone.

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-REGISTER_PATH = REPO / "data" / "decisions.json"
+REGISTER_PATH = REPO / "data" / "system" / "decisions.json"
 
 
 def _module(name, filename):
@@ -94,7 +94,7 @@ def test_zap_finding_must_be_categorized():
 
 
 # =============================================================================
-# The REAL register: data/decisions.json, read the way the gate reads it.
+# The REAL register: data/system/decisions.json, read the way the gate reads it.
 #
 # A dispositioned vulnerability whose decision_id does not resolve to an
 # in-force record makes the vulnerability gate pass and the reconciliation gate

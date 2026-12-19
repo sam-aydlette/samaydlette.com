@@ -18,7 +18,7 @@
 # Each feed is wrapped with the service's own status, so the gate can refuse an
 # empty findings list from a service that is off or not covering the Lambdas.
 # Suppressed (Inspector) and archived (Access Analyzer) findings are fetched with
-# the active ones: a decision about a finding lives only in data/decisions.json,
+# the active ones: a decision about a finding lives only in data/system/decisions.json,
 # never in an AWS suppression or archive rule.
 set -uo pipefail
 

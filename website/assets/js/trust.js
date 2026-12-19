@@ -130,7 +130,7 @@ export function liveQueue(doc, now, live = {}) {
     const item = (kind, id, title, extra = {}) => ({ kind, id, title, why_yours: lq.why_yours[kind], since: null, due: null, refs: [], ...extra });
 
     for (const p of lq.decision_due || []) {
-        if (p.due < today) out.push(item('decision_overdue', p.id, p.title, { due: p.due, refs: ['data/decisions.json'] }));
+        if (p.due < today) out.push(item('decision_overdue', p.id, p.title, { due: p.due, refs: ['data/system/decisions.json'] }));
     }
     for (const e of doc.decision_log || []) {
         if (!e.review_by) continue;

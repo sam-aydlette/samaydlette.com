@@ -75,7 +75,7 @@ def status_of(text):
 
 
 def load(root):
-    decisions = json.loads((root / "data" / "decisions.json").read_text())["decisions"]
+    decisions = json.loads((root / "data" / "system" / "decisions.json").read_text())["decisions"]
     dec = {d["id"]: d for d in decisions}
     former = {d["former_id"]: d["id"] for d in decisions if d.get("former_id")}
     with (root / "docs" / "scn" / "scn-register.csv").open(newline="", encoding="utf-8") as f:
