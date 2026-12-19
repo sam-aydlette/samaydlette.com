@@ -3,7 +3,10 @@
   "system_id": "urn:samaydlette:website-prod",
   "impact_level": "Moderate",
   "fedramp_class": "Class C",
-  "impact_level_canonical": "Moderate (FedRAMP Rev 5; 20x Class C)",
+  "impact_level_canonical": "FIPS 199 Moderate impact; FedRAMP 20x Class C certification requirements",
+  "_class_note": "Two separate facts. The impact level is the FIPS 199 categorization (Moderate); the FedRAMP 20x class is an assurance level (Class C), not an impact level. Never present one as the other.",
+  "categorization_approved_by": "Sam Aydlette, acting as a simulated Authorizing Official",
+  "categorization_approved_on": null,
   "fips_199": {
     "confidentiality": "low",
     "integrity": "moderate",

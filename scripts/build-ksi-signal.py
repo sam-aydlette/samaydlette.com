@@ -2639,6 +2639,9 @@ def main():
             "impact_level": system_profile["impact_level"],
             "fedramp_class": system_profile["fedramp_class"],
             "impact_level_canonical": system_profile["impact_level_canonical"],
+            # Who approved the categorization; an unrecorded date is published as null (a gap).
+            "categorization_approved_by": system_profile["categorization_approved_by"],
+            "categorization_approved_on": system_profile["categorization_approved_on"],
             "fips_199": system_profile["fips_199"],
         },
         "provenance": build_provenance(),
