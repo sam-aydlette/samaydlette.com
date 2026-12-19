@@ -3,13 +3,13 @@
   "certifiedServices": [
     {
       "inMinimumAssessmentScope": true,
-      "securityCategory": "FIPS-199 Moderate (FedRAMP 20x Class C)",
+      "securityCategory": "FIPS 199 Moderate",
       "serviceDescription": "Public static content (S3 origin behind CloudFront), plus the signed compliance artifacts published under /.well-known/.",
       "serviceName": "samaydlette.com static website"
     },
     {
       "inMinimumAssessmentScope": true,
-      "securityCategory": "FIPS-199 Moderate (FedRAMP 20x Class C)",
+      "securityCategory": "FIPS 199 Moderate",
       "serviceDescription": "Cognito-gated HTTP API (API Gateway -> Lambda) serving a browser SPA that coaches Tai Chi; writes feedback text from the scores in the Lambda, with no external interconnection (optional LLM feedback is customer-configurable and disabled here).",
       "serviceName": "Silk Reeling Mirror application"
     }
