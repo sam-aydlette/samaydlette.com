@@ -33,7 +33,6 @@ CODE_SUFFIXES = {".py", ".sh", ".js", ".mjs", ".tf", ".rego", ".yml", ".yaml"}
 
 # Files under data/ that no code reads, on purpose. Each needs a reason.
 DATA_ALLOWLIST = {
-    "data/PROVENANCE.md": "documents where the vendored catalog and profiles came from; read by people",
     "data/assessor-records/README.md": "documents the directory scripts/_assessor.py reads; read by people",
 }
 

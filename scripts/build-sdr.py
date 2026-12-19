@@ -12,12 +12,11 @@
 # all daily metric data, per KSI: the history scripts/build-ksi-metrics.py
 # wrote just before this, whose statuses for today must be this record's.
 #
-# It carries both views CR26 defines over the same rule families: per KSI
-# (SDR-CSX-KSI, the 20x record) and per applicable Rev5 control (SDR-CSF-CTF,
-# the Rev5 record, in rev5_controls). Both come from the control projection
-# (scripts/_controls.py) computed from the canonical inventory and the KSI
-# catalog, so they cannot disagree. The OSCAL SSP that used to carry the
-# per-control statements is retired (CR26); this record replaces it.
+# It is the 20x record: per KSI (SDR-CSX-KSI). The Rev5 per-control record
+# (SDR-CSF-CTF) belongs to the Rev5 certification path, which this system does
+# not follow; each KSI's NIST SP 800-53 controls are the ones FedRAMP's KSI
+# catalog maps it to. The OSCAL SSP that used to carry per-control statements
+# is retired (CR26); this record replaces it.
 #
 #   build-sdr.py --catalog schemas/ksi-catalog.json --ksi-signal ksi-signal.json \
 #       --vdr vdr-report.json --previous-sdr prev.json --ksi-metrics ksi-metrics.json
@@ -33,9 +32,8 @@ from pathlib import Path
 # Shared generator helpers. The insert is __file__-relative, so this script stays
 # runnable standalone from any working directory (see scripts/_common.py).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import commit, fedramp_id, prop, run_url  # noqa: E402
+from _common import commit, fedramp_id, run_url  # noqa: E402
 import _assessor  # noqa: E402
-import _controls  # noqa: E402
 import _fedramp_schema  # noqa: E402
 import _ksi_metrics  # noqa: E402
 import _frr  # noqa: E402
@@ -47,42 +45,19 @@ REGRESSION_POLICY = Path(__file__).resolve().parent.parent / "policies" / "compl
 NO_IVV = "None performed. Independent verification and validation are Impractical here: one-person, no-budget."
 
 
-def _control_map(irs):
-    """control_id -> {status, origination} from the control projection."""
-    m = {}
-    for ir in irs:
-        m[ir["control-id"]] = {"status": prop(ir, "implementation-status"),
-                               "origination": prop(ir, "control-origination")}
-    return m
-
-
-def build_records(catalog, cmap):
-    """One SDR-CSO-FRR record per in-scope KSI, derived from its controls' projected state."""
+def build_records(catalog):
+    """One record per in-scope KSI, with the NIST SP 800-53 controls FedRAMP's KSI catalog maps it to."""
     records = []
     for fam in catalog.get("KSI", {}).values():
         for ind in fam.get("indicators", []) or []:
             if ind.get("retired"):
                 continue
-            controls = []
-            impl = inh = na = 0
-            for c in ind.get("controls", []) or []:
-                cid = c.get("control_id")
-                st = cmap.get(cid, {})
-                controls.append({"control_id": cid, "status": st.get("status"),
-                                 "origination": st.get("origination")})
-                o = st.get("origination")
-                if st.get("status") == "not-applicable":
-                    na += 1
-                elif o == "inherited" or o == "shared":
-                    inh += 1
-                else:
-                    impl += 1
+            controls = [{"control_id": c.get("control_id")} for c in ind.get("controls", []) or []]
             if controls:
-                expl = (f"Maps to {len(controls)} NIST 800-53 control(s) "
-                        f"({impl} system-implemented, {inh} inherited/shared, {na} not-applicable); "
-                        f"see rev5_controls in this record for each control's implementation statement.")
+                expl = (f"FedRAMP's KSI catalog maps this indicator to {len(controls)} NIST SP 800-53 "
+                        "control(s); how the indicator is met is in keySecurityIndicators.")
             else:
-                expl = ("Process/organizational indicator with no direct 800-53 control mapping; "
+                expl = ("FedRAMP's KSI catalog maps no NIST SP 800-53 control to this indicator; "
                         "its status is in keySecurityIndicators.")
             records.append({
                 "rule_id": ind["id"],
@@ -98,59 +73,6 @@ def build_records(catalog, cmap):
                 "artifacts": ["/.well-known/ksi-signal.json", "/.well-known/security-decision-record.json"],
             })
     return records
-
-
-# CR26 implementation-status vocabulary (SDR-CSF-CTF) for the projection's
-# OSCAL tokens.
-REV5_STATUS = {"implemented": "Implemented", "partial": "Partially Implemented", "planned": "Planned",
-               "alternative": "Alternative Implementation", "not-applicable": "Not Applicable"}
-
-
-def build_rev5_controls(irs, catalog):
-    """SDR-CSF-CTF: a summary for each applicable Rev5 control: parameter values,
-    implementation status, the mechanisms (the projection's statement, including
-    any inheritance), verification, validation, independent verification and
-    validation, and control-specific artifacts. Verification and validation
-    point at the records of the KSIs that claim the control rather than
-    restating them; a control no KSI claims says so."""
-    ksis_by_control, _ = _controls.contributing_ksis(catalog)
-    out = []
-    for ir in irs:
-        cid = ir["control-id"]
-        status = prop(ir, "implementation-status")
-        origination = prop(ir, "control-origination")
-        ksis = sorted(ksis_by_control.get(cid, ()))
-        if status == "not-applicable":
-            verification = validation = "Not applicable."
-        elif origination == "inherited":
-            verification = validation = ("Inherited from AWS under its FedRAMP certification "
-                                         "(leveraged authorization); verified and validated there.")
-        elif ksis:
-            verification = validation = ("See the rule records (rule_records) of the contributing KSIs: "
-                                         + ", ".join(ksis) + ".")
-        else:
-            verification = ("No KSI claims this control; the statement is maintained in the control "
-                             "projection (scripts/_controls.py, data/component-definitions/) and "
-                             "reviewed with it.")
-            validation = "No automated validation."
-        remarks = [ir["statements"][0]["remarks"]] if ir.get("statements") else []
-        live = prop(ir, "implementation-status-remarks")
-        out.append({
-            "control_id": cid,
-            "implementation_status": REV5_STATUS.get(status, status),
-            "origination": origination,
-            "parameters": [{"param_id": sp["param-id"], "values": sp.get("values", [])}
-                           for sp in ir.get("set-parameters", [])],
-            "mechanisms": " ".join(remarks + ([live] if live else [])),
-            "contributing_ksis": ksis,
-            "verification": verification,
-            "validation": validation,
-            "independent_verification": NO_IVV,
-            "independent_validation": NO_IVV,
-            "assessor_comment_responses": [],
-            "artifacts": [lk["href"] for lk in ir.get("links", [])],
-        })
-    return out
 
 
 SITE = "https://samaydlette.com"
@@ -347,7 +269,7 @@ def sdr_metadata(now, commit_sha, run):
         sys.exit("build-sdr: no commit to version the record with (SDR-CSO-MTD)")
     source = (f"scripts/build-sdr.py at commit {commit_sha}, "
               + (f"deploy run {run}" if run else "local build")
-              + "; derived from the canonical KSI inventory and the control projection")
+              + "; derived from the canonical KSI inventory and the FedRAMP KSI catalog")
     return {"version": commit_sha, "lastUpdated": now.isoformat(), "updateSource": source,
             "last_updated": now.isoformat(), "source_of_update": source}
 
@@ -427,15 +349,15 @@ def main():
 
     now = datetime.now(timezone.utc)
     catalog = json.loads(Path(a.catalog).read_text())
-    signal = json.loads(Path(a.ksi_signal).read_text()) if Path(a.ksi_signal).exists() else {}
+    # The record binds to the inventory: without it there is nothing to record,
+    # so a missing signal stops the build (fail-closed).
+    if not Path(a.ksi_signal).is_file():
+        raise SystemExit(f"::error::no KSI signal at {a.ksi_signal}; the record binds to the inventory (fail-closed)")
+    signal = json.loads(Path(a.ksi_signal).read_text())
     vdr = json.loads(Path(a.vdr).read_text()) if Path(a.vdr).exists() else {}
     prof = json.loads(Path(a.profile).read_text()) if Path(a.profile).exists() else {}
 
-    # The projection needs the inventory: without it there is no control state
-    # to record, so a missing signal stops the build (fail-closed).
-    irs = _controls.load(a.ksi_signal, a.catalog)
-    cmap = _control_map(irs)
-    records = build_records(catalog, cmap)
+    records = build_records(catalog)
     # REQ-ASR-1: assessor records enter only through the signed port; any record
     # that does not verify fails the build. They are carried verbatim.
     assessor_records = _assessor.load_records(a.assessor_records, a.assessor_identity)
@@ -464,8 +386,7 @@ def main():
     sdr = {
         "record_type": "security-decision-record",
         "schema": "fedramp-security-decision-record-schema-2026-06-24.json",
-        "note": "The CR26 replacement for the System Security Plan: per-KSI records (20x) and "
-                "per-Rev5-control records (rev5_controls), both from one control projection.",
+        "note": "The CR26 replacement for the System Security Plan: per-KSI records (20x).",
         "metadata": fedramp["metadata"],         # SDR-CSO-MTD
         "fedramp_id": fedramp_id(),               # CDS-CSO-FID
         "class": prof.get("fedramp_class"),
@@ -479,8 +400,7 @@ def main():
         "certificationPackageOverviewUri": fedramp["certificationPackageOverviewUri"],
         "fedRampRequirements": fedramp["fedRampRequirements"],
         "keySecurityIndicators": fedramp["keySecurityIndicators"],
-        "rule_records": records,                 # per-KSI control mapping; SDR-CSX-KSI is keySecurityIndicators
-        "rev5_controls": build_rev5_controls(irs, catalog),   # SDR-CSF-CTF
+        "rule_records": records,                 # per-KSI records; SDR-CSX-KSI is keySecurityIndicators
         "metrics": metrics,                      # SDR-CSX-KMT
         # REQ-ASR-1: verified, signed assessor records not tied to one rule, and
         # the status ("no assessor record" when none exist).
@@ -492,7 +412,6 @@ def main():
     if a.md_output:
         Path(a.md_output).write_text(render_markdown(sdr) + "\n")
     print(f"security-decision-record: {len(records)} per-KSI rule records; "
-          f"{metrics['current']['controls_in_scope']} controls in scope; "
           f"{len(metrics['daily_metric_data'])} day(s) of metric history")
     return 0
 
@@ -562,7 +481,7 @@ def render_markdown(sdr):
            f"- **Bound to inventory signal:** `{sdr['ksi_signal_id']}`",
            "",
            "## Metrics (SDR-CSX-KMT)", "",
-           f"- KSIs in scope: **{cur['ksi_in_scope']}** | Controls in scope: **{cur['controls_in_scope']}**",
+           f"- KSIs in scope: **{cur['ksi_in_scope']}**",
            f"- Signal validations: {cur['signal_validations']} ({cur['signal_failing']} failing)",
            f"- Vulnerabilities: {cur['vdr_total']} total, {cur['vdr_blocking']} blocking, "
            f"{cur['vdr_accepted']} accepted, {cur['vdr_kev']} KEV",
@@ -584,14 +503,6 @@ def render_markdown(sdr):
     for k in sdr.get("keySecurityIndicators", []):
         out.append(f"| `{k['ksiId']}` | {k['statusDetail']['status']} | {cell(k['ksiImplementation'])} | "
                    f"{cell(k['ksiValidation'])} | {controls.get(k['ksiId'], '—')} |")
-    rc = sdr.get("rev5_controls", [])
-    by_status = {}
-    for c in rc:
-        by_status[c["implementation_status"]] = by_status.get(c["implementation_status"], 0) + 1
-    out += ["", "## Rev5 controls (SDR-CSF-CTF)", "",
-            f"{len(rc)} controls, each with its parameter values, implementation status, mechanisms, "
-            "verification and validation in `rev5_controls` of the JSON record. By status: "
-            + (", ".join(f"{k} {v}" for k, v in sorted(by_status.items())) or "none") + "."]
     out += ["", "---", "_Source of truth: the signed `security-decision-record.json`._"]
     return "\n".join(out)
 

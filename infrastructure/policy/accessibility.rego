@@ -17,10 +17,10 @@
 # the right place to DECIDE about accessibility facts and the wrong tool to
 # DISCOVER them.
 #
-# These rules trace to Section 508 / WCAG rather than NIST 800-53, so their
-# metadata carries `framework: section-508` and empty nist_controls/ksi_ids —
-# the annotation checker exempts rules with no declared KSIs from the KSI
-# catalog diff. (Note: a comment line must not BEGIN with the word METADATA,
+# These rules trace to Section 508 / WCAG rather than a FedRAMP KSI, so their
+# metadata carries `framework: section-508` and empty ksi_ids — the
+# annotation checker exempts rules with no declared KSIs from the KSI
+# catalog check. (Note: a comment line must not BEGIN with the word METADATA,
 # which OPA reserves as the annotation-block marker.)
 # =============================================================================
 
@@ -54,7 +54,6 @@ gating_issues(page) := [issue |
 #   category: accessibility
 #   severity: HIGH
 #   framework: section-508
-#   nist_controls: []
 #   ksi_ids: []
 violations contains violation if {
 	gate.is_scan_input

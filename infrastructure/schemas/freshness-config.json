@@ -371,7 +371,7 @@
     },
     {
       "path": ".well-known/security-decision-record.json", "generator": "scripts/build-sdr.py",
-      "purpose": "Security Decision Record: the status of every applicable CR26 rule and KSI, and how each Rev5 control is met.",
+      "purpose": "Security Decision Record: the status of every applicable CR26 rule and KSI, and how each is met.",
       "certification_data": true,
       "cadence": "deploy",
       "max_age_hours": 336,

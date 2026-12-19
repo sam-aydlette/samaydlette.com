@@ -51,7 +51,6 @@ alarm_notifies(r) if {
 #   id: lambda_not_active
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_lambda_function]
 #   runtime_only: true
@@ -81,7 +80,6 @@ violations contains violation if {
 #   id: lambda_runtime_drift
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cm-2, cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_lambda_function]
 #   runtime_only: true
@@ -111,7 +109,6 @@ violations contains violation if {
 #   id: log_retention_unset
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudwatch_log_group]
 #   runtime_only: true
@@ -134,7 +131,6 @@ violations contains violation if {
 #   id: log_group_not_cmk
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-28]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_cloudwatch_log_group]
 #   runtime_only: true
@@ -157,7 +153,6 @@ violations contains violation if {
 #   id: alarm_actions_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudwatch_metric_alarm]
 #   runtime_only: true
@@ -180,7 +175,6 @@ violations contains violation if {
 #   id: event_rule_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudwatch_event_rule]
 #   runtime_only: true
@@ -203,7 +197,6 @@ violations contains violation if {
 #   id: topic_not_encrypted
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-28]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_sns_topic]
 #   runtime_only: true
@@ -226,7 +219,6 @@ violations contains violation if {
 #   id: topic_no_subscriber
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_sns_topic]
 #   runtime_only: true
@@ -249,7 +241,6 @@ violations contains violation if {
 #   id: queue_not_encrypted
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-28]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_sqs_queue]
 #   runtime_only: true
@@ -272,7 +263,6 @@ violations contains violation if {
 #   id: dead_letter_not_empty
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_sqs_queue]
 #   runtime_only: true
@@ -303,7 +293,6 @@ violations contains violation if {
 #   id: table_not_active
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_dynamodb_table]
 #   runtime_only: true
@@ -326,7 +315,6 @@ violations contains violation if {
 #   id: table_pitr_disabled
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cp-9]
 #   ksi_ids: [KSI-RPL-ABO]
 #   resource_types: [aws_dynamodb_table]
 #   runtime_only: true
@@ -357,7 +345,6 @@ violations contains violation if {
 #   id: table_not_encrypted
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-28]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_dynamodb_table]
 #   runtime_only: true
@@ -380,7 +367,6 @@ violations contains violation if {
 #   id: api_stage_no_access_log
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [au-2, au-12]
 #   ksi_ids: [KSI-MLA-LET]
 #   resource_types: [aws_apigatewayv2_api]
 #   runtime_only: true
@@ -404,7 +390,6 @@ violations contains violation if {
 #   id: user_pool_mfa_not_required
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ia-2.1, ia-2.2]
 #   ksi_ids: [KSI-IAM-APM]
 #   resource_types: [aws_cognito_user_pool]
 #   runtime_only: true
@@ -427,7 +412,6 @@ violations contains violation if {
 #   id: user_pool_deletion_unprotected
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cp-10]
 #   ksi_ids: [KSI-RPL-ABO]
 #   resource_types: [aws_cognito_user_pool]
 #   runtime_only: true

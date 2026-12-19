@@ -6,14 +6,13 @@ Confirm against the working tree on first use, and correct this file in the same
 
 - `scripts/collect-inventory.py` collects **the canonical inventory** (system layer) into `build/system/inventory-components.json`; `scripts/build-ksi-signal.py` joins it with the validations, KSI statuses and provenance into the KSI signal (package layer). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
 - `scripts/collect-findings.py` collects the scanner findings (OPA, Checkov, Dependabot, Grype, normalized findings, ZAP; system layer) into `build/system/findings.json` and checks the ZAP report's age. The VDR builder (`scripts/build-vdr-report.py`, package layer) evaluates them, and it and the CR26 record builders derive from the inventory:
-  - `build-sdr.py`: the Security Decision Record. Its `rev5_controls` publishes the per-control view.
+  - `build-sdr.py`: the Security Decision Record (the 20x record: per rule and per KSI; no Rev5 per-control view).
   - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies.
   - `build-cpo.py`: the Certification Package Overview.
   - `build-cr26-vdr.py`: turns the VDR report into FedRAMP's VDT, AVI and history reports.
 - The CR26 reports are validated against FedRAMP's 2026-06-24 JSON schemas by `scripts/_fedramp_schema.py` before they are written; a report that does not validate is never written. The schemas are vendored verbatim, with their sha256s, in `infrastructure/schemas/fedramp-2026-06-24/`.
-- `scripts/_controls.py` holds the control projection: status, origination and statement per NIST 800-53 control, computed in memory from the inventory and the KSI catalog. It replaced the OSCAL SSP, which was retired under CR26 on 2026-11-05.
 - `scripts/_decisions.py` reads the decision register `data/system/decisions.json`. Under CR26 the register replaced the POA&M. The VDR builder, the vulnerability gate, reconciliation and the trust center all read it.
-- `scripts/_common.py` holds the shared helpers: `classify` (the inheritance rule that four artifacts must agree on), `sha256_file`, `prop`, `load_hub`, `sid`.
+- `scripts/_common.py` holds the shared helpers: `sha256_file`, `sid`.
 
 ## Gates
 

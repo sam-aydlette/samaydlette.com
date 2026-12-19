@@ -149,28 +149,15 @@ curl -O https://samaydlette.com/.well-known/ksi-signal.schema.json
 python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('ksi-signal.json')), json.load(open('ksi-signal.schema.json'))); print('valid')"
 ```
 
-## The control projection and the Security Decision Record
+## The Security Decision Record
 
-The KSI signal is the wire format: it carries the canonical inventory and the validation report in the shape FedRAMP 20x intends. The NIST 800-53 Rev 5 view of the same state is the **control projection** in [`scripts/_controls.py`](../scripts/_controls.py), computed deterministically from two inputs:
-
-1. The KSI signal (`infrastructure/ksi-signal.json` post-build): the canonical-inventory snapshot and the per-KSI verdicts.
-2. The FedRAMP KSI catalog (`infrastructure/schemas/ksi-catalog.json`, sourced from FRMR.KSI): the KSI → NIST 800-53 control mapping.
-
-It yields one entry per control in scope (the FedRAMP Rev 5 Moderate baseline, the controls in-scope KSIs claim, and the AWS-inherited controls), each with:
-
-- an implementation status (`implemented` | `partial` | `planned` | `alternative` | `not-applicable`), resolved from the component definition under `data/component-definitions/`, the app-authentication profiles, or a family default, and downgraded to `partial` automatically when a contributing KSI is failing in the signal;
-- an origination (`sp-system` | `sp-corporate` | `shared` | `inherited` | `not-applicable`);
-- an implementation statement naming the contributing KSIs;
-- the FedRAMP-defined parameter values from the vendored Moderate profile.
-
-The projection is published in the CR26 **Security Decision Record** (`/.well-known/security-decision-record.json`, built by [`scripts/build-sdr.py`](../scripts/build-sdr.py)): `rule_records` map each KSI to its controls and `rev5_controls` summarize each applicable Rev5 control (`SDR-CSF-CTF`). The same projection feeds the trust center's Rev5 Moderate figures. Each KSI's summary (`SDR-CSX-KSI`) is in `keySecurityIndicators`, computed from the methods that ran. The SDR carries `ksi_signal_id`, and reconciliation invariant (e) fails the deploy if it names a different inventory than the signal. Until 2026-11-05 this view was published as an OSCAL Rev 5 SSP (`oscal-ssp.json`); CR26 retired the SSP and the deploy deleted it.
+The KSI signal is the wire format: it carries the canonical inventory and the validation report in the shape FedRAMP 20x intends. The CR26 **Security Decision Record** (`/.well-known/security-decision-record.json`, built by [`scripts/build-sdr.py`](../scripts/build-sdr.py)) records how each applicable FedRAMP rule and KSI is met. Each KSI's summary (`SDR-CSX-KSI`) is in `keySecurityIndicators`, computed from the methods that ran; `rule_records` list each KSI with the NIST SP 800-53 controls FedRAMP's KSI catalog maps it to. The system follows the 20x path, so the SDR carries no Rev5 per-control record (`SDR-CSF-CTF`). The SDR carries `ksi_signal_id`, and reconciliation invariant (e) fails the deploy if it names a different inventory than the signal. Until 2026-11-05 a per-control view was published as an OSCAL Rev 5 SSP (`oscal-ssp.json`); CR26 retired the SSP and the deploy deleted it.
 
 ```bash
-# Fetch and inspect the per-control record at any time:
 curl -s https://samaydlette.com/.well-known/security-decision-record.json | jq '{
   ksi_signal_id,
-  controls: (.rev5_controls | length),
-  by_status: (.rev5_controls | group_by(.implementation_status) | map({(.[0].implementation_status): length}) | add)
+  ksis: (.keySecurityIndicators | length),
+  by_status: (.keySecurityIndicators | group_by(.statusDetail.status) | map({(.[0].statusDetail.status): length}) | add)
 }'
 ```
 
@@ -203,10 +190,9 @@ The canonical inventory composes across CSPs because the schema makes a small nu
 | File | Purpose |
 |------|---------|
 | [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) | The KSI signal schema. Self-publishes at `/.well-known/`. |
-| [`infrastructure/schemas/ksi-catalog.json`](../infrastructure/schemas/ksi-catalog.json) | FedRAMP KSI catalog (FRMR.KSI source). Drives the KSI→NIST control mapping in the control projection. |
+| [`infrastructure/schemas/ksi-catalog.json`](../infrastructure/schemas/ksi-catalog.json) | FedRAMP KSI catalog (FRMR.KSI source), including its KSI→NIST SP 800-53 control mapping. |
 | [`scripts/collect-inventory.py`](../scripts/collect-inventory.py) | Deploy-time inventory collector (the signal's `components[]`). |
 | [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py) | Deploy-time KSI emitter. |
-| [`scripts/_controls.py`](../scripts/_controls.py) | The control projection (per-control status, origination, statement). Consumes the live signal + the catalog; published through the SDR. |
 | [`scripts/terraform-plan.sh`](../scripts/terraform-plan.sh) | OPA gate; produces `validations.json` consumed by the emitter. |
 | [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js) | Runtime KSI emitter. |
 | [`infrastructure/policy/`](../infrastructure/policy/) | Source-of-truth policy packages for both enforcement points: the deploy gate evaluates them with the OPA CLI; CI compiles the same source to Wasm (`opa build -t wasm`) and the runtime emitter executes it via `@open-policy-agent/opa-wasm`. There is no JavaScript port of the rules; a CI parity test (`scripts/policy-parity-test.js`) proves the two evaluators agree on the full fixture corpus. |

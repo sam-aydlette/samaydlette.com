@@ -175,7 +175,7 @@
     "additionalRepositories": [
       {
         "authenticationRequired": false,
-        "repositoryDescription": "Every applicable FedRAMP rule and KSI with its status, and the Rev5 control projection (with this overview, the CR26 replacement for the System Security Plan). Signed.",
+        "repositoryDescription": "Every applicable FedRAMP rule and KSI with its status (with this overview, the CR26 replacement for the System Security Plan). Signed.",
         "repositoryType": [
           "Security Decision Record"
         ],

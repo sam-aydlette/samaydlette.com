@@ -27,7 +27,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _controls  # noqa: E402
 import _ksi_metrics  # noqa: E402
 from _common import commit, fedramp_id, run_url  # noqa: E402
 
@@ -39,13 +38,12 @@ def _optional(path):
         return None
 
 
-def build(*, signal_path, catalog_path, vdr, beacon, runtime_path, previous, sdr, now, source, sha, run):
+def build(*, signal_path, vdr, beacon, runtime_path, previous, sdr, now, source, sha, run):
     signal = json.loads(Path(signal_path).read_text())
-    irs = _controls.load(signal_path, catalog_path)
     runtime = _ksi_metrics.verified_runtime(runtime_path, now)
     ksi_result, facts = _ksi_metrics.evaluate(deploy_signal=signal, vdr=vdr, beacon=beacon,
                                               runtime_signal=runtime, now=now)
-    system = _ksi_metrics.system_metrics(len(facts["ksis"]), len({ir["control-id"] for ir in irs}), vdr, signal)
+    system = _ksi_metrics.system_metrics(len(facts["ksis"]), vdr, signal)
     new = _ksi_metrics.point(ksi_result, facts, beacon, runtime, system, now, source)
     meta = {"fedramp_id": fedramp_id(), "signal_id": signal.get("signal_id"), "commit": sha, "run_url": run}
     return _ksi_metrics.update(previous, sdr, new, now=now, source=source, **meta)
@@ -54,7 +52,6 @@ def build(*, signal_path, catalog_path, vdr, beacon, runtime_path, previous, sdr
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--ksi-signal", default="ksi-signal.json")
-    ap.add_argument("--catalog", default="schemas/ksi-catalog.json")
     ap.add_argument("--vdr", default="vdr-report.json")
     ap.add_argument("--source", choices=("deploy", "nightly"), required=True)
     ap.add_argument("--vdr-status", default=None, help="the nightly's beacon, only when its signature verified")
@@ -64,7 +61,7 @@ def main(argv=None):
     ap.add_argument("--output", default="ksi-metrics.json")
     a = ap.parse_args(argv)
     now = datetime.now(timezone.utc)
-    doc = build(signal_path=a.ksi_signal, catalog_path=a.catalog, vdr=_optional(a.vdr) or {},
+    doc = build(signal_path=a.ksi_signal, vdr=_optional(a.vdr) or {},
                 beacon=_optional(a.vdr_status) if a.vdr_status else None, runtime_path=a.runtime_signal,
                 previous=_ksi_metrics.load(a.previous), sdr=_optional(a.sdr) if a.sdr else None,
                 now=now, source=a.source, sha=commit(), run=run_url())

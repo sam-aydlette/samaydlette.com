@@ -66,7 +66,6 @@ security_hub_ready(r) if {
 #   id: iam_trust_policy_drift
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-6, cm-6]
 #   ksi_ids: [KSI-IAM-ELP, KSI-SVC-ACM]
 #   resource_types: [aws_iam_role]
 #   runtime_only: true
@@ -89,7 +88,6 @@ violations contains violation if {
 #   id: iam_policy_drift
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-6, cm-6]
 #   ksi_ids: [KSI-IAM-ELP, KSI-SVC-ACM]
 #   resource_types: [aws_iam_role_policy, aws_iam_policy]
 #   runtime_only: true
@@ -113,7 +111,6 @@ violations contains violation if {
 #   id: iam_role_policy_set_drift
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-6]
 #   ksi_ids: [KSI-IAM-ELP]
 #   resource_types: [aws_iam_role]
 #   runtime_only: true
@@ -137,7 +134,6 @@ violations contains violation if {
 #   id: iam_user_direct_policy
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [ac-6]
 #   ksi_ids: [KSI-IAM-ELP]
 #   resource_types: [aws_iam_user]
 #   runtime_only: true
@@ -160,7 +156,6 @@ violations contains violation if {
 #   id: iam_group_policy_set_drift
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-6]
 #   ksi_ids: [KSI-IAM-ELP]
 #   resource_types: [aws_iam_group]
 #   runtime_only: true
@@ -183,7 +178,6 @@ violations contains violation if {
 #   id: iam_user_console_without_mfa
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ia-2.1]
 #   ksi_ids: [KSI-IAM-APM]
 #   resource_types: [aws_iam_user]
 #   runtime_only: true
@@ -207,7 +201,6 @@ violations contains violation if {
 #   id: root_mfa_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ia-2.1]
 #   ksi_ids: [KSI-IAM-APM]
 #   resource_types: [aws_account]
 #   runtime_only: true
@@ -230,7 +223,6 @@ violations contains violation if {
 #   id: root_access_keys_present
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-6]
 #   ksi_ids: [KSI-IAM-ELP]
 #   resource_types: [aws_account]
 #   runtime_only: true
@@ -253,7 +245,6 @@ violations contains violation if {
 #   id: password_policy_weak
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [ia-5.1]
 #   ksi_ids: [KSI-IAM-APM]
 #   resource_types: [aws_account]
 #   runtime_only: true
@@ -276,7 +267,6 @@ violations contains violation if {
 #   id: oidc_provider_unexpected
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: []
 #   ksi_ids: [KSI-IAM-SNU]
 #   resource_types: [aws_iam_openid_connect_provider]
 #   runtime_only: true
@@ -299,7 +289,6 @@ violations contains violation if {
 #   id: access_analyzer_inactive
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: []
 #   ksi_ids: [KSI-CNA-EIS]
 #   resource_types: [aws_accessanalyzer_analyzer]
 #   runtime_only: true
@@ -322,7 +311,6 @@ violations contains violation if {
 #   id: guardduty_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: []
 #   ksi_ids: [KSI-CNA-EIS]
 #   resource_types: [aws_guardduty_detector]
 #   runtime_only: true
@@ -345,7 +333,6 @@ violations contains violation if {
 #   id: security_hub_not_ready
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: []
 #   ksi_ids: [KSI-CNA-EIS]
 #   resource_types: [aws_securityhub_account]
 #   runtime_only: true

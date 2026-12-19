@@ -10,7 +10,7 @@ This is the central hub for what's going on with me. The repository also doubles
 - **Automated accessibility testing** — pa11y (WCAG 2 AA in headless Chromium) produces facts; the same OPA gate makes the pass/fail decision and reporting. Scanners produce facts, OPA decides.
 - **Continuous runtime validation** — A Lambda re-validates the live AWS configuration on a schedule against what was deployed.
 - **A KSI signal informed by a canonical inventory** — Every deploy publishes a JSON document at `/.well-known/ksi-signal.json` containing (1) a snapshot of this system's canonical inventory (PURL for software, ARN paired with a normalized type for cloud resources, sha256 for static artifacts) and (2) policy results attached to specific inventory components by reference, signed via Sigstore keyless. The inventory is the layer; the signal is one report built on it. SBOMs, vulnerability scans, license reports, and configuration drift reports could all ride on the same layer. See [docs/ksi-signal.md](docs/ksi-signal.md) for the full reference.
-- **A CR26 Security Decision Record in place of a System Security Plan** — Every deploy publishes a Security Decision Record at `/.well-known/security-decision-record.json` and a Certification Package Overview at `/.well-known/certification-package-overview.json`, deterministically derived from the canonical inventory and the FedRAMP KSI catalog. The SDR records how each KSI is met and, for each applicable NIST 800-53 Rev 5 control (the full FedRAMP Moderate baseline plus KSI-extension controls), its parameter values, implementation status, origination, mechanisms, verification and validation, including automatic downgrade to Partially Implemented while a contributing KSI is failing. The per-control view is the control projection in `scripts/_controls.py`. The OSCAL SSP that used to carry it was retired under CR26 on 2026-11-05.
+- **A CR26 Security Decision Record in place of a System Security Plan** — Every deploy publishes a Security Decision Record at `/.well-known/security-decision-record.json` and a Certification Package Overview at `/.well-known/certification-package-overview.json`, deterministically derived from the canonical inventory and the FedRAMP KSI catalog. The SDR records how each applicable FedRAMP rule and KSI is met; the system follows the 20x path, so it carries no Rev5 per-control record, and each KSI's NIST SP 800-53 controls are the ones FedRAMP's KSI catalog maps it to. The OSCAL SSP that used to carry a per-control view was retired under CR26 on 2026-11-05.
 - **Agent-run engineering under rules** — Much of this repository is written with Claude Code, under rules kept in the open: [`CLAUDE.md`](CLAUDE.md) (intent, design principles, protected paths, when to stop and ask) and [`.claude/`](.claude/) (the procedures, the permission rules and the Stop hook that runs `make check`). They are published on purpose, as part of what the repository demonstrates.
 
 ## How the Compliance Pipeline Works
@@ -125,11 +125,11 @@ Every deploy publishes the CR26 Security Decision Record at `/.well-known/securi
 curl -s https://samaydlette.com/.well-known/security-decision-record.json | jq '{
   ksi_signal_id,
   ksi_records: (.rule_records | length),
-  rev5_controls: (.rev5_controls | length)
+  ksis: (.keySecurityIndicators | length)
 }'
 ```
 
-`keySecurityIndicators` summarize each in-scope KSI (`SDR-CSX-KSI`): its objective, its measures and how often they run, or the reason and resulting risk, with verification and validation. `rule_records` map each KSI to its controls; `rev5_controls` summarize each applicable Rev5 control (`SDR-CSF-CTF`): parameter values, implementation status, origination, the implementation statement, verification and validation. Both come from one control projection (`scripts/_controls.py`), computed from the canonical inventory in the live KSI signal and the FedRAMP KSI catalog (`infrastructure/schemas/ksi-catalog.json`, source: FRMR.KSI), so they cannot disagree. The SDR names the inventory it was built from (`ksi_signal_id`), and the reconciliation gate fails the deploy if it differs from the signal's.
+`keySecurityIndicators` summarize each in-scope KSI (`SDR-CSX-KSI`): its objective, its measures and how often they run, or the reason and resulting risk, with verification and validation. `rule_records` list each KSI with the NIST SP 800-53 controls FedRAMP's KSI catalog (`infrastructure/schemas/ksi-catalog.json`, source: FRMR.KSI) maps it to. The SDR names the inventory it was built from (`ksi_signal_id`), and the reconciliation gate fails the deploy if it differs from the signal's.
 
 For the full reference, see [docs/ksi-signal.md](docs/ksi-signal.md).
 
@@ -254,7 +254,6 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   ├── _common.py                  # the shared helpers (classify, sha256_file, prop, ...)
 │   ├── collect-inventory.py        # THE CANONICAL INVENTORY; everything derives from it
 │   ├── build-ksi-signal.py         # the KSI signal, built from the collected inventory
-│   ├── _controls.py                # the control projection (per-control view)
 │   ├── collect-findings.py         # the scanner findings; reads AWS findings only as normalized findings
 │   ├── build-vdr-report.py         # the VDR, evaluated from the collected findings
 │   ├── fetch-detection-feeds.sh    # cloud-agnostic feeds

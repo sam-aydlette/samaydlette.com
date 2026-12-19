@@ -1227,12 +1227,8 @@ jobs:
           opa-policy-bundle.tar.gz
         echo "✅ OPA policy bundle signed and verified against the pinned identity"
 
-    # The Rev5 Moderate figures are not stamped into committed HTML: the trust
-    # center renders them from trust-center.json, which build-trust-center.py
-    # computes on every deploy from the control projection (scripts/_controls.py),
-    # so there is nothing committed to drift.
     # The OSCAL SSP that used to be built here is retired (CR26): the SDR carries
-    # the per-control record (rev5_controls) and the CPO the package overview.
+    # the per-rule and per-KSI record and the CPO the package overview.
 
     # -------------------------------------------------------------------------
     # BUILD THE VDR REPORT  (published after the reconciliation gate) (FedRAMP 20x VDR-RPT-PER, VDR-TFR-MHR)
@@ -1443,7 +1439,7 @@ jobs:
     - name: Build Security Decision Record (SDR — 20x SSP replacement)
       working-directory: infrastructure
       run: |
-        echo "Building Security Decision Record (SDR-CSO-FRR per KSI, SDR-CSF-CTF per Rev5 control) from the control projection..."
+        echo "Building Security Decision Record (SDR-CSO-FRR per rule, SDR-CSX-KSI per KSI)..."
         # The published SDR (regressions; the first metric history) and the
         # published daily KSI metric history (SDR-CSX-KMT) are read only when
         # their signatures verify: the SDR against this workflow, the history

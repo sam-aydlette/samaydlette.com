@@ -6,7 +6,7 @@
       "writes_to": "build/system/"
     },
     "package": {
-      "holds": "The FedRAMP files, where the system and the trust center meet: KSI signal, SDR, CPO, VDR and CR26 VDR, OCR, SCN, SCG, control projection, FRR records.",
+      "holds": "The FedRAMP files, where the system and the trust center meet: KSI signal, SDR, CPO, VDR and CR26 VDR, OCR, SCN, SCG, FRR records.",
       "writes_to": "build/package/"
     },
     "trust": {
@@ -288,14 +288,6 @@
       "layer": "package"
     },
     {
-      "glob": "data/PROVENANCE.md",
-      "layer": "system"
-    },
-    {
-      "glob": "data/profiles/**",
-      "layer": "system"
-    },
-    {
       "glob": "data/apps.json",
       "layer": "system"
     },
@@ -329,10 +321,6 @@
     },
     {
       "glob": "data/cds/**",
-      "layer": "package"
-    },
-    {
-      "glob": "data/component-definitions/**",
       "layer": "package"
     },
     {
@@ -611,10 +599,6 @@
     },
     {
       "glob": "scripts/_assessor.py",
-      "layer": "package"
-    },
-    {
-      "glob": "scripts/_controls.py",
       "layer": "package"
     },
     {
@@ -962,12 +946,6 @@
       "direction": "from",
       "until_phase": 6,
       "reason": "Reads the decision register from git at the published commit to re-run reconciliation; the register is not published. Phase 6 splits reconciliation, and decides what an outside verifier re-runs."
-    },
-    {
-      "path": "scripts/_controls.py",
-      "direction": "from",
-      "until_phase": 8,
-      "reason": "Writes the control projection into the published tree; Phase 8 moves package output to build/package/."
     },
     {
       "path": "scripts/build-provenance.py",

@@ -233,7 +233,6 @@ def test_a_rule_with_ksis_but_no_resource_types_fails_the_annotation_check(tmp_p
 #   id: x
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: []
 #   ksi_ids: [KSI-SCR-MON]
 violations contains v if {
 \tsome v in input.nothing

@@ -45,7 +45,7 @@ FAILED_BEACON = {**GOOD_BEACON, "result": "failure", "reconcile": "failure",
     {"total_findings": 2, "risk_accepted": 25, "blocking": 1, "kev": 0},  # a report from before the rename
 ])
 def test_the_vdr_counts_read_the_renamed_summary_and_an_old_one_alike(summary):
-    m = km.system_metrics(1, 1, {"summary": summary}, {})
+    m = km.system_metrics(1, {"summary": summary}, {})
     assert (m["vdr_total"], m["vdr_accepted"], m["vdr_blocking"]) == (2, 25, 1)
 
 
@@ -157,7 +157,6 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
     beacon.write_text(json.dumps(GOOD_BEACON))
     out = tmp_path / "ksi-metrics.json"
     bkm = _mod("build_ksi_metrics", "build-ksi-metrics.py")
-    monkeypatch.setattr(bkm._controls, "load", lambda *a: [{"control-id": "ac-2"}, {"control-id": "ac-3"}])
     monkeypatch.setattr(km, "verified_runtime", lambda path, now: None)
     assert bkm.main(["--source", "deploy", "--ksi-signal", str(sig), "--vdr", str(tmp_path / "absent.json"),
                      "--vdr-status", str(beacon), "--runtime-signal", str(tmp_path / "absent.json"),
@@ -166,7 +165,7 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
     last = doc["daily_metric_data"][-1]
     assert doc["ksi_signal_id"] == "sig-1" and doc["updated_by"]["source"] == "deploy"
     assert doc["fedramp_id"] == _common.fedramp_id()
-    assert last["source"] == "deploy" and last["controls_in_scope"] == 2
+    assert last["source"] == "deploy" and "controls_in_scope" not in last
     assert last["persistent_validation"]["runtime"] == {"fresh": False, "divergence": None}
 
 

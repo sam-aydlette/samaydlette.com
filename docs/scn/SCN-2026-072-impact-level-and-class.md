@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-072 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-19, verified.** |
 | **Date initiated** | 2026-12-19 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 

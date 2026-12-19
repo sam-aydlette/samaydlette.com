@@ -10,51 +10,11 @@ import sys
 import uuid
 from pathlib import Path
 
-import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
 
 import _common as c  # noqa: E402
-
-
-# ---------------------------------------------------------------------------
-# classify — the reason this module exists
-# ---------------------------------------------------------------------------
-# Status wins over origination: a control that is N/A or planned has no
-# inheritance story yet. Everything else projects the FedRAMP control-origination
-# onto the shared-responsibility vocabulary the published coverage figures read.
-@pytest.mark.parametrize("status,origination,expected", [
-    # status short-circuits, whatever the origination says
-    ("not-applicable", "inherited",           "not-applicable"),
-    ("not-applicable", "sp-system",           "not-applicable"),
-    ("planned",        "shared",              "planned"),
-    ("planned",        None,                  "planned"),
-    # origination decides for everything that is actually implemented
-    ("implemented",    "inherited",           "fully-inherited"),
-    ("partial",        "inherited",           "fully-inherited"),
-    ("implemented",    "shared",              "partially-inherited"),
-    ("implemented",    "customer-configured", "customer-responsibility"),
-    ("implemented",    "customer-provided",   "customer-responsibility"),
-    ("implemented",    "sp-system",           "implemented"),
-    ("implemented",    "sp-corporate",        "implemented"),
-    # the provider-implements default also catches an absent origination
-    ("implemented",    None,                  "implemented"),
-    ("alternative",    "unrecognised-value",  "implemented"),
-])
-def test_classify_truth_table(status, origination, expected):
-    assert c.classify(status, origination) == expected
-
-
-def test_classify_covers_the_published_vocabulary():
-    """Every value classify can return is one the downstream artifacts know."""
-    known = {"implemented", "partially-inherited", "fully-inherited",
-             "customer-responsibility", "planned", "not-applicable"}
-    produced = {c.classify(s, o)
-                for s in ("implemented", "partial", "planned", "not-applicable", "alternative")
-                for o in ("inherited", "shared", "customer-configured", "customer-provided",
-                          "sp-system", "sp-corporate", None)}
-    assert produced <= known
 
 
 # ---------------------------------------------------------------------------
@@ -104,55 +64,3 @@ def test_sid_namespace_is_load_bearing():
 
 def test_sid_parts_are_not_ambiguous():
     assert c.sid(NS_A, "a", "b") != c.sid(NS_A, "ab")
-
-
-# ---------------------------------------------------------------------------
-# prop
-# ---------------------------------------------------------------------------
-def test_prop_reads_a_named_value():
-    obj = {"props": [{"name": "implementation-status", "value": "implemented"}]}
-    assert c.prop(obj, "implementation-status") == "implemented"
-
-
-def test_prop_returns_none_for_absent_missing_or_null_props():
-    assert c.prop({"props": [{"name": "x", "value": "1"}]}, "y") is None
-    assert c.prop({}, "anything") is None
-    assert c.prop({"props": None}, "anything") is None
-    assert c.prop({"props": []}, "anything") is None
-
-
-def test_prop_returns_the_first_match():
-    obj = {"props": [{"name": "n", "value": "first"}, {"name": "n", "value": "second"}]}
-    assert c.prop(obj, "n") == "first"
-
-
-# ---------------------------------------------------------------------------
-# load_hub
-# ---------------------------------------------------------------------------
-def test_load_hub_maps_control_id_to_status_and_origination():
-    irs = [
-        {"control-id": "ac-1", "props": [
-            {"name": "implementation-status", "value": "implemented"},
-            {"name": "control-origination", "value": "sp-system"}]},
-        {"control-id": "au-2", "props": [
-            {"name": "implementation-status", "value": "not-applicable"},
-            {"name": "control-origination", "value": "inherited"}]},
-    ]
-    assert c.load_hub(irs) == {"ac-1": ("implemented", "sp-system"),
-                               "au-2": ("not-applicable", "inherited")}
-
-
-def test_load_hub_tolerates_a_requirement_with_no_props():
-    irs = [{"control-id": "ac-1"}]
-    assert c.load_hub(irs) == {"ac-1": (None, None)}
-
-
-def test_load_hub_output_feeds_classify():
-    """The two are always used together: hub -> classify -> the artifact."""
-    irs = [
-        {"control-id": "ac-1", "props": [
-            {"name": "implementation-status", "value": "implemented"},
-            {"name": "control-origination", "value": "shared"}]},
-    ]
-    status, origination = c.load_hub(irs)["ac-1"]
-    assert c.classify(status, origination) == "partially-inherited"
