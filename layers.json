@@ -1,0 +1,1694 @@
+{
+  "$comment": "Every tracked file belongs to one layer; data flows system -> package -> trust. Checked by tests/test_layers.py. The scheme is the layer restructure (SCN-2026-070), approved by the operator on 2026-12-19; the file assignments are proposed with it and reviewed in its PRs.",
+  "layers": {
+    "system": {
+      "holds": "The site, apps, infrastructure, controls, scanners, gates on the system's own state, and the decision register.",
+      "writes_to": "build/system/"
+    },
+    "package": {
+      "holds": "The FedRAMP files, where the system and the trust center meet: KSI signal, SDR, CPO, VDR and CR26 VDR, OCR, SCN, SCG, control projection, FRR records.",
+      "writes_to": "build/package/"
+    },
+    "trust": {
+      "holds": "Signing, publishing, the Trust Center page and data, freshness checks on published evidence, and independent corroboration.",
+      "writes_to": "website/.well-known/"
+    }
+  },
+  "reads": {
+    "system": [
+      "system"
+    ],
+    "package": [
+      "system",
+      "package"
+    ],
+    "trust": [
+      "package",
+      "trust"
+    ]
+  },
+  "scan_paths": [
+    "scripts/**",
+    "tools/**",
+    ".github/workflows/**"
+  ],
+  "files": [
+    {
+      "glob": "*.md",
+      "layer": "system"
+    },
+    {
+      "glob": "LICENSE",
+      "layer": "system"
+    },
+    {
+      "glob": "Makefile",
+      "layer": "system"
+    },
+    {
+      "glob": "package.json",
+      "layer": "system"
+    },
+    {
+      "glob": "pyproject.toml",
+      "layer": "system"
+    },
+    {
+      "glob": "requirements-dev.txt",
+      "layer": "system"
+    },
+    {
+      "glob": "update-cache-version.js",
+      "layer": "system"
+    },
+    {
+      "glob": ".gitignore",
+      "layer": "system"
+    },
+    {
+      "glob": ".checkov.yaml",
+      "layer": "system"
+    },
+    {
+      "glob": ".regal/**",
+      "layer": "system"
+    },
+    {
+      "glob": ".claude/**",
+      "layer": "system"
+    },
+    {
+      "glob": "security/**",
+      "layer": "system"
+    },
+    {
+      "glob": ".github/workflows/app-build.yml",
+      "layer": "system"
+    },
+    {
+      "glob": ".github/workflows/zap-dast.yml",
+      "layer": "system"
+    },
+    {
+      "glob": ".github/workflows/scn-tag.yml",
+      "layer": "package"
+    },
+    {
+      "glob": ".github/workflows/deploy-with-opa.yml",
+      "layer": "system",
+      "note": "Holds all three layers until Phase 8 splits it; see transitional."
+    },
+    {
+      "glob": ".github/workflows/evidence-nightly.yml",
+      "layer": "system",
+      "note": "Runs the scanners, rebuilds the VDR and publishes it; see transitional."
+    },
+    {
+      "glob": "infrastructure/backend.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/cloudtrail.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/cognito.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/dns.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/imports.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/logging.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/main.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/outputs.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/security-services.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/silk-reeling.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/variables.tf",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/terraform.tfvars.example",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/Makefile",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/bootstrap/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/lambda/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/cloudfront/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/keys/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/policy/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/watchdog.tf",
+      "layer": "trust",
+      "hosted_on": "system",
+      "note": "Watches the age of published evidence; runs on system infrastructure. Phase 7 renames it evidence-sla-watchdog."
+    },
+    {
+      "glob": "infrastructure/watchdog/**",
+      "layer": "trust",
+      "hosted_on": "system",
+      "note": "Watches the age of published evidence; runs on system infrastructure. Phase 7 renames it evidence-sla-watchdog."
+    },
+    {
+      "glob": "infrastructure/schemas/fedramp-2026-06-24/**",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/cyclonedx-1.6/**",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/fedramp-rules/**",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/assessor-record.schema.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/frr-records.schema.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/ksi-catalog.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/ksi-signal.schema.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/vdr-pain-config.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/vdr-pain-config.schema.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/check-vectors.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/check-vectors.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/decisions.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/detection-feeds.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/detection-feeds.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/findings.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/governance-domains.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/policy-input/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/gate-modes.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/gate-modes.schema.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/freshness-config.json",
+      "layer": "trust"
+    },
+    {
+      "glob": "infrastructure/schemas/freshness-config.schema.json",
+      "layer": "trust"
+    },
+    {
+      "glob": "policies/triage.rego",
+      "layer": "system"
+    },
+    {
+      "glob": "policies/triage_test.rego",
+      "layer": "system"
+    },
+    {
+      "glob": "policies/compliance/**",
+      "layer": "package"
+    },
+    {
+      "glob": "data/PROVENANCE.md",
+      "layer": "system"
+    },
+    {
+      "glob": "data/profiles/**",
+      "layer": "system"
+    },
+    {
+      "glob": "data/apps.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/check-records.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/decisions.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/lev-overrides.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/mitigations.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/system-profile.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/third-party-components.json",
+      "layer": "system"
+    },
+    {
+      "glob": "data/assessor-records/**",
+      "layer": "package"
+    },
+    {
+      "glob": "data/cds/**",
+      "layer": "package"
+    },
+    {
+      "glob": "data/component-definitions/**",
+      "layer": "package"
+    },
+    {
+      "glob": "data/crypto-assets.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/frr-records.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/ksi-applicability.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/ksi-methods.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/method-profile.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/ocr-calendar.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/secure-configuration.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/sia-questions.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/vdr-trend-backfill.json",
+      "layer": "package"
+    },
+    {
+      "glob": "data/trust-center-framing.json",
+      "layer": "trust"
+    },
+    {
+      "glob": "data/trust-center-history-backfill.json",
+      "layer": "trust"
+    },
+    {
+      "glob": "docs/architecture-decisions.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/continuous-monitoring-plan.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/governance/**",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/incident-response.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/policies/**",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/privacy-threshold-analysis.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/recovery-plan.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/rules-of-behavior.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/runbooks/**",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/security-review.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/silk-reeling-deploy.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/supply-chain.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/training-log.md",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/boundary/boundary-classification.json",
+      "layer": "system"
+    },
+    {
+      "glob": "docs/scn/**",
+      "layer": "package"
+    },
+    {
+      "glob": "docs/ksi-signal.md",
+      "layer": "package"
+    },
+    {
+      "glob": "docs/cr26-applicability.md",
+      "layer": "package"
+    },
+    {
+      "glob": "docs/verification.md",
+      "layer": "trust"
+    },
+    {
+      "glob": "docs/boundary/corroboration.json",
+      "layer": "trust"
+    },
+    {
+      "glob": "tools/a11y/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tools/essay/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tools/preview/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tools/boundary-map/**",
+      "layer": "trust",
+      "runs_on": "operator-laptop",
+      "note": "RAMPART on TAP corroboration, run by the operator as independent validation."
+    },
+    {
+      "glob": "scripts/_apps.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_decisions.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_triage.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_fetch-common.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_common.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_gates.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/app-hooks.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/app-source.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/build-apps.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/take-app-build.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/scan-sca.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/unpack-static-bundle.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/zip-deterministic.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/aws-findings-adapter.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/build-feed.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-exceptions.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-manual-settings.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-runtime-divergence.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-silk-runtime-config.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-wasm-safe.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/detection-gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/kev-preapply-gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/vuln-gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/fetch-aws-feeds.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/fetch-detection-feeds.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/terraform-plan.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/policy-parity-test.js",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/check-page-hashes.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/gate-alerts.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/run-gates.sh",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/build-ksi-signal.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/build-vdr-report.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/reconcile.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/apps/**",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/_assessor.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_controls.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_fedramp_schema.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_frr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_ksi_methods.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_ksi_metrics.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_ocr_calendar.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_rules.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/backfill-vdr-trend.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-availability.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-boundary-graph.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-cbom.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-conformance.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-cpo.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-cr26-vdr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-ksi-metrics.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-ocr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-policy-index.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-scg.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-scn-evaluations.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-scn.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-sdr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/build-vdr-trend.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/check-fedramp-id.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/check-policy-annotations.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/check-record-agreement.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/compare-scg.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/issue-ocr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/sia.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/summarize-trust-root-plan.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/validate-ksi-signal.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/_freshness.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/_redact.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/build-llms-txt.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/build-provenance.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/build-trust-center-history.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/build-trust-center.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/check-evidence-freshness.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/check-json-headers.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/check-published-redaction.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/fetch-verified.sh",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/published-set.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/verify-attestation.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/verify-published.sh",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/404.html",
+      "layer": "system"
+    },
+    {
+      "glob": "website/index.html",
+      "layer": "system"
+    },
+    {
+      "glob": "website/silk-reeling-mirror.html",
+      "layer": "system"
+    },
+    {
+      "glob": "website/favicon.ico",
+      "layer": "system"
+    },
+    {
+      "glob": "website/feed.xml",
+      "layer": "system"
+    },
+    {
+      "glob": "website/robots.txt",
+      "layer": "system"
+    },
+    {
+      "glob": "website/sitemap.xml",
+      "layer": "system"
+    },
+    {
+      "glob": "website/pages/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/research/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/css/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/fonts/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/images/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/vendor/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/js/articles-filter.js",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/js/main.js",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/js/theme-init.js",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/js/components/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/assets/js/utils/**",
+      "layer": "system"
+    },
+    {
+      "glob": "website/trust/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/viewer.html",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/llms.txt",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/assets/js/trust.js",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/assets/js/cr26-flow.js",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/assets/js/boundary-map.js",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/assets/boundary-map/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/.well-known/security.txt",
+      "layer": "trust"
+    },
+    {
+      "glob": "website/.well-known/vdr-trend.json",
+      "layer": "package",
+      "note": "The VDR trend ledger, written by scripts/build-vdr-trend.py; it sits in the published tree."
+    },
+    {
+      "glob": ".github/dependabot.yml",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_agent_context_paths.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_alerting_inventory.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_app_build.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_app_hooks.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_apps_manifest.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_aws_security_feeds.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_bootstrap_inventory.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_bucket1_review.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_check_manual_settings.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_check_wasm_safe.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_classification_tags.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_clock.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_common.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_decision_records.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_decisions.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_detection_cadence.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_detection_gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_dispositions_mitigations.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_divergence.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_essay_gates.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_essay_renumber.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_external_inventory.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_failsafe_scope.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_feed_generation.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_figure7_lev.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_gate_alerts.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_gate_modes.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_governance_registry.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_holders.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_homepage_recent_articles.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_iam_inventory_text.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_iam_users_inventory.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_impact_model.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_impact_vocabulary.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_inventory_unknown_types.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_kev_preapply_gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_ksi_status.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_layers.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_lev_epss.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_native_id.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_nightly_security_findings_reads.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_normalized_findings.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_npm_purl.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_oidc_workflow_pinning.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_page_hashes.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_pain_config.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_policy_gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_policy_hash_parity.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_preview_tags.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_provenance.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_reconcile.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_reconcile_boundary_map.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_reconcile_classification.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_repo_hygiene.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_resolution_identity.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_bucket_reads.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_divergence_gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_fedramp_id.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_signature.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_status_coverage.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_runtime_status_readers.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_s3_tls_policy.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_sbom_typing.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_scan_sca.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_security_services_grants.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_security_services_inventory.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_settings_lev.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_silk_runtime_config.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_site_headers.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_sitemap.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_third_party_components.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_triage_policy.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_unpack_static_bundle.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_vdr_component.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_vdr_dispositions.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_vdr_exploitation.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_vuln_gate.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_zap_allowlist.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_zip_deterministic.py",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/a11y/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/apps/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/broken/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/check-vectors/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/clean/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/decisions/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/detection/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/dispositions/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/exceptions/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/gates/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/headers/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/html/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/hygiene/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/inventory/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/migration/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/pages/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/plans/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/reconcile/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/resolution/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/resources/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/third-party/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/triage/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/wasm-safe/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/fixtures/zap/**",
+      "layer": "system"
+    },
+    {
+      "glob": "tests/test_assessor_records.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_boundary_map.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_build_boundary_graph.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_build_cbom.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_build_scn.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_build_scn_evaluations.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_compare_scg.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_conformance.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_controls.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_controls_app_auth.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_controls_failing_ksis.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_controls_params.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_cpo.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_cr26_vdr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_fedramp_id.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_fedramp_schema.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_frr_records.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_inventory_gate.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_ksi_methods.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_ksi_metrics.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_ocr_calendar.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_ocr_issue.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_published_claims.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_record_agreement.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_rules_as_data.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_scg.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_scn_register.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_sdr_ksi.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_sdr_statuses.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_sia.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_summarize_trust_root_plan.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_trust_root_plan_step.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_vdr_trend_backfill.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_vdr_trend_ledger.py",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/assessor/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/claims/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/conformance/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/cr26/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/fedramp-id/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/policy-annotations/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/record-agreement/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/rules-bad/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/scn/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/fixtures/sia/**",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/test_build_provenance.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_build_trust_center.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_corroborate.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_corroborate_checks.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_evidence_freshness.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_evidence_registry.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_evidence_watchdog.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_freshness_config.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_json_headers.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_llms_txt.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_published_redaction.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_published_set.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_trust_center_history.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_trust_page.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_verify_attestation.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_verify_published.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/test_wellknown_publish.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/fixtures/corroboration/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/fixtures/freshness/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/fixtures/redaction/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/fixtures/trust-center/**",
+      "layer": "trust"
+    },
+    {
+      "glob": "tests/golden/**",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/gitleaks.toml",
+      "layer": "trust"
+    }
+  ],
+  "transitional": [
+    {
+      "path": ".github/workflows/deploy-with-opa.yml",
+      "direction": "from",
+      "until_phase": 8,
+      "reason": "Runs all three layers in one workflow; Phase 8 splits it into system-deploy, package-build and trust-publish."
+    },
+    {
+      "path": ".github/workflows/evidence-nightly.yml",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them. No phase of the restructure splits it yet."
+    },
+    {
+      "path": "scripts/build-ksi-signal.py",
+      "direction": "from",
+      "until_phase": 4,
+      "reason": "Collects the inventory (system) and derives the KSI signal (package); Phase 4 splits it."
+    },
+    {
+      "path": "scripts/build-vdr-report.py",
+      "direction": "from",
+      "until_phase": 5,
+      "reason": "Ingests and decides findings (system) and scores and reports them (package); Phase 5 splits it."
+    },
+    {
+      "path": "scripts/_triage.py",
+      "direction": "from",
+      "until_phase": 5,
+      "reason": "Triage (system) reads the FedRAMP rule timeframes (package); Phase 5 separates triage from SLA classes."
+    },
+    {
+      "path": "scripts/build-vdr-trend.py",
+      "direction": "from",
+      "until_phase": 5,
+      "reason": "Writes the trend ledger inside the published tree; Phase 5 moves it with the VDR's package half."
+    },
+    {
+      "path": "scripts/reconcile.py",
+      "direction": "from",
+      "until_phase": 6,
+      "reason": "Holds system, package and trust invariants; Phase 6 splits it into three gates."
+    },
+    {
+      "path": "scripts/build-trust-center.py",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Reads the decision register (Phase 3 replaces it with the decision log) and other system registers and checks (apps, exceptions, gate modes, policy config, classification, manual settings, runtime divergence), which no phase yet routes through the package."
+    },
+    {
+      "path": "scripts/verify-published.sh",
+      "direction": "from",
+      "until_phase": 3,
+      "reason": "Reads the decision register from git to re-run reconciliation; Phase 3 gives it the published decision log."
+    },
+    {
+      "path": "scripts/_controls.py",
+      "direction": "from",
+      "until_phase": 8,
+      "reason": "Writes the control projection into the published tree; Phase 8 moves package output to build/package/."
+    },
+    {
+      "path": "scripts/build-provenance.py",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Names the builder workflow and the inventory generator as provenance materials: a record of system files, not a read of their data."
+    },
+    {
+      "path": "scripts/check-record-agreement.py",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Names the published tree only to exclude it from its scan."
+    },
+    {
+      "path": "tools/boundary-map/corroborate.py",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly."
+    },
+    {
+      "path": "tools/boundary-map/corroborate_checks.py",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly."
+    },
+    {
+      "path": "scripts/_common.py",
+      "direction": "from",
+      "until_phase": 9,
+      "reason": "The shared generator helpers read the offering's FedRAMP ID; Phase 9 decides where shared code lives."
+    },
+    {
+      "path": "scripts/_common.py",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "Shared generator helpers used by every layer; Phase 9 decides where shared code lives."
+    },
+    {
+      "path": "scripts/_redact.py",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "The account-ID redaction every generator applies before writing; Phase 9 decides where shared code lives."
+    },
+    {
+      "path": "scripts/_freshness.py",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "The freshness windows, read by package rules and gates as well as trust checks; Phase 9 decides where shared code lives."
+    },
+    {
+      "path": "infrastructure/schemas/freshness-config.json",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "The published-artifact register, read by the FedRAMP rule records as well as the trust checks; Phase 9 decides where shared code lives."
+    }
+  ]
+}
