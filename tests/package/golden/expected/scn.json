@@ -1,0 +1,94 @@
+{
+  "commit": "0000000000000000000000000000000000000000",
+  "emitted_at": "2026-12-19T12:00:00+00:00",
+  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+  "notification_mechanism": "Notifications are published here, signed, on every deploy: this file, its Markdown rendering and an Atom feed (https://samaydlette.com/.well-known/significant-change-notifications.atom) that a reader can subscribe to. The certification package overview lists all three. There are no agency customers to address, so nothing is emailed.",
+  "notifications": [
+    {
+      "$schema": "https://fedramp.gov/schemas/fedramp-significant-change-notifications-schema-2026-06-24.json",
+      "assessorName": "N/A (sole-operator self-attestation; no 3PAO engaged)",
+      "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+      "changeDescription": "The deploy publishes a signed CycloneDX 1.6 Cryptographic Bill of Materials of the system's keys, TLS certificate and protocols, and signing algorithms, each marked for quantum vulnerability; the inventory records each KMS key's spec and usage and the distribution's TLS policy.",
+      "changeType": "Adaptive",
+      "changeTypeExplanation": "Adds a signed published artifact, the Cryptographic Bill of Materials, and two cryptographic facts to the canonical inventory. Not Transformative: no infrastructure, IAM or setting change; no new external party; no federal data; no customer-responsibility or class change.",
+      "customerImpact": "None (no agency customers).",
+      "impactAnalysis": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-067-cbom.md",
+      "planAndTimeline": {
+        "plannedCompletion": "2026-12-19",
+        "plannedStart": "2026-12-18",
+        "summary": "One PR through the gated deploy -> cbom.json and its signature are published; verify-published passes; the CBOM validates against CycloneDX 1.6; its assets match the live key specs, certificate and TLS policy."
+      },
+      "providerExtensions": {
+        "approver": {
+          "name": "Sam Aydlette",
+          "title": "System Owner / Authorizing Operator"
+        },
+        "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+        "newRisksSummary": "None; the artifact is metadata only and the build fails on any value field or unknown algorithm.",
+        "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-067-cbom.md",
+        "scnId": "SCN-2026-067",
+        "status": "Closed 2026-12-19, verified: the deploy of 0b01fa7 (run 50422620470); the CBOM is signed and schema-valid; KMS assets, certificate and TLS assets match live state (AWS CLI, TLS handshake); no gaps; the package overview lists it; verify-published PASS"
+      },
+      "reason": "The system's cryptography was described in prose and in the module register but not as a machine-readable inventory that can be joined to components and planned against for post-quantum migration.",
+      "relatedVulnerability": "None (new published artifact)"
+    },
+    {
+      "$schema": "https://fedramp.gov/schemas/fedramp-significant-change-notifications-schema-2026-06-24.json",
+      "assessorName": "N/A (sole-operator self-attestation; no 3PAO engaged)",
+      "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+      "changeDescription": "A status for each of the 154 applicable CR26 rules and 46 KSIs, decided in Rego and published in the SDR and trust center; claims gate on the deploy; framework figures removed; security contact moved to LinkedIn.",
+      "changeType": "Adaptive",
+      "changeTypeExplanation": "Changes the compliance engine (what the system says about its own state) and adds a deploy gate; more than routine-recurring. Not Transformative: no new service, data flow, interconnection or resource; no federal data; no customer-responsibility or class change.",
+      "customerImpact": "None (no agency customers). Published counts drop to what is met.",
+      "impactAnalysis": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-008-cr26-rule-statuses.md",
+      "planAndTimeline": {
+        "plannedCompletion": "2026-12-02",
+        "plannedStart": "2026-11-09",
+        "summary": "Gated deploy (claims gate) -> post-implementation verification of the published SDR, trust center and security.txt."
+      },
+      "providerExtensions": {
+        "approver": {
+          "name": "Sam Aydlette",
+          "title": "System Owner / Authorizing Operator"
+        },
+        "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+        "newRisksSummary": "No new exposure. New failure mode: the deploy stops on an unsupported claim, including an unapproved stand-in or scope cut.",
+        "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-008-cr26-rule-statuses.md",
+        "scnId": "SCN-2026-008",
+        "status": "Closed 2026-12-02, verified: Implemented and verified 2026-12-02 (deploy of a6e39c1, run 46950962830: post-apply gates incl. the claims gate passed; published SDR carries 154 rules and 46 KSIs with counts matching the trust center; security.txt contact correct; verify-published PASS). Changes that joined this record after 2026-11-09 were each verified in their own PR; the open record is now SCN-2026-009."
+      },
+      "reason": "The published posture counted validations linked to each KSI, not methods that test it, and said nothing about the other rules.",
+      "relatedVulnerability": "None (compliance-engine change)"
+    },
+    {
+      "$schema": "https://fedramp.gov/schemas/fedramp-significant-change-notifications-schema-2026-06-24.json",
+      "assessorName": "N/A (sole-operator self-attestation; no 3PAO engaged)",
+      "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+      "changeDescription": "CI assumes a scoped deploy role through GitHub OIDC; the deployer IAM user, its access keys and both repository secrets were deleted. Recorded retroactively on 2026-12-18.",
+      "changeType": "Adaptive",
+      "changeTypeExplanation": "Replaces how CI authenticates to AWS (stored IAM user keys -> GitHub OIDC role assumption, with a new identity provider and deploy role). Not Transformative: same cloud provider and region; no customer-facing authentication change; no new external party (the GitHub Actions OIDC issuer was already used for keyless signing since 2026-05-07; AWS IAM now trusts it); no federal data; no class change.",
+      "customerImpact": "None (no agency customers).",
+      "impactAnalysis": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-051-deployer-oidc.md",
+      "planAndTimeline": {
+        "plannedCompletion": "2026-06-15",
+        "plannedStart": "2026-06-15",
+        "summary": "#102 and #106, merged 2026-06-15 -> deploys assume the role through OIDC; the legacy user and secrets are deleted."
+      },
+      "providerExtensions": {
+        "approver": {
+          "name": "Sam Aydlette",
+          "title": "System Owner / Authorizing Operator"
+        },
+        "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+        "newRisksSummary": "None new; removes a standing credential. The trust policy limits the OIDC subject to this repository.",
+        "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-051-deployer-oidc.md",
+        "scnId": "SCN-2026-051",
+        "status": "Closed 2026-06-15, verified: recorded retroactively 2026-12-18; every deploy since #106 assumes the role through OIDC; the legacy IAM user and both repository secrets are absent (checked 2026-12-18)."
+      },
+      "reason": "Remediate POAM-001 (DEC-001): long-lived deployer keys stay valid until rotated if they leak.",
+      "relatedVulnerability": "POAM-001 / DEC-001 (long-lived deployer access keys)"
+    }
+  ],
+  "retention": "Every notification since the first is kept; register rows are never deleted (SCN-CSO-HIS asks for 12 months).",
+  "signal_id": "11111111-1111-4111-8111-111111111111"
+}

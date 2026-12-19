@@ -1,0 +1,36 @@
+{
+  "$schema": "https://fedramp.gov/schemas/fedramp-ongoing-certification-report-schema-2026-06-24.json",
+  "acceptedVulnerabilities": "1 accepted vulnerability, each with its decision record; the full records are in /.well-known/vdr-accepted-vulnerabilities.json.",
+  "activeAgencies": [],
+  "certificationDataChanges": [
+    "SCN-2026-008 (adaptive): A status for each of the 154 applicable CR26 rules and 46 KSIs, decided in Rego and published in the SDR and trust center; claims gate on the deploy; framework figures removed; security contact moved to LinkedIn.",
+    "SCN-2026-067 (adaptive): The deploy publishes a signed CycloneDX 1.6 Cryptographic Bill of Materials of the system's keys, TLS certificate and protocols, and signing algorithms, each marked for quantum vulnerability; the inventory records each KMS key's spec and us"
+  ],
+  "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+  "class": "C",
+  "emitted_at": "2026-12-19T12:00:00+00:00",
+  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+  "issue": null,
+  "ksi_signal_id": "11111111-1111-4111-8111-111111111111",
+  "lessons_learned_from_incidents": [],
+  "next_ongoing_certification_report_date": "2026-11-15",
+  "next_ongoing_certification_report_overdue": true,
+  "next_quarterly_review_date": "2026-12-25",
+  "plannedCertificationDataChanges": {
+    "changes": [],
+    "planningHorizonThrough": "2027-03-20"
+  },
+  "relationship_obligations_status": "N/A absent a consuming agency. The synchronous Quarterly Review (CCM-QTR-MTG), the feedback channel (CCM-OCR-FBM) and the anonymized feedback summary (CCM-OCR-AFS) need a counterparty; with no agency sponsor there is none. The next review's target date is published regardless (CCM-QTR-NRD).",
+  "reportPeriod": {
+    "from": "2026-11-04",
+    "to": "2026-12-19"
+  },
+  "reportableIncidents": {
+    "incidents": []
+  },
+  "reportable_incidents_attestation": "No FedRAMP Reportable Incidents occurred during this reporting period. The system holds no federal customer data, so the IEC-CSO-EFR trigger does not apply; the empty list is an attestation of none.",
+  "transformativeChanges": [],
+  "updatedRecommendations": [
+    "No new customer recommendations this period; the Secure Configuration Guidance at /.well-known/ remains current."
+  ]
+}

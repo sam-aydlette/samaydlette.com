@@ -1,0 +1,319 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "crypto:alg:rsa-pkcs1v15-sha256",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "classicalSecurityLevel": 112,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "padding": "pkcs1v15",
+          "primitive": "signature"
+        },
+        "assetType": "algorithm"
+      },
+      "name": "RSASSA-PKCS1-v1_5 with SHA-256 (RS256)",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:alg:ecdsa-p256-sha256",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "classicalSecurityLevel": 128,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
+        },
+        "assetType": "algorithm"
+      },
+      "name": "ECDSA P-256 with SHA-256",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:alg:ecdsa-p384-sha384",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "classicalSecurityLevel": 192,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "curve": "secp384r1",
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
+        },
+        "assetType": "algorithm"
+      },
+      "name": "ECDSA P-384 with SHA-384",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:alg:sha-256",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "classicalSecurityLevel": 128,
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "nistQuantumSecurityLevel": 2,
+          "parameterSetIdentifier": "256",
+          "primitive": "hash"
+        },
+        "assetType": "algorithm"
+      },
+      "name": "SHA-256",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:github-oidc-token",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "algorithmRef": "crypto:alg:rsa-pkcs1v15-sha256",
+          "size": 2048,
+          "type": "token"
+        }
+      },
+      "name": "GitHub Actions OIDC token signature",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "samaydlette:source",
+          "value": "register"
+        },
+        {
+          "name": "samaydlette:inventory-component",
+          "value": "ext::github-oidc"
+        },
+        {
+          "name": "samaydlette:use",
+          "value": "CI's identity token, which AWS IAM verifies before the deploy and nightly roles are assumed."
+        },
+        {
+          "name": "samaydlette:evidence",
+          "value": "https://token.actions.githubusercontent.com/.well-known/jwks (every key: kty RSA, alg RS256, 2048-bit modulus)"
+        },
+        {
+          "name": "samaydlette:checked-on",
+          "value": "2026-12-18"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:sigstore-signing-key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "algorithmRef": "crypto:alg:ecdsa-p256-sha256",
+          "size": 256,
+          "type": "private-key"
+        }
+      },
+      "name": "Keyless signing key for published evidence",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "samaydlette:source",
+          "value": "register"
+        },
+        {
+          "name": "samaydlette:inventory-component",
+          "value": "ext::sigstore-fulcio"
+        },
+        {
+          "name": "samaydlette:use",
+          "value": "cosign sign-blob signs each published artifact with a one-time key that Fulcio certifies for the workflow's identity; the message digest is SHA-256."
+        },
+        {
+          "name": "samaydlette:evidence",
+          "value": "The certificate in a published bundle (/.well-known/scn-evaluations.bundle): EC secp256r1 leaf, issued by sigstore-intermediate with ecdsa-with-SHA384; messageDigest SHA2_256"
+        },
+        {
+          "name": "samaydlette:checked-on",
+          "value": "2026-12-18"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:sigstore-intermediate",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "algorithmRef": "crypto:alg:ecdsa-p384-sha384",
+          "size": 384,
+          "type": "signature"
+        }
+      },
+      "name": "Fulcio intermediate certificate signature",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "true"
+        },
+        {
+          "name": "samaydlette:source",
+          "value": "register"
+        },
+        {
+          "name": "samaydlette:inventory-component",
+          "value": "ext::sigstore-fulcio"
+        },
+        {
+          "name": "samaydlette:use",
+          "value": "Signs the one-time signing certificates; verification pins the Sigstore trust root."
+        },
+        {
+          "name": "samaydlette:evidence",
+          "value": "The certificate in a published bundle (/.well-known/scn-evaluations.bundle): signature algorithm ecdsa-with-SHA384"
+        },
+        {
+          "name": "samaydlette:checked-on",
+          "value": "2026-12-18"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "crypto:page-digests",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "algorithmRef": "crypto:alg:sha-256",
+          "size": 256,
+          "type": "digest"
+        }
+      },
+      "name": "SHA-256 digests of the site's pages and published artifacts",
+      "properties": [
+        {
+          "name": "samaydlette:quantum-vulnerable",
+          "value": "false"
+        },
+        {
+          "name": "samaydlette:source",
+          "value": "register"
+        },
+        {
+          "name": "samaydlette:use",
+          "value": "The inventory hashes every page and the published artifacts carry SHA-256 digests; verify-published and the page-hash gate compare them."
+        },
+        {
+          "name": "samaydlette:evidence",
+          "value": "scripts/build-ksi-signal.py (sha256_file), scripts/check-page-hashes.py"
+        },
+        {
+          "name": "samaydlette:checked-on",
+          "value": "2026-12-18"
+        }
+      ],
+      "type": "cryptographic-asset"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "crypto:alg:rsa-pkcs1v15-sha256"
+      ],
+      "ref": "crypto:github-oidc-token"
+    },
+    {
+      "dependsOn": [
+        "crypto:alg:ecdsa-p256-sha256"
+      ],
+      "ref": "crypto:sigstore-signing-key"
+    },
+    {
+      "dependsOn": [
+        "crypto:alg:ecdsa-p384-sha384"
+      ],
+      "ref": "crypto:sigstore-intermediate"
+    },
+    {
+      "dependsOn": [
+        "crypto:alg:sha-256"
+      ],
+      "ref": "crypto:page-digests"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "system",
+      "name": "samaydlette.com",
+      "type": "application"
+    },
+    "properties": [
+      {
+        "name": "samaydlette:signal-id",
+        "value": "11111111-1111-4111-8111-111111111111"
+      },
+      {
+        "name": "samaydlette:commit",
+        "value": "0000000000000000000000000000000000000000"
+      },
+      {
+        "name": "samaydlette:fedramp-id",
+        "value": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID"
+      },
+      {
+        "name": "samaydlette:assets",
+        "value": "4"
+      },
+      {
+        "name": "samaydlette:quantum-vulnerable-assets",
+        "value": "3"
+      },
+      {
+        "name": "samaydlette:gaps",
+        "value": "[\"the inventory has 0 TLS certificates; the served one is not attributed\", \"crypto:github-oidc-token: its component ext::github-oidc is not in the inventory\", \"crypto:sigstore-signing-key: its component ext::sigstore-fulcio is not in the inventory\", \"crypto:sigstore-intermediate: its component ext::sigstore-fulcio is not in the inventory\"]"
+      },
+      {
+        "name": "samaydlette:not-covered",
+        "value": "[\"Cryptography inside application and Lambda dependencies: the SBOMs list packages, not the algorithms they use, and no scanner here reports them.\", \"Amazon Cognito's token signing for the Silk Reeling app: not checked against the user pool's own key set.\", \"S3 server-side encryption with AWS-managed keys (SSE-S3) and API Gateway's TLS termination: AWS-operated, and the specific algorithms and suites were not checked.\"]"
+      }
+    ],
+    "timestamp": "2026-12-19T12:00:00+00:00"
+  },
+  "serialNumber": "urn:uuid:709f6d51-432c-5553-a03a-08322ba369a9",
+  "specVersion": "1.6",
+  "version": 1
+}
