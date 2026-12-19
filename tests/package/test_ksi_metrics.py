@@ -18,7 +18,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
-sys.path.insert(0, str(REPO / "tests"))
+sys.path.insert(0, str(REPO / "tests" / "package"))
 import _common  # noqa: E402
 import _ksi_metrics as km  # noqa: E402
 from test_ksi_methods import NOW, _inputs, _iso  # noqa: E402

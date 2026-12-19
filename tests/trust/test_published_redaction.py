@@ -22,6 +22,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "trust" / "fixtures" / "redaction"
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "tests" / "package"))
 import _gates  # noqa: E402
 import _redact  # noqa: E402
 

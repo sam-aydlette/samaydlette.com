@@ -170,7 +170,7 @@ def test_the_trend_carries_the_profile_of_the_report_it_came_from(tmp_path):
 
 
 def test_the_trust_center_shows_conformance_and_never_reads_partial_coverage_as_whole():
-    sys.path.insert(0, str(REPO / "tests"))
+    sys.path.insert(0, str(REPO / "tests" / "trust"))
     import test_build_trust_center as t
     vdr = t.inputs()["vdr"]
     doc = t.build(vdr={**vdr, "methodology": {"profile": PROFILE_STAMP}})
