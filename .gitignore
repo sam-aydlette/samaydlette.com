@@ -178,4 +178,4 @@ env/
 .claude/*.bak.*
 
 # Layer outputs (layers.json): build/system/ and build/package/, never committed
-build/
+/build/

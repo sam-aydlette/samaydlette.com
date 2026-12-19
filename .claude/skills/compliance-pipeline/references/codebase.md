@@ -41,7 +41,7 @@ Confirm against the working tree on first use, and correct this file in the same
 
 ## Trust Center
 
-- `scripts/build-trust-center.py` builds `/.well-known/trust-center.json` (signed): the "is this picture true?" checks, the queue of decisions that need a person, the policy catalog, the escalation rate and the decision log. All of it is derived from this build's artifacts and the registers. It runs after the reconciliation gate, and fails closed if its inputs are bound to another inventory.
+- `scripts/build-trust-center.py` builds `/.well-known/trust-center.json` (signed): the "is this picture true?" checks, the queue of decisions that need a person, the policy catalog, the escalation rate and the decision log. All of it is derived from this build's artifacts and from the registers, which it reads only through `scripts/build-trust-center-inputs.py` (package layer: `build/package/decision-log.json` and `trust-center-inputs.json`). It runs after the reconciliation gate, and fails closed if its inputs are bound to another inventory.
 - `website/trust/index.html` and `website/assets/js/trust.js` render it. The page re-checks the runtime signal and the nightly beacon live against the published freshness windows. `/viewer.html` is a redirect stub.
 
 ## Workflows and runtime
