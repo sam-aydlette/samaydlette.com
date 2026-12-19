@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-069 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-19, verified.** |
 | **Date initiated** | 2026-12-18 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -45,3 +45,12 @@ It is not Transformative:
 1. After the deploy, the published inventory's distribution records its TLS
    policy and the published CBOM records no gaps and lists both TLS protocols.
 2. `make -C infrastructure verify-published` passes.
+
+## 4. Verification and closure
+
+Verified 2026-12-19, on the deploy of 0b01fa7 (run 50422620470).
+
+1. The published inventory's distribution records its TLS policy, which
+   matches the live distribution.
+2. The published CBOM records no gaps and lists TLS 1.3 and TLS 1.2.
+3. `make -C infrastructure verify-published`, run from that commit, passes.
