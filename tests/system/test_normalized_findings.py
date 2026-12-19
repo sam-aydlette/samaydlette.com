@@ -17,6 +17,9 @@ SCHEMA = json.loads((REPO / "infrastructure" / "schemas" / "findings.schema.json
 spec = importlib.util.spec_from_file_location("vdr_norm", REPO / "scripts" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+collector = importlib.util.module_from_spec(_cspec)
+_cspec.loader.exec_module(collector)
 spec = importlib.util.spec_from_file_location("gate_norm", REPO / "scripts" / "vuln-gate.py")
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
@@ -37,11 +40,11 @@ def _write(tmp_path, doc):
 
 
 def test_a_document_from_another_platform_is_read_as_is(tmp_path):
-    assert vdr.ingest_findings(_write(tmp_path, OTHER_PLATFORM)) == OTHER_PLATFORM["findings"]
+    assert collector.ingest_findings(_write(tmp_path, OTHER_PLATFORM)) == OTHER_PLATFORM["findings"]
 
 
 def test_a_source_outside_the_vulnerability_sources_is_a_configuration_finding(tmp_path):
-    (f,) = vdr.ingest_findings(_write(tmp_path, OTHER_PLATFORM))
+    (f,) = collector.ingest_findings(_write(tmp_path, OTHER_PLATFORM))
     assert vdr.classify_finding(f["tool_id"]) == (None, None)  # open until a decision names EX-1
     assert gate.vulns_from_vdr({"findings": [f]}) == []
 
@@ -62,24 +65,24 @@ def test_a_document_that_breaks_a_rule_fails_the_build(tmp_path, breakage, messa
     doc = json.loads(json.dumps(OTHER_PLATFORM))
     breakage(doc)
     with pytest.raises(SystemExit, match=message):
-        vdr.ingest_findings(_write(tmp_path, doc))
+        collector.ingest_findings(_write(tmp_path, doc))
 
 
 def test_an_absent_or_unreadable_document_fails_the_build(tmp_path):
     with pytest.raises(SystemExit, match="not found"):
-        vdr.ingest_findings(tmp_path / "absent.json")
+        collector.ingest_findings(tmp_path / "absent.json")
     (tmp_path / "bad.json").write_text("{")
     with pytest.raises(SystemExit, match="not JSON"):
-        vdr.ingest_findings(tmp_path / "bad.json")
+        collector.ingest_findings(tmp_path / "bad.json")
 
 
 def test_the_schema_states_the_rules_the_build_checks():
     props = SCHEMA["properties"]["findings"]["items"]
-    assert tuple(props["required"]) == vdr._FINDING_REQUIRED
-    assert set(props["properties"]) - set(props["required"]) == vdr._FINDING_OPTIONAL
-    assert set(props["properties"]["severity"]["enum"]) == vdr._FINDING_SEVERITIES
-    assert set(props["properties"]["fix_state"]["enum"]) == vdr._FINDING_FIX_STATES
-    assert SCHEMA["properties"]["schema_version"]["const"] == vdr.FINDINGS_SCHEMA_VERSION
+    assert tuple(props["required"]) == collector._FINDING_REQUIRED
+    assert set(props["properties"]) - set(props["required"]) == collector._FINDING_OPTIONAL
+    assert set(props["properties"]["severity"]["enum"]) == collector._FINDING_SEVERITIES
+    assert set(props["properties"]["fix_state"]["enum"]) == collector._FINDING_FIX_STATES
+    assert SCHEMA["properties"]["schema_version"]["const"] == collector.FINDINGS_SCHEMA_VERSION
 
 
 def test_the_schema_accepts_the_good_document_and_refuses_a_computed_field():

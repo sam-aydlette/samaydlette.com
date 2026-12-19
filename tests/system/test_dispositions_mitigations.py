@@ -30,6 +30,7 @@ def _module(name, filename):
 
 
 vdr = _module("vdr", "build-vdr-report.py")
+collector = _module("collector", "collect-findings.py")
 vg = _module("vuln_gate", "vuln-gate.py")
 CFG, _ = vdr.load_pain_config()
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
@@ -349,7 +350,7 @@ def test_grype_fix_state_is_kept(tmp_path):
     p.write_text(json.dumps({"matches": [{
         "vulnerability": {"id": "GHSA-x", "severity": "High", "fix": {"state": "not-fixed", "versions": []}},
         "artifact": {"name": "a", "version": "1", "purl": "pkg:npm/a@1"}}]}))
-    f = vdr.ingest_grype(str(p))[0]
+    f = collector.ingest_grype(str(p))[0]
     assert f["fix_state"] == "not-fixed" and f["fix_versions"] == []
 
 
@@ -362,7 +363,7 @@ def test_dependabot_patched_version_sets_fix_state(tmp_path):
     unfixed = {**base, "number": 2, "security_advisory": {"ghsa_id": "GHSA-z", "severity": "high"},
                "security_vulnerability": {"first_patched_version": None}}
     p.write_text(json.dumps([fixed, unfixed]))
-    out = {f["tool_id"]: f for f in vdr.ingest_dependabot(str(p))}
+    out = {f["tool_id"]: f for f in collector.ingest_dependabot(str(p))}
     assert out["GHSA-y"]["fix_state"] == "fixed" and out["GHSA-y"]["fix_versions"] == ["1.2.3"]
     assert out["GHSA-z"]["fix_state"] == "not-fixed"
 

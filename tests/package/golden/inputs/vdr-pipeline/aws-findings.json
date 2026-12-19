@@ -1,0 +1,63 @@
+{
+  "schema_version": "findings/v1",
+  "platform": "aws",
+  "adapter": "scripts/aws-findings-adapter.py",
+  "findings": [
+    {
+      "source": "inspector",
+      "tool_id": "CVE-2026-0001",
+      "tracking_id": "inspector-CVE-2026-0001-samaydlette-com-silk-reeling-examplepkg",
+      "title": "CVE-2026-0001 in examplepkg (samaydlette-com-silk-reeling)",
+      "description": "NVD",
+      "severity": "HIGH",
+      "resource": "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling",
+      "cve": "CVE-2026-0001",
+      "detected_at": "2026-11-01T00:00:00Z",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "fix_state": "fixed",
+      "fix_versions": [
+        "1.0.1"
+      ]
+    },
+    {
+      "source": "access-analyzer",
+      "tool_id": "external-access:AWS::IAM::Role",
+      "tracking_id": "access-analyzer-11111111-2222-3333-4444-555555555555",
+      "title": "External access to AWS::IAM::Role github-actions-deploy-oidc",
+      "description": "Federated: arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com can sts:AssumeRoleWithWebIdentity when {\"token.actions.githubusercontent.com:sub\": \"repo:example/example:environment:prod\"} (status ACTIVE).",
+      "severity": "MEDIUM",
+      "resource": "arn:aws:iam::ACCOUNT:role/github-actions-deploy-oidc",
+      "detected_at": "2026-11-01T00:00:00Z"
+    },
+    {
+      "source": "security-hub",
+      "tool_id": "Lambda.3",
+      "tracking_id": "security-hub-Lambda.3-samaydlette-com-silk-reeling",
+      "title": "Lambda.3: Lambda functions should be in a VPC (samaydlette-com-silk-reeling)",
+      "description": "Lambda functions should be in a VPC.",
+      "severity": "LOW",
+      "resource": "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling",
+      "detected_at": "2026-11-21T13:29:00.000Z"
+    },
+    {
+      "source": "security-hub",
+      "tool_id": "IAM.19",
+      "tracking_id": "security-hub-IAM.19-read_only",
+      "title": "IAM.19: MFA should be enabled for all IAM users (read_only)",
+      "description": "MFA should be enabled for all IAM users.",
+      "severity": "MEDIUM",
+      "resource": "arn:aws:iam::ACCOUNT:user/read_only",
+      "detected_at": "2026-11-21T13:29:00.000Z"
+    },
+    {
+      "source": "guardduty",
+      "tool_id": "Policy:IAMUser/RootCredentialUsage",
+      "tracking_id": "guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-03",
+      "title": "Policy:IAMUser/RootCredentialUsage on 2026-11-03",
+      "description": "96 event(s) in 2 GuardDuty finding(s), 2026-11-03T14:31:18.000Z to 2026-11-03T15:28:36.000Z: The API DescribeRegions was invoked using root credentials. The API GetMFADevice was invoked using root credentials.",
+      "severity": "LOW",
+      "resource": "arn:aws:iam::ACCOUNT:root",
+      "detected_at": "2026-11-03T14:31:18.000Z"
+    }
+  ]
+}

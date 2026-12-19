@@ -1,0 +1,11 @@
+{
+  "version": "2.1.0",
+  "runs": [{"results": [
+    {"ruleId": "CKV_AWS_18", "level": "warning", "message": {"text": "Ensure the S3 bucket has access logging enabled"},
+     "locations": [{"physicalLocation": {"artifactLocation": {"uri": "infrastructure/s3.tf"},
+       "region": {"startLine": 1, "snippet": {"text": "resource \"aws_s3_bucket\" \"golden\" {"}}}}]},
+    {"ruleId": "CKV_AWS_117", "level": "note", "message": {"text": "Ensure that AWS Lambda function is configured inside a VPC"},
+     "locations": [{"physicalLocation": {"artifactLocation": {"uri": "infrastructure/lambda.tf"},
+       "region": {"startLine": 3, "snippet": {"text": "resource \"aws_lambda_function\" \"golden\" {"}}}}]}
+  ]}]
+}

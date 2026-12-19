@@ -202,12 +202,11 @@ def test_a_missing_dast_report_now_blocks_the_build(tmp_path):
     (work / "kev.json").write_text('{"vulnerabilities": []}')
     (work / "zap-report.json.error").write_text("no zap-dast-report artifact")
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE")}
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--grype", "grype.json",
-                        "--kev", "kev.json", "--zap", "zap-report.json", "--ksi-signal", "absent.json",
-                        "--checkov-yaml", "absent.yaml", "--opa", "absent.json", "--md-output", "",
-                        "--output", "out.json"], cwd=work, capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "collect-findings.py"), "--grype", "grype.json",
+                        "--zap", "zap-report.json", "--opa", "absent.json", "--output", "collected.json"],
+                       cwd=work, capture_output=True, text=True, env=env)
     assert r.returncode == 1 and "No ZAP report at zap-report.json (no zap-dast-report artifact)" in r.stderr
-    assert not (work / "out.json").exists()
+    assert not (work / "collected.json").exists()
 
 
 def _aws_doc(tmp_path, name, base, **change):

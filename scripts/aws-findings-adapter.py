@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The AWS adapter: AWS-native findings to normalized findings.
 
-The VDR build (scripts/build-vdr-report.py) reads AWS findings only in the
+The finding collector (scripts/collect-findings.py) reads AWS findings only in the
 normalized form (infrastructure/schemas/findings.schema.json), through
 --findings, the same input any other platform's adapter would use. This file is
 the only place that knows the shape of an AWS service's findings; everything
@@ -41,7 +41,7 @@ SCHEMA_VERSION = "findings/v1"
 
 def _cvss_vector(cvss):
     """A CVSS vector from Inspector's cvss list of {version, scoringVector}:
-    a 3.x vector first, then any vector (the rule build-vdr-report.py applies to
+    a 3.x vector first, then any vector (the rule collect-findings.py applies to
     the other scanners)."""
     vectors = [(str(c.get("version") or ""), c.get("scoringVector"))
                for c in cvss or [] if isinstance(c, dict) and c.get("scoringVector")]

@@ -1,0 +1,86 @@
+# Checkov configuration.
+# =============================================================================
+# Each suppression is a decision record in data/system/decisions.json (DEC-NNN; the
+# POAM-NNN numbers below are the records' former IDs, kept as `former_id`).
+# The rationale for each is in its record; reconciliation invariant (c) fails
+# the build on a suppression with no in-force record. This file's role is to
+# make the suppression effective at scan-time so the published VDR report does not surface a
+# finding that is already documented as accepted.
+#
+# Top-of-file `#checkov:skip=` annotations in main.tf do not work because
+# Checkov requires inline annotations to be inside the relevant resource
+# block. Centralized configuration avoids that placement constraint, and
+# also covers checks that target resources we reference as `data` blocks
+# rather than manage as `resource` blocks.
+# =============================================================================
+
+framework:
+  - terraform
+
+skip-check:
+  # POAM-003 — S3 cross-region replication not configured (CP-9). Single-region static site.
+  - CKV_AWS_144
+
+  # POAM-004 — S3 event notifications not configured (AU-2). No event-driven workflow in scope.
+  - CKV_AWS_23
+
+  # POAM-005 CLOSED (Task 7) — the website bucket now has S3 server access logging
+  # to a dedicated log bucket; CKV_AWS_18 passes there. The log bucket itself
+  # carries a narrow inline skip (a log target can't log to itself), so the global
+  # skip is removed.
+
+  # POAM-006 CLOSED (Task 8b) — the website bucket now has a lifecycle config
+  # (abort incomplete MPU + expire non-current versions); CKV_AWS_300 passes.
+
+  # POAM-007 — CloudFront WAF not attached (SC-7, SI-4). Cost trade-off (~$120/year). Risk-adjusted to Low.
+  - CKV_AWS_68
+
+  # POAM-008 — Log4j-specific WAF rules not configured (SI-3). No Java runtime in scope.
+  - CKV_AWS_174
+
+  # POAM-010 — Lambda VPC configuration absent (SC-7). Lambda has no internet egress, no sensitive data.
+  - CKV_AWS_117
+
+  # POAM-011 CLOSED (Task 6) — every Lambda environment block is now encrypted
+  # with a customer-managed CMK (compliance Lambda → at_rest CMK; silk-reeling
+  # Lambda → silk_reeling CMK). CKV_AWS_173 passes, so the skip is removed.
+
+  # RISK-ACCEPTED (was POAM-012, Task 8b) — reserved concurrency maps to SC-5
+  # (DoS), but the compliance monitor is a daily EventBridge-triggered internal
+  # function with no DoS exposure (SC-5 met at the boundary via CloudFront/API
+  # Gateway throttling + Shield); the check is N/A here (and moot — the account is
+  # hard-capped at 10 concurrency). Risk-accepted: DEC-012 in data/system/decisions.json.
+  - CKV_AWS_115
+
+  # POAM-013 CLOSED (Task 8b) — the compliance Lambda now has an SQS dead-letter
+  # queue (dead_letter_config); CKV_AWS_116 passes.
+
+  # POAM-014 — Lambda X-Ray tracing not enabled (AU-2). Observability concern, not security control.
+  - CKV_AWS_50
+
+  # RISK-ACCEPTED (was POAM-015, Task 8b) — CKV_AWS_272 flags the absence of AWS
+  # Signer specifically; no control mandates that one tool. SI-7/SA-12 software
+  # integrity is met via the Sigstore source-signing chain (deploy-time KSI signal
+  # Sigstore-signed + anchored in Rekor; Wasm policy bytes verify against the
+  # canonical inventory hash) + the OIDC/GitOps chain of custody (no out-of-band
+  # code path). Risk-accepted: DEC-015 in data/system/decisions.json.
+  - CKV_AWS_272
+
+  # POAM-017 CLOSED (Task 7) — every log group now has 365-day retention (AU-11);
+  # CKV_AWS_338 passes on its own, so the skip is removed.
+
+  # POAM-018 CLOSED (Task 6) — every CloudWatch log group is now encrypted with a
+  # customer-managed CMK (compliance Lambda + route53 query logs → at_rest CMK;
+  # silk-reeling → silk_reeling CMK). CKV_AWS_158 passes, so the skip is removed.
+
+  # POAM-019 (false positive) RETIRED (SCN-2026-006) — the app's Anthropic API
+  # key secret was removed, so no Secrets Manager secret remains and CKV2_AWS_57
+  # has nothing to flag; the skip is removed.
+
+  # POAM-022 CLOSED (Task 3) — the /api/* routes now carry a Cognito JWT authorizer
+  # at the gateway; CKV_AWS_309 passes. (The $default SPA route is intentionally
+  # unauthenticated so the login page can load.)
+
+  # POAM-024 CLOSED (Task 7) — the HTTP API stage now emits access logs to a
+  # CMK-encrypted CloudWatch log group (with the required delivery resource
+  # policy); CKV_AWS_76 passes on its own, so the skip is removed.

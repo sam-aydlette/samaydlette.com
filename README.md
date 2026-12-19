@@ -255,7 +255,8 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   ├── collect-inventory.py        # THE CANONICAL INVENTORY; everything derives from it
 │   ├── build-ksi-signal.py         # the KSI signal, built from the collected inventory
 │   ├── _controls.py                # the control projection (per-control view)
-│   ├── build-vdr-report.py         # the VDR; reads AWS findings only as normalized findings
+│   ├── collect-findings.py         # the scanner findings; reads AWS findings only as normalized findings
+│   ├── build-vdr-report.py         # the VDR, evaluated from the collected findings
 │   ├── fetch-detection-feeds.sh    # cloud-agnostic feeds
 │   ├── fetch-aws-feeds.sh aws-findings-adapter.py   # the AWS-native feeds and their adapter
 │   ├── build-sdr.py build-cpo.py build-ocr.py ...

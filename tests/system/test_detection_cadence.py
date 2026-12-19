@@ -48,7 +48,7 @@ def test_a_window_longer_than_three_days_or_no_window_is_caught():
 
 
 def test_no_workflow_loosens_the_14_day_zap_limit():
-    # build-vdr-report.py fails on a ZAP report older than --zap-max-age-days,
+    # collect-findings.py fails on a ZAP report older than --zap-max-age-days,
     # default 14 (VDR-TFR-PDD); test_gate_modes' zap-stale case shows it fails.
     overrides = [f.name for f in WORKFLOWS.glob("*.yml")
                  if any("--zap-max-age-days" in line.split("#", 1)[0] for line in f.read_text().splitlines())]

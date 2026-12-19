@@ -22,6 +22,7 @@ def _load(name, file):
 
 
 vdr = _load("vdr_aws", "build-vdr-report.py")
+collector = _load("collector_aws", "collect-findings.py")
 aws = _load("aws_adapter", "aws-findings-adapter.py")
 gate = _load("vuln_gate_aws", "vuln-gate.py")
 
@@ -86,14 +87,14 @@ def test_the_adapters_document_is_what_the_build_reads(tmp_path):
                      "--output", str(out)]) == 0
     doc = json.loads(out.read_text())
     assert doc["platform"] == "aws" and doc["schema_version"] == "findings/v1"
-    assert vdr.ingest_findings(out) == aws.ingest_inspector(FIX / "inspector.json") + aws.ingest_access_analyzer(FIX / "access-analyzer.json")
+    assert collector.ingest_findings(out) == aws.ingest_inspector(FIX / "inspector.json") + aws.ingest_access_analyzer(FIX / "access-analyzer.json")
 
 
 def test_absent_aws_feeds_give_an_empty_document_not_a_failure(tmp_path):
     # Whether a feed was fetched is the detection gate's job (G7), which runs first.
     out = tmp_path / "aws-findings.json"
     aws.main(["--inspector", str(tmp_path / "none.json"), "--output", str(out)])
-    assert vdr.ingest_findings(out) == []
+    assert collector.ingest_findings(out) == []
 
 
 def test_a_security_hub_finding_is_one_failed_control_on_one_resource_without_the_account():
