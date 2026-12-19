@@ -1,0 +1,563 @@
+[
+  {
+    "id": "access_analyzer_inactive",
+    "ksi_ids": [
+      "KSI-CNA-EIS"
+    ],
+    "resource_types": [
+      "aws_accessanalyzer_analyzer"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "alarm_actions_disabled",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudwatch_metric_alarm"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "api_stage_no_access_log",
+    "ksi_ids": [
+      "KSI-MLA-LET"
+    ],
+    "resource_types": [
+      "aws_apigatewayv2_api"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "certificate_expiring",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_acm_certificate"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "certificate_not_issued",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_acm_certificate"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "certificate_not_renewable",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_acm_certificate"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "config_error",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [],
+    "runtime_only": false
+  },
+  {
+    "id": "dead_letter_not_empty",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_sqs_queue"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "dnssec_not_signing",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_route53_zone"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "encryption_disabled",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_s3_bucket"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "event_rule_disabled",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudwatch_event_rule"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "guardduty_disabled",
+    "ksi_ids": [
+      "KSI-CNA-EIS"
+    ],
+    "resource_types": [
+      "aws_guardduty_detector"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_group_policy_set_drift",
+    "ksi_ids": [
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_iam_group"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_policy_drift",
+    "ksi_ids": [
+      "KSI-IAM-ELP",
+      "KSI-SVC-ACM"
+    ],
+    "resource_types": [
+      "aws_iam_policy",
+      "aws_iam_role_policy"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_role_policy_set_drift",
+    "ksi_ids": [
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_iam_role"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_trust_policy_drift",
+    "ksi_ids": [
+      "KSI-IAM-ELP",
+      "KSI-SVC-ACM"
+    ],
+    "resource_types": [
+      "aws_iam_role"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_user_console_without_mfa",
+    "ksi_ids": [
+      "KSI-IAM-APM"
+    ],
+    "resource_types": [
+      "aws_iam_user"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "iam_user_direct_policy",
+    "ksi_ids": [
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_iam_user"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "input_error",
+    "ksi_ids": [
+      "KSI-PIY-RSD"
+    ],
+    "resource_types": [],
+    "runtime_only": false
+  },
+  {
+    "id": "insecure_protocol",
+    "ksi_ids": [
+      "KSI-CNA-ULN",
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_cloudfront_distribution"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "kms_key_not_enabled",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_kms_key"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "kms_rotation_disabled",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_kms_key"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "kms_signing_key_overdue",
+    "ksi_ids": [
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_kms_key"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "lambda_not_active",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_lambda_function"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "lambda_runtime_drift",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_lambda_function"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "log_group_not_cmk",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_cloudwatch_log_group"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "log_retention_unset",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudwatch_log_group"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "missing_classification_tag",
+    "ksi_ids": [
+      "KSI-PIY-GIV"
+    ],
+    "resource_types": [
+      "aws_accessanalyzer_analyzer",
+      "aws_apigatewayv2_api",
+      "aws_apigatewayv2_stage",
+      "aws_cloudwatch_event_rule",
+      "aws_cloudwatch_log_group",
+      "aws_cloudwatch_metric_alarm",
+      "aws_cognito_user_pool",
+      "aws_guardduty_detector",
+      "aws_iam_role",
+      "aws_kms_key",
+      "aws_lambda_function",
+      "aws_s3_bucket",
+      "aws_secretsmanager_secret",
+      "aws_sns_topic",
+      "aws_sqs_queue"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "missing_required_tags",
+    "ksi_ids": [
+      "KSI-PIY-GIV"
+    ],
+    "resource_types": [
+      "aws_accessanalyzer_analyzer",
+      "aws_apigatewayv2_api",
+      "aws_apigatewayv2_stage",
+      "aws_cloudwatch_event_rule",
+      "aws_cloudwatch_log_group",
+      "aws_cloudwatch_metric_alarm",
+      "aws_cognito_user_pool",
+      "aws_guardduty_detector",
+      "aws_iam_role",
+      "aws_kms_key",
+      "aws_lambda_function",
+      "aws_s3_bucket",
+      "aws_secretsmanager_secret",
+      "aws_sns_topic",
+      "aws_sqs_queue"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "oidc_provider_unexpected",
+    "ksi_ids": [
+      "KSI-IAM-SNU"
+    ],
+    "resource_types": [
+      "aws_iam_openid_connect_provider"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "password_policy_weak",
+    "ksi_ids": [
+      "KSI-IAM-APM"
+    ],
+    "resource_types": [
+      "aws_account"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "public_access_not_fully_blocked",
+    "ksi_ids": [
+      "KSI-CNA-ULN"
+    ],
+    "resource_types": [
+      "aws_s3_bucket"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "queue_not_encrypted",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_sqs_queue"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "resource_read_error",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "*"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "root_access_keys_present",
+    "ksi_ids": [
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_account"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "root_mfa_disabled",
+    "ksi_ids": [
+      "KSI-IAM-APM"
+    ],
+    "resource_types": [
+      "aws_account"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "security_hub_not_ready",
+    "ksi_ids": [
+      "KSI-CNA-EIS"
+    ],
+    "resource_types": [
+      "aws_securityhub_account"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "signing_key_signer_not_pinned",
+    "ksi_ids": [
+      "KSI-IAM-ELP",
+      "KSI-SVC-ASM"
+    ],
+    "resource_types": [
+      "aws_kms_key"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "table_not_active",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_dynamodb_table"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "table_not_encrypted",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_dynamodb_table"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "table_pitr_disabled",
+    "ksi_ids": [
+      "KSI-RPL-ABO"
+    ],
+    "resource_types": [
+      "aws_dynamodb_table"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "topic_no_subscriber",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_sns_topic"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "topic_not_encrypted",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_sns_topic"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "trail_delivery_error",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudtrail"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "trail_not_logging",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudtrail"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "trail_not_multi_region",
+    "ksi_ids": [
+      "KSI-MLA-EVC"
+    ],
+    "resource_types": [
+      "aws_cloudtrail"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "trail_validation_disabled",
+    "ksi_ids": [
+      "KSI-MLA-OSM"
+    ],
+    "resource_types": [
+      "aws_cloudtrail"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "unauthenticated_api_route",
+    "ksi_ids": [
+      "KSI-CNA-MAT",
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_apigatewayv2_route"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "unauthenticated_function_url",
+    "ksi_ids": [
+      "KSI-CNA-MAT",
+      "KSI-IAM-ELP"
+    ],
+    "resource_types": [
+      "aws_lambda_function_url"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "user_pool_deletion_unprotected",
+    "ksi_ids": [
+      "KSI-RPL-ABO"
+    ],
+    "resource_types": [
+      "aws_cognito_user_pool"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "user_pool_mfa_not_required",
+    "ksi_ids": [
+      "KSI-IAM-APM"
+    ],
+    "resource_types": [
+      "aws_cognito_user_pool"
+    ],
+    "runtime_only": true
+  },
+  {
+    "id": "versioning_disabled",
+    "ksi_ids": [
+      "KSI-RPL-ABO"
+    ],
+    "resource_types": [
+      "aws_s3_bucket"
+    ],
+    "runtime_only": false
+  },
+  {
+    "id": "weak_tls",
+    "ksi_ids": [
+      "KSI-SVC-SIN"
+    ],
+    "resource_types": [
+      "aws_cloudfront_distribution"
+    ],
+    "runtime_only": false
+  }
+]

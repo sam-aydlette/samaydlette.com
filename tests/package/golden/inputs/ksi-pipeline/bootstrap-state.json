@@ -1,0 +1,62 @@
+{
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "type": "aws_iam_openid_connect_provider",
+          "name": "github",
+          "address": "aws_iam_openid_connect_provider.github",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com",
+            "id": "oidc",
+            "url": "https://token.actions.githubusercontent.com",
+            "client_id_list": [
+              "sts.amazonaws.com"
+            ],
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_iam_role",
+          "name": "deploy",
+          "address": "aws_iam_role.deploy",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:iam::ACCOUNT:role/deploy",
+            "name": "deploy",
+            "id": "deploy",
+            "assume_role_policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Federated\": \"arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com\"}, \"Action\": \"sts:AssumeRoleWithWebIdentity\", \"Condition\": {\"StringEquals\": {\"token.actions.githubusercontent.com:sub\": \"repo:example/site:environment:prod\"}}}]}",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_iam_role_policy",
+          "name": "deploy",
+          "address": "aws_iam_role_policy.deploy",
+          "mode": "managed",
+          "values": {
+            "id": "deploy:inline",
+            "name": "inline",
+            "role": "deploy",
+            "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:PutObject\", \"lambda:UpdateFunctionCode\"], \"Resource\": [\"arn:aws:s3:::example-site/*\", \"arn:aws:lambda:us-east-2:ACCOUNT:function:compliance\"]}]}"
+          }
+        }
+      ]
+    }
+  }
+}

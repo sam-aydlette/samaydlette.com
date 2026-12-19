@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "kind": "infrastructure",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "website",
+      "compliant": true,
+      "violations": [],
+      "policy_version": "golden"
+    },
+    {
+      "kind": "infrastructure",
+      "resource_type": "aws_lambda_function",
+      "resource_name": "compliance",
+      "compliant": false,
+      "violations": [
+        {
+          "rule": "lambda_dlq_missing",
+          "severity": "MEDIUM",
+          "message": "no dead-letter queue"
+        }
+      ],
+      "policy_version": "golden"
+    },
+    {
+      "kind": "infrastructure",
+      "resource_type": "aws_iam_role",
+      "resource_name": "compliance",
+      "compliant": true,
+      "violations": [],
+      "policy_version": "golden"
+    }
+  ]
+}

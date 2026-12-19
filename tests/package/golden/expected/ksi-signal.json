@@ -1,0 +1,2544 @@
+{
+  "$schema": "https://samaydlette.com/.well-known/ksi-signal.schema.json",
+  "signal_version": "1.0.0",
+  "signal_id": "12345678-1234-4123-8123-123456789abc",
+  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+  "emitted_at": "2026-12-19T12:00:00Z",
+  "emitter": "deploy",
+  "csp": "aws",
+  "system_id": "urn:samaydlette:website-prod",
+  "categorization": {
+    "impact_level": "Moderate",
+    "fedramp_class": "Class C",
+    "impact_level_canonical": "FIPS 199 Moderate impact; FedRAMP 20x Class C certification requirements",
+    "categorization_approved_by": "Sam Aydlette, acting as a simulated Authorizing Official",
+    "categorization_approved_on": null,
+    "fips_199": {
+      "confidentiality": "low",
+      "integrity": "moderate",
+      "availability": "low",
+      "high_water_mark": "moderate",
+      "rationale": "Integrity is Moderate (public-facing content; defacement/tamper impact). Confidentiality and Availability are Low (no federal data, single operator, static site). High-water mark is therefore Moderate. This is the authoritative categorization; no component or artifact may assert the system is FIPS-199 Low."
+    }
+  },
+  "provenance": {
+    "builder": {
+      "id": "https://github.com/example/site/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+      "run_id": "1",
+      "version": "github-actions"
+    },
+    "source": {
+      "repository": "https://github.com/example/site",
+      "commit": "0000000000000000000000000000000000000000",
+      "ref": "refs/heads/main"
+    },
+    "attestation": {
+      "format": "sigstore-bundle",
+      "url": "https://samaydlette.com/.well-known/ksi-signal.bundle",
+      "verification": {
+        "tool": "cosign",
+        "certificate_identity": "https://github.com/example/site/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+        "certificate_oidc_issuer": "https://token.actions.githubusercontent.com"
+      }
+    }
+  },
+  "components": [
+    {
+      "component_id": "aws::object_store::website",
+      "type": "object_store",
+      "resource_type": "AWS::S3::Bucket",
+      "attributes": {
+        "tf_address": "aws_s3_bucket.website",
+        "tf_type": "aws_s3_bucket",
+        "tf_name": "website",
+        "id": "example-site",
+        "function": "Origin storage for static site content and /.well-known/ artifacts",
+        "diagram_label": "S3 origin bucket",
+        "public": false,
+        "baseline_configuration": "AWS S3 default + bucket policy enforcing OAC + public access block",
+        "iiw_asset_type": "Object Storage (S3 bucket)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "public-backed",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "config": {
+          "aws_s3_bucket_policy": {
+            "bucket": "example-site",
+            "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"cloudfront.amazonaws.com\"}, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::example-site/*\"}]}"
+          }
+        },
+        "held_by": [],
+        "app_static_bundles": [
+          {
+            "app": "silk-reeling",
+            "path": "/silk-reeling/",
+            "bundle": "silk-reeling-spa.zip",
+            "sha256": null,
+            "absent_reason": "the bundle was not built in this run"
+          }
+        ]
+      },
+      "native_id": "arn:aws:s3:::example-site",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "cdn_distribution",
+          "channel": "aws-internal-tls",
+          "data_class": "public-content"
+        },
+        {
+          "direction": "outbound",
+          "counterparty": "cdn_distribution",
+          "channel": "aws-internal-tls",
+          "data_class": "public-content"
+        },
+        {
+          "direction": "inbound",
+          "counterparty": "github-actions",
+          "channel": "tls-1.2",
+          "data_class": "public-content"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::cdn_distribution::website",
+      "type": "cdn_distribution",
+      "resource_type": "AWS::CloudFront::Distribution",
+      "attributes": {
+        "tf_address": "aws_cloudfront_distribution.website",
+        "tf_type": "aws_cloudfront_distribution",
+        "tf_name": "website",
+        "tls_min_version": "TLSv1.2_2021",
+        "id": "E1",
+        "domain_name": "d1.cloudfront.net",
+        "function": "Public content delivery (TLS 1.2+, OAC to origin)",
+        "diagram_label": "CloudFront distribution",
+        "public": true,
+        "baseline_configuration": "AWS CloudFront default + custom security headers policy",
+        "iiw_asset_type": "Content Delivery Network (CloudFront distribution)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": true,
+          "archetype": "public-edge",
+          "exposure_intent": "public-edge",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:cloudfront::ACCOUNT:distribution/E1",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "public-internet",
+          "channel": "tls-1.2",
+          "data_class": "public-content"
+        },
+        {
+          "direction": "outbound",
+          "counterparty": "public-internet",
+          "channel": "tls-1.2",
+          "data_class": "public-content"
+        },
+        {
+          "direction": "inbound",
+          "counterparty": "object_store",
+          "channel": "aws-internal-tls",
+          "data_class": "public-content"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::tls_certificate::site",
+      "type": "tls_certificate",
+      "resource_type": "AWS::CertificateManager::Certificate",
+      "attributes": {
+        "tf_address": "aws_acm_certificate.site",
+        "tf_type": "aws_acm_certificate",
+        "tf_name": "site",
+        "id": "arn:aws:acm:us-east-1:ACCOUNT:certificate/c1",
+        "domain_name": "example.test",
+        "function": "Public TLS certificate for the CDN",
+        "diagram_label": "ACM TLS certificate",
+        "public": false,
+        "baseline_configuration": "AWS ACM-managed; auto-renewing; FIPS-validated cipher suites via CloudFront",
+        "iiw_asset_type": "TLS Certificate (ACM)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "platform-foundation",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator",
+          "criticality_judged_by": "isso"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:acm:us-east-1:ACCOUNT:certificate/c1",
+      "security_category": {
+        "confidentiality": "not-applicable",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "aws::function::compliance",
+      "type": "function",
+      "resource_type": "AWS::Lambda::Function",
+      "attributes": {
+        "tf_address": "aws_lambda_function.compliance",
+        "tf_type": "aws_lambda_function",
+        "tf_name": "compliance",
+        "runtime": "nodejs20.x",
+        "function_name": "compliance",
+        "id": "compliance",
+        "function": "Daily runtime KSI emitter; revalidates live AWS configuration",
+        "diagram_label": "Lambda \u2014 runtime KSI emitter",
+        "public": false,
+        "baseline_configuration": "AWS Lambda default + IAM scope (read 3 S3 config APIs, 1 CF distribution; write 1 S3 key)",
+        "iiw_asset_type": "Compute Function (Lambda)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "app-tier",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:lambda:us-east-2:ACCOUNT:function:compliance",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "eventbridge",
+          "channel": "aws-internal-tls",
+          "data_class": "configuration"
+        },
+        {
+          "direction": "outbound",
+          "counterparty": "aws-service-api",
+          "channel": "aws-internal-tls",
+          "data_class": "configuration"
+        },
+        {
+          "direction": "outbound",
+          "counterparty": "object_store",
+          "channel": "aws-internal-tls",
+          "data_class": "audit"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::iam_role::compliance",
+      "type": "iam_role",
+      "resource_type": "AWS::IAM::Role",
+      "attributes": {
+        "tf_address": "aws_iam_role.compliance",
+        "tf_type": "aws_iam_role",
+        "tf_name": "compliance",
+        "id": "compliance",
+        "trust_policy_sha256": "5344d37d45bb68250e9448698e419ed1323dc5553928759762e78d4ab52d6aa4",
+        "trusted_principals": [
+          "service:lambda.amazonaws.com"
+        ],
+        "role_name": "compliance",
+        "baseline_configuration": "Trust policy bound to lambda.amazonaws.com; inline policy hashed in attributes (body in infrastructure/main.tf)",
+        "function": "IAM role assumed by a Lambda function",
+        "diagram_label": "IAM \u2014 Lambda role",
+        "public": false,
+        "iiw_asset_type": "IAM Role",
+        "classification": {
+          "data_sensitivity": "internal",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": [
+          "aws::function::compliance"
+        ]
+      },
+      "native_id": "arn:aws:iam::ACCOUNT:role/compliance",
+      "security_category": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "internal",
+          "counterparty": "aws-service-api",
+          "channel": "aws-internal-tls",
+          "data_class": "authorization-claims"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::iam_policy::compliance",
+      "type": "iam_policy",
+      "resource_type": "AWS::IAM::RolePolicy",
+      "attributes": {
+        "tf_address": "aws_iam_role_policy.compliance",
+        "tf_type": "aws_iam_role_policy",
+        "tf_name": "compliance",
+        "id": "compliance:inline",
+        "policy_document_sha256": "00ec5a0bfddb2d247187b64cd5b53ecb830302e4da9a1f8bebd66faa5588aece",
+        "policy_name": "inline",
+        "attached_to_role": "compliance",
+        "function": "Inline policy on role compliance",
+        "baseline_configuration": "Inline policy on role compliance; body hashed in attributes (body in infrastructure/main.tf)",
+        "diagram_label": "IAM \u2014 inline policy",
+        "public": false,
+        "iiw_asset_type": "IAM Policy",
+        "classification": {
+          "data_sensitivity": "internal",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator",
+          "criticality_judged_by": "isso"
+        }
+      },
+      "native_id": "iam-role-policy::compliance/inline",
+      "security_category": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "aws::kms_key::main",
+      "type": "kms_key",
+      "resource_type": "AWS::KMS::Key",
+      "attributes": {
+        "tf_address": "aws_kms_key.main",
+        "tf_type": "aws_kms_key",
+        "tf_name": "main",
+        "key_spec": "SYMMETRIC_DEFAULT",
+        "key_usage": "ENCRYPT_DECRYPT",
+        "key_rotation": true,
+        "id": "k1",
+        "function": "Customer-managed KMS key for at-rest encryption / asymmetric signing",
+        "diagram_label": "KMS key",
+        "public": false,
+        "baseline_configuration": "Customer-managed CMK; FIPS 140-validated module; key policy in main.tf",
+        "iiw_asset_type": "KMS Key (customer-managed)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:kms:us-east-2:ACCOUNT:key/k1",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "function",
+          "channel": "aws-internal-tls",
+          "data_class": "configuration"
+        },
+        {
+          "direction": "inbound",
+          "counterparty": "secrets_manager",
+          "channel": "aws-internal-tls",
+          "data_class": "configuration"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::notification_topic::alarms",
+      "type": "notification_topic",
+      "resource_type": "AWS::SNS::Topic",
+      "attributes": {
+        "tf_address": "aws_sns_topic.alarms",
+        "tf_type": "aws_sns_topic",
+        "tf_name": "alarms",
+        "id": "arn:aws:sns:us-east-2:ACCOUNT:alarms",
+        "function": "Evidence-alert topic: delivers CloudWatch alarm state changes to the operator by email",
+        "diagram_label": "SNS evidence-alert topic",
+        "public": false,
+        "baseline_configuration": "AWS SNS; customer-CMK encryption at rest; publish limited to this account's evidence alarms (aws:SourceArn + aws:SourceAccount); email subscription created out of band",
+        "iiw_asset_type": "Notification Topic (SNS)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "security-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:sns:us-east-2:ACCOUNT:alarms",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "metric_alarm",
+          "channel": "aws-internal-tls",
+          "data_class": "alarm-state"
+        },
+        {
+          "direction": "outbound",
+          "counterparty": "operator-email-out-of-boundary",
+          "channel": "smtp",
+          "data_class": "alarm-state"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::log_group::compliance",
+      "type": "log_group",
+      "resource_type": "AWS::Logs::LogGroup",
+      "attributes": {
+        "tf_address": "aws_cloudwatch_log_group.compliance",
+        "tf_type": "aws_cloudwatch_log_group",
+        "tf_name": "compliance",
+        "id": "/aws/lambda/compliance",
+        "function": "CloudWatch log group for Lambda execution / Route 53 query logs",
+        "diagram_label": "CloudWatch Logs",
+        "public": false,
+        "baseline_configuration": "AWS CloudWatch; 365-day retention (AU-11; POAM-017); customer-CMK encryption at rest (POAM-018)",
+        "iiw_asset_type": "Log Group (CloudWatch)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "security-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "held_by": []
+      },
+      "native_id": "arn:aws:logs:us-east-2:ACCOUNT:log-group:/aws/lambda/compliance",
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "function",
+          "channel": "aws-internal-tls",
+          "data_class": "logs"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::oidc_provider::github",
+      "type": "oidc_provider",
+      "resource_type": "AWS::IAM::OIDCProvider",
+      "attributes": {
+        "tf_address": "aws_iam_openid_connect_provider.github",
+        "tf_type": "aws_iam_openid_connect_provider",
+        "tf_name": "github",
+        "id": "oidc",
+        "function": "GitHub Actions OIDC identity provider trusted by the CI/CD deploy role (workload identity; replaced long-lived keys per POAM-001)",
+        "diagram_label": "IAM \u2014 GitHub OIDC provider",
+        "public": false,
+        "baseline_configuration": "Bootstrap module; trusts token.actions.githubusercontent.com; deploy role trust policy restricts sub to this repo's reviewer-gated prod environment; pull-request and main-branch checks use a separate read-only plan role. Read-only assessment IAM tracked as POAM-027.",
+        "iiw_asset_type": "OIDC Identity Provider (IAM)",
+        "classification": {
+          "data_sensitivity": "internal",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "tf_module": "bootstrap",
+        "held_by": []
+      },
+      "native_id": "arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com",
+      "security_category": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "inbound",
+          "counterparty": "github-actions",
+          "channel": "tls-1.2",
+          "data_class": "configuration"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::iam_role::deploy",
+      "type": "iam_role",
+      "resource_type": "AWS::IAM::Role",
+      "attributes": {
+        "tf_address": "aws_iam_role.deploy",
+        "tf_type": "aws_iam_role",
+        "tf_name": "deploy",
+        "id": "deploy",
+        "trust_policy_sha256": "40dd30a399add706ae03357045fc669aeae86e2ea1e7c01f29799f7a5798cf1d",
+        "trusted_principals": [
+          "federated:arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
+        ],
+        "role_name": "deploy",
+        "function": "CI deploy role (reviewer-gated prod environment)",
+        "diagram_label": "IAM role",
+        "public": false,
+        "baseline_configuration": "Trust policy hashed in attributes (trust_policy_sha256)",
+        "iiw_asset_type": "IAM Role",
+        "classification": {
+          "data_sensitivity": "internal",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "tf_module": "bootstrap",
+        "held_by": [
+          "aws::oidc_provider::github"
+        ]
+      },
+      "native_id": "arn:aws:iam::ACCOUNT:role/deploy",
+      "security_category": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "internal",
+          "counterparty": "aws-service-api",
+          "channel": "aws-internal-tls",
+          "data_class": "authorization-claims"
+        }
+      ]
+    },
+    {
+      "component_id": "aws::iam_policy::deploy",
+      "type": "iam_policy",
+      "resource_type": "AWS::IAM::RolePolicy",
+      "attributes": {
+        "tf_address": "aws_iam_role_policy.deploy",
+        "tf_type": "aws_iam_role_policy",
+        "tf_name": "deploy",
+        "id": "deploy:inline",
+        "policy_document_sha256": "32a3a436e9cdf19da819c5645427b5bfb0193169b3c4683b40ff82e7bd530d2c",
+        "policy_name": "inline",
+        "attached_to_role": "deploy",
+        "function": "Inline policy on role deploy",
+        "baseline_configuration": "Inline policy on role deploy; body hashed in attributes (body in infrastructure/bootstrap)",
+        "diagram_label": "IAM \u2014 inline policy",
+        "public": false,
+        "iiw_asset_type": "IAM Policy",
+        "classification": {
+          "data_sensitivity": "internal",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "identity-secrets",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator",
+          "criticality_judged_by": "isso"
+        },
+        "tf_module": "bootstrap"
+      },
+      "native_id": "iam-role-policy::deploy/inline",
+      "security_category": {
+        "confidentiality": "moderate",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "npm::ajv@8.17.1",
+      "type": "npm_package",
+      "global_id": {
+        "purl": "pkg:npm/ajv@8.17.1"
+      },
+      "attributes": {
+        "name": "ajv",
+        "version": "8.17.1",
+        "lockfile_path": "node_modules/ajv",
+        "integrity": null,
+        "function": "Runtime dependency of the compliance/KSI Lambda (npm)",
+        "diagram_label": "Open-source policy and signing tooling running inside CI",
+        "public": false,
+        "baseline_configuration": "package-lock.json integrity hash; Dependabot-monitored",
+        "iiw_asset_type": "Software Package (npm)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "app-tier",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "lifecycle": "runtime"
+      },
+      "security_category": {
+        "confidentiality": "not-applicable",
+        "integrity": "moderate",
+        "availability": "not-applicable"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "npm::fast-deep-equal@3.1.3",
+      "type": "npm_package",
+      "global_id": {
+        "purl": "pkg:npm/fast-deep-equal@3.1.3"
+      },
+      "attributes": {
+        "name": "fast-deep-equal",
+        "version": "3.1.3",
+        "lockfile_path": "node_modules/fast-deep-equal",
+        "integrity": null,
+        "function": "Runtime dependency of the compliance/KSI Lambda (npm)",
+        "diagram_label": "Open-source policy and signing tooling running inside CI",
+        "public": false,
+        "baseline_configuration": "package-lock.json integrity hash; Dependabot-monitored",
+        "iiw_asset_type": "Software Package (npm)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "app-tier",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        },
+        "lifecycle": "runtime"
+      },
+      "security_category": {
+        "confidentiality": "not-applicable",
+        "integrity": "moderate",
+        "availability": "not-applicable"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "pypi::fastapi@0.115.6",
+      "type": "pypi_package",
+      "global_id": {
+        "purl": "pkg:pypi/fastapi@0.115.6"
+      },
+      "attributes": {
+        "name": "fastapi",
+        "version": "0.115.6",
+        "ecosystem": "pypi",
+        "sbom_source": "sbom-python.json",
+        "iiw_asset_type": "Software Package (PyPI)",
+        "function": "Dependency of the Silk Reeling application Lambda (PyPI)",
+        "diagram_label": "Open-source Python dependency of the Silk Reeling app",
+        "public": false,
+        "baseline_configuration": "lockfile integrity hash; Dependabot-monitored",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "app-tier",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "not-applicable",
+        "integrity": "moderate",
+        "availability": "not-applicable"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "pypi::starlette@0.41.3",
+      "type": "pypi_package",
+      "global_id": {
+        "purl": "pkg:pypi/starlette@0.41.3"
+      },
+      "attributes": {
+        "name": "starlette",
+        "version": "0.41.3",
+        "ecosystem": "pypi",
+        "sbom_source": "sbom-python.json",
+        "iiw_asset_type": "Software Package (PyPI)",
+        "function": "Dependency of the Silk Reeling application Lambda (PyPI)",
+        "diagram_label": "Open-source Python dependency of the Silk Reeling app",
+        "public": false,
+        "baseline_configuration": "lockfile integrity hash; Dependabot-monitored",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "app-tier",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "not-applicable",
+        "integrity": "moderate",
+        "availability": "not-applicable"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "html::index.html",
+      "type": "html_artifact",
+      "global_id": {
+        "sha256": "1e0f8206f7ed0050d1855cb586957e1605c4c540df6b92afdbca303f1251d3ae"
+      },
+      "attributes": {
+        "path": "index.html",
+        "size_bytes": 48,
+        "function": "Public site content",
+        "diagram_label": "S3 origin bucket (content)",
+        "public": true,
+        "baseline_configuration": "Static HTML served via CloudFront; SHA-256 content-addressed in canonical inventory",
+        "iiw_asset_type": "Static Content Artifact",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": true,
+          "archetype": "public-edge",
+          "exposure_intent": "public-backed",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "outbound",
+          "counterparty": "object_store",
+          "channel": "aws-internal-tls",
+          "data_class": "public-content"
+        }
+      ]
+    },
+    {
+      "component_id": "html::pages/a.html",
+      "type": "html_artifact",
+      "global_id": {
+        "sha256": "95b5bcac10c02b1d090deb3e750dcef4e29a5538c51b8482b41bd02b89e4f467"
+      },
+      "attributes": {
+        "path": "pages/a.html",
+        "size_bytes": 46,
+        "function": "Public site content",
+        "diagram_label": "S3 origin bucket (content)",
+        "public": true,
+        "baseline_configuration": "Static HTML served via CloudFront; SHA-256 content-addressed in canonical inventory",
+        "iiw_asset_type": "Static Content Artifact",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": true,
+          "archetype": "public-edge",
+          "exposure_intent": "public-backed",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": [
+        {
+          "direction": "outbound",
+          "counterparty": "object_store",
+          "channel": "aws-internal-tls",
+          "data_class": "public-content"
+        }
+      ]
+    },
+    {
+      "component_id": "ext::sigstore-fulcio",
+      "type": "external_service",
+      "native_id": "https://fulcio.sigstore.dev",
+      "attributes": {
+        "name": "Sigstore Fulcio",
+        "purpose": "Issues short-lived X.509 signing certificates per CI run",
+        "cia_impact": "signing-chain integrity",
+        "verification_mechanism": "OIDC token bound to GitHub Actions workflow identity",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::sigstore-rekor",
+      "type": "external_service",
+      "native_id": "https://rekor.sigstore.dev",
+      "attributes": {
+        "name": "Sigstore Rekor",
+        "purpose": "Append-only public transparency log of every signature",
+        "cia_impact": "signing-chain integrity",
+        "verification_mechanism": "Inclusion proof checked by cosign verify-blob",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::github-oidc",
+      "type": "external_service",
+      "native_id": "https://token.actions.githubusercontent.com",
+      "attributes": {
+        "name": "GitHub Actions OIDC token issuer",
+        "purpose": "Issues per-workflow-run identity tokens consumed by Fulcio and AWS",
+        "cia_impact": "identity / authentication",
+        "verification_mechanism": "JWT signature verification against the issuer's public JWKS",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::github-repo",
+      "type": "external_service",
+      "native_id": "https://github.com/sam-aydlette/samaydlette.com",
+      "attributes": {
+        "name": "GitHub repository + Actions",
+        "purpose": "Source of record; CI/CD orchestrator",
+        "cia_impact": "deploy-chain integrity",
+        "verification_mechanism": "Branch protection on main, OPA gate, SCN tag validator, secret scanning with push protection",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::duo-mfa",
+      "type": "external_service",
+      "native_id": "duo:operator-mfa",
+      "attributes": {
+        "name": "Duo (operator MFA)",
+        "purpose": "Authenticator app (TOTP) for the GitHub account's multi-factor authentication",
+        "cia_impact": "privileged-account authentication",
+        "verification_mechanism": "Operator-side configuration on the operator's phone; the free app has no tenant or admin API to read.",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::github-advisory-db",
+      "type": "external_service",
+      "native_id": "https://github.com/advisories",
+      "attributes": {
+        "name": "GitHub Advisory Database",
+        "purpose": "Upstream vulnerability data for Dependabot",
+        "cia_impact": "VDR ingest accuracy",
+        "verification_mechanism": "Public service; corroborated against CISA KEV",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::cisa-kev",
+      "type": "external_service",
+      "native_id": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "attributes": {
+        "name": "CISA Known Exploited Vulnerabilities catalog",
+        "purpose": "Authoritative list of CVEs known to be actively exploited",
+        "cia_impact": "VDR ingest accuracy",
+        "verification_mechanism": "U.S. federal government source",
+        "fedramp_status": "external; U.S. federal government source",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "drafted; no decision recorded"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    }
+  ],
+  "validations": [
+    {
+      "validation_id": "v-0000",
+      "policy": {
+        "id": "terraform.compliance",
+        "version": "golden"
+      },
+      "result": "pass",
+      "component_refs": [
+        "aws::object_store::website"
+      ],
+      "violations": []
+    },
+    {
+      "validation_id": "v-0001",
+      "policy": {
+        "id": "terraform.compliance",
+        "version": "golden"
+      },
+      "result": "fail",
+      "component_refs": [
+        "aws::function::compliance"
+      ],
+      "violations": [
+        {
+          "rule": "lambda_dlq_missing",
+          "severity": "MEDIUM",
+          "message": "no dead-letter queue"
+        }
+      ]
+    }
+  ],
+  "ksis": [
+    {
+      "id": "KSI-CED-RAT",
+      "name": "Reviewing All Training",
+      "family": "CED",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "documentation",
+      "controls": [
+        "cp-3",
+        "ir-2",
+        "ps-6",
+        "at-2",
+        "at-2.2",
+        "at-2.3",
+        "at-3.5",
+        "at-4",
+        "ir-2.3",
+        "at-3",
+        "sr-11.1"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": []
+      }
+    },
+    {
+      "id": "KSI-CMT-LMC",
+      "name": "Logging Changes",
+      "family": "CMT",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "au-2",
+        "cm-3",
+        "cm-3.2",
+        "cm-4.2",
+        "cm-6",
+        "cm-8.3",
+        "ma-2"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CMT-RMV",
+      "name": "Redeploying vs Modifying",
+      "family": "CMT",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-2",
+        "cm-3",
+        "cm-5",
+        "cm-6",
+        "cm-7",
+        "cm-8.1",
+        "si-3"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CMT-RVP",
+      "name": "Reviewing Change Procedures",
+      "family": "CMT",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-3",
+        "cm-3.2",
+        "cm-3.4",
+        "cm-5",
+        "cm-7.1",
+        "cm-9"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CMT-VTD",
+      "name": "Validating Throughout Deployment",
+      "family": "CMT",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-3",
+        "cm-3.2",
+        "cm-4.2",
+        "si-2"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-DFP",
+      "name": "Defining Functionality and Privileges",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-2",
+        "si-3"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-EIS",
+      "name": "Enforcing Intended State",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ca-2.1",
+        "ca-7.1"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-IBP",
+      "name": "Implementing Best Practices",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-17.3",
+        "cm-2",
+        "pl-10"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-MAT",
+      "name": "Minimizing Attack Surface",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-17.3",
+        "ac-18.1",
+        "ac-18.3",
+        "ac-20.1",
+        "ca-9",
+        "sc-7.3",
+        "sc-7.4",
+        "sc-7.5",
+        "sc-7.8",
+        "sc-8",
+        "sc-10",
+        "si-10",
+        "si-11",
+        "si-16"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-OFA",
+      "name": "Optimizing for Availability",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-RNT",
+      "name": "Restricting Network Traffic",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-17.3",
+        "ca-9",
+        "cm-7.1",
+        "sc-7.5",
+        "si-8"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-RVP",
+      "name": "Reviewing Protections",
+      "family": "CNA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "sc-5",
+        "si-8",
+        "si-8.2"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-CNA-ULN",
+      "name": "Using Logical Networking",
+      "family": "CNA",
+      "status": "pass",
+      "impact": "moderate",
+      "method": "policy-validation",
+      "controls": [
+        "ac-12",
+        "ac-17.3",
+        "ca-9",
+        "sc-4",
+        "sc-7",
+        "sc-7.7",
+        "sc-8",
+        "sc-10"
+      ],
+      "evidence": {
+        "validation_ids": [
+          "v-0000"
+        ],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-AAM",
+      "name": "Automating Account Management",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2.2",
+        "ac-2.3",
+        "ac-2.13",
+        "ac-6.7",
+        "ia-4.4",
+        "ia-12",
+        "ia-12.2",
+        "ia-12.3",
+        "ia-12.5"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-APM",
+      "name": "Adopting Passwordless Methods",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-3",
+        "ia-5.1",
+        "ia-5.2",
+        "ia-5.6",
+        "ia-6",
+        "ac-2",
+        "ia-2",
+        "ia-2.1",
+        "ia-2.2",
+        "ia-2.8",
+        "ia-5",
+        "ia-8",
+        "sc-23"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-ELP",
+      "name": "Ensuring Least Privilege",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2.5",
+        "ac-2.6",
+        "ac-3",
+        "ac-4",
+        "ac-6",
+        "ac-12",
+        "ac-14",
+        "ac-17",
+        "ac-17.1",
+        "ac-17.2",
+        "ac-17.3",
+        "ac-20",
+        "ac-20.1",
+        "cm-2.7",
+        "cm-9",
+        "ia-2",
+        "ia-3",
+        "ia-4",
+        "ia-4.4",
+        "ia-5.2",
+        "ia-5.6",
+        "ia-11",
+        "ps-2",
+        "ps-3",
+        "ps-4",
+        "ps-5",
+        "ps-6",
+        "sc-4",
+        "sc-20",
+        "sc-21",
+        "sc-22",
+        "sc-23",
+        "sc-39",
+        "si-3"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-JIT",
+      "name": "Authorizing Just-in-Time",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2",
+        "ac-2.1",
+        "ac-2.2",
+        "ac-2.3",
+        "ac-2.4",
+        "ac-2.6",
+        "ac-3",
+        "ac-4",
+        "ac-5",
+        "ac-6",
+        "ac-6.1",
+        "ac-6.2",
+        "ac-6.5",
+        "ac-6.7",
+        "ac-6.9",
+        "ac-6.10",
+        "ac-7",
+        "ac-20.1",
+        "ac-17",
+        "au-9.4",
+        "cm-5",
+        "cm-7",
+        "cm-7.2",
+        "cm-7.5",
+        "cm-9",
+        "ia-4",
+        "ia-4.4",
+        "ia-7",
+        "ps-2",
+        "ps-3",
+        "ps-4",
+        "ps-5",
+        "ps-6",
+        "ps-9",
+        "ra-5.5",
+        "sc-2",
+        "sc-23",
+        "sc-39"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-SNU",
+      "name": "Securing Non-User Authentication",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2",
+        "ac-2.2",
+        "ac-4",
+        "ac-6.5",
+        "ia-3",
+        "ia-5.2",
+        "ra-5.5"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-IAM-SUS",
+      "name": "Responding to Suspicious Activity",
+      "family": "IAM",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2",
+        "ac-2.1",
+        "ac-2.3",
+        "ac-2.13",
+        "ac-7",
+        "ps-4",
+        "ps-8"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::oidc_provider::github"
+        ]
+      }
+    },
+    {
+      "id": "KSI-INR-AAR",
+      "name": "Generating After Action Reports",
+      "family": "INR",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ir-3",
+        "ir-4",
+        "ir-4.1",
+        "ir-8"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-INR-RIR",
+      "name": "Reviewing Incident Response Procedures",
+      "family": "INR",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ir-4",
+        "ir-4.1",
+        "ir-6",
+        "ir-6.1",
+        "ir-6.3",
+        "ir-7",
+        "ir-7.1",
+        "ir-8",
+        "ir-8.1",
+        "si-4.5"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-INR-RPI",
+      "name": "Reviewing Past Incidents",
+      "family": "INR",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ir-3",
+        "ir-4",
+        "ir-4.1",
+        "ir-5",
+        "ir-8"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-MLA-ALA",
+      "name": "Authorizing Log Access",
+      "family": "MLA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "si-11"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-MLA-EVC",
+      "name": "Evaluating Configurations",
+      "family": "MLA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ca-7",
+        "cm-2",
+        "cm-6",
+        "si-7.7"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-MLA-LET",
+      "name": "Logging Event Types",
+      "family": "MLA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2.4",
+        "ac-6.9",
+        "ac-17.1",
+        "ac-20.1",
+        "au-2",
+        "au-7.1",
+        "au-12",
+        "si-4.4",
+        "si-4.5",
+        "si-7.7"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-MLA-OSM",
+      "name": "Operating SIEM Capability",
+      "family": "MLA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-17.1",
+        "ac-20.1",
+        "au-2",
+        "au-3",
+        "au-3.1",
+        "au-4",
+        "au-5",
+        "au-6.1",
+        "au-6.3",
+        "au-7",
+        "au-7.1",
+        "au-8",
+        "au-9",
+        "au-11",
+        "ir-4.1",
+        "si-4.2",
+        "si-4.4",
+        "si-7.7"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-MLA-RVL",
+      "name": "Reviewing Logs",
+      "family": "MLA",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2.4",
+        "ac-6.9",
+        "au-2",
+        "au-6",
+        "au-6.1",
+        "si-4",
+        "si-4.4"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms"
+        ]
+      }
+    },
+    {
+      "id": "KSI-PIY-GIV",
+      "name": "Generating Inventories",
+      "family": "PIY",
+      "status": "pass",
+      "impact": "moderate",
+      "method": "policy-validation",
+      "controls": [
+        "cm-2.2",
+        "cm-7.5",
+        "cm-8",
+        "cm-8.1",
+        "cm-12",
+        "cm-12.1",
+        "cp-2.8"
+      ],
+      "evidence": {
+        "validation_ids": [
+          "v-0000",
+          "v-0001"
+        ],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::kms_key::main",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms",
+          "aws::object_store::website",
+          "aws::oidc_provider::github",
+          "aws::tls_certificate::site",
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "html::index.html",
+          "html::pages/a.html",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-PIY-RES",
+      "name": "Reviewing Executive Support",
+      "family": "PIY",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::kms_key::main",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms",
+          "aws::object_store::website",
+          "aws::oidc_provider::github",
+          "aws::tls_certificate::site",
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "html::index.html",
+          "html::pages/a.html",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-PIY-RIS",
+      "name": "Reviewing Investments in Security",
+      "family": "PIY",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-5",
+        "ca-2",
+        "cp-2.1",
+        "cp-4.1",
+        "ir-3.2",
+        "pm-3",
+        "sa-2",
+        "sa-3",
+        "sr-2.1"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::kms_key::main",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms",
+          "aws::object_store::website",
+          "aws::oidc_provider::github",
+          "aws::tls_certificate::site",
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "html::index.html",
+          "html::pages/a.html",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-PIY-RSD",
+      "name": "Reviewing Security in the SDLC",
+      "family": "PIY",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-5",
+        "au-3.3",
+        "cm-3.4",
+        "pl-8",
+        "pm-7",
+        "sa-3",
+        "sa-8",
+        "sc-4",
+        "sc-18",
+        "si-10",
+        "si-11",
+        "si-16"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::kms_key::main",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms",
+          "aws::object_store::website",
+          "aws::oidc_provider::github",
+          "aws::tls_certificate::site",
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "html::index.html",
+          "html::pages/a.html",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-PIY-RVD",
+      "name": "Reviewing Vulnerability Disclosures",
+      "family": "PIY",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ra-5.11"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::iam_policy::compliance",
+          "aws::iam_policy::deploy",
+          "aws::iam_role::compliance",
+          "aws::iam_role::deploy",
+          "aws::kms_key::main",
+          "aws::log_group::compliance",
+          "aws::notification_topic::alarms",
+          "aws::object_store::website",
+          "aws::oidc_provider::github",
+          "aws::tls_certificate::site",
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "html::index.html",
+          "html::pages/a.html",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-RPL-ABO",
+      "name": "Aligning Backups with Objectives",
+      "family": "RPL",
+      "status": "pass",
+      "impact": "moderate",
+      "method": "policy-validation",
+      "controls": [
+        "cm-2.3",
+        "cp-6",
+        "cp-9",
+        "cp-10",
+        "cp-10.2",
+        "si-12"
+      ],
+      "evidence": {
+        "validation_ids": [
+          "v-0000"
+        ],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-RPL-ARP",
+      "name": "Aligning Recovery Plan",
+      "family": "RPL",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cp-2",
+        "cp-2.1",
+        "cp-2.3",
+        "cp-4.1",
+        "cp-6",
+        "cp-6.1",
+        "cp-6.3",
+        "cp-7",
+        "cp-7.1",
+        "cp-7.2",
+        "cp-7.3",
+        "cp-8",
+        "cp-8.1",
+        "cp-8.2",
+        "cp-10",
+        "cp-10.2"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-RPL-RRO",
+      "name": "Reviewing Recovery Objectives",
+      "family": "RPL",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cp-2.3",
+        "cp-10"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-RPL-TRC",
+      "name": "Testing Recovery Capabilities",
+      "family": "RPL",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cp-2.1",
+        "cp-2.3",
+        "cp-4",
+        "cp-4.1",
+        "cp-6",
+        "cp-6.1",
+        "cp-9.1",
+        "cp-10",
+        "ir-3",
+        "ir-3.2"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::object_store::website"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SCR-MIT",
+      "name": "Mitigating Supply Chain Risk",
+      "family": "SCR",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-20",
+        "ra-3.1",
+        "sa-9",
+        "sa-10",
+        "sa-11",
+        "sa-15.3",
+        "sa-22",
+        "si-7.1",
+        "sr-5",
+        "sr-6",
+        "ca-7.4",
+        "sc-18"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SCR-MON",
+      "name": "Monitoring Supply Chain Risk",
+      "family": "SCR",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-20",
+        "ca-3",
+        "ir-6.3",
+        "ps-7",
+        "ra-5",
+        "sa-9",
+        "si-5",
+        "sr-5",
+        "sr-6",
+        "sr-8"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "ext::cisa-kev",
+          "ext::duo-mfa",
+          "ext::github-advisory-db",
+          "ext::github-oidc",
+          "ext::github-repo",
+          "ext::sigstore-fulcio",
+          "ext::sigstore-rekor",
+          "npm::ajv@8.17.1",
+          "npm::fast-deep-equal@3.1.3",
+          "pypi::fastapi@0.115.6",
+          "pypi::starlette@0.41.3"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-ACM",
+      "name": "Automating Configuration Management",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-2.4",
+        "cm-2",
+        "cm-2.2",
+        "cm-2.3",
+        "cm-6",
+        "cm-7.1",
+        "pl-9",
+        "pl-10",
+        "sa-5",
+        "si-5",
+        "sr-10"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-ASM",
+      "name": "Automating Secret Management",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "ac-17.2",
+        "ia-5.2",
+        "ia-5.6",
+        "sc-12",
+        "sc-17"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-EIS",
+      "name": "Evaluating and Improving Security",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-7.1",
+        "cm-12.1",
+        "ma-2",
+        "pl-8",
+        "sc-7",
+        "sc-39",
+        "si-2.2",
+        "si-4",
+        "sr-10"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-PRR",
+      "name": "Preventing Residual Risk",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "sc-4"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-RUD",
+      "name": "Removing Unwanted Data",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "si-12.3",
+        "si-18.4"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-SIN",
+      "name": "Securing Information",
+      "family": "SVC",
+      "status": "pass",
+      "impact": "moderate",
+      "method": "policy-validation",
+      "controls": [
+        "ac-1",
+        "ac-17.2",
+        "cp-9.8",
+        "sc-8",
+        "sc-8.1",
+        "sc-13",
+        "sc-20",
+        "sc-21",
+        "sc-22",
+        "sc-23",
+        "sc-28",
+        "sc-28.1"
+      ],
+      "evidence": {
+        "validation_ids": [
+          "v-0000"
+        ],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-VCM",
+      "name": "Validating Communications",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "sc-23",
+        "si-7.1"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    },
+    {
+      "id": "KSI-SVC-VRI",
+      "name": "Validating Resource Integrity",
+      "family": "SVC",
+      "status": "not-evaluated",
+      "impact": "moderate",
+      "method": "inventory-attestation",
+      "controls": [
+        "cm-2.2",
+        "cm-8.3",
+        "sc-13",
+        "sc-23",
+        "si-7",
+        "si-7.1",
+        "sr-10"
+      ],
+      "evidence": {
+        "validation_ids": [],
+        "failed_validation_ids": [],
+        "component_refs": [
+          "aws::cdn_distribution::website",
+          "aws::function::compliance",
+          "aws::kms_key::main",
+          "aws::object_store::website",
+          "aws::tls_certificate::site"
+        ]
+      }
+    }
+  ],
+  "ownership": {
+    "system_owner": "Sam Aydlette",
+    "application_owner": "Sam Aydlette",
+    "operator_contact": "https://www.linkedin.com/in/sa2/"
+  },
+  "disclosure": {
+    "authorization_status": "self-attested-proof-of-concept",
+    "fedramp_certified": false,
+    "remarks": "This system is not FedRAMP-certified. The artifacts published at /.well-known/ are self-attested by the operator and demonstrate an architectural pattern aligned with FedRAMP NTC-0009 (machine-readable authorization data, text-based equivalents, the five Balance Improvement Releases folding into default requirements). See https://samaydlette.com/trust/index.html for context and limitations.",
+    "related_artifacts": {
+      "security_decision_record": "https://samaydlette.com/.well-known/security-decision-record.json",
+      "vdr_report": "https://samaydlette.com/.well-known/vdr-report.json",
+      "runtime_signal": "https://samaydlette.com/.well-known/ksi-signal-runtime.json",
+      "boundary_diagram": "https://samaydlette.com/research/authorization-boundary.html"
+    }
+  }
+}
