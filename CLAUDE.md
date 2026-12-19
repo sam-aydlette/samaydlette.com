@@ -178,7 +178,7 @@ Leave out anything that doesn't help the operator understand what changed, what 
 
 - **Permission rules** (`.claude/settings.json`) block force-pushes, `terraform destroy` and `aws s3 rm`. They ask the operator before `terraform apply`, `apply-infra` or `pipeline`, a push to `main`, `gh pr merge`, IAM writes and S3 writes. They match the command as written, so they are a guardrail, not a security boundary. The `prod` approval is the boundary.
 - **A Stop hook** (`.claude/hooks/stop-check.sh`) runs `make check` whenever the working tree has changes, and won't let a turn end while it fails. Fix the cause, never the gate.
-- **Tests keep the hand-maintained copies honest:** `tests/test_sitemap.py`, `tests/test_homepage_recent_articles.py`, and `tests/test_agent_context_paths.py`, which checks that every path named here and in the skills exists.
+- **Tests keep the hand-maintained copies honest:** `tests/system/test_sitemap.py`, `tests/system/test_homepage_recent_articles.py`, and `tests/system/test_agent_context_paths.py`, which checks that every path named here and in the skills exists.
 
 When a rule in this file keeps being broken, move it into one of these mechanisms and delete it from the prose.
 
@@ -199,7 +199,7 @@ Confirm against the working tree, and fix this table when it is wrong.
 |---|---|---|
 | `website/pages/`, `website/research/`, `website/index.html` | Articles, section pages, long-form research pages and redirect stubs | site-content |
 | `website/assets/` | CSS, JS modules, images, fonts, vendored libraries | site-content |
-| `website/feed.xml`, `website/sitemap.xml` | Feed (generated from `pages/articles.html`) and sitemap (hand-maintained, checked by `tests/test_sitemap.py`) | site-content |
+| `website/feed.xml`, `website/sitemap.xml` | Feed (generated from `pages/articles.html`) and sitemap (hand-maintained, checked by `tests/system/test_sitemap.py`) | site-content |
 | `website/trust/`, `website/assets/js/trust.js` | Trust Center: a shell over `/.well-known/trust-center.json` | compliance-pipeline |
 | `website/.well-known/` | Published artifacts. Git tracks only `security.txt` and `vdr-trend.json`; the rest is gitignored build output | compliance-pipeline |
 | `scripts/` | Artifact generators and gates | compliance-pipeline |

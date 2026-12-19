@@ -6,7 +6,7 @@ import data.terraform.compliance
 # =============================================================================
 # Scanner-facts decision tests. The scanner produces facts; these tests pin
 # the DECISION over a fixed facts document (mirrors of real pa11y output over
-# tests/fixtures/html/ — see tests/fixtures/a11y/).
+# tests/system/fixtures/html/ — see tests/system/fixtures/a11y/).
 # =============================================================================
 
 _clean_page := {"file_name": "compliant.html", "file_path": "../website/compliant.html", "issues": []}

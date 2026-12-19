@@ -175,8 +175,14 @@ typecheck:
 	$(PY) -m mypy scripts/
 
 test:
-	@echo "==> test (pytest)"
-	$(PY) -m pytest tests/ -q
+	@$(MAKE) --no-print-directory check-system
+	@$(MAKE) --no-print-directory check-package
+	@$(MAKE) --no-print-directory check-trust
+
+# One layer's tests (layers.json; tests/conftest.py marks each by its folder).
+check-system check-package check-trust:
+	@echo "==> test (pytest, $(@:check-%=%) layer)"
+	$(PY) -m pytest tests/$(@:check-%=%)/ -q
 
 # Delegated to infrastructure/Makefile: opa fmt + coverage floor + policy tests.
 # Then Regal over infrastructure/policy, as the CI unit-test job lints it.

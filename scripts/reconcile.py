@@ -45,7 +45,7 @@
 #
 # Usage:
 #   reconcile.py --artifacts-dir infrastructure [--live] [--expect-commit SHA]
-#   reconcile.py ... --live-fixture tests/fixtures/live-arns.json   (for tests)
+#   reconcile.py ... --live-fixture tests/system/fixtures/live-arns.json   (for tests)
 #
 # Exit 0 only if every invariant holds. Any violation -> exit 1 (fail closed).
 # Each check is a pure function (inventory + peers in, violations out) so the

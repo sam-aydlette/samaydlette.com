@@ -1,6 +1,6 @@
 # Unit tests for policies/triage.rego. data.rules is a cut-down copy of the
 # three FedRAMP rules the policy reads; the Python tests run it against the
-# pinned file (tests/test_triage_policy.py).
+# pinned file (tests/system/test_triage_policy.py).
 package vdr.triage_test
 
 import data.vdr.triage

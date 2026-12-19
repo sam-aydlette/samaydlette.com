@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://samaydlette.com/.well-known/governance-domains.schema.json",
   "title": "Governance registry: roles, domains and KSI-family ownership",
-  "description": "Constrains docs/governance/domains.json. Owners are role labels; the holder section is the one place a person is named. Referential rules (every domain's owner is a declared role, every family maps to a declared domain) are enforced by tests/test_governance_registry.py.",
+  "description": "Constrains docs/governance/domains.json. Owners are role labels; the holder section is the one place a person is named. Referential rules (every domain's owner is a declared role, every family maps to a declared domain) are enforced by tests/system/test_governance_registry.py.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "about", "holder", "roles", "domains", "ksi_families"],

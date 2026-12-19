@@ -219,7 +219,7 @@ STAGE_CYCLE = {
     "live": "daily, against the live configuration (the runtime emitter on its EventBridge schedule)",
 }
 KSI_AUTOMATION = ("Automation verified: policies/compliance/ksi.rego decides the count from what ran (opa test), "
-                  "and scripts/_ksi_methods.py collects its inputs; tests/test_ksi_methods.py shows a failing, "
+                  "and scripts/_ksi_methods.py collects its inputs; tests/package/test_ksi_methods.py shows a failing, "
                   "missing or stale input earns no credit.")
 KSI_NOT_ACCEPTED = "The reason is not accepted: this is a gap to close, not a decision."
 

@@ -96,7 +96,7 @@ env:
   NODE_VERSION: 22
   # The VDR's decisions are made by policies/triage.rego, so the nightly runs the
   # same OPA as the deploy. Refresh together with deploy-with-opa.yml;
-  # tests/test_triage_policy.py fails if the two pins differ.
+  # tests/system/test_triage_policy.py fails if the two pins differ.
   OPA_VERSION: 1.18.2
   OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
   # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION

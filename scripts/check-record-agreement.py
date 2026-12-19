@@ -55,7 +55,7 @@ VERBS = {  # verb -> (decision field, SCN field)
     "opened": (None, "date_initiated"),
 }
 CLAIM = re.compile(ID + r"([^.;\n]{0,80}?)\b(" + "|".join(VERBS) + r")\b(?:\s+on)?[\s:,]*(" + DATE + ")", re.I)
-SKIP_PREFIXES = ("tests/fixtures/", "website/.well-known/")
+SKIP_PREFIXES = ("tests/system/fixtures/", "tests/package/fixtures/", "tests/trust/fixtures/", "website/.well-known/")
 STATUS = re.compile(r"^\W*(closed)\s+(" + DATE + r")|^\W*(open)\b", re.I)
 CITED = re.compile(r"(?<![\w/])#(\d{2,5})\b")
 

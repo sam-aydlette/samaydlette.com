@@ -10,7 +10,7 @@ through trust-center.json) and how to check the signatures.
 
 It describes and never directs. It is written by the provider and read by the
 reviewer's tools, so it states facts and gives no instructions to its reader;
-tests/test_llms_txt.py fails on wording that tries to. The reviewer's own
+tests/trust/test_llms_txt.py fails on wording that tries to. The reviewer's own
 instructions come from the reviewer.
 
 Run by the deploy after the trust center is built, in the directory the

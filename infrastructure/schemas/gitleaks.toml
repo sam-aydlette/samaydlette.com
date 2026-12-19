@@ -3,7 +3,7 @@
 # with this file over exactly what a workflow is about to publish, after its own
 # AWS account ID check; any hit stops the publish.
 #
-# Governed decision: tests/test_published_redaction.py requires decided_by,
+# Governed decision: tests/trust/test_published_redaction.py requires decided_by,
 # decided_on and review_by below and fails once review_by has passed. gitleaks
 # ignores them.
 #

@@ -195,15 +195,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_a_passed_due_date_is_issued_late_with_its_period"
+          "ref": "tests/package/test_ocr_issue.py::test_a_passed_due_date_is_issued_late_with_its_period"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_nothing_is_issued_before_the_next_due_date"
+          "ref": "tests/package/test_ocr_issue.py::test_nothing_is_issued_before_the_next_due_date"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_on_its_issue_day_the_ocr_names_the_issue_and_how_late_it_is"
+          "ref": "tests/package/test_ocr_calendar.py::test_on_its_issue_day_the_ocr_names_the_issue_and_how_late_it_is"
         }
       ]
     },
@@ -238,19 +238,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+          "ref": "tests/trust/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
         },
         {
           "kind": "step",
@@ -277,15 +277,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_an_unissued_due_date_is_the_next_report_and_is_reported_overdue"
+          "ref": "tests/package/test_ocr_calendar.py::test_an_unissued_due_date_is_the_next_report_and_is_reported_overdue"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_ocr_is_in_fedramps_schema_and_publishes_the_calendar_dates"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_ocr_is_in_fedramps_schema_and_publishes_the_calendar_dates"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_cpo_publishes_the_same_next_dates"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_cpo_publishes_the_same_next_dates"
         }
       ]
     },
@@ -296,7 +296,7 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+          "ref": "tests/trust/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
         },
         {
           "kind": "step",
@@ -328,15 +328,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_reports_fall_mid_quarter_on_a_regular_three_month_cycle"
+          "ref": "tests/package/test_ocr_calendar.py::test_reports_fall_mid_quarter_on_a_regular_three_month_cycle"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_a_calendar_that_breaks_the_cycle_or_has_no_decision_fails_closed"
+          "ref": "tests/package/test_ocr_calendar.py::test_a_calendar_that_breaks_the_cycle_or_has_no_decision_fails_closed"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_calendar_is_a_recorded_operator_decision"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_calendar_is_a_recorded_operator_decision"
         }
       ]
     },
@@ -415,11 +415,11 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_review_falls_three_to_ten_business_days_after_the_release"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_review_falls_three_to_ten_business_days_after_the_release"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_cpo_publishes_the_same_next_dates"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_cpo_publishes_the_same_next_dates"
         }
       ]
     },
@@ -492,11 +492,11 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_the_review_falls_three_to_ten_business_days_after_the_release"
+          "ref": "tests/package/test_ocr_calendar.py::test_the_review_falls_three_to_ten_business_days_after_the_release"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_calendar.py::test_business_days_skip_weekends"
+          "ref": "tests/package/test_ocr_calendar.py::test_business_days_skip_weekends"
         }
       ]
     },
@@ -584,23 +584,23 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_the_governed_config_marks_exactly_the_certification_data"
+          "ref": "tests/package/test_fedramp_id.py::test_the_governed_config_marks_exactly_the_certification_data"
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_each_certification_data_generator_writes_the_offerings_id"
+          "ref": "tests/package/test_fedramp_id.py::test_each_certification_data_generator_writes_the_offerings_id"
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_the_gate_fails_a_report_without_the_offerings_id"
+          "ref": "tests/package/test_fedramp_id.py::test_the_gate_fails_a_report_without_the_offerings_id"
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_every_alert_names_the_id"
+          "ref": "tests/package/test_fedramp_id.py::test_every_alert_names_the_id"
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_the_placeholder_is_a_recorded_operator_decision"
+          "ref": "tests/package/test_fedramp_id.py::test_the_placeholder_is_a_recorded_operator_decision"
         },
         {
           "kind": "artifact",
@@ -608,7 +608,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_fedramp_id.py::test_the_runtime_signal_carries_the_deploy_signals_fedramp_id"
+          "ref": "tests/system/test_runtime_fedramp_id.py::test_the_runtime_signal_carries_the_deploy_signals_fedramp_id"
         }
       ]
     },
@@ -649,23 +649,23 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_freeze_copies_the_package_and_records_each_files_sha256"
+          "ref": "tests/package/test_ocr_issue.py::test_freeze_copies_the_package_and_records_each_files_sha256"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_freeze_never_writes_over_an_existing_snapshot"
+          "ref": "tests/package/test_ocr_issue.py::test_freeze_never_writes_over_an_existing_snapshot"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_the_deploy_refuses_to_replace_an_issued_snapshot"
+          "ref": "tests/package/test_ocr_issue.py::test_the_deploy_refuses_to_replace_an_issued_snapshot"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ocr_issue.py::test_a_changed_or_missing_snapshot_file_fails_the_check"
+          "ref": "tests/package/test_ocr_issue.py::test_a_changed_or_missing_snapshot_file_fails_the_check"
         },
         {
           "kind": "test",
-          "ref": "tests/test_verify_published.py::test_a_snapshot_file_changed_after_issue_fails"
+          "ref": "tests/trust/test_verify_published.py::test_a_snapshot_file_changed_after_issue_fails"
         }
       ]
     },
@@ -744,19 +744,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+          "ref": "tests/trust/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_fails_each_sensitive_class_without_printing_it"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_fails_the_known_bad_fixture"
         },
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
+          "ref": "tests/trust/test_published_redaction.py::test_screen_that_cannot_run_fails_closed"
         },
         {
           "kind": "step",
@@ -775,7 +775,7 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
+          "ref": "tests/trust/test_published_redaction.py::test_gate_fails_the_known_bad_fixture_without_printing_the_number"
         },
         {
           "kind": "step",
@@ -803,19 +803,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_every_service_is_listed_with_its_security_category_and_scope"
+          "ref": "tests/package/test_cpo.py::test_every_service_is_listed_with_its_security_category_and_scope"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_a_service_whose_category_does_not_name_the_system_level_fails"
+          "ref": "tests/package/test_cpo.py::test_a_service_whose_category_does_not_name_the_system_level_fails"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_a_service_without_a_scope_answer_fails"
+          "ref": "tests/package/test_cpo.py::test_a_service_without_a_scope_answer_fails"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_an_offering_with_no_services_fails"
+          "ref": "tests/package/test_cpo.py::test_an_offering_with_no_services_fails"
         }
       ]
     },
@@ -1007,11 +1007,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_module_without_a_validation_status_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_module_without_a_validation_status_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_module_marked_validated_without_a_certificate_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_module_marked_validated_without_a_certificate_is_refused"
         },
         {
           "kind": "step",
@@ -1047,19 +1047,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_the_metadata_names_the_accountable_official_version_time_and_source"
+          "ref": "tests/package/test_cpo.py::test_the_metadata_names_the_accountable_official_version_time_and_source"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_an_accountable_official_missing_a_field_fails_the_build"
+          "ref": "tests/package/test_cpo.py::test_an_accountable_official_missing_a_field_fails_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_a_package_without_a_commit_fails_the_build"
+          "ref": "tests/package/test_cpo.py::test_a_package_without_a_commit_fails_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_the_markdown_carries_the_metadata_and_every_service"
+          "ref": "tests/package/test_cpo.py::test_the_markdown_carries_the_metadata_and_every_service"
         }
       ]
     },
@@ -1281,27 +1281,27 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_the_class_is_read_from_the_system_profile"
+          "ref": "tests/package/test_rules_as_data.py::test_the_class_is_read_from_the_system_profile"
         },
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_a_profile_class_that_is_not_a_fedramp_class_stops_the_build"
+          "ref": "tests/package/test_rules_as_data.py::test_a_profile_class_that_is_not_a_fedramp_class_stops_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_another_class_changes_the_timeframes_and_windows"
+          "ref": "tests/package/test_rules_as_data.py::test_another_class_changes_the_timeframes_and_windows"
         },
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_another_class_changes_the_rules_that_apply"
+          "ref": "tests/package/test_rules_as_data.py::test_another_class_changes_the_rules_that_apply"
         },
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_the_triage_policy_takes_the_class_from_the_profile"
+          "ref": "tests/package/test_rules_as_data.py::test_the_triage_policy_takes_the_class_from_the_profile"
         },
         {
           "kind": "test",
-          "ref": "tests/test_frr_records.py::test_a_rule_added_to_the_corpus_needs_a_record"
+          "ref": "tests/package/test_frr_records.py::test_a_rule_added_to_the_corpus_needs_a_record"
         },
         {
           "kind": "step",
@@ -1328,19 +1328,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_json_headers.py::test_all_three_headers_pass"
+          "ref": "tests/trust/test_json_headers.py::test_all_three_headers_pass"
         },
         {
           "kind": "test",
-          "ref": "tests/test_json_headers.py::test_each_missing_header_fails_and_is_named"
+          "ref": "tests/trust/test_json_headers.py::test_each_missing_header_fails_and_is_named"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_statuses.py::test_the_published_record_validates_and_names_fedramps_schema"
+          "ref": "tests/package/test_sdr_statuses.py::test_the_published_record_validates_and_names_fedramps_schema"
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_schema.py::test_each_known_bad_document_fails_for_its_reason"
+          "ref": "tests/package/test_fedramp_schema.py::test_each_known_bad_document_fails_for_its_reason"
         },
         {
           "kind": "step",
@@ -1379,11 +1379,11 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_fedramp_id.py::test_the_gate_fails_a_report_without_the_offerings_id"
+          "ref": "tests/package/test_fedramp_id.py::test_the_gate_fails_a_report_without_the_offerings_id"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cpo.py::test_the_metadata_names_the_accountable_official_version_time_and_source"
+          "ref": "tests/package/test_cpo.py::test_the_metadata_names_the_accountable_official_version_time_and_source"
         }
       ]
     },
@@ -1844,11 +1844,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_cpo_links_the_published_guide"
+          "ref": "tests/package/test_scg.py::test_the_cpo_links_the_published_guide"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+          "ref": "tests/package/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
         },
         {
           "kind": "step",
@@ -1871,7 +1871,7 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+          "ref": "tests/package/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
         },
         {
           "kind": "step",
@@ -1894,19 +1894,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_register_without_a_customer_section_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_register_without_a_customer_section_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_customer_section_must_say_whether_customers_get_top_level_accounts"
+          "ref": "tests/package/test_scg.py::test_the_customer_section_must_say_whether_customers_get_top_level_accounts"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_setting_without_a_recommended_value_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_setting_without_a_recommended_value_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
+          "ref": "tests/package/test_scg.py::test_the_built_guide_names_its_rules_history_and_where_to_obtain_it"
         },
         {
           "kind": "step",
@@ -1971,7 +1971,7 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_compare_scg.py::test_the_lambda_exports_only_the_named_facts_of_the_selected_components"
+          "ref": "tests/package/test_compare_scg.py::test_the_lambda_exports_only_the_named_facts_of_the_selected_components"
         },
         {
           "kind": "artifact",
@@ -1994,19 +1994,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_customer_setting_neither_compared_nor_explained_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_customer_setting_neither_compared_nor_explained_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_a_customer_setting_naming_an_unknown_baseline_is_refused"
+          "ref": "tests/package/test_scg.py::test_a_customer_setting_naming_an_unknown_baseline_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_every_setting_has_a_machine_comparable_expected_value"
+          "ref": "tests/package/test_scg.py::test_every_setting_has_a_machine_comparable_expected_value"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scg.py::test_an_unknown_operator_is_refused"
+          "ref": "tests/package/test_scg.py::test_an_unknown_operator_is_refused"
         },
         {
           "kind": "step",
@@ -2051,7 +2051,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
+          "ref": "tests/package/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
         }
       ],
       "may_rationale": "Exercised. Change records add the boundary change, the security impact by control family and the verification result, so a reviewer can see why a change was classified as it was."
@@ -2073,23 +2073,23 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_sia.py::test_a_question_the_diff_touches_must_be_answered_with_a_reason_for_no"
+          "ref": "tests/package/test_sia.py::test_a_question_the_diff_touches_must_be_answered_with_a_reason_for_no"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sia.py::test_the_declared_type_must_equal_the_analysis"
+          "ref": "tests/package/test_sia.py::test_the_declared_type_must_equal_the_analysis"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sia.py::test_a_class_change_cannot_ship_under_scn"
+          "ref": "tests/package/test_sia.py::test_a_class_change_cannot_ship_under_scn"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sia.py::test_the_outcome_follows_scn_cso_eva"
+          "ref": "tests/package/test_sia.py::test_the_outcome_follows_scn_cso_eva"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sia.py::test_the_script_reads_the_git_diff_between_base_and_head"
+          "ref": "tests/package/test_sia.py::test_the_script_reads_the_git_diff_between_base_and_head"
         }
       ]
     },
@@ -2108,7 +2108,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_an_old_notification_is_kept"
+          "ref": "tests/package/test_build_scn.py::test_an_old_notification_is_kept"
         }
       ]
     },
@@ -2135,15 +2135,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_every_notification_is_in_the_markdown_and_the_feed"
+          "ref": "tests/package/test_build_scn.py::test_every_notification_is_in_the_markdown_and_the_feed"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_the_cli_writes_all_three_views"
+          "ref": "tests/package/test_build_scn.py::test_the_cli_writes_all_three_views"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn_evaluations.py::test_json_and_markdown_carry_every_evaluation"
+          "ref": "tests/package/test_build_scn_evaluations.py::test_json_and_markdown_carry_every_evaluation"
         }
       ]
     },
@@ -2166,19 +2166,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_every_registered_change_is_a_valid_notification"
+          "ref": "tests/package/test_build_scn.py::test_every_registered_change_is_a_valid_notification"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
+          "ref": "tests/package/test_build_scn.py::test_a_notification_carries_the_information_the_rule_lists"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_a_notification_missing_required_information_fails"
+          "ref": "tests/package/test_build_scn.py::test_a_notification_missing_required_information_fails"
         },
         {
           "kind": "test",
-          "ref": "tests/test_verify_published.py::test_each_published_notification_is_checked_against_fedramps_scn_schema"
+          "ref": "tests/trust/test_verify_published.py::test_each_published_notification_is_checked_against_fedramps_scn_schema"
         }
       ]
     },
@@ -2197,15 +2197,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn_evaluations.py::test_every_merged_change_is_evaluated_with_the_rules_in_force_when_it_merged"
+          "ref": "tests/package/test_build_scn_evaluations.py::test_every_merged_change_is_evaluated_with_the_rules_in_force_when_it_merged"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn_evaluations.py::test_a_disagreement_is_recorded_not_hidden"
+          "ref": "tests/package/test_build_scn_evaluations.py::test_a_disagreement_is_recorded_not_hidden"
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn_evaluations.py::test_a_merge_missing_from_history_fails_and_a_later_one_is_left_out"
+          "ref": "tests/package/test_build_scn_evaluations.py::test_a_merge_missing_from_history_fails_and_a_later_one_is_left_out"
         }
       ]
     },
@@ -2224,7 +2224,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_the_package_documents_the_notification_mechanism"
+          "ref": "tests/package/test_build_scn.py::test_the_package_documents_the_notification_mechanism"
         }
       ],
       "may_rationale": "Exercised. Notice is given by a published, signed feed rather than email, because there are no agency customers to address; the mechanism is documented in the certification package."
@@ -2244,7 +2244,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_build_scn.py::test_a_routine_recurring_change_gets_no_notification"
+          "ref": "tests/package/test_build_scn.py::test_a_routine_recurring_change_gets_no_notification"
         }
       ]
     },
@@ -2283,11 +2283,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_scn_register.py::test_every_transformative_change_names_its_assessor_or_why_none"
+          "ref": "tests/package/test_scn_register.py::test_every_transformative_change_names_its_assessor_or_why_none"
         },
         {
           "kind": "test",
-          "ref": "tests/test_scn_register.py::test_a_transformative_change_with_no_assessor_or_reason_fails"
+          "ref": "tests/package/test_scn_register.py::test_a_transformative_change_with_no_assessor_or_reason_fails"
         }
       ],
       "proposal": {
@@ -2318,11 +2318,11 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_statuses.py::test_every_rule_not_followed_states_its_risk_and_acceptance"
+          "ref": "tests/package/test_sdr_statuses.py::test_every_rule_not_followed_states_its_risk_and_acceptance"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_statuses.py::test_the_readable_record_has_a_row_per_rule"
+          "ref": "tests/package/test_sdr_statuses.py::test_the_readable_record_has_a_row_per_rule"
         }
       ],
       "implementation": "Every deploy builds the Security Decision Record in JSON and human-readable form with an entry for each applicable rule: how it is followed or the reason and resulting risk for not following it, its verification and validation or a senior official's acceptance of the reason, and any artifacts. Independent verification and validation are recorded as none performed, at a cost of $0, so there are no assessor comments to respond to."
@@ -2342,15 +2342,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_the_metadata_carries_version_time_and_source_in_fedramps_fields_and_ours"
+          "ref": "tests/package/test_sdr_ksi.py::test_the_metadata_carries_version_time_and_source_in_fedramps_fields_and_ours"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_a_record_without_a_commit_fails_the_build"
+          "ref": "tests/package/test_sdr_ksi.py::test_a_record_without_a_commit_fails_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_the_metadata_is_validated_against_fedramps_schema"
+          "ref": "tests/package/test_sdr_ksi.py::test_the_metadata_is_validated_against_fedramps_schema"
         }
       ]
     },
@@ -2373,15 +2373,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_ksi_metrics.py::test_every_ksi_has_a_status_every_day"
+          "ref": "tests/package/test_ksi_metrics.py::test_every_ksi_has_a_status_every_day"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ksi_metrics.py::test_a_failed_nightly_changes_the_days_ksi_statuses_and_validation_status"
+          "ref": "tests/package/test_ksi_metrics.py::test_a_failed_nightly_changes_the_days_ksi_statuses_and_validation_status"
         },
         {
           "kind": "test",
-          "ref": "tests/test_ksi_metrics.py::test_a_history_that_does_not_verify_is_refused_and_removed"
+          "ref": "tests/package/test_ksi_metrics.py::test_a_history_that_does_not_verify_is_refused_and_removed"
         }
       ]
     },
@@ -2400,31 +2400,31 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_every_ksi_states_its_objective_from_the_catalog"
+          "ref": "tests/package/test_sdr_ksi.py::test_every_ksi_states_its_objective_from_the_catalog"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_a_ksi_with_no_objective_fails_the_build"
+          "ref": "tests/package/test_sdr_ksi.py::test_a_ksi_with_no_objective_fails_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_each_measure_says_what_it_does_and_how_often_it_runs"
+          "ref": "tests/package/test_sdr_ksi.py::test_each_measure_says_what_it_does_and_how_often_it_runs"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_an_implemented_ksi_is_verified_and_validated_by_what_ran"
+          "ref": "tests/package/test_sdr_ksi.py::test_an_implemented_ksi_is_verified_and_validated_by_what_ran"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_a_failing_method_changes_the_summary"
+          "ref": "tests/package/test_sdr_ksi.py::test_a_failing_method_changes_the_summary"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_a_ksi_not_met_gives_the_reason_the_risk_and_that_the_reason_is_not_accepted"
+          "ref": "tests/package/test_sdr_ksi.py::test_a_ksi_not_met_gives_the_reason_the_risk_and_that_the_reason_is_not_accepted"
         },
         {
           "kind": "test",
-          "ref": "tests/test_sdr_ksi.py::test_a_not_applicable_ksi_gives_the_missing_trigger_and_who_accepted_it"
+          "ref": "tests/package/test_sdr_ksi.py::test_a_not_applicable_ksi_gives_the_missing_trigger_and_who_accepted_it"
         }
       ]
     },
@@ -2458,19 +2458,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_kev_preapply_gate.py::test_a_kev_in_a_scanned_package_stops_the_deploy_and_names_it"
+          "ref": "tests/system/test_kev_preapply_gate.py::test_a_kev_in_a_scanned_package_stops_the_deploy_and_names_it"
         },
         {
           "kind": "test",
-          "ref": "tests/test_kev_preapply_gate.py::test_a_kev_grype_relates_to_a_ghsa_match_also_stops_it"
+          "ref": "tests/system/test_kev_preapply_gate.py::test_a_kev_grype_relates_to_a_ghsa_match_also_stops_it"
         },
         {
           "kind": "test",
-          "ref": "tests/test_kev_preapply_gate.py::test_no_kev_among_the_matches_passes"
+          "ref": "tests/system/test_kev_preapply_gate.py::test_no_kev_among_the_matches_passes"
         },
         {
           "kind": "test",
-          "ref": "tests/test_kev_preapply_gate.py::test_an_input_it_cannot_read_fails_closed"
+          "ref": "tests/system/test_kev_preapply_gate.py::test_an_input_it_cannot_read_fails_closed"
         },
         {
           "kind": "step",
@@ -2553,11 +2553,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_policy_gate.py::test_plan_fixture_verdict"
+          "ref": "tests/system/test_policy_gate.py::test_plan_fixture_verdict"
         },
         {
           "kind": "test",
-          "ref": "tests/test_reconcile_boundary_map.py::test_unclassified_fails_the_gate"
+          "ref": "tests/system/test_reconcile_boundary_map.py::test_unclassified_fails_the_gate"
         },
         {
           "kind": "step",
@@ -2598,11 +2598,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_zap_allowlist.py::test_allowlist_entry_without_a_decision_fails_closed"
+          "ref": "tests/system/test_zap_allowlist.py::test_allowlist_entry_without_a_decision_fails_closed"
         },
         {
           "kind": "test",
-          "ref": "tests/test_zap_allowlist.py::test_allowlist_status_is_published_in_the_report"
+          "ref": "tests/system/test_zap_allowlist.py::test_allowlist_status_is_published_in_the_report"
         }
       ],
       "proposal": {
@@ -2621,19 +2621,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_vdr_exploitation.py::test_a_threat_on_the_same_component_marks_the_finding_exploited"
+          "ref": "tests/system/test_vdr_exploitation.py::test_a_threat_on_the_same_component_marks_the_finding_exploited"
         },
         {
           "kind": "test",
-          "ref": "tests/test_vdr_exploitation.py::test_a_policy_class_finding_is_not_evidence_of_exploitation"
+          "ref": "tests/system/test_vdr_exploitation.py::test_a_policy_class_finding_is_not_evidence_of_exploitation"
         },
         {
           "kind": "test",
-          "ref": "tests/test_vdr_exploitation.py::test_an_exploited_finding_is_decided_likely_exploitable"
+          "ref": "tests/system/test_vdr_exploitation.py::test_an_exploited_finding_is_decided_likely_exploitable"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+          "ref": "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
         },
         {
           "kind": "step",
@@ -2649,7 +2649,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
+          "ref": "tests/system/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
         }
       ]
     },
@@ -2674,27 +2674,27 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_kev_catalog_keeps_cisa_due_dates"
+          "ref": "tests/system/test_clock.py::test_kev_catalog_keeps_cisa_due_dates"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_a_malformed_kev_due_date_stops_the_build"
+          "ref": "tests/system/test_clock.py::test_a_malformed_kev_due_date_stops_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_cisa_due_date_earlier_than_the_timeframe_is_the_deadline"
+          "ref": "tests/system/test_clock.py::test_cisa_due_date_earlier_than_the_timeframe_is_the_deadline"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_timeframe_earlier_than_the_cisa_due_date_is_the_deadline"
+          "ref": "tests/system/test_clock.py::test_timeframe_earlier_than_the_cisa_due_date_is_the_deadline"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_a_fully_mitigated_kev_still_has_its_cisa_due_date"
+          "ref": "tests/system/test_clock.py::test_a_fully_mitigated_kev_still_has_its_cisa_due_date"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_kev_blocks_even_when_dispositioned_false_positive"
+          "ref": "tests/system/test_triage_policy.py::test_kev_blocks_even_when_dispositioned_false_positive"
         },
         {
           "kind": "step",
@@ -2728,51 +2728,51 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_page_hashes.py::test_pages_that_match_pass"
+          "ref": "tests/system/test_page_hashes.py::test_pages_that_match_pass"
         },
         {
           "kind": "test",
-          "ref": "tests/test_page_hashes.py::test_a_changed_page_fails"
+          "ref": "tests/system/test_page_hashes.py::test_a_changed_page_fails"
         },
         {
           "kind": "test",
-          "ref": "tests/test_page_hashes.py::test_a_missing_page_fails"
+          "ref": "tests/system/test_page_hashes.py::test_a_missing_page_fails"
         },
         {
           "kind": "test",
-          "ref": "tests/test_page_hashes.py::test_a_page_path_outside_the_site_fails_closed"
+          "ref": "tests/system/test_page_hashes.py::test_a_page_path_outside_the_site_fails_closed"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_healthy_resources_read_as_facts"
+          "ref": "tests/system/test_runtime_status_readers.py::test_healthy_resources_read_as_facts"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_a_failed_read_is_unassessed_not_a_finding"
+          "ref": "tests/system/test_runtime_status_readers.py::test_a_failed_read_is_unassessed_not_a_finding"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_every_status_operation_is_granted"
+          "ref": "tests/system/test_runtime_status_readers.py::test_every_status_operation_is_granted"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_keys_certificate_zone_and_trail_read_as_facts"
+          "ref": "tests/system/test_runtime_status_readers.py::test_keys_certificate_zone_and_trail_read_as_facts"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_iam_account_and_hub_read_as_facts"
+          "ref": "tests/system/test_runtime_status_readers.py::test_iam_account_and_hub_read_as_facts"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_readers.py::test_a_changed_policy_and_an_extra_one_are_seen"
+          "ref": "tests/system/test_runtime_status_readers.py::test_a_changed_policy_and_an_extra_one_are_seen"
         },
         {
           "kind": "test",
-          "ref": "tests/test_policy_hash_parity.py::test_inventory_and_lambda_hash_every_policy_alike"
+          "ref": "tests/system/test_policy_hash_parity.py::test_inventory_and_lambda_hash_every_policy_alike"
         },
         {
           "kind": "test",
-          "ref": "tests/test_runtime_status_coverage.py::test_every_aws_component_type_is_checked_live"
+          "ref": "tests/system/test_runtime_status_coverage.py::test_every_aws_component_type_is_checked_live"
         },
         {
           "kind": "step",
@@ -2784,19 +2784,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_check_manual_settings.py::test_the_gate_passes_settings_as_expected"
+          "ref": "tests/system/test_check_manual_settings.py::test_the_gate_passes_settings_as_expected"
         },
         {
           "kind": "test",
-          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_a_missing_reviewer_or_a_wider_nightly_branch_policy"
+          "ref": "tests/system/test_check_manual_settings.py::test_the_gate_fails_a_missing_reviewer_or_a_wider_nightly_branch_policy"
         },
         {
           "kind": "test",
-          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_a_dropped_check_or_one_admins_may_skip"
+          "ref": "tests/system/test_check_manual_settings.py::test_the_gate_fails_a_dropped_check_or_one_admins_may_skip"
         },
         {
           "kind": "test",
-          "ref": "tests/test_check_manual_settings.py::test_the_gate_fails_when_github_cannot_be_read"
+          "ref": "tests/system/test_check_manual_settings.py::test_the_gate_fails_when_github_cannot_be_read"
         },
         {
           "kind": "step",
@@ -2840,15 +2840,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+          "ref": "tests/system/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+          "ref": "tests/system/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
+          "ref": "tests/system/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
         }
       ]
     },
@@ -2875,23 +2875,23 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+          "ref": "tests/system/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+          "ref": "tests/system/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
+          "ref": "tests/system/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_gate.py::test_a_missing_dast_report_now_blocks_the_build"
+          "ref": "tests/system/test_detection_gate.py::test_a_missing_dast_report_now_blocks_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_no_workflow_loosens_the_14_day_zap_limit"
+          "ref": "tests/system/test_detection_cadence.py::test_no_workflow_loosens_the_14_day_zap_limit"
         }
       ]
     },
@@ -2918,15 +2918,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
+          "ref": "tests/system/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+          "ref": "tests/system/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
+          "ref": "tests/system/test_detection_cadence.py::test_a_window_longer_than_three_days_or_no_window_is_caught"
         }
       ]
     },
@@ -2937,11 +2937,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_timeframe_comes_from_data_rules"
+          "ref": "tests/system/test_triage_policy.py::test_timeframe_comes_from_data_rules"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_rules_missing_a_timeframe_cell_fail_closed"
+          "ref": "tests/system/test_triage_policy.py::test_rules_missing_a_timeframe_cell_fail_closed"
         },
         {
           "kind": "step",
@@ -2960,11 +2960,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_rules_as_data.py::test_t19_n1_has_no_timeframe"
+          "ref": "tests/package/test_rules_as_data.py::test_t19_n1_has_no_timeframe"
         },
         {
           "kind": "test",
-          "ref": "tests/test_vuln_gate.py::test_remediate_disposition_does_not_pass"
+          "ref": "tests/system/test_vuln_gate.py::test_remediate_disposition_does_not_pass"
         },
         {
           "kind": "step",
@@ -2983,19 +2983,19 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
+          "ref": "tests/system/test_triage_policy.py::test_a_low_score_does_not_clear_a_reachable_finding_with_unknown_automation"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_a_vector_showing_a_barrier_lets_the_score_decide"
+          "ref": "tests/system/test_triage_policy.py::test_a_vector_showing_a_barrier_lets_the_score_decide"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_unknown_automation_off_the_internet_lets_the_score_decide"
+          "ref": "tests/system/test_triage_policy.py::test_unknown_automation_off_the_internet_lets_the_score_decide"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_unknown_automation_with_no_score_stays_no_score"
+          "ref": "tests/system/test_triage_policy.py::test_unknown_automation_with_no_score_stays_no_score"
         },
         {
           "kind": "step",
@@ -3014,27 +3014,27 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_every_finding_reports_the_eight_factors_with_their_source"
+          "ref": "tests/system/test_clock.py::test_every_finding_reports_the_eight_factors_with_their_source"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_detectability_follows_outside_in_observation_then_attack_vector"
+          "ref": "tests/system/test_clock.py::test_detectability_follows_outside_in_observation_then_attack_vector"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_prevalence_counts_the_resources_sharing_a_cve"
+          "ref": "tests/system/test_clock.py::test_prevalence_counts_the_resources_sharing_a_cve"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_proximate_lists_the_other_findings_on_the_component"
+          "ref": "tests/system/test_clock.py::test_proximate_lists_the_other_findings_on_the_component"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_privilege_and_known_threats_follow_their_inputs"
+          "ref": "tests/system/test_clock.py::test_privilege_and_known_threats_follow_their_inputs"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_an_unresolved_asset_says_its_criticality_is_the_fail_safe"
+          "ref": "tests/system/test_clock.py::test_an_unresolved_asset_says_its_criticality_is_the_fail_safe"
         },
         {
           "kind": "step",
@@ -3061,11 +3061,11 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_dispositions_mitigations.py::test_t15_false_positive_naming_a_control_is_refused"
+          "ref": "tests/system/test_dispositions_mitigations.py::test_t15_false_positive_naming_a_control_is_refused"
         },
         {
           "kind": "test",
-          "ref": "tests/test_vuln_gate.py::test_false_positive_passes"
+          "ref": "tests/system/test_vuln_gate.py::test_false_positive_passes"
         },
         {
           "kind": "decision",
@@ -3100,19 +3100,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_resolution_identity.py::test_internal_bucket_child_resource_is_nirv_from_the_inventory"
+          "ref": "tests/system/test_resolution_identity.py::test_internal_bucket_child_resource_is_nirv_from_the_inventory"
         },
         {
           "kind": "test",
-          "ref": "tests/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged"
+          "ref": "tests/system/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged"
         },
         {
           "kind": "test",
-          "ref": "tests/test_resolution_identity.py::test_package_finding_is_irv_until_its_host_is_recorded"
+          "ref": "tests/system/test_resolution_identity.py::test_package_finding_is_irv_until_its_host_is_recorded"
         },
         {
           "kind": "test",
-          "ref": "tests/test_resolution_identity.py::test_observed_reachability_wins"
+          "ref": "tests/system/test_resolution_identity.py::test_observed_reachability_wins"
         }
       ]
     },
@@ -3123,23 +3123,23 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_in_force_vector_is_applied_and_drives_lev_and_pain"
+          "ref": "tests/system/test_figure7_lev.py::test_in_force_vector_is_applied_and_drives_lev_and_pain"
         },
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_vectors_without_a_decision_are_not_in_force"
+          "ref": "tests/system/test_figure7_lev.py::test_vectors_without_a_decision_are_not_in_force"
         },
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_floor_needs_irv"
+          "ref": "tests/system/test_figure7_lev.py::test_floor_needs_irv"
         },
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_rule2_no_direct_impact_is_nlev_even_when_irv"
+          "ref": "tests/system/test_figure7_lev.py::test_rule2_no_direct_impact_is_nlev_even_when_irv"
         },
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_prediction_at_threshold_is_lev"
+          "ref": "tests/system/test_figure7_lev.py::test_prediction_at_threshold_is_lev"
         },
         {
           "kind": "step",
@@ -3162,15 +3162,15 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_pai7_total_when_c_and_i_high"
+          "ref": "tests/system/test_figure7_lev.py::test_pai7_total_when_c_and_i_high"
         },
         {
           "kind": "test",
-          "ref": "tests/test_figure7_lev.py::test_pai7_total_when_neither_vector_nor_severity"
+          "ref": "tests/system/test_figure7_lev.py::test_pai7_total_when_neither_vector_nor_severity"
         },
         {
           "kind": "test",
-          "ref": "tests/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level"
+          "ref": "tests/system/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level"
         },
         {
           "kind": "step",
@@ -3197,15 +3197,15 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_findings_of_one_cve_share_the_earliest_deadline"
+          "ref": "tests/system/test_clock.py::test_findings_of_one_cve_share_the_earliest_deadline"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_different_cves_keep_their_own_deadlines"
+          "ref": "tests/system/test_clock.py::test_different_cves_keep_their_own_deadlines"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+          "ref": "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
         },
         {
           "kind": "step",
@@ -3227,31 +3227,31 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_outputs_validate_and_name_their_schema"
+          "ref": "tests/package/test_cr26_vdr.py::test_outputs_validate_and_name_their_schema"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_an_accepted_finding_without_a_justification_writes_nothing"
+          "ref": "tests/package/test_cr26_vdr.py::test_an_accepted_finding_without_a_justification_writes_nothing"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_the_rationale_is_the_decision_justification"
+          "ref": "tests/package/test_cr26_vdr.py::test_the_rationale_is_the_decision_justification"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_a_missing_reachability_or_exploitability_stops_the_build"
+          "ref": "tests/package/test_cr26_vdr.py::test_a_missing_reachability_or_exploitability_stops_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_a_not_recorded_explanation_stops_the_build"
+          "ref": "tests/package/test_cr26_vdr.py::test_a_not_recorded_explanation_stops_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_the_avi_check_catches_a_record_missing_an_item"
+          "ref": "tests/package/test_cr26_vdr.py::test_the_avi_check_catches_a_record_missing_an_item"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_every_accepted_record_carries_the_avi_information"
+          "ref": "tests/package/test_cr26_vdr.py::test_every_accepted_record_carries_the_avi_information"
         },
         {
           "kind": "step",
@@ -3360,31 +3360,31 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_every_detected_record_carries_the_vdt_information"
+          "ref": "tests/package/test_cr26_vdr.py::test_every_detected_record_carries_the_vdt_information"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_the_vdt_check_catches_a_record_missing_an_item"
+          "ref": "tests/package/test_cr26_vdr.py::test_the_vdt_check_catches_a_record_missing_an_item"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_the_vdt_publishes_the_historical_and_current_rating"
+          "ref": "tests/package/test_cr26_vdr.py::test_the_vdt_publishes_the_historical_and_current_rating"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_a_finding_likely_to_become_overdue_says_so"
+          "ref": "tests/package/test_cr26_vdr.py::test_a_finding_likely_to_become_overdue_says_so"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_a_missing_vdt_value_stops_the_build"
+          "ref": "tests/package/test_cr26_vdr.py::test_a_missing_vdt_value_stops_the_build"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_dispositions_map_to_fedramp_final_dispositions"
+          "ref": "tests/package/test_cr26_vdr.py::test_dispositions_map_to_fedramp_final_dispositions"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_outputs_validate_and_name_their_schema"
+          "ref": "tests/package/test_cr26_vdr.py::test_outputs_validate_and_name_their_schema"
         },
         {
           "kind": "step",
@@ -3407,23 +3407,23 @@
       "evidence": [
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_evaluation_within_the_limit_is_on_time"
+          "ref": "tests/system/test_clock.py::test_evaluation_within_the_limit_is_on_time"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_evaluation_past_the_limit_is_reported_late"
+          "ref": "tests/system/test_clock.py::test_evaluation_past_the_limit_is_reported_late"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_a_finding_first_evaluated_this_build_counts_from_its_detection"
+          "ref": "tests/system/test_clock.py::test_a_finding_first_evaluated_this_build_counts_from_its_detection"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_risk_accepted_record_reports_its_evaluation_time"
+          "ref": "tests/system/test_clock.py::test_risk_accepted_record_reports_its_evaluation_time"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_evaluation_limit_comes_from_the_rules"
+          "ref": "tests/system/test_clock.py::test_evaluation_limit_comes_from_the_rules"
         },
         {
           "kind": "step",
@@ -3471,19 +3471,19 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation"
+          "ref": "tests/system/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_within_maximum_period_not_accepted"
+          "ref": "tests/system/test_clock.py::test_within_maximum_period_not_accepted"
         },
         {
           "kind": "test",
-          "ref": "tests/test_clock.py::test_t36_mitigations_never_reset_the_maximum_period"
+          "ref": "tests/system/test_clock.py::test_t36_mitigations_never_reset_the_maximum_period"
         },
         {
           "kind": "test",
-          "ref": "tests/test_triage_policy.py::test_rules_without_maximum_period_fail_closed"
+          "ref": "tests/system/test_triage_policy.py::test_rules_without_maximum_period_fail_closed"
         }
       ]
     },
@@ -3511,15 +3511,15 @@
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_history_keeps_a_finding_that_left_the_vdr_then_drops_it_after_a_year"
+          "ref": "tests/package/test_cr26_vdr.py::test_history_keeps_a_finding_that_left_the_vdr_then_drops_it_after_a_year"
         },
         {
           "kind": "test",
-          "ref": "tests/test_cr26_vdr.py::test_an_unreadable_previous_report_stops_the_build_rather_than_dropping_history"
+          "ref": "tests/package/test_cr26_vdr.py::test_an_unreadable_previous_report_stops_the_build_rather_than_dropping_history"
         },
         {
           "kind": "test",
-          "ref": "tests/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
+          "ref": "tests/system/test_detection_cadence.py::test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence"
         }
       ]
     },

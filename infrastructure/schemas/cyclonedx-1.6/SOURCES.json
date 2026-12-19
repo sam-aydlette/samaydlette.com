@@ -1,5 +1,5 @@
 {
-  "_note": "CycloneDX 1.6 (ECMA-424) JSON schemas, vendored verbatim from the CycloneDX specification repository at tag 1.6.1. tests/test_build_cbom.py validates the Bill of Materials against them and checks these hashes.",
+  "_note": "CycloneDX 1.6 (ECMA-424) JSON schemas, vendored verbatim from the CycloneDX specification repository at tag 1.6.1. tests/package/test_build_cbom.py validates the Bill of Materials against them and checks these hashes.",
   "repository": "https://github.com/CycloneDX/specification",
   "tag": "1.6.1",
   "commit": "8a27bfd1be5be0dcb2c208a34d2f4fa0b6d75bd7",

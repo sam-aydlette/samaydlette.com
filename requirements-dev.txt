@@ -31,7 +31,7 @@ mypy==2.1.0
 
 # Declared in CI's install line as well, unpinned like pytest/jsonschema/pyyaml.
 #
-# tests/test_runtime_signature.py does `pytest.importorskip("cryptography")`.
+# tests/system/test_runtime_signature.py does `pytest.importorskip("cryptography")`.
 # Without this package the whole module vanishes: 5 of its 6 tests are not even
 # collected and the suite reports a single innocuous skip. What disappears is
 # the signature-verification suite — valid-signature-verifies,

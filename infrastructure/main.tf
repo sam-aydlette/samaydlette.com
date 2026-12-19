@@ -503,7 +503,7 @@ resource "aws_iam_role_policy" "lambda_opa" {
         # resource rather than as fabricated security findings. The CloudTrail
         # bucket was inventoried without this grant and produced exactly that
         # failure mode, and so did the Terraform state bucket when the
-        # bootstrap stack entered the inventory (tests/test_runtime_bucket_reads.py
+        # bootstrap stack entered the inventory (tests/system/test_runtime_bucket_reads.py
         # now fails a PR that inventories a bucket without adding it here).
         Effect = "Allow"
         Action = [

@@ -42,118 +42,118 @@
     "T7": {
       "status": "implemented",
       "pytest": [
-        "tests/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged",
-        "tests/test_resolution_identity.py::test_unresolved_finding_gets_failsafe_pain_not_a_substring_match",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged",
+        "tests/system/test_resolution_identity.py::test_unresolved_finding_gets_failsafe_pain_not_a_substring_match",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ],
       "reason": "Implemented, except that 'queued' is a published unresolved_components count, not a queue item."
     },
     "T8": {
       "status": "implemented",
       "pytest": [
-        "tests/test_figure7_lev.py::test_t8_irv_network_noauth_nointeraction_low_score_is_lev",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_figure7_lev.py::test_t8_irv_network_noauth_nointeraction_low_score_is_lev",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T9": {
       "status": "implemented",
       "pytest": [
-        "tests/test_figure7_lev.py::test_t9_nirv_no_score_medium_severity_is_lev",
-        "tests/test_lev_epss.py::test_lev_medium_without_a_score_is_lev",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_figure7_lev.py::test_t9_nirv_no_score_medium_severity_is_lev",
+        "tests/system/test_lev_epss.py::test_lev_medium_without_a_score_is_lev",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T10": {
       "status": "partial",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_fully_mitigated_kev_still_blocks",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_dispositions_mitigations.py::test_fully_mitigated_kev_still_blocks",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ],
       "reason": "A mitigated KEV finding still blocks (G1), but the KEV catalog dueDate is never read or checked."
     },
     "T11": {
       "status": "implemented",
       "pytest": [
-        "tests/test_gate_modes.py::test_known_bad_input_is_rejected_for_its_gate",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_gate_modes.py::test_known_bad_input_is_rejected_for_its_gate",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T12": {
       "status": "partial",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_vendor_dependency_lapses_when_a_fix_may_exist",
-        "tests/test_dispositions_mitigations.py::test_overdue_vendor_dependency_fails_the_deadline_gate",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_dispositions_mitigations.py::test_vendor_dependency_lapses_when_a_fix_may_exist",
+        "tests/system/test_dispositions_mitigations.py::test_overdue_vendor_dependency_fails_the_deadline_gate",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ],
       "reason": "A fix lapses the vendor-dependency record and an overdue finding blocks, but no single test combines a fix with a passed deadline."
     },
     "T13": {
       "status": "implemented",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_vendor_dependency_lapses_when_a_fix_may_exist",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_dispositions_mitigations.py::test_vendor_dependency_lapses_when_a_fix_may_exist",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T14": {
       "status": "implemented",
       "pytest": [
-        "tests/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_clock.py::test_t14_past_maximum_period_is_reported_accepted_with_unrecorded_explanation",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T15": {
       "status": "implemented",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_t15_false_positive_naming_a_control_is_refused",
-        "tests/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_dispositions_mitigations.py::test_t15_false_positive_naming_a_control_is_refused",
+        "tests/system/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T16": {
       "status": "implemented",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_t16_lapsed_disposition_is_absent_in_the_report",
-        "tests/test_dispositions_mitigations.py::test_t16_lapsed_disposition_fails_the_vulnerability_gate",
-        "tests/test_dispositions_mitigations.py::test_t16_lapsed_decision_record_voids_a_config_suppression",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged",
-        "tests/test_build_trust_center.py::test_decision_records_fill_the_log_and_due_reviews_are_queued"
+        "tests/system/test_dispositions_mitigations.py::test_t16_lapsed_disposition_is_absent_in_the_report",
+        "tests/system/test_dispositions_mitigations.py::test_t16_lapsed_disposition_fails_the_vulnerability_gate",
+        "tests/system/test_dispositions_mitigations.py::test_t16_lapsed_decision_record_voids_a_config_suppression",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged",
+        "tests/trust/test_build_trust_center.py::test_decision_records_fill_the_log_and_due_reviews_are_queued"
       ]
     },
     "T17": {
       "status": "partial",
       "pytest": [
-        "tests/test_verify_attestation.py::test_fails_on_tampered_inventory_digest",
-        "tests/test_reconcile.py::test_e_binding_catches_mismatched_signal_id",
-        "tests/test_build_trust_center.py::test_artifacts_bound_to_another_inventory_fail_closed",
-        "tests/test_reconcile_boundary_map.py::test_binding_and_freshness",
-        "tests/test_corroborate.py::test_a_map_bound_to_another_inventory_is_refused"
+        "tests/trust/test_verify_attestation.py::test_fails_on_tampered_inventory_digest",
+        "tests/system/test_reconcile.py::test_e_binding_catches_mismatched_signal_id",
+        "tests/trust/test_build_trust_center.py::test_artifacts_bound_to_another_inventory_fail_closed",
+        "tests/system/test_reconcile_boundary_map.py::test_binding_and_freshness",
+        "tests/trust/test_corroborate.py::test_a_map_bound_to_another_inventory_is_refused"
       ],
       "reason": "A mismatched inventory binding is refused by each builder tested; 'nothing is published' is not asserted across all outputs end to end."
     },
     "T18": {
       "status": "implemented",
       "pytest": [
-        "tests/test_freshness_config.py::test_a_missing_or_unparseable_config_fails_closed",
-        "tests/test_freshness_config.py::test_each_invalid_config_fails_closed",
-        "tests/test_freshness_config.py::test_the_known_bad_fixture_is_rejected_by_the_loader_and_the_schema",
-        "tests/test_freshness_config.py::test_the_trust_center_fails_closed_on_an_invalid_config",
-        "tests/test_pain_config.py::test_loader_fails_closed_on_missing_file",
-        "tests/test_pain_config.py::test_loader_fails_closed_on_missing_required_key",
-        "tests/test_gate_modes.py::test_missing_register_fails",
-        "tests/test_detection_gate.py::test_a_missing_or_invalid_config_fails_closed",
-        "tests/test_evidence_freshness.py::test_an_invalid_or_missing_config_fails_closed",
-        "tests/test_rules_as_data.py::test_hash_mismatch_fails_closed"
+        "tests/trust/test_freshness_config.py::test_a_missing_or_unparseable_config_fails_closed",
+        "tests/trust/test_freshness_config.py::test_each_invalid_config_fails_closed",
+        "tests/trust/test_freshness_config.py::test_the_known_bad_fixture_is_rejected_by_the_loader_and_the_schema",
+        "tests/trust/test_freshness_config.py::test_the_trust_center_fails_closed_on_an_invalid_config",
+        "tests/system/test_pain_config.py::test_loader_fails_closed_on_missing_file",
+        "tests/system/test_pain_config.py::test_loader_fails_closed_on_missing_required_key",
+        "tests/system/test_gate_modes.py::test_missing_register_fails",
+        "tests/system/test_detection_gate.py::test_a_missing_or_invalid_config_fails_closed",
+        "tests/trust/test_evidence_freshness.py::test_an_invalid_or_missing_config_fails_closed",
+        "tests/package/test_rules_as_data.py::test_hash_mismatch_fails_closed"
       ]
     },
     "T19": {
       "status": "partial",
       "pytest": [
-        "tests/test_triage_policy.py::test_timeframe_comes_from_data_rules",
-        "tests/test_triage_policy.py::test_maximum_period_and_scale_come_from_data_rules",
-        "tests/test_triage_policy.py::test_impact_off_the_rules_scale_fails_closed",
-        "tests/test_triage_policy.py::test_rules_missing_a_timeframe_cell_fail_closed",
-        "tests/test_rules_as_data.py::test_t19_timeframes_equal_the_pinned_rules",
-        "tests/test_rules_as_data.py::test_t19_no_timeframe_matrix_is_typed_into_the_builder"
+        "tests/system/test_triage_policy.py::test_timeframe_comes_from_data_rules",
+        "tests/system/test_triage_policy.py::test_maximum_period_and_scale_come_from_data_rules",
+        "tests/system/test_triage_policy.py::test_impact_off_the_rules_scale_fails_closed",
+        "tests/system/test_triage_policy.py::test_rules_missing_a_timeframe_cell_fail_closed",
+        "tests/package/test_rules_as_data.py::test_t19_timeframes_equal_the_pinned_rules",
+        "tests/package/test_rules_as_data.py::test_t19_no_timeframe_matrix_is_typed_into_the_builder"
       ],
       "reason": "Scale and timeframes come from the rules; no test adds a level to the rules and checks the build fails until the governed mapping covers it."
     },
@@ -165,9 +165,9 @@
     "T21": {
       "status": "partial",
       "pytest": [
-        "tests/test_gate_modes.py::test_a_recorded_detect_and_recover_mode_publishes_instead_of_blocking",
-        "tests/test_gate_modes.py::test_trust_center_queues_each_gate_event_once_with_its_opening_time",
-        "tests/test_gate_modes.py::test_events_are_recorded_for_the_status_beacon"
+        "tests/system/test_gate_modes.py::test_a_recorded_detect_and_recover_mode_publishes_instead_of_blocking",
+        "tests/system/test_gate_modes.py::test_trust_center_queues_each_gate_event_once_with_its_opening_time",
+        "tests/system/test_gate_modes.py::test_events_are_recorded_for_the_status_beacon"
       ],
       "reason": "The build proceeds and publishes the finding and a queue item with its opening time; the recovery deadline is not checked end to end."
     },
@@ -179,23 +179,23 @@
     "T23": {
       "status": "partial",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_t23_mitigation_names_its_control",
-        "tests/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level"
+        "tests/system/test_dispositions_mitigations.py::test_t23_mitigation_names_its_control",
+        "tests/system/test_dispositions_mitigations.py::test_t15_control_protected_finding_is_fully_mitigated_at_the_lowest_level"
       ],
       "reason": "Tested with a WAF setting as the named control; a runtime feature flag with the code still in the image is not modelled."
     },
     "T24": {
       "status": "implemented",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_t24_control_change_voids_the_mitigation_and_restores_the_old_clock",
-        "tests/test_dispositions_mitigations.py::test_t24_valid_mitigation_keeps_its_clock"
+        "tests/system/test_dispositions_mitigations.py::test_t24_control_change_voids_the_mitigation_and_restores_the_old_clock",
+        "tests/system/test_dispositions_mitigations.py::test_t24_valid_mitigation_keeps_its_clock"
       ]
     },
     "T25": {
       "status": "partial",
       "pytest": [
-        "tests/test_dispositions_mitigations.py::test_t25_failing_live_check_voids_the_mitigation",
-        "tests/test_dispositions_mitigations.py::test_t25_control_missing_from_the_inventory_voids_the_mitigation"
+        "tests/system/test_dispositions_mitigations.py::test_t25_failing_live_check_voids_the_mitigation",
+        "tests/system/test_dispositions_mitigations.py::test_t25_control_missing_from_the_inventory_voids_the_mitigation"
       ],
       "reason": "The observer is the signed runtime validation, not an outside-in re-test of the payload."
     },
@@ -207,16 +207,16 @@
     "T27": {
       "status": "partial",
       "pytest": [
-        "tests/test_runtime_divergence_gate.py::test_fresh_divergence_blocks",
-        "tests/test_divergence.py::test_genuine_drift_is_a_regression",
-        "tests/test_gate_modes.py::test_divergence_gate_rejects_its_known_bad_input"
+        "tests/system/test_runtime_divergence_gate.py::test_fresh_divergence_blocks",
+        "tests/system/test_divergence.py::test_genuine_drift_is_a_regression",
+        "tests/system/test_gate_modes.py::test_divergence_gate_rejects_its_known_bad_input"
       ],
       "reason": "Runtime drift blocks under G4 as generic KSI drift; no ingress rule, exposure intent or published undeclared exposure (T10)."
     },
     "T28": {
       "status": "partial",
       "pytest": [
-        "tests/test_figure7_lev.py::test_lev_override_applies_and_is_published_then_lapses"
+        "tests/system/test_figure7_lev.py::test_lev_override_applies_and_is_published_then_lapses"
       ],
       "reason": "The override lapses and LEV returns, but the base LEV is supplied rather than derived from a missing score."
     },
@@ -248,22 +248,22 @@
     "T34": {
       "status": "implemented",
       "pytest": [
-        "tests/test_clock.py::test_t34_verified_mitigation_starts_a_new_clock",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_clock.py::test_t34_verified_mitigation_starts_a_new_clock",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T35": {
       "status": "partial",
       "pytest": [
-        "tests/test_clock.py::test_t35_evaluation_change_without_mitigation_keeps_the_clock_start"
+        "tests/system/test_clock.py::test_t35_evaluation_change_without_mitigation_keeps_the_clock_start"
       ],
       "reason": "The evaluation change comes from a prior rating, not from a prediction-score drop."
     },
     "T36": {
       "status": "implemented",
       "pytest": [
-        "tests/test_clock.py::test_t36_mitigations_never_reset_the_maximum_period",
-        "tests/test_dispositions_mitigations.py::test_fully_mitigated_is_not_accepted_at_the_maximum_period"
+        "tests/system/test_clock.py::test_t36_mitigations_never_reset_the_maximum_period",
+        "tests/system/test_dispositions_mitigations.py::test_fully_mitigated_is_not_accepted_at_the_maximum_period"
       ]
     },
     "T37": {
@@ -274,8 +274,8 @@
     "T38": {
       "status": "partial",
       "pytest": [
-        "tests/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged",
-        "tests/test_resolution_identity.py::test_unresolved_finding_gets_failsafe_pain_not_a_substring_match"
+        "tests/system/test_resolution_identity.py::test_t7_unresolved_finding_is_irv_failsafe_and_flagged",
+        "tests/system/test_resolution_identity.py::test_unresolved_finding_gets_failsafe_pain_not_a_substring_match"
       ],
       "reason": "The generic unresolved path is covered; there is no short-lived-resource or template-label concept."
     },
@@ -297,9 +297,9 @@
     "T42": {
       "status": "implemented",
       "pytest": [
-        "tests/test_zap_allowlist.py::test_allowlisted_only_when_every_location_was",
-        "tests/test_zap_allowlist.py::test_allowlist_status_is_published_in_the_report",
-        "tests/test_zap_allowlist.py::test_empty_allowlist_means_not_allowlisted"
+        "tests/system/test_zap_allowlist.py::test_allowlisted_only_when_every_location_was",
+        "tests/system/test_zap_allowlist.py::test_allowlist_status_is_published_in_the_report",
+        "tests/system/test_zap_allowlist.py::test_empty_allowlist_means_not_allowlisted"
       ],
       "reason": "Allowlisting is keyed by URL prefix of the governed edge allowlist, not by source address."
     },
@@ -311,8 +311,8 @@
     "T44": {
       "status": "implemented",
       "pytest": [
-        "tests/test_failsafe_scope.py::test_t44_missing_scope_is_many_agencies",
-        "tests/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
+        "tests/system/test_failsafe_scope.py::test_t44_missing_scope_is_many_agencies",
+        "tests/system/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
       ]
     },
     "T45": {
@@ -338,16 +338,16 @@
     "T49": {
       "status": "partial",
       "pytest": [
-        "tests/test_figure7_lev.py::test_lev_override_applies_and_is_published_then_lapses",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_figure7_lev.py::test_lev_override_applies_and_is_published_then_lapses",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ],
       "reason": "The override applies to a single component; the review date carried per finding is not asserted."
     },
     "T50": {
       "status": "partial",
       "pytest": [
-        "tests/test_figure7_lev.py::test_lev_override_exclusion",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_figure7_lev.py::test_lev_override_exclusion",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ],
       "reason": "Selector match and exclusion are tested; a component appearing after the override is not."
     },
@@ -359,17 +359,17 @@
     "T52": {
       "status": "implemented",
       "pytest": [
-        "tests/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason",
-        "tests/test_detection_gate.py::test_every_detection_feed_has_a_governed_mode"
+        "tests/system/test_detection_gate.py::test_t52_each_failed_input_fails_the_gate_for_its_reason",
+        "tests/system/test_detection_gate.py::test_every_detection_feed_has_a_governed_mode"
       ],
       "reason": "A stale vulnerability database fails G7 and blocks the deploy and the nightly. With one team, failing the run fails every team."
     },
     "T53": {
       "status": "implemented",
       "pytest": [
-        "tests/test_gate_modes.py::test_t53_mode_changed_without_a_decision_record_fails_the_build",
-        "tests/test_gate_modes.py::test_the_builder_refuses_an_undecided_register",
-        "tests/test_gate_modes.py::test_an_entry_without_its_decision_fields_fails"
+        "tests/system/test_gate_modes.py::test_t53_mode_changed_without_a_decision_record_fails_the_build",
+        "tests/system/test_gate_modes.py::test_the_builder_refuses_an_undecided_register",
+        "tests/system/test_gate_modes.py::test_an_entry_without_its_decision_fields_fails"
       ]
     },
     "T54": {
@@ -410,13 +410,13 @@
     "T61": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t61_a_98_flaw_on_a_moderate_component_serving_one_agency_is_n2"
+        "tests/system/test_impact_model.py::test_t61_a_98_flaw_on_a_moderate_component_serving_one_agency_is_n2"
       ]
     },
     "T62": {
       "status": "implemented",
       "pytest": [
-        "tests/test_figure7_lev.py::test_pai7_total_when_c_and_i_high"
+        "tests/system/test_figure7_lev.py::test_pai7_total_when_c_and_i_high"
       ],
       "reason": "technical_impact is 'total' on C:H/I:H; there is no SSVC overlay to carry it."
     },
@@ -468,123 +468,123 @@
     "T72": {
       "status": "partial",
       "pytest": [
-        "tests/test_runtime_divergence_gate.py::test_fresh_divergence_blocks",
-        "tests/test_divergence.py::test_genuine_drift_is_a_regression"
+        "tests/system/test_runtime_divergence_gate.py::test_fresh_divergence_blocks",
+        "tests/system/test_divergence.py::test_genuine_drift_is_a_regression"
       ],
       "reason": "Hand drift is caught by the runtime sweep and blocks under G4; no security-group scenario and no change or cleanup log."
     },
     "T73": {
       "status": "partial",
       "pytest": [
-        "tests/test_evidence_watchdog.py::test_a_missing_or_stale_beacon_is_a_failure_not_a_pass"
+        "tests/trust/test_evidence_watchdog.py::test_a_missing_or_stale_beacon_is_a_failure_not_a_pass"
       ],
       "reason": "A missing nightly beacon pages; no per-slot missed-run record is published (T9)."
     },
     "T74": {
       "status": "implemented",
       "pytest": [
-        "tests/test_assessor_records.py::test_t74_output_text_differing_from_the_signed_record_fails",
-        "tests/test_assessor_records.py::test_t74_output_carrying_an_unsigned_assessor_entry_fails",
-        "tests/test_assessor_records.py::test_t74_output_dropping_a_signed_record_fails"
+        "tests/package/test_assessor_records.py::test_t74_output_text_differing_from_the_signed_record_fails",
+        "tests/package/test_assessor_records.py::test_t74_output_carrying_an_unsigned_assessor_entry_fails",
+        "tests/package/test_assessor_records.py::test_t74_output_dropping_a_signed_record_fails"
       ]
     },
     "T75": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t75_a_credential_setting_with_no_lev_holder_is_nlev_and_publishes_its_record"
+        "tests/system/test_settings_lev.py::test_t75_a_credential_setting_with_no_lev_holder_is_nlev_and_publishes_its_record"
       ]
     },
     "T76": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t76_a_lev_holder_makes_a_credential_setting_lev_and_the_block_names_it",
-        "tests/test_holders.py::test_a_role_granted_on_the_bucket_holds_it_and_so_does_the_function_running_as_it"
+        "tests/system/test_settings_lev.py::test_t76_a_lev_holder_makes_a_credential_setting_lev_and_the_block_names_it",
+        "tests/system/test_holders.py::test_a_role_granted_on_the_bucket_holds_it_and_so_does_the_function_running_as_it"
       ]
     },
     "T77": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t77_a_check_with_no_record_is_lev_and_listed_as_a_coverage_gap"
+        "tests/system/test_settings_lev.py::test_t77_a_check_with_no_record_is_lev_and_listed_as_a_coverage_gap"
       ]
     },
     "T78": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t78_a_record_past_review_by_leaves_the_finding_lev",
-        "tests/test_settings_lev.py::test_a_record_past_review_by_is_kept_but_not_in_force"
+        "tests/system/test_settings_lev.py::test_t78_a_record_past_review_by_leaves_the_finding_lev",
+        "tests/system/test_settings_lev.py::test_a_record_past_review_by_is_kept_but_not_in_force"
       ]
     },
     "T79": {
       "status": "partial",
       "pytest": [
-        "tests/test_settings_lev.py::test_t79_a_network_setting_on_a_reachable_component_is_the_floor_and_no_override_clears_it"
+        "tests/system/test_settings_lev.py::test_t79_a_network_setting_on_a_reachable_component_is_the_floor_and_no_override_clears_it"
       ],
       "reason": "A network setting on a reachable component is the floor and no override clears it. Reachability still comes from the inventory's internet_reachable flag, which is false for the public-backed site bucket, so the floor is not applied to a public-backed component whose flag says unreachable."
     },
     "T80": {
       "status": "partial",
       "pytest": [
-        "tests/test_settings_lev.py::test_t80_a_network_setting_inside_with_no_recorded_senders_is_lev"
+        "tests/system/test_settings_lev.py::test_t80_a_network_setting_inside_with_no_recorded_senders_is_lev"
       ],
       "reason": "The inventory records no senders (no declared flows), so a network setting on an unreachable component is unresolved and LEV. The NLEV half, a component whose senders all lack an open LEV finding, needs declared flows."
     },
     "T81": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t81_holders_that_cannot_be_resolved_are_lev",
-        "tests/test_holders.py::test_a_trust_naming_a_principal_outside_the_inventory_leaves_what_the_role_holds_unresolved"
+        "tests/system/test_settings_lev.py::test_t81_holders_that_cannot_be_resolved_are_lev",
+        "tests/system/test_holders.py::test_a_trust_naming_a_principal_outside_the_inventory_leaves_what_the_role_holds_unresolved"
       ]
     },
     "T82": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t82_findings_that_meet_each_others_precondition_only_in_a_cycle_are_nlev",
-        "tests/test_settings_lev.py::test_t82_a_cycle_with_a_foothold_behind_it_is_lev"
+        "tests/system/test_settings_lev.py::test_t82_findings_that_meet_each_others_precondition_only_in_a_cycle_are_nlev",
+        "tests/system/test_settings_lev.py::test_t82_a_cycle_with_a_foothold_behind_it_is_lev"
       ]
     },
     "T83": {
       "status": "implemented",
       "pytest": [
-        "tests/test_settings_lev.py::test_t83_observed_exploitation_of_a_setting_is_lev"
+        "tests/system/test_settings_lev.py::test_t83_observed_exploitation_of_a_setting_is_lev"
       ]
     },
     "T84": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t84_a_component_that_serves_no_agency_is_n0"
+        "tests/system/test_impact_model.py::test_t84_a_component_that_serves_no_agency_is_n0"
       ]
     },
     "T85": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_vocabulary.py::test_t85_a_component_with_no_declared_tier_is_critical",
-        "tests/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
+        "tests/system/test_impact_vocabulary.py::test_t85_a_component_with_no_declared_tier_is_critical",
+        "tests/system/test_failsafe_scope.py::test_failsafe_is_multi_agency_mission_critical"
       ]
     },
     "T86": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_vocabulary.py::test_t86_an_unrated_false_positive_publishes_no_rating_in_the_cr26_vdr",
-        "tests/test_impact_vocabulary.py::test_t86_the_rating_history_records_the_change_to_not_rated",
-        "tests/test_triage_policy.py::test_golden_report_is_unchanged"
+        "tests/system/test_impact_vocabulary.py::test_t86_an_unrated_false_positive_publishes_no_rating_in_the_cr26_vdr",
+        "tests/system/test_impact_vocabulary.py::test_t86_the_rating_history_records_the_change_to_not_rated",
+        "tests/system/test_triage_policy.py::test_golden_report_is_unchanged"
       ]
     },
     "T87": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t87_a_role_a_critical_function_holds_keeps_its_own_tier_and_is_not_queued"
+        "tests/system/test_impact_model.py::test_t87_a_role_a_critical_function_holds_keeps_its_own_tier_and_is_not_queued"
       ]
     },
     "T88": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t88_a_judgment_does_not_lower_a_job_below_the_role_it_holds"
+        "tests/system/test_impact_model.py::test_t88_a_judgment_does_not_lower_a_job_below_the_role_it_holds"
       ]
     },
     "T89": {
       "status": "implemented",
       "pytest": [
-        "tests/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical_and_queued"
+        "tests/system/test_impact_model.py::test_t89_an_unjudged_build_job_holding_a_critical_role_is_rated_critical_and_queued"
       ]
     },
     "T90": {

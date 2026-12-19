@@ -10,7 +10,7 @@ A small task (CLAUDE.md §1). Do these steps and nothing else. Copy markup from 
   - `.article-date`: long form, for example `September 25, 2026`
   - `.article-category`: reuse an existing category unless the operator names a new one
   - `h1.article-title`
-  - the preview tags in `<head>`: `canonical` and `og:url` (this page's URL), `og:title` (the `h1`), and `description` and `og:description` (the index card's summary). `tests/test_preview_tags.py` fails if any still names the page you copied
+  - the preview tags in `<head>`: `canonical` and `og:url` (this page's URL), `og:title` (the `h1`), and `description` and `og:description` (the index card's summary). `tests/system/test_preview_tags.py` fails if any still names the page you copied
   - the body inside `.article-content`, keeping the `.disclaimer` block first and verbatim
 - Remove the template's figures and series nav unless they apply.
 - Images go in `website/assets/images/` with alt text. Inline SVG follows the `article-29.html` pattern (`role="img"`, `aria-labelledby` pointing at `<title>` and `<desc>`).
@@ -34,12 +34,12 @@ A small task (CLAUDE.md §1). Do these steps and nothing else. Copy markup from 
 
 - It shows exactly three cards, newest first. The first is `article-card featured`, with an extra `div.article-content` wrapper and a `.read-more` link that has `aria-label="Read full article: <Title>"` and the text `Read Article`.
 - Add the new article as the featured card. Turn the previous featured card into a regular card (drop `featured` and the wrapper), and remove the third card.
-- `tests/test_homepage_recent_articles.py` fails until these match the first three index entries.
+- `tests/system/test_homepage_recent_articles.py` fails until these match the first three index entries.
 
 ## 5. The sitemap: `website/sitemap.xml`
 
 - Add a `<url>` above the newest article entry: `<loc>https://samaydlette.com/pages/article-N.html</loc>`, `<lastmod>` with the publish date (`YYYY-MM-DD`), `<changefreq>monthly</changefreq>`, `<priority>0.8</priority>`.
-- `tests/test_sitemap.py` fails until the new page is listed.
+- `tests/system/test_sitemap.py` fails until the new page is listed.
 
 ## 6. Series (only if the article belongs to one)
 
