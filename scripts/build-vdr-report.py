@@ -10,7 +10,8 @@
 #
 # The script blocks the build (exit 1) if any finding exceeds the Class C
 # remediation timeframes for its PAIN/IRV/LEV combination per VDR-TFR-PVR.
-# Class C is the "Moderate" equivalent class targeted by this system.
+# The system is FIPS 199 Moderate and follows the FedRAMP 20x Class C timeframes; the class is
+# an assurance level, not an impact level.
 #
 # Inputs (all optional — script handles missing/empty inputs gracefully):
 #   --opa PATH                Output of scripts/terraform-plan.sh (OPA results)

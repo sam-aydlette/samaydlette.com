@@ -2431,7 +2431,7 @@
     {
       "frr_id": "VDR-CSO-ADT",
       "status": "Implemented",
-      "implementation": "Automated on schedules and triggers: evidence-nightly.yml (cron '17 7 * * *' and '17 19 * * *', plus once after every successful deploy), deploy-with-opa.yml (every push to main, behind the prod approval), zap-dast.yml (weekly, cron '23 7 * * 1'), the runtime emitter on its EventBridge schedule (aws_cloudwatch_event_rule.opa_compliance in infrastructure/main.tf, rate(1 day) from var.compliance_check_schedule) and the evidence watchdog (aws_cloudwatch_event_rule.evidence_watchdog in infrastructure/watchdog.tf, rate(1 hour)). Detection, evaluation (policies/triage.rego via OPA), gating, signing and publication are all automated; the nightly publishes its outcome on every run in vdr-status.json.",
+      "implementation": "Automated on schedules and triggers: evidence-nightly.yml (cron '17 7 * * *' and '17 19 * * *', plus once after every successful deploy), deploy-with-opa.yml (started by hand from main, behind the prod approval; every push and pull request runs its checks), zap-dast.yml (weekly, cron '23 7 * * 1'), the runtime emitter on its EventBridge schedule (aws_cloudwatch_event_rule.opa_compliance in infrastructure/main.tf, rate(1 day) from var.compliance_check_schedule) and the evidence watchdog (aws_cloudwatch_event_rule.evidence_watchdog in infrastructure/watchdog.tf, rate(1 hour)). Detection, evaluation (policies/triage.rego via OPA), gating, signing and publication are all automated; the nightly publishes its outcome on every run in vdr-status.json.",
       "evidence": [
         {
           "kind": "step",
