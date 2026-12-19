@@ -304,7 +304,7 @@
       "layer": "system"
     },
     {
-      "glob": "data/decisions.json",
+      "glob": "data/system/decisions.json",
       "layer": "system"
     },
     {
@@ -918,6 +918,10 @@
     {
       "glob": "tests/trust/**",
       "layer": "trust"
+    },
+    {
+      "glob": "scripts/build-trust-center-inputs.py",
+      "layer": "package"
     }
   ],
   "transitional": [
@@ -964,16 +968,10 @@
       "reason": "Holds system, package and trust invariants; Phase 6 splits it into three gates."
     },
     {
-      "path": "scripts/build-trust-center.py",
-      "direction": "from",
-      "until_phase": 3,
-      "reason": "Reads the decision register and other system registers and checks (apps, exceptions, gate modes, policy config, classification, manual settings, runtime divergence); Phase 3 routes them through a package step that emits the Trust Center's inputs."
-    },
-    {
       "path": "scripts/verify-published.sh",
       "direction": "from",
-      "until_phase": 3,
-      "reason": "Reads the decision register from git to re-run reconciliation; Phase 3 gives it the published decision log."
+      "until_phase": 6,
+      "reason": "Reads the decision register from git at the published commit to re-run reconciliation; the register is not published. Phase 6 splits reconciliation, and decides what an outside verifier re-runs."
     },
     {
       "path": "scripts/_controls.py",

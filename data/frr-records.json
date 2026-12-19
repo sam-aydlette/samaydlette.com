@@ -3057,7 +3057,7 @@
     {
       "frr_id": "VER-EVA-EFP",
       "status": "Implemented",
-      "implementation": "False-positive is a governed disposition: decision records with justification, decided_by/on, review_by (data/decisions.json: in-force false-positive records, e.g. DEC-039 ZAP 10099 'pattern matched prose', DEC-040 'Server: AmazonS3 carries no version'); policies/triage.rego record_status() rejects a false positive that names a control (it must be 'mitigated') and lapses it at review_by; every VDR finding whose final disposition is false-positive carries its decision_id.",
+      "implementation": "False-positive is a governed disposition: decision records with justification, decided_by/on, review_by (data/system/decisions.json: in-force false-positive records, e.g. DEC-039 ZAP 10099 'pattern matched prose', DEC-040 'Server: AmazonS3 carries no version'); policies/triage.rego record_status() rejects a false positive that names a control (it must be 'mitigated') and lapses it at review_by; every VDR finding whose final disposition is false-positive carries its decision_id.",
       "evidence": [
         {
           "kind": "test",
@@ -3270,7 +3270,7 @@
           "ref": "DEC-010"
         }
       ],
-      "implementation": "Every deploy and the twice-daily nightly build vdr-accepted-vulnerabilities.json from the VDR, in the FedRAMP Accepted Vulnerability Info schema, and validate it against that schema before writing it. Each accepted vulnerability carries the provider's tracking identifier, the time and source of detection, the time of completed evaluation, whether it is internet-reachable and likely exploitable, its Potential Agency Impact N-rating, and the explanation of why it is accepted, taken from the decision record's justification in data/decisions.json (or, past the 192-day period, the VDR's acceptance explanation). The build stops rather than publish a record whose explanation is empty or the placeholder \"not recorded\", or whose reachability or exploitability is unknown. Supplementary information is added where a finding has it; the rule leaves it to the provider."
+      "implementation": "Every deploy and the twice-daily nightly build vdr-accepted-vulnerabilities.json from the VDR, in the FedRAMP Accepted Vulnerability Info schema, and validate it against that schema before writing it. Each accepted vulnerability carries the provider's tracking identifier, the time and source of detection, the time of completed evaluation, whether it is internet-reachable and likely exploitable, its Potential Agency Impact N-rating, and the explanation of why it is accepted, taken from the decision record's justification in data/system/decisions.json (or, past the 192-day period, the VDR's acceptance explanation). The build stops rather than publish a record whose explanation is empty or the placeholder \"not recorded\", or whose reachability or exploitability is unknown. Supplementary information is added where a finding has it; the rule leaves it to the provider."
     },
     {
       "frr_id": "VER-RPT-HLO",
@@ -3447,7 +3447,7 @@
     {
       "frr_id": "VER-TFR-MAV",
       "status": "Implemented",
-      "implementation": "policies/triage.rego reads the maximum period (192 days for Class C) from the pinned FedRAMP rules and fails closed without it. A finding not fully mitigated or remediated within that many days of its first evaluation is reported as accepted and published in the Accepted Vulnerability Info; mitigations never reset the count. A vulnerability the operator decides will not be remediated is accepted earlier through a decision record in data/decisions.json.",
+      "implementation": "policies/triage.rego reads the maximum period (192 days for Class C) from the pinned FedRAMP rules and fails closed without it. A finding not fully mitigated or remediated within that many days of its first evaluation is reported as accepted and published in the Accepted Vulnerability Info; mitigations never reset the count. A vulnerability the operator decides will not be remediated is accepted earlier through a decision record in data/system/decisions.json.",
       "evidence": [
         {
           "kind": "step",

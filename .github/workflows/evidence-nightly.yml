@@ -45,7 +45,7 @@
 #
 # A GENUINELY NEW CVE CANNOT AUTO-PUBLISH. Invariant (h) requires every VDR
 # finding to carry a decision_id that resolves to an in-force record in the
-# decision register (data/decisions.json), a human-authored git file. A new
+# decision register (data/system/decisions.json), a human-authored git file. A new
 # finding therefore breaks this workflow until a human records a decision. That is the gate working, and it is
 # exactly why the alert job below has to be reliable.
 # =============================================================================
@@ -533,7 +533,7 @@ jobs:
 
     # Unchanged gate, new schedule. Fails the build on any scanner-reported
     # vulnerability that is not remediated or dispositioned false-positive /
-    # operational-requirement in data/decisions.json. When a newly
+    # operational-requirement in data/system/decisions.json. When a newly
     # disclosed CVE lands, THIS is what stops it publishing, and the alert job
     # is what tells a human to disposition it: its issue links this run, whose
     # log names each finding.

@@ -143,7 +143,7 @@ def resolver(repo=REPO, freshness_path=None, decisions_path=None):
     repo = Path(repo)
     published = {a["path"] for a in _freshness.load_freshness_config(
         freshness_path or repo / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]}
-    in_force = {r["id"] for r in _decisions.in_force(_decisions.load(decisions_path or repo / "data" / "decisions.json"))}
+    in_force = {r["id"] for r in _decisions.in_force(_decisions.load(decisions_path or repo / "data" / "system" / "decisions.json"))}
 
     def resolve(ev):
         kind, ref = ev["kind"], ev["ref"]

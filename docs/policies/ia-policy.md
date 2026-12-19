@@ -3,7 +3,7 @@
 Three authentication chains exist:
 
 1. **Operator → GitHub:** username + password + MFA via Duo. All pushes to `main` require this chain plus passing branch protection checks.
-2. **GitHub Actions → AWS:** each workflow assumes its AWS role through GitHub OIDC, scoped by the role's trust policy to this repository; no long-lived AWS key is stored (DEC-001, closed, in [`data/decisions.json`](../../data/decisions.json)).
+2. **GitHub Actions → AWS:** each workflow assumes its AWS role through GitHub OIDC, scoped by the role's trust policy to this repository; no long-lived AWS key is stored (DEC-001, closed, in [`data/system/decisions.json`](../../data/decisions.json)).
 3. **Lambda → AWS:** AWS IAM execution role with no human-assumable trust policy. The role's only invoker is the EventBridge scheduled rule.
 
 Sigstore keyless signing uses GitHub Actions OIDC for ephemeral identity proof; no signing keys are stored anywhere. Fulcio issues a short-lived X.509 certificate per workflow run, the signature is recorded in Rekor, and verification is anchored in the public transparency log.

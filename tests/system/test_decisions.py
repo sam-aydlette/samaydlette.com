@@ -1,4 +1,4 @@
-"""The decision register (data/decisions.json) replaces the POA&M (CR26).
+"""The decision register (data/system/decisions.json) replaces the POA&M (CR26).
 
 Every human decision about a finding lives in one register, read by the VDR
 builder, the vulnerability gate, reconciliation and the trust center through
@@ -24,7 +24,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "decisions"
 MIG = REPO / "tests" / "system" / "fixtures" / "migration"
-REGISTER = REPO / "data" / "decisions.json"
+REGISTER = REPO / "data" / "system" / "decisions.json"
 SCHEMA = REPO / "infrastructure" / "schemas" / "decisions.schema.json"
 
 sys.path.insert(0, str(REPO / "scripts"))
@@ -217,7 +217,7 @@ def test_the_poam_is_neither_built_nor_published_nor_watched():
 def test_external_verification_reads_the_register_at_the_published_commit():
     # Not the verifier's working copy: the register the published set was built with.
     text = (REPO / "scripts" / "verify-published.sh").read_text()
-    assert 'git -C "$SCRIPTS/.." show "$commit:data/decisions.json"' in text
+    assert 'git -C "$SCRIPTS/.." show "$commit:data/system/decisions.json"' in text
     assert "'^[0-9a-f]{40}$'" in text and '--decisions "$work/decisions.json"' in text
 
 

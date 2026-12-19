@@ -14,6 +14,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
+_ti_spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "build-trust-center-inputs.py")
+TC_INPUTS = importlib.util.module_from_spec(_ti_spec)
+_ti_spec.loader.exec_module(TC_INPUTS)
 spec = importlib.util.spec_from_file_location("btc", REPO / "scripts" / "build-trust-center.py")
 assert spec and spec.loader
 btc = importlib.util.module_from_spec(spec)
@@ -25,7 +28,7 @@ SIG = "sig-1"
 
 def dec(did: str, status: str, disposition: str, planned: str | None = None, *, checks=(), vulns=(),
         **decision: str) -> dict:
-    """A data/decisions.json record. The builder is handed records the loader
+    """A data/system/decisions.json record. The builder is handed records the loader
     has not validated, so a record without decision fields still reads as gaps."""
     rec = {"id": did, "title": f"{did} title", "justification": f"{did} rationale", "status": status,
            "disposition": disposition,
@@ -91,6 +94,8 @@ def inputs(**overrides):
             {"id": "KSI-B", "name": "Doing B", "statement": "B is documented."}]}}},
         "framing": json.loads((REPO / "data" / "trust-center-framing.json").read_text()),
         "rule_ids": btc.frr_ids(btc._rules.load_rules()[0]),
+        "sources": TC_INPUTS.SOURCES,
+        "gate_checks": TC_INPUTS.gate_checks(),
     }
     inp.update(overrides)
     return inp
@@ -238,12 +243,6 @@ def test_redaction_fails_closed():
     with pytest.raises(SystemExit):
         btc.check_redaction(json.dumps({"x": "someone@example.com"}))
     btc.check_redaction(json.dumps(build()))
-
-
-def test_checkov_skips_are_read_from_the_config(tmp_path):
-    cfg = tmp_path / ".checkov.yaml"
-    cfg.write_text("framework: terraform\nskip-check:\n  # DEC-003 reason\n  - CKV_AWS_144\n  - CKV2_AWS_57\nquiet: true\n")
-    assert btc.read_checkov_skips(cfg) == ["CKV_AWS_144", "CKV2_AWS_57"]
 
 
 def test_malformed_history_from_the_live_site_is_dropped():

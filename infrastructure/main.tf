@@ -18,7 +18,7 @@
 # inline annotations are not honored by Checkov; centralized configuration
 # is the supported path.
 #
-# Each suppression is a decision record in data/decisions.json (former IDs
+# Each suppression is a decision record in data/system/decisions.json (former IDs
 # POAM-003 through POAM-018) with full rationale.
 # =============================================================================
 
@@ -799,7 +799,7 @@ resource "aws_kms_alias" "at_rest" {
 # the published public key instead of trusting the well-known URL. ECC NIST P-256
 # / SIGN_VERIFY; asymmetric keys do not support automatic rotation (rotation is a
 # manual new-key + re-publish-pubkey operation, recorded as a residual in
-# data/decisions.json). Key management is root-enabled / IAM-governed; the Lambda
+# data/system/decisions.json). Key management is root-enabled / IAM-governed; the Lambda
 # role holds kms:Sign + kms:GetPublicKey (above). Signing is not IAM-governed: the
 # key policy denies kms:Sign to every principal but the runtime Lambda role, so a
 # valid signature means the runtime emitter signed, whatever IAM is later granted

@@ -15,7 +15,7 @@ Supporting files. Read them before planning:
 ## Before you plan
 
 1. Read the generator, its tests and fixtures, and the gate that consumes its output.
-2. Search `docs/architecture-decisions.md` and `data/decisions.json` for a decision that already covers the topic.
+2. Search `docs/architecture-decisions.md` and `data/system/decisions.json` for a decision that already covers the topic.
 3. Decide which published artifacts change. If any do, the plan says how you will verify the published result.
 
 ## Procedures
@@ -31,7 +31,7 @@ Supporting files. Read them before planning:
 
 ### Record a decision about a finding
 
-- Every decision is a record in `data/decisions.json`, read through `scripts/_decisions.py`. Every in-force record carries `decided_by`, `decided_on` and an annual `review_by`; `tests/system/test_decision_records.py` enforces this.
+- Every decision is a record in `data/system/decisions.json`, read through `scripts/_decisions.py`. Every in-force record carries `decided_by`, `decided_on` and an annual `review_by`; `tests/system/test_decision_records.py` enforces this.
 - Decisions are human. Claude may draft a record, then stops for the operator to confirm who decided and when. A field that was not recorded is published as a gap; never fill it in.
 - A dismissed finding is a **false positive** (with justification) or **risk-accepted**. Never drop one.
 
@@ -90,7 +90,7 @@ It runs twice a day, plus once after every successful deploy to `main`, with **n
 ## Parallel work
 
 - One `git worktree`, branch and directory per concurrent task. Never two agents in one checkout.
-- Parallelize the leaves, serialize the trunk. Anything that touches the inventory builder, the reconciliation gate, `data/decisions.json` or a `/.well-known/*` artifact has one owner at a time.
+- Parallelize the leaves, serialize the trunk. Anything that touches the inventory builder, the reconciliation gate, `data/system/decisions.json` or a `/.well-known/*` artifact has one owner at a time.
 - The fail-closed gate arbitrates conflicts: rebase and regenerate, never weaken the gate.
 - Fan read-only investigation out to subagents, and keep artifact-mutating work to one owner per artifact.
 - Realistic parallelism here is a handful of genuinely independent tasks.

@@ -1,6 +1,6 @@
 # Checkov configuration.
 # =============================================================================
-# Each suppression is a decision record in data/decisions.json (DEC-NNN; the
+# Each suppression is a decision record in data/system/decisions.json (DEC-NNN; the
 # POAM-NNN numbers below are the records' former IDs, kept as `former_id`).
 # The rationale for each is in its record; reconciliation invariant (c) fails
 # the build on a suppression with no in-force record. This file's role is to
@@ -49,7 +49,7 @@ skip-check:
   # (DoS), but the compliance monitor is a daily EventBridge-triggered internal
   # function with no DoS exposure (SC-5 met at the boundary via CloudFront/API
   # Gateway throttling + Shield); the check is N/A here (and moot — the account is
-  # hard-capped at 10 concurrency). Risk-accepted: DEC-012 in data/decisions.json.
+  # hard-capped at 10 concurrency). Risk-accepted: DEC-012 in data/system/decisions.json.
   - CKV_AWS_115
 
   # POAM-013 CLOSED (Task 8b) — the compliance Lambda now has an SQS dead-letter
@@ -63,7 +63,7 @@ skip-check:
   # integrity is met via the Sigstore source-signing chain (deploy-time KSI signal
   # Sigstore-signed + anchored in Rekor; Wasm policy bytes verify against the
   # canonical inventory hash) + the OIDC/GitOps chain of custody (no out-of-band
-  # code path). Risk-accepted: DEC-015 in data/decisions.json.
+  # code path). Risk-accepted: DEC-015 in data/system/decisions.json.
   - CKV_AWS_272
 
   # POAM-017 CLOSED (Task 7) — every log group now has 365-day retention (AU-11);

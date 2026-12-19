@@ -176,3 +176,6 @@ env/
 # machine. A shared .claude/settings.json would still be trackable.
 .claude/settings.local.json
 .claude/*.bak.*
+
+# Layer outputs (layers.json): build/system/ and build/package/, never committed
+build/

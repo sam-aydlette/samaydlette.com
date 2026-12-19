@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "decisions.schema.json",
   "title": "Decision register",
-  "description": "data/decisions.json: every human decision about a finding, once (CR26; replaces the POA&M). scripts/_decisions.py enforces these rules at build time without a jsonschema dependency, plus the cross-record ones a schema cannot state: IDs and former IDs are unique, and a check or vulnerability ID is claimed by at most one in-force record. A record past review_by is lapsed: the VDR builder and the vulnerability gate treat it as absent.",
+  "description": "data/system/decisions.json: every human decision about a finding, once (CR26; replaces the POA&M). scripts/_decisions.py enforces these rules at build time without a jsonschema dependency, plus the cross-record ones a schema cannot state: IDs and former IDs are unique, and a check or vulnerability ID is claimed by at most one in-force record. A record past review_by is lapsed: the VDR builder and the vulnerability gate treat it as absent.",
   "type": "object",
   "required": ["schema", "decisions"],
   "properties": {
