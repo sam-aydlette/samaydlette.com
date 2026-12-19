@@ -1339,7 +1339,7 @@ jobs:
             echo "No previous $name.json published; its period starts at the earliest detection."
           fi
         done
-        python3 ../scripts/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/decisions.json "${prev[@]}"
+        python3 ../scripts/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
         for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
           cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
         done
@@ -1377,7 +1377,7 @@ jobs:
         echo "Building Ongoing Certification Report (CCM-OCR-AVL: quarterly human-readable summary)..."
         python3 ../scripts/build-ocr.py \
           --vdr vdr-report.json \
-          --decisions ../data/decisions.json \
+          --decisions ../data/system/decisions.json \
           --ksi-signal ksi-signal.json \
           --scn-register ../docs/scn/scn-register.csv \
           --issues ocr-issues.json \

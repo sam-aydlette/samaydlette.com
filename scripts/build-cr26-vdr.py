@@ -33,7 +33,7 @@
 # accumulates: a finding that leaves the VDR stays in the history, marked
 # Remediated with the time it stopped being reported, for HISTORY_DAYS.
 #
-#   build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/decisions.json \
+#   build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json \
 #       --previous-vdt prev-vdt.json --previous-avi prev-avi.json --previous-mrh prev-mrh.json
 # =============================================================================
 
@@ -327,7 +327,7 @@ def render_markdown(title, rule, records, accepted=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vdr", default="vdr-report.json")
-    ap.add_argument("--decisions", default="../data/decisions.json")
+    ap.add_argument("--decisions", default="../data/system/decisions.json")
     ap.add_argument("--previous-vdt", default=None)
     ap.add_argument("--previous-avi", default=None)
     ap.add_argument("--previous-mrh", default=None)

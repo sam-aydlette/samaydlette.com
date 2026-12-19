@@ -17,7 +17,7 @@
 # consuming party. With no agency sponsor those are recorded as N/A, and the OCR
 # says so rather than implying a closed loop that does not exist.
 #
-#   build-ocr.py --vdr vdr-report.json --decisions ../data/decisions.json \
+#   build-ocr.py --vdr vdr-report.json --decisions ../data/system/decisions.json \
 #                --scn-register ../docs/scn/scn-register.csv --ksi-signal ksi-signal.json
 # =============================================================================
 
@@ -158,7 +158,7 @@ def render_markdown(r):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vdr", default="vdr-report.json")
-    ap.add_argument("--decisions", default="../data/decisions.json")
+    ap.add_argument("--decisions", default="../data/system/decisions.json")
     ap.add_argument("--scn-register", default="../docs/scn/scn-register.csv")
     ap.add_argument("--ksi-signal", default="ksi-signal.json")
     ap.add_argument("--issues", default=None, help="the index of issued reports (ocr-issues.json), if any")

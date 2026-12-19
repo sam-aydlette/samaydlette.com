@@ -148,7 +148,7 @@ case "$cmd" in
     "${PYTHON:-python3}" "$here/validate-ksi-signal.py" ksi-signal.json
     ;;
   vuln)
-    "${PYTHON:-python3}" "$here/vuln-gate.py" --vdr vdr-report.json --register "$here/../data/decisions.json"
+    "${PYTHON:-python3}" "$here/vuln-gate.py" --vdr vdr-report.json --register "$here/../data/system/decisions.json"
     ;;
   claims)
     "${PYTHON:-python3}" "$here/_frr.py" --claims --ksi-short ksi-short.json
