@@ -14,8 +14,9 @@
 
 The deploy workflow's `deploy` job now runs only when a person starts the
 workflow on `main` (`workflow_dispatch`). A push or merge to `main` still runs
-the tests, the OPA compliance check, the security scan and the app builds. A
-batch of merges then ships as one deploy with one `prod` approval.
+the tests, the OPA compliance check and the security scan. A batch of merges
+then ships as one deploy with one `prod` approval. The app build and scan
+(the `apps` job) build exactly what the deploy ships, so they run with it.
 
 The evidence refresh that follows a deploy now follows only those started
 runs.
@@ -30,7 +31,7 @@ it is Adaptive. It is not Transformative:
 ## 2. Required information (SCN-CSO-INF)
 
 - **Short description:**
-  - `deploy-with-opa.yml`: the `deploy` job's condition adds
+  - `deploy-with-opa.yml`: the conditions on the `deploy` and `apps` jobs add
     `github.event_name == 'workflow_dispatch'`.
   - `evidence-nightly.yml`: its post-deploy trigger accepts only completed
     started runs, so a checks-only push run no longer triggers it.
