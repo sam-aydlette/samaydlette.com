@@ -167,8 +167,8 @@ def test_every_reference_resolves():
 
 
 def test_the_inventory_records_the_facts_the_cbom_reads():
-    """scripts/build-ksi-signal.py carries a key's spec and usage and a distribution's TLS policy."""
-    kspec = importlib.util.spec_from_file_location("ksi_cbom", REPO / "scripts" / "build-ksi-signal.py")
+    """scripts/collect-inventory.py carries a key's spec and usage and a distribution's TLS policy."""
+    kspec = importlib.util.spec_from_file_location("ksi_cbom", REPO / "scripts" / "collect-inventory.py")
     ksi = importlib.util.module_from_spec(kspec)
     kspec.loader.exec_module(ksi)
 
@@ -191,7 +191,7 @@ def test_the_inventory_records_the_facts_the_cbom_reads():
 def test_the_managing_stacks_tls_policy_reaches_the_inventory():
     """The application stack reads the distribution as a data source, which exports no TLS policy; the
     bootstrap stack manages it. The merged entry carries the policy, so the CBOM has no gap for it."""
-    kspec = importlib.util.spec_from_file_location("ksi_cbom_merge", REPO / "scripts" / "build-ksi-signal.py")
+    kspec = importlib.util.spec_from_file_location("ksi_cbom_merge", REPO / "scripts" / "collect-inventory.py")
     ksi = importlib.util.module_from_spec(kspec)
     kspec.loader.exec_module(ksi)
     arn = "arn:aws:cloudfront::ACCOUNT:distribution/x"

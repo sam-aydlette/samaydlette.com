@@ -595,7 +595,7 @@
     },
     {
       "glob": "scripts/build-ksi-signal.py",
-      "layer": "system"
+      "layer": "package"
     },
     {
       "glob": "scripts/build-vdr-report.py",
@@ -922,6 +922,10 @@
     {
       "glob": "scripts/build-trust-center-inputs.py",
       "layer": "package"
+    },
+    {
+      "glob": "scripts/collect-inventory.py",
+      "layer": "system"
     }
   ],
   "transitional": [
@@ -936,12 +940,6 @@
       "direction": "from",
       "until_phase": 8,
       "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 8 splits it alongside the deploy workflow."
-    },
-    {
-      "path": "scripts/build-ksi-signal.py",
-      "direction": "from",
-      "until_phase": 4,
-      "reason": "Collects the inventory (system) and derives the KSI signal (package); Phase 4 splits it."
     },
     {
       "path": "scripts/build-vdr-report.py",

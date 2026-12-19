@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("ksi_types", REPO / "scripts" / "build-ksi-signal.py")
+spec = importlib.util.spec_from_file_location("ksi_types", REPO / "scripts" / "collect-inventory.py")
 ksi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ksi)
 LISTS = (ksi.TYPE_BY_TF_TYPE, ksi.ATTRIBUTE_PARENTS, ksi.NOT_COMPONENTS)

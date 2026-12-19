@@ -63,7 +63,7 @@ def _tree(tmp_path):
     return infra
 
 
-def _pin(monkeypatch, mod):
+def _pin(monkeypatch, mod, signal):
     """Every input the builder would read from the live repo, AWS or the clock, pinned."""
     state, outputs = _inputs("tf-state.json"), _inputs("tf-outputs.json")
     real_load, real_external = _apps.load, mod.build_external_components
@@ -74,7 +74,7 @@ def _pin(monkeypatch, mod):
     monkeypatch.setattr(_apps, "load", lambda path=None: real_load(INPUTS / "apps.json"))
     monkeypatch.setattr(_ksi_methods, "rule_annotations", lambda policy_dir=None: _inputs("rule-annotations.json"))
     monkeypatch.setattr(uuid, "uuid4", lambda: uuid.UUID("12345678-1234-4123-8123-123456789abc"))
-    monkeypatch.setattr(mod, "datetime", FixedClock)
+    monkeypatch.setattr(signal, "datetime", FixedClock)
 
 
 def run_pipeline(tmp_path, monkeypatch):
@@ -85,9 +85,11 @@ def run_pipeline(tmp_path, monkeypatch):
                  "GITHUB_WORKFLOW_REF": "example/site/.github/workflows/deploy-with-opa.yml@refs/heads/main"}.items():
         monkeypatch.setenv(k, v)
     monkeypatch.chdir(infra)
-    mod = load("build-ksi-signal")
-    _pin(monkeypatch, mod)
-    mod.main()
+    collect, signal = load("collect-inventory"), load("build-ksi-signal")
+    _pin(monkeypatch, collect, signal)
+    inventory = tmp_path / "build" / "system" / "inventory-components.json"
+    collect.main(["--output", str(inventory)])
+    signal.main(["--inventory", str(inventory)])
     return (infra / "ksi-signal.json").read_text()
 
 

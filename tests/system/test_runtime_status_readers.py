@@ -26,7 +26,7 @@ LAMBDA = REPO / "infrastructure" / "lambda"
 ACCOUNT = "123456789012"
 
 sys.path.insert(0, str(REPO / "scripts"))
-_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "build-ksi-signal.py")
+_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "collect-inventory.py")
 bks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bks)
 

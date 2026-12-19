@@ -12,14 +12,15 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 
 
-def _load():
-    spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "build-ksi-signal.py")
+def _load(name="collect-inventory.py"):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_")[:-3], REPO / "scripts" / name)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
 bks = _load()
+signal = _load("build-ksi-signal.py")
 
 # The AWS-documentation example account, not the real one — this repo is public.
 ACCOUNT = "123456789012"
@@ -77,7 +78,7 @@ def test_bootstrap_components_evidence_iam_ksis():
     catalog = {"KSI": {"IAM": {"id": "KSI-IAM", "name": "Identity", "indicators": [
         {"id": "KSI-IAM-ELP", "name": "Least Privilege", "impact": {"moderate": True},
          "controls": [{"control_id": "ac-6"}]}]}}}
-    ksis = bks.build_ksi_statuses(catalog, comps, [])
+    ksis = signal.build_ksi_statuses(catalog, comps, [])
     ksi = next(k for k in ksis if k["id"] == "KSI-IAM-ELP")
     refs = ksi["evidence"]["component_refs"]
     assert any(("oidc_provider" in r) or ("iam_group" in r) or ("iam_role" in r) for r in refs)

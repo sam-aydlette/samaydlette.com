@@ -84,7 +84,7 @@ def test_the_manifest_lists_the_silk_reeling_bundle():
 
 
 def test_the_inventory_records_each_static_bundle_on_the_website_bucket(tmp_path):
-    spec3 = importlib.util.spec_from_file_location("ksi_static", REPO / "scripts" / "build-ksi-signal.py")
+    spec3 = importlib.util.spec_from_file_location("ksi_static", REPO / "scripts" / "collect-inventory.py")
     ksi = importlib.util.module_from_spec(spec3)
     spec3.loader.exec_module(ksi)
     doc = ksi._apps.load()

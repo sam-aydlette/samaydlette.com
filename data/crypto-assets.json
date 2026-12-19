@@ -71,7 +71,7 @@
     {"bom_ref": "crypto:page-digests", "name": "SHA-256 digests of the site's pages and published artifacts",
      "component": null, "type": "digest", "algorithm": "sha-256", "size": 256,
      "use": "The inventory hashes every page and the published artifacts carry SHA-256 digests; verify-published and the page-hash gate compare them.",
-     "source": "scripts/build-ksi-signal.py (sha256_file), scripts/check-page-hashes.py",
+     "source": "scripts/collect-inventory.py (sha256_file), scripts/check-page-hashes.py",
      "checked_on": "2026-12-18"}
   ],
   "not_covered": [

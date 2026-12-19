@@ -1169,6 +1169,9 @@ jobs:
         BOOTSTRAP_STATE_JSON: tfstate-bootstrap.json
       run: |
         echo "Building deploy-time KSI signal..."
+        # Collect the inventory (system layer), then derive the signal from it
+        # (package layer); layers.json.
+        python3 ../scripts/collect-inventory.py
         python3 ../scripts/build-ksi-signal.py
         echo "Signal contents (truncated):"
         jq '{signal_id, emitted_at, csp, system_id,

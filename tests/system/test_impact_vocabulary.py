@@ -19,7 +19,7 @@ def _load(name, path):
 
 
 vdr = _load("vdr_vocab", "build-vdr-report.py")
-ksi = _load("ksi_vocab", "build-ksi-signal.py")
+ksi = _load("ksi_vocab", "collect-inventory.py")
 cr26 = _load("cr26_vocab", "build-cr26-vdr.py")
 
 

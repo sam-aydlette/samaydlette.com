@@ -36,7 +36,8 @@ def _load(name, path):
     return m
 
 
-bks = _load("bks_redact", REPO / "scripts" / "build-ksi-signal.py")
+bks = _load("bks_redact", REPO / "scripts" / "collect-inventory.py")
+sig = _load("sig_redact", REPO / "scripts" / "build-ksi-signal.py")
 gate = _load("gate_redact", REPO / "scripts" / "check-published-redaction.py")
 rc = _load("rc_redact", REPO / "scripts" / "reconcile.py")
 bbg = _load("bbg_redact", REPO / "scripts" / "build-boundary-graph.py")
@@ -95,7 +96,8 @@ def test_the_published_inventory_carries_no_account_id(tmp_path, monkeypatch):
     monkeypatch.setattr(bks, "build_live_log_groups", lambda _existing: [])
     monkeypatch.delenv("BOOTSTRAP_STATE_JSON", raising=False)
     monkeypatch.chdir(infra)
-    bks.main()
+    bks.main(["--output", str(tmp_path / "inventory-components.json")])
+    sig.main(["--inventory", str(tmp_path / "inventory-components.json")])
     text = (infra / "ksi-signal.json").read_text()
     assert _redact.find(text) == []
     comps = {c["component_id"]: c for c in json.loads(text)["components"]}
