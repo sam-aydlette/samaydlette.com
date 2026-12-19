@@ -1589,8 +1589,8 @@
     {
       "path": ".github/workflows/evidence-nightly.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them. No phase of the restructure splits it yet."
+      "until_phase": 8,
+      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 8 splits it alongside the deploy workflow."
     },
     {
       "path": "scripts/build-ksi-signal.py",
@@ -1625,8 +1625,8 @@
     {
       "path": "scripts/build-trust-center.py",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Reads the decision register (Phase 3 replaces it with the decision log) and other system registers and checks (apps, exceptions, gate modes, policy config, classification, manual settings, runtime divergence), which no phase yet routes through the package."
+      "until_phase": 3,
+      "reason": "Reads the decision register and other system registers and checks (apps, exceptions, gate modes, policy config, classification, manual settings, runtime divergence); Phase 3 routes them through a package step that emits the Trust Center's inputs."
     },
     {
       "path": "scripts/verify-published.sh",
@@ -1649,20 +1649,23 @@
     {
       "path": "scripts/check-record-agreement.py",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Names the published tree only to exclude it from its scan."
+      "until_phase": "permanent",
+      "reason": "Names the published tree only to exclude it from its scan.",
+      "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
       "path": "tools/boundary-map/corroborate.py",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly."
+      "until_phase": "permanent",
+      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly.",
+      "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
       "path": "tools/boundary-map/corroborate_checks.py",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly."
+      "until_phase": "permanent",
+      "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly.",
+      "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
       "path": "scripts/_common.py",

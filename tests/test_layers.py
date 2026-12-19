@@ -11,7 +11,7 @@ A file in one layer may refer only to files in the layers it reads (`reads` in l
 `website/.well-known/` path, or a helper imported from scripts/. Comments and docstrings don't count.
 
 Files that hold more than one layer today are listed under `transitional`, each with the phase of the restructure
-that removes the need for it. An entry tolerates references from its file ("from") or to it ("to"). The list only
+that removes the need for it, or "permanent" with who accepted it. An entry tolerates references from its file ("from") or to it ("to"). The list only
 shrinks: an entry that no longer tolerates anything fails the test, so it is removed when its phase lands.
 """
 
@@ -182,7 +182,8 @@ def test_the_config_names_only_known_layers():
         assert e.get("hosted_on", "system") in layers, e
     for e in config["transitional"]:
         assert e["direction"] in ("from", "to") and e.get("reason"), e
-        assert e["until_phase"] is None or isinstance(e["until_phase"], int), e
+        phase = e["until_phase"]
+        assert phase is None or isinstance(phase, int) or (phase == "permanent" and e.get("accepted")), e
 
 
 def test_every_tracked_file_has_exactly_one_layer():
