@@ -34,6 +34,10 @@
   ],
   "files": [
     {
+      "glob": "layers.json",
+      "layer": "system"
+    },
+    {
       "glob": "*.md",
       "layer": "system"
     },
