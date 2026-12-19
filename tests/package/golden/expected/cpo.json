@@ -1,0 +1,292 @@
+{
+  "$schema": "https://fedramp.gov/schemas/fedramp-certification-package-overview-schema-2026-06-24.json",
+  "certifiedServices": [
+    {
+      "inMinimumAssessmentScope": true,
+      "securityCategory": "FIPS 199 Moderate",
+      "serviceDescription": "Public static content (S3 origin behind CloudFront), plus the signed compliance artifacts published under /.well-known/.",
+      "serviceName": "samaydlette.com static website"
+    },
+    {
+      "inMinimumAssessmentScope": true,
+      "securityCategory": "FIPS 199 Moderate",
+      "serviceDescription": "Cognito-gated HTTP API (API Gateway -> Lambda) serving a browser SPA that coaches Tai Chi; writes feedback text from the scores in the Lambda, with no external interconnection (optional LLM feedback is customer-configurable and disabled here).",
+      "serviceName": "Silk Reeling Mirror application"
+    }
+  ],
+  "class": "Class C",
+  "contactInformation": [
+    {
+      "contactName": "Sam Aydlette, through the contact in https://samaydlette.com/.well-known/security.txt",
+      "contactType": "Security"
+    },
+    {
+      "contactName": "Sam Aydlette. Nothing here is for sale; say hello through https://samaydlette.com/pages/contact.html",
+      "contactType": "Sales"
+    }
+  ],
+  "cryptographic_modules": [
+    {
+      "cmvp": {
+        "certificate": "4884",
+        "checked_on": "2026-12-14",
+        "level": 3,
+        "source": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4884",
+        "standard": "FIPS 140-3",
+        "status": "validated",
+        "sunset": "2029-11-17"
+      },
+      "inherited": true,
+      "module": "AWS KMS (AWS Key Management Service HSM)",
+      "protects_app_data": true,
+      "role": "key store for all four customer-managed CMKs: at-rest (the compliance and watchdog Lambdas' environments and log groups, the DNS query log, the alert topic), runtime signing (the runtime signal), DNSSEC KSK, and the Silk Reeling app (its Lambda environment and log groups; the app holds no secrets since SCN-2026-006)",
+      "services": [
+        "KMS",
+        "CloudWatch Logs",
+        "Lambda",
+        "SNS",
+        "Route 53 DNSSEC"
+      ],
+      "validation": "FIPS 140-3 Level 3, CMVP certificate #4884 (Active, sunset 2029-11-17)"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module; CloudFront offers no FIPS endpoint.",
+        "status": "not-confirmed"
+      },
+      "inherited": true,
+      "module": "CloudFront TLS termination (ACM certificate)",
+      "protects_app_data": true,
+      "role": "TLS in transit to the site and the app's browser code",
+      "services": [
+        "CloudFront"
+      ],
+      "validation": "Not confirmed: AWS publishes no CMVP certificate for CloudFront's TLS termination; TLS 1.2+ (TLSv1.2_2021)"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module.",
+        "status": "not-confirmed"
+      },
+      "inherited": true,
+      "module": "API Gateway TLS termination",
+      "protects_app_data": true,
+      "role": "TLS in transit to the Silk Reeling API",
+      "services": [
+        "API Gateway"
+      ],
+      "validation": "Not confirmed: no current source names a CMVP certificate for the HTTP API's TLS termination"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module.",
+        "status": "not-confirmed"
+      },
+      "inherited": true,
+      "module": "Amazon Cognito",
+      "protects_app_data": true,
+      "role": "the app's sign-in: password verification, TOTP secrets and token signing",
+      "services": [
+        "Cognito"
+      ],
+      "validation": "Not confirmed: no current source names a CMVP certificate for Cognito's credential and token cryptography"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "The app's code lives in its own repository; no FIPS-mode module is configured by this one.",
+        "status": "not-confirmed"
+      },
+      "inherited": false,
+      "module": "Silk Reeling app token verification (Lambda, python3.13)",
+      "protects_app_data": true,
+      "role": "verifies each request's Cognito JWT signature",
+      "services": [
+        "Lambda"
+      ],
+      "validation": "Not confirmed: the app's JWT verification library and its crypto backend are not documented here"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "No current source names the module.",
+        "status": "not-confirmed"
+      },
+      "inherited": true,
+      "module": "S3 SSE-S3",
+      "protects_app_data": false,
+      "role": "at-rest on the public website and log buckets",
+      "services": [
+        "S3"
+      ],
+      "validation": "Not confirmed: AES-256 with AWS-managed keys; no current source names a CMVP certificate"
+    },
+    {
+      "cmvp": {
+        "checked_on": "2026-12-14",
+        "note": "Public-good service outside the boundary.",
+        "status": "not-validated"
+      },
+      "compensating_control": "trust anchored in the public Rekor transparency log",
+      "inherited": false,
+      "module": "Sigstore Fulcio + Rekor",
+      "protects_app_data": false,
+      "role": "deploy-time keyless signing",
+      "services": [
+        "Sigstore"
+      ],
+      "validation": "Not validated: ECDSA P-256 (a FIPS-approved algorithm); the implementations are not CMVP-validated modules"
+    }
+  ],
+  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+  "impact_level": "Moderate",
+  "independent_assessment": "None performed. Independent assessment is Impractical here: one-person, no-budget. Provider-side verification and validation are in the Security Decision Record.",
+  "ksi_signal_id": "11111111-1111-4111-8111-111111111111",
+  "metadata": {
+    "accountable_official": {
+      "contact": "https://www.linkedin.com/in/sa2/",
+      "name": "Sam Aydlette",
+      "title": "System Owner / Authorizing Operator"
+    },
+    "last_updated": "2026-12-19T12:00:00+00:00",
+    "source_of_update": "scripts/build-cpo.py at commit 0000000000000000000000000000000000000000, deploy run https://example.test/run",
+    "version": "0000000000000000000000000000000000000000"
+  },
+  "minimum_assessment_scope": {
+    "authorization_boundary": "https://samaydlette.com/research/authorization-boundary.html",
+    "component_count": 2
+  },
+  "next_ongoing_certification_report_overdue": true,
+  "next_quarterly_review_date": "2026-12-25",
+  "serviceIdentification": {
+    "certificationType": "20x",
+    "fedRampPackageId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+    "logo": "https://samaydlette.com/assets/images/brand/logo.png",
+    "providerName": "Sam Aydlette",
+    "serviceAcronym": "SAMCOM",
+    "serviceDescription": "A static personal website on AWS that doubles as a working continuous-compliance pipeline: every deploy derives signed, machine-readable compliance artifacts from one canonical inventory and publishes them under /.well-known/. Includes the Silk Reeling Mirror application, a Cognito-gated Tai Chi coaching API.",
+    "serviceName": "samaydlette.com",
+    "website": "https://samaydlette.com"
+  },
+  "serviceProperties": {
+    "additionalRepositories": [
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Every applicable FedRAMP rule and KSI with its status, and the Rev5 control projection (with this overview, the CR26 replacement for the System Security Plan). Signed.",
+        "repositoryType": [
+          "Security Decision Record"
+        ],
+        "url": "https://samaydlette.com/.well-known/security-decision-record.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "The canonical inventory and per-KSI results that every other file is bound to. Signed.",
+        "repositoryType": [
+          "Key Security Indicators"
+        ],
+        "url": "https://samaydlette.com/.well-known/ksi-signal.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Vulnerability detection and response report. Signed.",
+        "repositoryType": [
+          "Vulnerability Detection and Response"
+        ],
+        "url": "https://samaydlette.com/.well-known/vdr-report.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Ongoing Certification Report (CCM). Signed.",
+        "repositoryType": [
+          "Ongoing Certification Report"
+        ],
+        "url": "https://samaydlette.com/.well-known/ongoing-certification-report.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Availability feed. Signed.",
+        "repositoryType": [
+          "Availability"
+        ],
+        "url": "https://samaydlette.com/.well-known/availability.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Every Adaptive and Transformative change, each in FedRAMP's notification schema (SCN-CSO-INF), with a Markdown rendering beside it. Signed.",
+        "repositoryType": [
+          "Significant Change Notifications"
+        ],
+        "url": "https://samaydlette.com/.well-known/significant-change-notifications.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "The notification mechanism (SCN-CSO-NOM): an Atom feed of the same notifications to subscribe to. Signed.",
+        "repositoryType": [
+          "Significant Change Notifications"
+        ],
+        "url": "https://samaydlette.com/.well-known/significant-change-notifications.atom"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "The audit record of every significant change evaluation (SCN-CSO-MAR): each merged change's security impact analysis answers, declared and derived type, with a Markdown rendering beside it. Signed.",
+        "repositoryType": [
+          "Significant Change Notifications"
+        ],
+        "url": "https://samaydlette.com/.well-known/scn-evaluations.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Every cryptographic asset the system holds or relies on (CycloneDX 1.6): keys, the TLS certificate and protocols, and signing algorithms, each marked for quantum vulnerability. Metadata only. Signed.",
+        "repositoryType": [
+          "Cryptographic Bill of Materials"
+        ],
+        "url": "https://samaydlette.com/.well-known/cbom.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Policy and procedure index (CDS-CSO-IRP). Signed.",
+        "repositoryType": [
+          "Policies and Procedures"
+        ],
+        "url": "https://samaydlette.com/.well-known/policy-index.json"
+      },
+      {
+        "authenticationRequired": false,
+        "repositoryDescription": "Every issued quarterly report, with the snapshot of this package frozen beside it and each file's SHA-256 (CDS-CSO-HAD). Signed.",
+        "repositoryType": [
+          "Ongoing Certification Report"
+        ],
+        "url": "https://samaydlette.com/.well-known/ocr-issues.json"
+      }
+    ],
+    "businessCategory": [
+      "Governance, Risk, and Compliance (GRC)",
+      "Cybersecurity & Risk Management",
+      "Health & Wellness"
+    ],
+    "deploymentModel": "Public Cloud",
+    "nextOngoingCertificationReportDate": "2026-11-15",
+    "secureConfigurationGuidance": {
+      "authenticationRequired": false,
+      "repositoryDescription": "The Secure Configuration Guide.",
+      "repositoryType": [
+        "Secure Configuration Guidance"
+      ],
+      "url": "https://samaydlette.com/.well-known/secure-configuration-guide.md"
+    },
+    "serviceType": [
+      "SaaS"
+    ],
+    "trustCenter": {
+      "authenticationRequired": false,
+      "repositoryDescription": "The trust center: the security state this package reports, drawn from the signed files under /.well-known/. Public; no access request is needed.",
+      "repositoryType": [
+        "Trust Center"
+      ],
+      "url": "https://samaydlette.com/trust/index.html"
+    }
+  }
+}

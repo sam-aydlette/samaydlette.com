@@ -1,0 +1,491 @@
+{
+  "avi": {
+    "$schema": "https://fedramp.gov/schemas/fedramp-accepted-vulnerability-info-schema-2026-06-24.json",
+    "acceptedVulnerabilities": [
+      {
+        "acceptanceRationale": "Single origin; failover would need a second region.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-08-06T13:51:28+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis)"
+          },
+          "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+          "isInternetReachable": true,
+          "isLikelyExploitable": true,
+          "overdueStatus": {
+            "explanation": "documented suppression (risk-accepted); tracked as DEC-101",
+            "isOverdue": true
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": "aws::cdn_distribution::website",
+            "cve": null,
+            "decisionId": "DEC-101",
+            "disposition": "risk-accepted",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": "aws_cloudfront_distribution.website",
+            "scannerCheck": "CKV_AWS_310"
+          },
+          "providerTrackingId": "checkov-CKV_AWS_310-website",
+          "vulnerabilityDescription": "checkov-CKV_AWS_310-website"
+        }
+      },
+      {
+        "acceptanceRationale": "The public bucket must serve the site; public read is the product.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-08-06T13:51:28+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis)"
+          },
+          "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+          "isInternetReachable": false,
+          "isLikelyExploitable": false,
+          "overdueStatus": {
+            "explanation": "within Class C SLA",
+            "isOverdue": false
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": "aws::s3_bucket::site",
+            "cve": null,
+            "decisionId": "DEC-102",
+            "disposition": "operational-requirement",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": "aws_s3_bucket.site",
+            "scannerCheck": "CKV_AWS_20"
+          },
+          "providerTrackingId": "checkov-CKV_AWS_20-site",
+          "vulnerabilityDescription": "checkov-CKV_AWS_20-site"
+        }
+      },
+      {
+        "acceptanceRationale": "Not remediated within 192 days of evaluation (VER-TFR-MAV); no upstream fix released.",
+        "vulnerabilityDetail": {
+          "currentRating": 3,
+          "detection": {
+            "detectedAt": "2026-03-01T00:00:00+00:00",
+            "detectionSource": "GitHub Dependabot (software composition analysis)"
+          },
+          "evaluationCompletedAt": "2026-03-01T00:00:00+00:00",
+          "isInternetReachable": false,
+          "isLikelyExploitable": false,
+          "overdueStatus": {
+            "explanation": "past VER-TFR-MAV (192 days from evaluation)",
+            "isOverdue": true
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N3 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": null,
+            "cve": null,
+            "decisionId": null,
+            "disposition": "open",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": null,
+            "scannerCheck": "GHSA-xxxx-yyyy-zzzz"
+          },
+          "providerTrackingId": "dependabot-GHSA-xxxx-yyyy-zzzz",
+          "vulnerabilityDescription": "dependabot-GHSA-xxxx-yyyy-zzzz"
+        }
+      },
+      {
+        "acceptanceRationale": "Cost trade-off; Shield Standard is the baseline.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-11-03T15:05:42+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis; suppressed check)"
+          },
+          "evaluationCompletedAt": "2026-11-03T15:05:42+00:00",
+          "isInternetReachable": true,
+          "isLikelyExploitable": true,
+          "overdueStatus": {
+            "isOverdue": false
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact not rated; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": null,
+            "cve": null,
+            "decisionId": "DEC-104",
+            "disposition": "risk-accepted",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": ".checkov.yaml",
+            "scannerCheck": "CKV_AWS_68"
+          },
+          "providerTrackingId": "CKV_AWS_68",
+          "vulnerabilityDescription": "CKV_AWS_68 suppressed"
+        }
+      }
+    ],
+    "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+    "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+    "providerExtensions": {
+      "ksiSignalId": "sig-fixture",
+      "profile": null,
+      "source": "vdr-report.json",
+      "vdrReportId": "vdr-fixture"
+    },
+    "reportPeriod": {
+      "from": "2026-03-01T00:00:00+00:00",
+      "to": "2026-12-19T12:00:00+00:00"
+    }
+  },
+  "mrh": {
+    "$schema": "https://fedramp.gov/schemas/fedramp-historical-ver-activity-schema-2026-06-24.json",
+    "acceptedVulnerabilities": [
+      {
+        "acceptanceRationale": "Single origin; failover would need a second region.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-08-06T13:51:28+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis)"
+          },
+          "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+          "isInternetReachable": true,
+          "isLikelyExploitable": true,
+          "overdueStatus": {
+            "explanation": "documented suppression (risk-accepted); tracked as DEC-101",
+            "isOverdue": true
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": "aws::cdn_distribution::website",
+            "cve": null,
+            "decisionId": "DEC-101",
+            "disposition": "risk-accepted",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": "aws_cloudfront_distribution.website",
+            "scannerCheck": "CKV_AWS_310"
+          },
+          "providerTrackingId": "checkov-CKV_AWS_310-website",
+          "vulnerabilityDescription": "checkov-CKV_AWS_310-website"
+        }
+      },
+      {
+        "acceptanceRationale": "The public bucket must serve the site; public read is the product.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-08-06T13:51:28+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis)"
+          },
+          "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+          "isInternetReachable": false,
+          "isLikelyExploitable": false,
+          "overdueStatus": {
+            "explanation": "within Class C SLA",
+            "isOverdue": false
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": "aws::s3_bucket::site",
+            "cve": null,
+            "decisionId": "DEC-102",
+            "disposition": "operational-requirement",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": "aws_s3_bucket.site",
+            "scannerCheck": "CKV_AWS_20"
+          },
+          "providerTrackingId": "checkov-CKV_AWS_20-site",
+          "vulnerabilityDescription": "checkov-CKV_AWS_20-site"
+        }
+      },
+      {
+        "acceptanceRationale": "Not remediated within 192 days of evaluation (VER-TFR-MAV); no upstream fix released.",
+        "vulnerabilityDetail": {
+          "currentRating": 3,
+          "detection": {
+            "detectedAt": "2026-03-01T00:00:00+00:00",
+            "detectionSource": "GitHub Dependabot (software composition analysis)"
+          },
+          "evaluationCompletedAt": "2026-03-01T00:00:00+00:00",
+          "isInternetReachable": false,
+          "isLikelyExploitable": false,
+          "overdueStatus": {
+            "explanation": "past VER-TFR-MAV (192 days from evaluation)",
+            "isOverdue": true
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N3 (technical impact partial; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": null,
+            "cve": null,
+            "decisionId": null,
+            "disposition": "open",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": null,
+            "scannerCheck": "GHSA-xxxx-yyyy-zzzz"
+          },
+          "providerTrackingId": "dependabot-GHSA-xxxx-yyyy-zzzz",
+          "vulnerabilityDescription": "dependabot-GHSA-xxxx-yyyy-zzzz"
+        }
+      },
+      {
+        "acceptanceRationale": "Cost trade-off; Shield Standard is the baseline.",
+        "vulnerabilityDetail": {
+          "currentRating": 2,
+          "detection": {
+            "detectedAt": "2026-11-03T15:05:42+00:00",
+            "detectionSource": "Checkov (infrastructure-as-code static analysis; suppressed check)"
+          },
+          "evaluationCompletedAt": "2026-11-03T15:05:42+00:00",
+          "isInternetReachable": true,
+          "isLikelyExploitable": true,
+          "overdueStatus": {
+            "isOverdue": false
+          },
+          "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact not rated; see VER-EVA-EPA for the N-rating scale).",
+          "providerExtensions": {
+            "componentId": null,
+            "cve": null,
+            "decisionId": "DEC-104",
+            "disposition": "risk-accepted",
+            "isKev": false,
+            "remediationDueAt": null,
+            "resource": ".checkov.yaml",
+            "scannerCheck": "CKV_AWS_68"
+          },
+          "providerTrackingId": "CKV_AWS_68",
+          "vulnerabilityDescription": "CKV_AWS_68 suppressed"
+        }
+      }
+    ],
+    "activeVulnerabilities": [
+      {
+        "currentRating": 3,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "Grype (software composition analysis)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "isInternetReachable": true,
+        "isLikelyExploitable": true,
+        "overdueStatus": {
+          "explanation": "Likely to become overdue: remediation due 2026-11-20T00:00:00+00:00 (within Class C SLA).",
+          "isOverdue": false
+        },
+        "painReductionEvents": [
+          {
+            "rating": 3,
+            "reducedAt": "2026-10-14T10:00:00+00:00"
+          }
+        ],
+        "potentialAgencyImpact": "Potential Agency Impact N3 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N4.",
+        "projectedNextReduction": {
+          "estimatedAt": "2026-11-20T00:00:00+00:00",
+          "targetRating": 0
+        },
+        "providerExtensions": {
+          "componentId": "pkg:npm/example-thumbnailer@3.1.0",
+          "cve": "CVE-2099-0001",
+          "decisionId": null,
+          "disposition": "open",
+          "historicalRating": 4,
+          "isKev": true,
+          "likelyOverdue": true,
+          "remediationDueAt": "2026-11-20T00:00:00+00:00",
+          "resource": null,
+          "scannerCheck": "CVE-2099-0001"
+        },
+        "providerTrackingId": "grype-CVE-2099-0001-thumbnailer",
+        "supplementaryRiskInformation": "File preview is turned off until the fix ships.",
+        "vulnerabilityDescription": "example-thumbnailer 3.1.0: Heap overflow in thumbnail decoding"
+      },
+      {
+        "currentRating": 1,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "OWASP ZAP (dynamic application scan)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "finalDisposition": "False Positive",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "overdueStatus": {
+          "explanation": "within Class C SLA",
+          "isOverdue": false
+        },
+        "potentialAgencyImpact": "Potential Agency Impact N1 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N1.",
+        "providerExtensions": {
+          "componentId": null,
+          "cve": null,
+          "decisionId": "DEC-103",
+          "disposition": "false-positive",
+          "historicalRating": 1,
+          "isKev": false,
+          "likelyOverdue": false,
+          "remediationDueAt": null,
+          "resource": null,
+          "scannerCheck": "zap-10099"
+        },
+        "providerTrackingId": "zap-10099-article",
+        "vulnerabilityDescription": "zap-10099-article"
+      },
+      {
+        "currentRating": 2,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "Grype (software composition analysis)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "finalDisposition": "Fully Mitigated",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "overdueStatus": {
+          "explanation": "within Class C SLA",
+          "isOverdue": false
+        },
+        "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N2.",
+        "providerExtensions": {
+          "componentId": "pkg:pypi/example-lib@1.0.0",
+          "cve": "CVE-2099-0002",
+          "decisionId": "DEC-105",
+          "disposition": "mitigated",
+          "historicalRating": 2,
+          "isKev": false,
+          "likelyOverdue": false,
+          "remediationDueAt": null,
+          "resource": null,
+          "scannerCheck": "CVE-2099-0002"
+        },
+        "providerTrackingId": "grype-CVE-2099-0002-api",
+        "vulnerabilityDescription": "grype-CVE-2099-0002-api"
+      }
+    ],
+    "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+    "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+    "generatedAt": "2026-12-19T12:00:00+00:00",
+    "providerExtensions": {
+      "ksiSignalId": "sig-fixture",
+      "profile": null,
+      "retention": "Records that leave the VDR stay 366 days, closed as Remediated with the time they stopped being reported (noLongerReportedAt).",
+      "source": "vdr-report.json",
+      "vdrReportId": "vdr-fixture"
+    }
+  },
+  "vdt": {
+    "$schema": "https://fedramp.gov/schemas/fedramp-vulnerability-detail-report-schema-2026-06-24.json",
+    "certificationPackageOverviewUri": "https://samaydlette.com/.well-known/certification-package-overview.json",
+    "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+    "providerExtensions": {
+      "ksiSignalId": "sig-fixture",
+      "profile": null,
+      "source": "vdr-report.json",
+      "vdrReportId": "vdr-fixture"
+    },
+    "reportPeriod": {
+      "from": "2026-03-01T00:00:00+00:00",
+      "to": "2026-12-19T12:00:00+00:00"
+    },
+    "vulnerabilities": [
+      {
+        "currentRating": 3,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "Grype (software composition analysis)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "isInternetReachable": true,
+        "isLikelyExploitable": true,
+        "overdueStatus": {
+          "explanation": "Likely to become overdue: remediation due 2026-11-20T00:00:00+00:00 (within Class C SLA).",
+          "isOverdue": false
+        },
+        "painReductionEvents": [
+          {
+            "rating": 3,
+            "reducedAt": "2026-10-14T10:00:00+00:00"
+          }
+        ],
+        "potentialAgencyImpact": "Potential Agency Impact N3 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N4.",
+        "projectedNextReduction": {
+          "estimatedAt": "2026-11-20T00:00:00+00:00",
+          "targetRating": 0
+        },
+        "providerExtensions": {
+          "componentId": "pkg:npm/example-thumbnailer@3.1.0",
+          "cve": "CVE-2099-0001",
+          "decisionId": null,
+          "disposition": "open",
+          "historicalRating": 4,
+          "isKev": true,
+          "likelyOverdue": true,
+          "remediationDueAt": "2026-11-20T00:00:00+00:00",
+          "resource": null,
+          "scannerCheck": "CVE-2099-0001"
+        },
+        "providerTrackingId": "grype-CVE-2099-0001-thumbnailer",
+        "supplementaryRiskInformation": "File preview is turned off until the fix ships.",
+        "vulnerabilityDescription": "example-thumbnailer 3.1.0: Heap overflow in thumbnail decoding"
+      },
+      {
+        "currentRating": 1,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "OWASP ZAP (dynamic application scan)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "finalDisposition": "False Positive",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "overdueStatus": {
+          "explanation": "within Class C SLA",
+          "isOverdue": false
+        },
+        "potentialAgencyImpact": "Potential Agency Impact N1 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N1.",
+        "providerExtensions": {
+          "componentId": null,
+          "cve": null,
+          "decisionId": "DEC-103",
+          "disposition": "false-positive",
+          "historicalRating": 1,
+          "isKev": false,
+          "likelyOverdue": false,
+          "remediationDueAt": null,
+          "resource": null,
+          "scannerCheck": "zap-10099"
+        },
+        "providerTrackingId": "zap-10099-article",
+        "vulnerabilityDescription": "zap-10099-article"
+      },
+      {
+        "currentRating": 2,
+        "detection": {
+          "detectedAt": "2026-08-06T13:51:28+00:00",
+          "detectionSource": "Grype (software composition analysis)"
+        },
+        "evaluationCompletedAt": "2026-08-06T14:00:00+00:00",
+        "finalDisposition": "Fully Mitigated",
+        "isInternetReachable": false,
+        "isLikelyExploitable": false,
+        "overdueStatus": {
+          "explanation": "within Class C SLA",
+          "isOverdue": false
+        },
+        "potentialAgencyImpact": "Potential Agency Impact N2 (technical impact partial; see VER-EVA-EPA for the N-rating scale). Initially estimated N2.",
+        "providerExtensions": {
+          "componentId": "pkg:pypi/example-lib@1.0.0",
+          "cve": "CVE-2099-0002",
+          "decisionId": "DEC-105",
+          "disposition": "mitigated",
+          "historicalRating": 2,
+          "isKev": false,
+          "likelyOverdue": false,
+          "remediationDueAt": null,
+          "resource": null,
+          "scannerCheck": "CVE-2099-0002"
+        },
+        "providerTrackingId": "grype-CVE-2099-0002-api",
+        "vulnerabilityDescription": "grype-CVE-2099-0002-api"
+      }
+    ]
+  }
+}

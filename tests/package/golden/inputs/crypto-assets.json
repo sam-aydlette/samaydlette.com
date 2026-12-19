@@ -1,0 +1,82 @@
+{
+  "_note": "Cryptographic facts the Bill of Materials (scripts/build-cbom.py) cannot read from Terraform state or the live site. Each entry names its source and the date it was checked. Metadata only: never a key, a secret or a token value. Quantum security: nistQuantumSecurityLevel is the NIST post-quantum security strength category (1 = AES-128 key search, 2 = SHA-256 collision, 3 = AES-192, 4 = SHA-384, 5 = AES-256); 0 means none is met. RSA and elliptic-curve algorithms are 0 because Shor's algorithm on a large enough quantum computer recovers their private keys.",
+  "algorithms": {
+    "aes-256-gcm": {"name": "AES-256-GCM", "primitive": "ae", "parameterSetIdentifier": "256", "mode": "gcm",
+                     "cryptoFunctions": ["encrypt", "decrypt"], "classicalSecurityLevel": 256, "nistQuantumSecurityLevel": 5},
+    "aes-128-gcm": {"name": "AES-128-GCM", "primitive": "ae", "parameterSetIdentifier": "128", "mode": "gcm",
+                     "cryptoFunctions": ["encrypt", "decrypt"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 1},
+    "chacha20-poly1305": {"name": "ChaCha20-Poly1305", "primitive": "ae", "parameterSetIdentifier": "256",
+                          "cryptoFunctions": ["encrypt", "decrypt"], "classicalSecurityLevel": 256, "nistQuantumSecurityLevel": 5},
+    "sha-256": {"name": "SHA-256", "primitive": "hash", "parameterSetIdentifier": "256",
+                "cryptoFunctions": ["digest"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 2},
+    "sha-384": {"name": "SHA-384", "primitive": "hash", "parameterSetIdentifier": "384",
+                "cryptoFunctions": ["digest"], "classicalSecurityLevel": 192, "nistQuantumSecurityLevel": 4},
+    "ecdsa-p256-sha256": {"name": "ECDSA P-256 with SHA-256", "primitive": "signature", "curve": "secp256r1",
+                          "cryptoFunctions": ["sign", "verify"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 0},
+    "ecdsa-p384-sha384": {"name": "ECDSA P-384 with SHA-384", "primitive": "signature", "curve": "secp384r1",
+                          "cryptoFunctions": ["sign", "verify"], "classicalSecurityLevel": 192, "nistQuantumSecurityLevel": 0},
+    "rsa-2048": {"name": "RSA-2048", "primitive": "pke", "parameterSetIdentifier": "2048",
+                 "cryptoFunctions": ["sign", "verify"], "classicalSecurityLevel": 112, "nistQuantumSecurityLevel": 0},
+    "rsa-pkcs1v15-sha256": {"name": "RSASSA-PKCS1-v1_5 with SHA-256 (RS256)", "primitive": "signature", "padding": "pkcs1v15",
+                            "cryptoFunctions": ["sign", "verify"], "classicalSecurityLevel": 112, "nistQuantumSecurityLevel": 0},
+    "ecdhe": {"name": "ECDHE (prime256v1, X25519, secp384r1)", "primitive": "key-agree",
+              "cryptoFunctions": ["keyderive"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 0},
+    "x25519-mlkem768": {"name": "X25519MLKEM768 (hybrid ECDHE and ML-KEM-768)", "primitive": "kem", "parameterSetIdentifier": "768",
+                        "cryptoFunctions": ["encapsulate", "decapsulate"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 3},
+    "secp256r1-mlkem768": {"name": "SecP256r1MLKEM768 (hybrid ECDHE and ML-KEM-768)", "primitive": "kem", "parameterSetIdentifier": "768",
+                           "cryptoFunctions": ["encapsulate", "decapsulate"], "classicalSecurityLevel": 128, "nistQuantumSecurityLevel": 3}
+  },
+  "kms_key_specs": {
+    "_source": "AWS KMS key specs (https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)",
+    "SYMMETRIC_DEFAULT": {"type": "secret-key", "algorithm": "aes-256-gcm", "size": 256},
+    "ECC_NIST_P256": {"type": "private-key", "algorithm": "ecdsa-p256-sha256", "size": 256},
+    "ECC_NIST_P384": {"type": "private-key", "algorithm": "ecdsa-p384-sha384", "size": 384}
+  },
+  "tls_policies": {
+    "TLSv1.2_2021": {
+      "versions": ["1.3", "1.2"],
+      "key_exchange": {"1.3": ["x25519-mlkem768", "secp256r1-mlkem768", "ecdhe"], "1.2": ["ecdhe"]},
+      "key_exchange_note": "Quantum-safe hybrid key exchange is offered with TLS 1.3 only, and a client that does not offer it falls back to classical ECDHE.",
+      "cipher_suites": {
+        "TLS_AES_128_GCM_SHA256": ["aes-128-gcm", "sha-256"],
+        "TLS_AES_256_GCM_SHA384": ["aes-256-gcm", "sha-384"],
+        "TLS_CHACHA20_POLY1305_SHA256": ["chacha20-poly1305", "sha-256"],
+        "ECDHE-ECDSA-AES128-GCM-SHA256": ["ecdhe", "ecdsa-p256-sha256", "aes-128-gcm", "sha-256"],
+        "ECDHE-ECDSA-AES256-GCM-SHA384": ["ecdhe", "ecdsa-p256-sha256", "aes-256-gcm", "sha-384"],
+        "ECDHE-ECDSA-CHACHA20-POLY1305": ["ecdhe", "ecdsa-p256-sha256", "chacha20-poly1305"],
+        "ECDHE-RSA-AES128-GCM-SHA256": ["ecdhe", "rsa-pkcs1v15-sha256", "aes-128-gcm", "sha-256"],
+        "ECDHE-RSA-AES256-GCM-SHA384": ["ecdhe", "rsa-pkcs1v15-sha256", "aes-256-gcm", "sha-384"],
+        "ECDHE-RSA-CHACHA20-POLY1305": ["ecdhe", "rsa-pkcs1v15-sha256", "chacha20-poly1305"]
+      },
+      "source": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/secure-connections-supported-viewer-protocols-ciphers.html",
+      "checked_on": "2026-12-18"
+    }
+  },
+  "declared": [
+    {"bom_ref": "crypto:github-oidc-token", "name": "GitHub Actions OIDC token signature",
+     "component": "ext::github-oidc", "type": "token", "algorithm": "rsa-pkcs1v15-sha256", "size": 2048,
+     "use": "CI's identity token, which AWS IAM verifies before the deploy and nightly roles are assumed.",
+     "source": "https://token.actions.githubusercontent.com/.well-known/jwks (every key: kty RSA, alg RS256, 2048-bit modulus)",
+     "checked_on": "2026-12-18"},
+    {"bom_ref": "crypto:sigstore-signing-key", "name": "Keyless signing key for published evidence",
+     "component": "ext::sigstore-fulcio", "type": "private-key", "algorithm": "ecdsa-p256-sha256", "size": 256,
+     "use": "cosign sign-blob signs each published artifact with a one-time key that Fulcio certifies for the workflow's identity; the message digest is SHA-256.",
+     "source": "The certificate in a published bundle (/.well-known/scn-evaluations.bundle): EC secp256r1 leaf, issued by sigstore-intermediate with ecdsa-with-SHA384; messageDigest SHA2_256",
+     "checked_on": "2026-12-18"},
+    {"bom_ref": "crypto:sigstore-intermediate", "name": "Fulcio intermediate certificate signature",
+     "component": "ext::sigstore-fulcio", "type": "signature", "algorithm": "ecdsa-p384-sha384", "size": 384,
+     "use": "Signs the one-time signing certificates; verification pins the Sigstore trust root.",
+     "source": "The certificate in a published bundle (/.well-known/scn-evaluations.bundle): signature algorithm ecdsa-with-SHA384",
+     "checked_on": "2026-12-18"},
+    {"bom_ref": "crypto:page-digests", "name": "SHA-256 digests of the site's pages and published artifacts",
+     "component": null, "type": "digest", "algorithm": "sha-256", "size": 256,
+     "use": "The inventory hashes every page and the published artifacts carry SHA-256 digests; verify-published and the page-hash gate compare them.",
+     "source": "scripts/build-ksi-signal.py (sha256_file), scripts/check-page-hashes.py",
+     "checked_on": "2026-12-18"}
+  ],
+  "not_covered": [
+    "Cryptography inside application and Lambda dependencies: the SBOMs list packages, not the algorithms they use, and no scanner here reports them.",
+    "Amazon Cognito's token signing for the Silk Reeling app: not checked against the user pool's own key set.",
+    "S3 server-side encryption with AWS-managed keys (SSE-S3) and API Gateway's TLS termination: AWS-operated, and the specific algorithms and suites were not checked."
+  ]
+}
