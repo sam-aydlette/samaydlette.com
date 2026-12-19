@@ -19,7 +19,7 @@ The alert issue lists each finding the gate named, for example
 
 - Check the alert for an open Dependabot PR on the package, and merge it if CI is green.
 - If there is no PR, bump the package or its parent yourself and regenerate the lockfile.
-- The fix reaches the nightly only once it is **deployed**. The nightly scans the published inventory's commit, so a merged-but-undeployed fix keeps failing. Approve the deploy.
+- The fix reaches the nightly only once it is **deployed**. The nightly scans the published inventory's commit, so a merged-but-undeployed fix keeps failing. Start a deploy (`gh workflow run deploy-with-opa.yml`) and approve it.
 - Sometimes a parent upgrade removes the vulnerable package entirely: pa11y 10 dropped js-yaml and extract-zip. That counts as fixed.
 
 ### Record a decision: the finding does not apply, or cannot be fixed yet
