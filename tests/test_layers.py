@@ -24,8 +24,6 @@ import tokenize
 from functools import lru_cache
 from pathlib import Path
 
-import pytest
-
 REPO = Path(__file__).resolve().parent.parent
 LAYERS = REPO / "layers.json"
 
