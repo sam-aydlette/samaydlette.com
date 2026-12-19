@@ -77,13 +77,13 @@ def load_json(path):
 
 
 def normalize_impact(value):
-    """Lowercase impact token; map FedRAMP class shorthand to its level."""
+    """Lowercase impact token. A FedRAMP 20x class ("Class C") is an assurance level, not an impact level, so it is
+    left as it is and never matches one."""
     if not value:
         return None
     v = str(value).strip().lower()
     v = v.replace("fips-199-", "")
-    return {"class c": "moderate", "c": "moderate",
-            "class b": "high", "class a": "high"}.get(v, v)
+    return v
 
 
 def arn_key(arn):

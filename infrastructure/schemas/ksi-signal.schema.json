@@ -84,6 +84,15 @@
         "impact_level_canonical": {
           "type": "string"
         },
+        "categorization_approved_by": {
+          "type": "string"
+        },
+        "categorization_approved_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "fips_199": {
           "type": "object"
         }

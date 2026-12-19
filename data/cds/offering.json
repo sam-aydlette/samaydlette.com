@@ -153,13 +153,13 @@
     {
       "name": "samaydlette.com static website",
       "description": "Public static content (S3 origin behind CloudFront), plus the signed compliance artifacts published under /.well-known/.",
-      "security_category": "FIPS-199 Moderate (FedRAMP 20x Class C)",
+      "security_category": "FIPS 199 Moderate",
       "in_mas_scope": true
     },
     {
       "name": "Silk Reeling Mirror application",
       "description": "Cognito-gated HTTP API (API Gateway -> Lambda) serving a browser SPA that coaches Tai Chi; writes feedback text from the scores in the Lambda, with no external interconnection (optional LLM feedback is customer-configurable and disabled here).",
-      "security_category": "FIPS-199 Moderate (FedRAMP 20x Class C)",
+      "security_category": "FIPS 199 Moderate",
       "in_mas_scope": true
     }
   ]

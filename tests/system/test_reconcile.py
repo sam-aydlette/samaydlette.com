@@ -170,6 +170,15 @@ def test_d_impact_catches_an_sdr_or_cpo_with_no_impact_level(art):
     assert v == [f"(d) {art} carries no extractable impact level"]
 
 
+@pytest.mark.parametrize("art", ["sdr", "cpo"])
+def test_d_impact_never_reads_a_class_as_an_impact_level(art):
+    """A FedRAMP 20x class is an assurance level; "Class C" in an impact field is a mismatch, not Moderate."""
+    s = clean_set()
+    s[art]["impact_level"] = "Class C"
+    v = rc.check_d_impact(s["signal"], s["sdr"], s["cpo"], s["vdr"], s["dashboard_html"])
+    assert v == [f"(d) {art} impact level is 'class c', expected 'moderate'"]
+
+
 def test_d_impact_reads_the_trust_center_page():
     s = clean_set()
     s["dashboard_html"] = (REPO / "website" / "trust" / "index.html").read_text()
