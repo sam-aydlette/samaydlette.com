@@ -42,6 +42,7 @@ import _redact  # noqa: E402
 # the collector so the two can never disagree.
 _spec = importlib.util.spec_from_file_location(
     "collect_inventory", Path(__file__).resolve().parent / "collect-inventory.py")
+assert _spec and _spec.loader
 _inventory = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_inventory)
 TYPE_BY_TF_TYPE = _inventory.TYPE_BY_TF_TYPE
