@@ -12,7 +12,7 @@ It binds the artifact to:
 The builder.id and commit are taken from build-ksi-signal.py's build_provenance()
 so there is ONE source of truth for the pinned identity (derived from
 GITHUB_WORKFLOW_REF, the Fulcio SAN - never the spaced display name); that logic
-is covered by tests/test_provenance.py.
+is covered by tests/system/test_provenance.py.
 
 cosign attest-blob --type slsaprovenance1 --predicate <this output> <artifact>
 wraps it into a DSSE-signed in-toto Statement whose subject is the artifact's

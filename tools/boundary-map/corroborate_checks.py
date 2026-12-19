@@ -8,7 +8,7 @@ Each section has the same shape:
 The facts come from TAP (The Analogy Platform) or straight from the upstream
 source the section names; the pipeline's own code never produces them. Each
 judge below is a pure function over those facts, so each one is unit-tested
-with a known-bad fixture (tests/test_corroborate_checks.py).
+with a known-bad fixture (tests/trust/test_corroborate_checks.py).
 
 A section is `not_checked` when its source could not answer, and never
 `agrees` by default: a check that compared nothing is not agreement.

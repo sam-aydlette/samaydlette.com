@@ -51,14 +51,14 @@ PIPELINE = "pipeline"
 
 # Where a check runs: on a pull request, in the deploy before or after
 # `terraform apply` or just before it publishes, or in the unattended nightly.
-# tests/test_gate_modes.py checks each entry's stages against the workflows.
+# tests/system/test_gate_modes.py checks each entry's stages against the workflows.
 STAGES = ("pr", "pre-apply", "post-apply", "pre-publish", "nightly")
 # Who a failure is routed to: a role from docs/governance/domains.json (the
 # tests check it is one). A known-bad input the check must reject: a path under
-# tests/fixtures/, run by tests/test_gate_modes.py. A reconcile fixture is an
-# overlay: the files that differ from tests/fixtures/clean/.
+# tests/<layer>/fixtures/, run by tests/system/test_gate_modes.py. A reconcile fixture is an
+# overlay: the files that differ from tests/system/fixtures/clean/.
 OWNER_RE = re.compile(r"^role:[a-z0-9]+(-[a-z0-9]+)*$")
-FIXTURE_RE = re.compile(r"^tests/fixtures/[A-Za-z0-9_./-]+$")
+FIXTURE_RE = re.compile(r"^tests/(?:system|package|trust)/fixtures/[A-Za-z0-9_./-]+$")
 # The script `make gates STAGE=<stage>` (scripts/run-gates.sh stage) runs for a
 # check, from infrastructure/, where the workflows gather gate inputs. Only a
 # script under scripts/ with at most one lowercase subcommand, so the register
@@ -190,7 +190,7 @@ def validate_gate_modes(cfg, where="(in memory)", today=None):
             _fail(where, f"{name}: owner must be a governance role (role:<name>)")
         fx = e["fixture"]
         if not isinstance(fx, str) or not FIXTURE_RE.fullmatch(fx) or ".." in fx.split("/"):
-            _fail(where, f"{name}: fixture must be a path under tests/fixtures/")
+            _fail(where, f"{name}: fixture must be a path under tests/<layer>/fixtures/")
         if "run" in e and (not isinstance(e["run"], str) or not RUN_RE.fullmatch(e["run"])):
             _fail(where, f"{name}: run must be a script under scripts/ (scripts/<name>.py|sh [subcommand])")
         if "reported_by" in e:

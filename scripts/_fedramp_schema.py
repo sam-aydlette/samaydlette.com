@@ -10,7 +10,7 @@ Why not the jsonschema package: the deploy job installs no Python packages; its
 builders run on the runner's own interpreter. This module implements the subset
 of JSON Schema draft 2020-12 these schemas use, and fails closed on any keyword
 it does not implement, so a new schema version that uses one cannot be
-half-checked. tests/test_fedramp_schema.py checks it against jsonschema (a dev
+half-checked. tests/package/test_fedramp_schema.py checks it against jsonschema (a dev
 dependency) on good and known-bad documents.
 
 Formats are asserted, not merely annotated: date, date-time, email and uri. That

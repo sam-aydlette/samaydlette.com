@@ -274,13 +274,14 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   │                               #   the blocking OPA job; terraform-plan.sh FAILS
 │   │                               #   CLOSED if it is missing.
 │   └── essay/                      # anchor/footnote/bibliography integrity for the
-│                                   #   long-form pages. Enforced by tests/test_essay_
-│                                   #   gates.py, which runs both gates against the real
+│                                   #   long-form pages. Enforced by tests/system/
+│                                   #   test_essay_gates.py, which runs both gates against the real
 │                                   #   committed pages on every pytest run.
-├── tests/                          # 300+ tests: one per gate invariant
-│   ├── fixtures/broken/            # committed must-FAIL fixtures — the gate's negative
-│   ├── fixtures/clean/ plans/      # hermetic inputs
-│   └── golden/                     # frozen pre-refactor baseline + current OPA goldens
+├── tests/                          # 300+ tests: one per gate invariant, by layer
+│   ├── system/ package/ trust/     # each layer's tests and fixtures (layers.json)
+│   ├── system/fixtures/broken/     # committed must-FAIL fixtures — the gate's negative
+│   ├── system/fixtures/clean/ plans/ # hermetic inputs
+│   └── system/golden/              # frozen pre-refactor baseline + current OPA goldens
 └── .github/workflows/
     ├── deploy-with-opa.yml         # the pipeline: gates, generation, signing, publish
     ├── zap-dast.yml scn-tag.yml
@@ -330,7 +331,7 @@ opa test infrastructure/policy/
 
 # Test a specific scenario against a checked-in fixture:
 opa eval --strict-builtin-errors -d infrastructure/policy/ \
-    -i tests/fixtures/plans/s3-missing-tags.json \
+    -i tests/system/fixtures/plans/s3-missing-tags.json \
     "data.terraform.compliance.compliance_report"
 
 # Debug policy failures against a real plan — the policy consumes raw

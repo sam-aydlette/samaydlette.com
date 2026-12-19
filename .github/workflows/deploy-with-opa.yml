@@ -514,7 +514,7 @@ jobs:
     # Never fails the job: reporting drift is the point, not blocking on it.
     # GitHub runs this script with `bash -e`, and plan -detailed-exitcode exits 2
     # when changes are pending, so every exit code is captured with `|| rc=$?`
-    # rather than left to kill the step (tests/test_trust_root_plan_step.py).
+    # rather than left to kill the step (tests/package/test_trust_root_plan_step.py).
     # The summary also records which bootstrap state version (serial + lineage,
     # metadata only; the state body is piped straight to jq, never written) the
     # plan read, so the deploy job can tell if the operator applied the trust
@@ -1766,7 +1766,7 @@ jobs:
         #
         # Consequence: any file genuinely served from .well-known/ must be
         # published explicitly (see security.txt), exactly as
-        # silk-reeling-auth.json already is. tests/test_wellknown_publish.py
+        # silk-reeling-auth.json already is. tests/trust/test_wellknown_publish.py
         # fails if a tracked file under website/.well-known/ has no publish
         # step, so this cannot silently drop content.
         # Each app's static bundle is published under its own path by the next

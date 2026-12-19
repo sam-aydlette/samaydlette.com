@@ -10,9 +10,9 @@ the artifacts were built in:
 The workflows name exactly the files their upload step publishes, because their
 working directories also hold live files they downloaded as inputs and do not
 publish (the deploy reads the runtime signal, which the runtime Lambda
-publishes). tests/test_published_redaction.py holds each list equal to its
+publishes). tests/trust/test_published_redaction.py holds each list equal to its
 upload step. With no file arguments it scans every artifact the governed freshness config lists (the set of files
-this site publishes; tests/test_freshness_config.py fails if a workflow
+this site publishes; tests/trust/test_freshness_config.py fails if a workflow
 publishes one that is not listed) that is present under --root, together with
 its Markdown rendering. Signatures and provenance envelopes are Sigstore's
 output, not ours, and the policy bundle is a compiled archive, so those are not

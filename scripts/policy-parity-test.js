@@ -49,7 +49,7 @@ if (!WASM || !DATA) {
 function corpus() {
     const inputs = [];
     for (const dir of ['plans', 'resources', 'a11y']) {
-        const d = path.join(REPO, 'tests', 'fixtures', dir);
+        const d = path.join(REPO, 'tests', 'system', 'fixtures', dir);
         for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.json')).sort()) {
             const doc = JSON.parse(fs.readFileSync(path.join(d, f)));
             delete doc._fixture;

@@ -13,7 +13,7 @@ two inputs the SSP used:
 
 The entries are exactly the implemented-requirements the SSP carried (same
 UUIDs, props, statements, links and set-parameters), so the projection is
-unchanged by the retirement; tests/test_controls.py pins that against the last
+unchanged by the retirement; tests/package/test_controls.py pins that against the last
 SSP the retired builder produced.
 
 Control sources, in resolution order: the OSCAL component definition under

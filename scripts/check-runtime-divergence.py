@@ -61,7 +61,7 @@
 # older signal fails the staleness check rather than passing as fresh. This
 # script does not verify the KMS signature itself (that needs `cryptography`,
 # which the deploy job does not install; the recipe lives in
-# tests/test_runtime_signature.py). Scope is honest: transport is HTTPS from our
+# tests/system/test_runtime_signature.py). Scope is honest: transport is HTTPS from our
 # own distribution, and freshness is checked against signed content.
 #
 # Usage:

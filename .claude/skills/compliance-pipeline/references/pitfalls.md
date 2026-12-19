@@ -13,7 +13,7 @@ Each entry: what went wrong, and the rule that now prevents it. Check your plan 
 - **Content sync overwrote the RA-5(6) vulnerability trend ledger, and a deploy deleted published evidence mid-run** (fixed 2026-08-06).
   Rule: anything that writes the bucket must leave `.well-known/` to the signed, post-gate publish step.
 - **Same-day fixes after the CR26 merges (2026-11-05).** Six fix PRs followed large changes. The AWS account ID reached published output. The redaction gate scanned the working directory instead of what the deploy publishes. Published claims were wrong: directory URLs returned 404, the CPO logo URL didn't exist, the VDR markdown printed contradictory counts, and every policy carried the deploy date. Missing COEP headers were caught by ZAP.
-  Rule: keep changes small (CLAUDE.md §4). When a change alters what is published, verify the published set itself. `tests/test_published_claims.py` and `scripts/check-published-redaction.py` now hold these.
+  Rule: keep changes small (CLAUDE.md §4). When a change alters what is published, verify the published set itself. `tests/package/test_published_claims.py` and `scripts/check-published-redaction.py` now hold these.
 
 ## Infrastructure
 

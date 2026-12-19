@@ -4,7 +4,7 @@ The live boundary map's data is not here: it is generated on every deploy by
 `scripts/build-boundary-graph.py`, signed, and published at
 `/.well-known/boundary-map.json`. This directory holds only the icons the viewer
 (`assets/js/boundary-map.js`) draws, served from this origin so the page loads nothing
-from a third party. `tests/test_boundary_map.py` checks that none can run script.
+from a third party. `tests/package/test_boundary_map.py` checks that none can run script.
 
 | Files | Origin |
 |-------|--------|

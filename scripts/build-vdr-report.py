@@ -2539,7 +2539,7 @@ def build_report(findings, suppressions, kev_cves, ledger, index=None, config=No
     _profile = json.loads((Path(__file__).resolve().parent.parent / "data" / "system-profile.json").read_text())
     report = {
         # Major version: 3.0.0 renamed summary fields (#633). Bump it whenever the
-        # summary's field set changes; tests/test_vdr_trend_ledger.py pins the set per version.
+        # summary's field set changes; tests/package/test_vdr_trend_ledger.py pins the set per version.
         "report_version": "3.0.0",
         "report_id": new_report_id(),
         "emitted_at": now.isoformat(),

@@ -741,7 +741,7 @@ def normalized_policy(doc):
     Terraform keeps a live policy that is equivalent to its configuration but
     formatted differently, so the raw text cannot be compared; this can.
     infrastructure/lambda/status.js (normalizePolicy) must give the same
-    result; tests/test_policy_hash_parity.py checks both against one set of
+    result; tests/system/test_policy_hash_parity.py checks both against one set of
     documents."""
     doc = json.loads(doc) if isinstance(doc, str) else doc
     stmts = doc.get("Statement")
