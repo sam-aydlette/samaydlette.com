@@ -18,7 +18,7 @@ def _load(name, relpath):
     return m
 
 
-ksi = _load("ksi", "scripts/build-ksi-signal.py")
+ksi = _load("ksi", "scripts/collect-inventory.py")
 
 SBOM = {
     "bomFormat": "CycloneDX",
@@ -102,7 +102,7 @@ def test_an_app_dependency_never_takes_the_ci_tooling_label():
 
 
 def test_the_generator_names_no_app_in_dependency_text():
-    src = (REPO / "scripts" / "build-ksi-signal.py").read_text()
+    src = (REPO / "scripts" / "collect-inventory.py").read_text()
     assert "Dependency of the Silk Reeling" not in src
     assert "dependency of the Silk Reeling app" not in src
 

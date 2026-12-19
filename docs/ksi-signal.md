@@ -2,7 +2,7 @@
 
 This document describes the **KSI signal** this repository emits. It is a developer-facing reference: schema, component vocabulary, join semantics, provenance, verification, and the normalization decisions that make the signal compose across CSPs and across systems within a portfolio.
 
-The emitter is [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py). The runtime emitter is [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js). The schema is at [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) and republished at `https://samaydlette.com/.well-known/ksi-signal.schema.json`.
+The emitter runs in two steps: [`scripts/collect-inventory.py`](../scripts/collect-inventory.py) collects the components (system layer), and [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py) joins them with the validations, KSI statuses and provenance into the signal (package layer). The runtime emitter is [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js). The schema is at [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) and republished at `https://samaydlette.com/.well-known/ksi-signal.schema.json`.
 
 ## What this is
 
@@ -204,6 +204,7 @@ The canonical inventory composes across CSPs because the schema makes a small nu
 |------|---------|
 | [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) | The KSI signal schema. Self-publishes at `/.well-known/`. |
 | [`infrastructure/schemas/ksi-catalog.json`](../infrastructure/schemas/ksi-catalog.json) | FedRAMP KSI catalog (FRMR.KSI source). Drives the KSI→NIST control mapping in the control projection. |
+| [`scripts/collect-inventory.py`](../scripts/collect-inventory.py) | Deploy-time inventory collector (the signal's `components[]`). |
 | [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py) | Deploy-time KSI emitter. |
 | [`scripts/_controls.py`](../scripts/_controls.py) | The control projection (per-control status, origination, statement). Consumes the live signal + the catalog; published through the SDR. |
 | [`scripts/terraform-plan.sh`](../scripts/terraform-plan.sh) | OPA gate; produces `validations.json` consumed by the emitter. |

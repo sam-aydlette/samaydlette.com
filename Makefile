@@ -25,7 +25,7 @@
 #
 # `reconcile` is also excluded, for a different reason: it consumes generated
 # artifacts (ksi-signal.json, vdr-report.json, the SDR and CPO, ...) which are built by
-# scripts/build-ksi-signal.py from `terraform output -json` / `terraform show
+# scripts/collect-inventory.py from `terraform output -json` / `terraform show
 # -json`, i.e. they need AWS credentials and remote state. It cannot run in a
 # fresh clone. It is CI-enforced on every deploy, and is available here as
 # `make check-full` for when the artifacts are present.
@@ -154,7 +154,7 @@ require-artifacts:
 	  echo "❌ check-full needs generated artifacts that are missing:"; \
 	  for f in $$missing; do echo "     $$f"; done; \
 	  echo "   These are gitignored build products, derived from 'terraform output -json'"; \
-	  echo "   by scripts/build-ksi-signal.py — they need AWS credentials and remote state."; \
+	  echo "   by scripts/collect-inventory.py — they need AWS credentials and remote state."; \
 	  echo "   CI builds and enforces them on every deploy."; \
 	  echo "   For a hermetic gate that needs none of this, run:  make check"; \
 	  exit 1; \

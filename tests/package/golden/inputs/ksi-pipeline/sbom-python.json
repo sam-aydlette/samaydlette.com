@@ -1,0 +1,18 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "components": [
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.115.6",
+      "purl": "pkg:pypi/fastapi@0.115.6"
+    },
+    {
+      "type": "library",
+      "name": "starlette",
+      "version": "0.41.3",
+      "purl": "pkg:pypi/starlette@0.41.3"
+    }
+  ]
+}

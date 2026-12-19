@@ -225,7 +225,7 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 
 | Path | Producer | Cadence | Signed |
 |------|----------|---------|--------|
-| `/.well-known/ksi-signal.json` | CI emitter, `scripts/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
+| `/.well-known/ksi-signal.json` | CI emitter, `scripts/collect-inventory.py` then `scripts/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
 | `/.well-known/ksi-signal.bundle` | `cosign sign-blob` in CI | Every deploy (started by hand from `main`) | (the bundle itself) |
 | `/.well-known/ksi-signal-runtime.json` | Lambda, `infrastructure/lambda/index.js` | EventBridge schedule (default daily) | No (PoC) — implicitly trusted via S3 + IAM |
 | `/.well-known/ksi-signal.schema.json` | Static, `infrastructure/schemas/` | Republished on each deploy | No (informational) |
@@ -252,7 +252,8 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   └── bootstrap/                  # operator-applied: OIDC, IAM, CloudFront, DNSSEC, tf state
 ├── scripts/                        # the artifact generators — 25 live
 │   ├── _common.py                  # the shared helpers (classify, sha256_file, prop, ...)
-│   ├── build-ksi-signal.py         # THE CANONICAL INVENTORY; everything derives from it
+│   ├── collect-inventory.py        # THE CANONICAL INVENTORY; everything derives from it
+│   ├── build-ksi-signal.py         # the KSI signal, built from the collected inventory
 │   ├── _controls.py                # the control projection (per-control view)
 │   ├── build-vdr-report.py         # the VDR; reads AWS findings only as normalized findings
 │   ├── fetch-detection-feeds.sh    # cloud-agnostic feeds

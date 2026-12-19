@@ -1,0 +1,196 @@
+{
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "type": "aws_s3_bucket",
+          "name": "website",
+          "address": "aws_s3_bucket.website",
+          "mode": "managed",
+          "values": {
+            "bucket": "example-site",
+            "arn": "arn:aws:s3:::example-site",
+            "id": "example-site",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_s3_bucket_policy",
+          "name": "website",
+          "address": "aws_s3_bucket_policy.website",
+          "mode": "managed",
+          "values": {
+            "bucket": "example-site",
+            "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"cloudfront.amazonaws.com\"}, \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::example-site/*\"}]}"
+          }
+        },
+        {
+          "type": "aws_cloudfront_distribution",
+          "name": "website",
+          "address": "aws_cloudfront_distribution.website",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:cloudfront::ACCOUNT:distribution/E1",
+            "id": "E1",
+            "domain_name": "d1.cloudfront.net",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "viewer_certificate": [
+              {
+                "minimum_protocol_version": "TLSv1.2_2021",
+                "acm_certificate_arn": "arn:aws:acm:us-east-1:ACCOUNT:certificate/c1"
+              }
+            ]
+          }
+        },
+        {
+          "type": "aws_acm_certificate",
+          "name": "site",
+          "address": "aws_acm_certificate.site",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:acm:us-east-1:ACCOUNT:certificate/c1",
+            "id": "arn:aws:acm:us-east-1:ACCOUNT:certificate/c1",
+            "domain_name": "example.test",
+            "key_algorithm": "RSA_2048",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_lambda_function",
+          "name": "compliance",
+          "address": "aws_lambda_function.compliance",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:lambda:us-east-2:ACCOUNT:function:compliance",
+            "function_name": "compliance",
+            "id": "compliance",
+            "runtime": "nodejs20.x",
+            "role": "arn:aws:iam::ACCOUNT:role/compliance",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_iam_role",
+          "name": "compliance",
+          "address": "aws_iam_role.compliance",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:iam::ACCOUNT:role/compliance",
+            "name": "compliance",
+            "id": "compliance",
+            "assume_role_policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"lambda.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_iam_role_policy",
+          "name": "compliance",
+          "address": "aws_iam_role_policy.compliance",
+          "mode": "managed",
+          "values": {
+            "id": "compliance:inline",
+            "name": "inline",
+            "role": "compliance",
+            "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::example-site/*\"}, {\"Effect\": \"Allow\", \"Action\": \"kms:Decrypt\", \"Resource\": \"arn:aws:kms:us-east-2:ACCOUNT:key/k1\"}]}"
+          }
+        },
+        {
+          "type": "aws_kms_key",
+          "name": "main",
+          "address": "aws_kms_key.main",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:kms:us-east-2:ACCOUNT:key/k1",
+            "id": "k1",
+            "key_id": "k1",
+            "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+            "key_usage": "ENCRYPT_DECRYPT",
+            "enable_key_rotation": true,
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_sns_topic",
+          "name": "alarms",
+          "address": "aws_sns_topic.alarms",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:sns:us-east-2:ACCOUNT:alarms",
+            "id": "arn:aws:sns:us-east-2:ACCOUNT:alarms",
+            "name": "alarms",
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        },
+        {
+          "type": "aws_cloudwatch_log_group",
+          "name": "compliance",
+          "address": "aws_cloudwatch_log_group.compliance",
+          "mode": "managed",
+          "values": {
+            "arn": "arn:aws:logs:us-east-2:ACCOUNT:log-group:/aws/lambda/compliance",
+            "name": "/aws/lambda/compliance",
+            "id": "/aws/lambda/compliance",
+            "retention_in_days": 365,
+            "tags": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            },
+            "tags_all": {
+              "Owner": "platform-operator",
+              "DataClassification": "public"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

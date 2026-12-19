@@ -4,7 +4,7 @@ Confirm against the working tree on first use, and correct this file in the same
 
 ## The canonical inventory and its artifacts
 
-- `scripts/build-ksi-signal.py` builds **the canonical inventory** (the KSI signal). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
+- `scripts/collect-inventory.py` collects **the canonical inventory** (system layer) into `build/system/inventory-components.json`; `scripts/build-ksi-signal.py` joins it with the validations, KSI statuses and provenance into the KSI signal (package layer). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
 - The VDR builder (`scripts/build-vdr-report.py`) and the CR26 record builders derive from the inventory:
   - `build-sdr.py`: the Security Decision Record. Its `rev5_controls` publishes the per-control view.
   - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies.

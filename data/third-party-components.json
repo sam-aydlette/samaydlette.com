@@ -1,5 +1,5 @@
 {
-  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/build-ksi-signal.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision.",
+  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/collect-inventory.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision.",
   "components": {
     "ext::sigstore-fulcio": {
       "upstream_offering": "Sigstore public-good instance: Fulcio certificate authority",
@@ -44,7 +44,7 @@
         "upstream_runs": "Repository hosting, the Actions runners, Dependabot, and secret scanning.",
         "provider_configures": "Branch protection on main, the workflows and their permissions, the OPA gate, the SCN tag validator, and secret scanning with push protection."
       },
-      "evidence": ["scripts/build-ksi-signal.py (ext::github-repo verification text)", ".github/workflows/"],
+      "evidence": ["scripts/collect-inventory.py (ext::github-repo verification text)", ".github/workflows/"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -53,7 +53,7 @@
       "upstream_offering": null,
       "upstream_component_id": null,
       "responsibility_split": null,
-      "evidence": ["scripts/build-ksi-signal.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
+      "evidence": ["scripts/collect-inventory.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03; updated 2026-12-04 from the operator's statement that it is the free Duo Mobile app with no Duo tenant, used for GitHub only (AWS root uses a hardware MFA device). No upstream offering or responsibility split is drafted",
       "decided_by": null,
       "decided_on": null

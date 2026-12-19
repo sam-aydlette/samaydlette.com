@@ -125,3 +125,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-072](SCN-2026-072-impact-level-and-class.md) | Adaptive | The impact level and the FedRAMP class are stated as two facts | Open |
 | [SCN-2026-073](SCN-2026-073-deploy-on-dispatch.md) | Adaptive | A deploy is started by hand; a merge runs the checks | Open |
 | [SCN-2026-074](SCN-2026-074-decision-register-system-layer.md) | Adaptive | The decision register moves to the system layer; the Trust Center reads package output | Open |
+| [SCN-2026-075](SCN-2026-075-ksi-signal-split.md) | Adaptive | The KSI signal's builder splits into inventory collection and signal derivation | Open |

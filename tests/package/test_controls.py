@@ -119,7 +119,7 @@ def test_the_sdr_builder_fails_closed_without_the_inventory(tmp_path):
 # --- the SSP is retired ------------------------------------------------------------
 
 CONSUMERS = ["build-sdr.py", "reconcile.py",
-             "build-trust-center.py", "build-cpo.py", "build-ksi-signal.py", "_common.py", "verify-published.sh"]
+             "build-trust-center.py", "build-cpo.py", "collect-inventory.py", "build-ksi-signal.py", "_common.py", "verify-published.sh"]
 
 
 def test_no_builder_and_no_consumer_reads_an_ssp():

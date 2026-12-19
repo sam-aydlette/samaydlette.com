@@ -175,7 +175,7 @@ def test_the_nightly_scans_and_gates_the_deployed_manifest():
 
 
 def test_the_inventory_reads_the_app_sboms_from_the_manifest():
-    src = (REPO / "scripts" / "build-ksi-signal.py").read_text()
+    src = (REPO / "scripts" / "collect-inventory.py").read_text()
     assert "_apps.app_sboms(_apps.load())" in src
     assert '"sbom-python.json"' not in src and '"sbom-js.json"' not in src
     assert _apps.app_sboms(_apps.load()) == ["sbom-python.json", "sbom-js.json"]

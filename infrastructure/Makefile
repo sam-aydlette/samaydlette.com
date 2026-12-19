@@ -96,11 +96,14 @@ deploy:
 	@echo "   the CI-published one."
 	@exit 1
 
-# Build the deploy-time KSI signal (ksi-signal.json) by joining Terraform state,
-# the Lambda's package-lock, the website's HTML hashes, the CI provenance, and
-# the OPA validations from terraform-plan.sh. Writes a local file; publishes nothing.
+# Build the deploy-time KSI signal (ksi-signal.json): collect the inventory from
+# Terraform state, the Lambda's package-lock and the website's HTML hashes
+# (collect-inventory.py), then join it with the CI provenance and the OPA
+# validations from terraform-plan.sh (build-ksi-signal.py). Writes local files;
+# publishes nothing.
 build-ksi-signal:
 	@echo "Building deploy-time KSI signal..."
+	python3 ../scripts/collect-inventory.py
 	python3 ../scripts/build-ksi-signal.py
 	@echo "✅ ksi-signal.json built (local only)"
 
