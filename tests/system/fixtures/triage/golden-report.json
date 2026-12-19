@@ -765,7 +765,7 @@
     ]
    }
   ],
-  "decision_register": "data/decisions.json",
+  "decision_register": "data/system/decisions.json",
   "emitted_at": "2026-11-03T12:00:00+00:00",
   "findings": [
    {

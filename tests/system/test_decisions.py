@@ -106,9 +106,11 @@ def test_every_consumer_stops_on_a_known_bad_register(tmp_path, fixture, reason)
 
 def test_the_trust_center_and_ocr_read_the_register_through_the_same_loader():
     # Both read their other inputs first, so they are not driven from a bad
-    # register alone above; they call the loader the other consumers do.
-    for script in ("build-trust-center.py", "build-ocr.py"):
+    # register alone above; they call the loader the other consumers do. The
+    # trust center reads it through its package inputs (build-trust-center-inputs.py).
+    for script in ("build-trust-center-inputs.py", "build-ocr.py"):
         assert "_decisions.load(" in (REPO / "scripts" / script).read_text(), script
+    assert "decision-log.json" in (REPO / "scripts" / "build-trust-center.py").read_text()
 
 
 def _findings(tmp_path):

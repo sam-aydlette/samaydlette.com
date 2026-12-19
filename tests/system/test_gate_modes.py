@@ -263,7 +263,8 @@ def test_trust_center_queues_each_gate_event_once_with_its_opening_time():
            "vdr_status": {"gate_events": [
                {"check": "detection.zap.missing", "gate": "G7", "mode": "detect-and-recover",
                 "detail": "no report", "at": "2026-11-03T08:00:00+00:00"},
-               {"check": "not-a-check", "at": "garbage"}]}}
+               {"check": "not-a-check", "at": "garbage"}]},
+           "gate_checks": _load("tc_inputs_gates", "build-trust-center-inputs.py").gate_checks()}
     events = tc.gate_events(inp)
     assert list(events) == ["detection.zap.missing"]
     assert events["detection.zap.missing"]["at"] == "2026-11-03T08:00:00+00:00"

@@ -140,6 +140,11 @@ OPTIONS = {
 # An observed kind whose artifact carries no timestamp falls back to the
 # inventory's emitted_at; with neither, the build fails rather than guess.
 SINCE_BASES = ("recorded", "derived", "observed", "first_observed")
+def options(sources: dict[str, str]) -> dict[str, list[str]]:
+    """OPTIONS with the registers they name filled in from the package inputs' source paths."""
+    return {k: [o.format_map(sources) for o in v] for k, v in OPTIONS.items()}
+
+
 SINCE_SOURCE = {
     "vdr_blocking": "The finding's first_detected; else the VDR's emitted_at (observed).",
     "vdr_undispositioned": "The finding's first_detected; else the VDR's emitted_at (observed).",
@@ -416,8 +421,9 @@ def build_decisions_pending(inp: dict[str, Any], now: datetime, log: list[dict[s
                             log_gaps: dict[str, int]) -> list[dict[str, Any]]:
     out = _queue_items(inp, now, log, log_gaps)
     _settle_since(out, inp, now)
+    table = options(inp["sources"])
     for item in out:  # options that name a register name it from the package inputs
-        item["options"] = [o.format_map(inp["sources"]) for o in item["options"]]
+        item["options"] = list(table[item["kind"]])
     return out
 
 
@@ -920,7 +926,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         # was deployed. The reasons travel with the data (one source of truth).
         "live_queue": {
             "why_yours": WHY_YOURS,
-            "options": {k: [o.format_map(inp["sources"]) for o in v] for k, v in OPTIONS.items()},
+            "options": options(inp["sources"]),
             "since_source": SINCE_SOURCE,
             "exception_warning_days": EXCEPTION_WARNING_DAYS,
             "decision_due": [{"id": p["id"], "title": p["title"], "due": d.isoformat()}

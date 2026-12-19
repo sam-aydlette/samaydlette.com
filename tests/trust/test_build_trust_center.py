@@ -353,7 +353,8 @@ def test_options_and_since_sources_cover_every_kind():
     assert set(btc.SINCE_SOURCE) == set(btc.WHY_YOURS)
     assert all(len(v) >= 2 for v in btc.OPTIONS.values())
     live = build()["live_queue"]
-    assert live["options"] == btc.OPTIONS and live["since_source"] == btc.SINCE_SOURCE
+    assert live["options"] == btc.options(TC_INPUTS.SOURCES) and live["since_source"] == btc.SINCE_SOURCE
+    assert not any("{" in o for v in live["options"].values() for o in v)  # every register named is filled in
 
 
 def _item(doc, kind, id_):
