@@ -166,7 +166,7 @@ Leave out anything that doesn't help the operator understand what changed, what 
 - **Never disable, weaken or bypass the reconciliation gate, the OPA gate or any other gate** to make a build pass. Fix the cause or raise it.
 - **Site content is inventoried content.** Every `*.html` under `website/` is hashed into the inventory, so editing or adding a page is a pipeline change. The pipeline handles it; never hand-add an inventory entry.
 - **A decision about a finding lives only in `data/decisions.json`**, referenced by its `DEC-NNN` ID.
-- **Deploys are human-approved.** Merging to `main` does not deploy: the `deploy` job waits for a reviewer on the `prod` environment. The unattended production writes are the scheduled evidence workflows (`evidence-nightly.yml` and any added later), each with its own narrow role; never widen one (the trade-off is spelled out in `compliance-pipeline`).
+- **Deploys are human-started and human-approved.** Merging to `main` runs the checks but does not deploy: a person starts a deploy (`gh workflow run deploy-with-opa.yml`), and its `deploy` job waits for a reviewer on the `prod` environment. The unattended production writes are the scheduled evidence workflows (`evidence-nightly.yml` and any added later), each with its own narrow role; never widen one (the trade-off is spelled out in `compliance-pipeline`).
 - **There is no local publish path.** `make -C infrastructure deploy` refuses by design. `make -C infrastructure pipeline` runs `terraform apply` against production: never run it to "check" anything.
 - **Impact level is FIPS-199 Moderate / FedRAMP 20x Class C** everywhere. Never relabel it down.
 - **Least privilege.** Never broaden IAM to make something work.

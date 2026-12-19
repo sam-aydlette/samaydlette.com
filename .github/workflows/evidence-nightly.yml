@@ -73,9 +73,10 @@ on:
   # (up to 12 hours). Running the refresh right after the deploy makes the
   # beacon say what is true now. This adds a trigger, not a permission: the run
   # uses this file from main, the same role and the same environment, and the
-  # `sast` job's condition drops every deploy run that did not succeed or came
-  # from a pull request. The `branches` filter alone is not enough, because a
-  # pull request from a fork whose branch is named `main` would pass it; the
+  # `sast` job's condition drops every run that did not succeed or was not a
+  # deploy (only a started run, workflow_dispatch, deploys; a push or pull
+  # request run only checks). The `branches` filter alone is not enough, because
+  # a pull request from a fork whose branch is named `main` would pass it; the
   # event check closes that.
   workflow_run:
     workflows: [Deploy Website with OPA Compliance]
@@ -143,7 +144,7 @@ jobs:
     if: >-
       github.event_name != 'workflow_run' || (
         github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event != 'pull_request')
+        github.event.workflow_run.event == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
