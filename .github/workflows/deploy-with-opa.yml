@@ -609,7 +609,8 @@ jobs:
   apps:
     name: Apps
     needs: [compliance-check]
-    if: github.ref == 'refs/heads/main' && needs.compliance-check.outputs.compliant == 'true'
+    # Builds and scans exactly what the deploy will ship, so it runs when the deploy does.
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && needs.compliance-check.outputs.compliant == 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/app-build.yml
