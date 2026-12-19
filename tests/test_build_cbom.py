@@ -186,3 +186,22 @@ def test_the_inventory_records_the_facts_the_cbom_reads():
     cdn = next(a for cid, a in comps.items() if cid.startswith("aws::cdn_distribution::"))
     assert (key["key_spec"], key["key_usage"], key["key_rotation"]) == ("ECC_NIST_P256", "SIGN_VERIFY", False)
     assert cdn["tls_min_version"] == "TLSv1.2_2021"
+
+
+def test_the_managing_stacks_tls_policy_reaches_the_inventory():
+    """The application stack reads the distribution as a data source, which exports no TLS policy; the
+    bootstrap stack manages it. The merged entry carries the policy, so the CBOM has no gap for it."""
+    kspec = importlib.util.spec_from_file_location("ksi_cbom_merge", REPO / "scripts" / "build-ksi-signal.py")
+    ksi = importlib.util.module_from_spec(kspec)
+    kspec.loader.exec_module(ksi)
+    arn = "arn:aws:cloudfront::ACCOUNT:distribution/x"
+    app = ksi.build_cloud_components({"values": {"root_module": {"resources": [
+        {"address": "data.aws_cloudfront_distribution.website", "mode": "data", "type": "aws_cloudfront_distribution",
+         "name": "website", "values": {"arn": arn}}]}}}, {})
+    boot = {"values": {"root_module": {"resources": [
+        {"address": "aws_cloudfront_distribution.website", "mode": "managed", "type": "aws_cloudfront_distribution",
+         "name": "website", "values": {"arn": arn, "viewer_certificate": [{"minimum_protocol_version": "TLSv1.2_2021"}]}}]}}}
+    assert "tls_min_version" not in app[0]["attributes"]
+    fresh = ksi.build_bootstrap_components(app, state=boot)
+    assert fresh == [] and app[0]["attributes"]["tls_min_version"] == "TLSv1.2_2021"
+    assert app[0]["attributes"]["managed_by"] == "bootstrap"
