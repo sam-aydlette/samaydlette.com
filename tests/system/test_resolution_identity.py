@@ -16,6 +16,9 @@ def _vdr():
 
 
 vdr = _vdr()
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+collector = importlib.util.module_from_spec(_cspec)
+_cspec.loader.exec_module(collector)
 SIG = str(FIX / "ksi-signal.json")
 
 
@@ -105,7 +108,7 @@ def _sarif(tmp_path, uri, line, snippet=None):
 
 
 def test_checkov_address_from_snippet(tmp_path):
-    f = vdr.ingest_checkov(_sarif(tmp_path, "infrastructure/x.tf", 10, 'resource "aws_s3_bucket" "logs" {\n  x = 1\n}'))[0]
+    f = collector.ingest_checkov(_sarif(tmp_path, "infrastructure/x.tf", 10, 'resource "aws_s3_bucket" "logs" {\n  x = 1\n}'))[0]
     assert f["resource"] == "aws_s3_bucket.logs"
     assert f["tracking_id"] == "checkov-CKV_AWS_18-aws_s3_bucket.logs"
     assert f["legacy_tracking_id"] == "checkov-CKV_AWS_18-infrastructure/x.tf"
@@ -113,12 +116,12 @@ def test_checkov_address_from_snippet(tmp_path):
 
 def test_checkov_address_from_file_and_line(tmp_path):
     uri = str((FIX / "main.tf.fixture").relative_to(REPO))
-    f = vdr.ingest_checkov(_sarif(tmp_path, uri, 6))[0]
+    f = collector.ingest_checkov(_sarif(tmp_path, uri, 6))[0]
     assert f["resource"] == "aws_s3_bucket_public_access_block.logs"
 
 
 def test_checkov_file_outside_repo_is_not_read(tmp_path):
-    f = vdr.ingest_checkov(_sarif(tmp_path, "../../etc/passwd", 1))[0]
+    f = collector.ingest_checkov(_sarif(tmp_path, "../../etc/passwd", 1))[0]
     assert f["resource"] == "../../etc/passwd" and f["tracking_id"].endswith("../../etc/passwd")
 
 

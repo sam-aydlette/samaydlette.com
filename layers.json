@@ -483,7 +483,7 @@
     },
     {
       "glob": "scripts/_triage.py",
-      "layer": "system"
+      "layer": "package"
     },
     {
       "glob": "scripts/_fetch-common.sh",
@@ -599,7 +599,7 @@
     },
     {
       "glob": "scripts/build-vdr-report.py",
-      "layer": "system"
+      "layer": "package"
     },
     {
       "glob": "scripts/reconcile.py",
@@ -926,6 +926,10 @@
     {
       "glob": "scripts/collect-inventory.py",
       "layer": "system"
+    },
+    {
+      "glob": "scripts/collect-findings.py",
+      "layer": "system"
     }
   ],
   "transitional": [
@@ -942,22 +946,10 @@
       "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 8 splits it alongside the deploy workflow."
     },
     {
-      "path": "scripts/build-vdr-report.py",
-      "direction": "from",
-      "until_phase": 5,
-      "reason": "Ingests and decides findings (system) and scores and reports them (package); Phase 5 splits it."
-    },
-    {
-      "path": "scripts/_triage.py",
-      "direction": "from",
-      "until_phase": 5,
-      "reason": "Triage (system) reads the FedRAMP rule timeframes (package); Phase 5 separates triage from SLA classes."
-    },
-    {
       "path": "scripts/build-vdr-trend.py",
       "direction": "from",
-      "until_phase": 5,
-      "reason": "Writes the trend ledger inside the published tree; Phase 5 moves it with the VDR's package half."
+      "until_phase": 8,
+      "reason": "Writes the trend ledger inside the published tree; Phase 8 moves package output to build/package/."
     },
     {
       "path": "scripts/reconcile.py",

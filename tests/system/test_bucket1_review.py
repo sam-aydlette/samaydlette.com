@@ -29,6 +29,7 @@ def _load(name, file):
 
 
 vdr = _load("vdr_review", "build-vdr-report.py")
+collector = _load("collector_review", "collect-findings.py")
 vg = _load("vg_review", "vuln-gate.py")
 bg = _load("bg_review", "build-boundary-graph.py")
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
@@ -90,12 +91,12 @@ def _sarif(tmp_path, results):
 
 
 def test_same_address_in_two_root_modules_is_two_findings(tmp_path):
-    fs = vdr.ingest_checkov(_sarif(tmp_path, ["infrastructure/main.tf", "infrastructure/bootstrap/main.tf"]))
+    fs = collector.ingest_checkov(_sarif(tmp_path, ["infrastructure/main.tf", "infrastructure/bootstrap/main.tf"]))
     ids = [f["tracking_id"] for f in fs]
     assert len(set(ids)) == 2
     # The main stack's identity is unchanged, so no clock moves.
     assert "checkov-CKV_AWS_18-aws_s3_bucket.logs" in ids
-    assert len(vdr.dedupe_findings(fs)) == 2
+    assert len(collector.dedupe_findings(fs)) == 2
 
 
 # 4 ---------------------------------------------------------------------------------

@@ -16,6 +16,9 @@ REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+collector = importlib.util.module_from_spec(_cspec)
+_cspec.loader.exec_module(collector)
 CFG, _ = vdr.load_pain_config()
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
 N3_VEC = "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:L/A:N"
@@ -221,7 +224,7 @@ def test_dependabot_created_at_is_the_detection_time(tmp_path):
     p.write_text(json.dumps([{"number": 1, "state": "open", "created_at": "2026-10-01T00:00:00Z",
                               "security_advisory": {"ghsa_id": "GHSA-x", "cve_id": "CVE-0000-0101", "severity": "high"},
                               "dependency": {"package": {"ecosystem": "npm", "name": "a"}}}]))
-    assert vdr.ingest_dependabot(str(p))[0]["detected_at"] == "2026-10-01T00:00:00Z"
+    assert collector.ingest_dependabot(str(p))[0]["detected_at"] == "2026-10-01T00:00:00Z"
 
 
 def test_risk_accepted_record_keeps_its_dates():
@@ -247,7 +250,7 @@ def test_suppression_detection_time_comes_from_its_decision_record(tmp_path):
 
 def test_identical_scanner_results_collapse_with_a_count():
     a = {"tracking_id": "x", "source": "checkov", "tool_id": "C", "resource": "r"}
-    out = vdr.dedupe_findings([dict(a), dict(a), {**a, "tracking_id": "y"}])
+    out = collector.dedupe_findings([dict(a), dict(a), {**a, "tracking_id": "y"}])
     assert [f["tracking_id"] for f in out] == ["x", "y"] and out[0]["occurrences"] == 2
 
 

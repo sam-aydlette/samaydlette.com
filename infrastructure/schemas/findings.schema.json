@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "findings.schema.json",
   "title": "Normalized findings document (findings/v1)",
-  "description": "The platform-neutral form of a scanner's findings: what a platform adapter (scripts/aws-findings-adapter.py for AWS) writes and the VDR build reads with --findings. Nothing downstream of it depends on the platform. The VDR build checks every rule here itself (scripts/build-vdr-report.py, ingest_findings) and refuses a document that breaks one; this file states them for an adapter's author. Fields the build computes (first detection, PAIN, deadlines, decisions) are not accepted from an adapter.",
+  "description": "The platform-neutral form of a scanner's findings: what a platform adapter (scripts/aws-findings-adapter.py for AWS) writes and scripts/collect-findings.py reads with --findings. Nothing downstream of it depends on the platform. The VDR build checks every rule here itself (scripts/build-vdr-report.py, ingest_findings) and refuses a document that breaks one; this file states them for an adapter's author. Fields the build computes (first detection, PAIN, deadlines, decisions) are not accepted from an adapter.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "platform", "adapter", "findings"],

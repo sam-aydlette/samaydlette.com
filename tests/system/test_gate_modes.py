@@ -35,6 +35,18 @@ def _load(name, file):
     return m
 
 
+def vdr_pipeline(work, collect, build, env):
+    """run-gates.sh vdr in a fixture directory: collect the findings, then build the report from them.
+    (exit code, stderr); the builder runs only when the collection succeeded, as under `set -e`."""
+    c = subprocess.run([sys.executable, str(REPO / "scripts" / "collect-findings.py"), *collect,
+                        "--output", "collected.json"], cwd=work, capture_output=True, text=True, env=env)
+    if c.returncode != 0:
+        return c.returncode, c.stderr
+    b = subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--collected", "collected.json",
+                        *build], cwd=work, capture_output=True, text=True, env=env)
+    return b.returncode, c.stderr + b.stderr
+
+
 def good():
     return json.loads(REGISTER.read_text())
 
@@ -150,13 +162,11 @@ def _build(tmp_path, case, register=None):
     env = {k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"}
     if register:
         env["GATE_MODES_FILE"] = str(register)
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-report.py"),
-                        "--grype", "grype.json", "--kev", "kev.json", "--previous-vdr", "previous-vdr.json",
-                        "--ksi-signal", sig, "--checkov-yaml", "absent.yaml", "--opa", "absent.json",
-                        "--md-output", "", "--output", "out.json"],
-                       cwd=work, capture_output=True, text=True, env=env)
+    rc, stderr = vdr_pipeline(work, ["--grype", "grype.json", "--opa", "absent.json"],
+                              ["--kev", "kev.json", "--previous-vdr", "previous-vdr.json", "--ksi-signal", sig,
+                               "--checkov-yaml", "absent.yaml", "--md-output", "", "--output", "out.json"], env)
     report = json.loads((work / "out.json").read_text())
-    return r, report
+    return subprocess.CompletedProcess([], rc, "", stderr), report
 
 
 @pytest.mark.parametrize("case,reason", [
@@ -192,13 +202,12 @@ def test_a_recorded_detect_and_recover_mode_publishes_instead_of_blocking(tmp_pa
 def test_the_builder_refuses_an_undecided_register(tmp_path):
     work = tmp_path / "w"
     shutil.copytree(FIX / "g1-kev", work)
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--grype", "grype.json",
-                        "--kev", "kev.json", "--ksi-signal", "absent.json", "--checkov-yaml", "absent.yaml",
-                        "--opa", "absent.json", "--md-output", "", "--output", "out.json"],
-                       cwd=work, capture_output=True, text=True,
-                       env={**{k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"},
-                            "GATE_MODES_FILE": str(FIX / "gate-modes-undecided.json")})
-    assert r.returncode != 0 and "differs from the method default with no reason" in r.stderr
+    rc, stderr = vdr_pipeline(work, ["--grype", "grype.json", "--opa", "absent.json"],
+                              ["--kev", "kev.json", "--ksi-signal", "absent.json", "--checkov-yaml", "absent.yaml",
+                               "--md-output", "", "--output", "out.json"],
+                              {**{k: v for k, v in os.environ.items() if k != "GITHUB_ACTIONS"},
+                               "GATE_MODES_FILE": str(FIX / "gate-modes-undecided.json")})
+    assert rc != 0 and "differs from the method default with no reason" in stderr
     assert not (work / "out.json").exists()
 
 
@@ -306,18 +315,19 @@ def _env(tmp_path):
 
 
 def _builder(tmp_path, e):
-    """The VDR builder (vdr.*, detection.zap.*) on a fixture directory."""
+    """The VDR pipeline (vdr.*, detection.zap.*) on a fixture directory."""
     work = tmp_path / "w"
     shutil.copytree(_fixture(e), work)
     sig = "ksi-signal.json" if (work / "ksi-signal.json").exists() else "absent.json"
-    args = [sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--grype", "grype.json",
-            "--kev", "kev.json", "--previous-vdr", "previous-vdr.json", "--ksi-signal", sig,
-            "--checkov-yaml", "absent.yaml", "--opa", "absent.json", "--md-output", "", "--output", "out.json"]
+    collect = ["--grype", "grype.json", "--opa", "absent.json"]
     if e["check"].startswith("detection.zap."):
-        args += ["--zap", "zap-report.json"]
-    r = subprocess.run(args, cwd=work, capture_output=True, text=True, env=_env(tmp_path))
+        collect += ["--zap", "zap-report.json"]
+    rc, stderr = vdr_pipeline(work, collect,
+                              ["--kev", "kev.json", "--previous-vdr", "previous-vdr.json", "--ksi-signal", sig,
+                               "--checkov-yaml", "absent.yaml", "--md-output", "", "--output", "out.json"],
+                              _env(tmp_path))
     out = (work / "out.json").read_text() if (work / "out.json").exists() else ""
-    return r.returncode != 0, r.stderr + out
+    return rc != 0, stderr + out
 
 
 def _detection(tmp_path, e):

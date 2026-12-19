@@ -128,14 +128,21 @@ case "$cmd" in
     python3 "$here/aws-findings-adapter.py" --inspector inspector-findings.json \
       --access-analyzer access-analyzer-findings.json --security-hub security-hub-findings.json \
       --guardduty guardduty-findings.json --output aws-findings.json
-    python3 "$here/build-vdr-report.py" \
+    # The system's scanner findings are collected first (system layer); the
+    # report evaluates them (package layer). --opa names the plan's OPA results,
+    # which only the deploy writes; absent, they are an empty finding set.
+    python3 "$here/collect-findings.py" \
+      --opa validations.json \
       --checkov checkov-results.sarif \
-      --checkov-yaml ../.checkov.yaml \
-      --previous-vdr previous-vdr-report.json \
       --dependabot dependabot-alerts.json \
       --grype grype.json \
       --zap zap-report.json \
       --findings aws-findings.json \
+      --output "$here/../build/system/findings.json"
+    python3 "$here/build-vdr-report.py" \
+      --collected "$here/../build/system/findings.json" \
+      --checkov-yaml ../.checkov.yaml \
+      --previous-vdr previous-vdr-report.json \
       --kev kev-catalog.json \
       --epss epss-scores.csv.gz \
       --detection detection.json \

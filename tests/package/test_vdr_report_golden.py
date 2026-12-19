@@ -44,23 +44,26 @@ class FixedClock(datetime):
 
 
 def _build(tmp_path, monkeypatch):
-    """Run the VDR pipeline the way the deploy does, over the frozen inputs; returns (exit code, json, md)."""
-    vdr = load("build-vdr-report")
-    allowlist = vdr.load_zap_allowlist(INPUTS / "zap-allowlist.json")
-    monkeypatch.setattr(vdr, "load_zap_allowlist", lambda *a, **k: allowlist)
-    monkeypatch.setattr(vdr, "datetime", FixedClock)
-    monkeypatch.setattr(_gates, "datetime", FixedClock)
+    """Run the VDR pipeline the way the deploy does (collect, then build) over the frozen inputs; returns (exit code, json, md)."""
+    collector, vdr = load("collect-findings"), load("build-vdr-report")
+    allowlist = collector.load_zap_allowlist(INPUTS / "zap-allowlist.json")
+    monkeypatch.setattr(collector, "load_zap_allowlist", lambda *a, **k: allowlist)
+    for mod in (collector, vdr, _gates):
+        monkeypatch.setattr(mod, "datetime", FixedClock)
     report_id = vdr.new_report_id(lambda: uuid.UUID("12345678-1234-4123-8123-123456789abc"))
     monkeypatch.setattr(vdr, "new_report_id", lambda *a, **k: report_id)
     monkeypatch.delenv(_gates.EVENTS_ENV, raising=False)
     monkeypatch.delenv("GATE_MODES_FILE", raising=False)
-    out, md = tmp_path / "vdr-report.json", tmp_path / "vdr-report.md"
+    collected, out, md = tmp_path / "findings.json", tmp_path / "vdr-report.json", tmp_path / "vdr-report.md"
     i = {n: str(INPUTS / n) for n in os.listdir(INPUTS)}
+    rc = collector.main([
+        "--opa", i["validations.json"], "--checkov", i["checkov.sarif"], "--dependabot", i["dependabot.json"],
+        "--grype", i["grype.json"], "--findings", i["aws-findings.json"], "--zap", i["zap-report.json"],
+        "--output", str(collected)])
+    assert rc == 0
     monkeypatch.setattr(sys, "argv", [
-        "build-vdr-report.py",
-        "--opa", i["validations.json"], "--checkov", i["checkov.sarif"],
-        "--dependabot", i["dependabot.json"], "--grype", i["grype.json"], "--findings", i["aws-findings.json"],
-        "--zap", i["zap-report.json"], "--kev", i["kev.json"], "--epss", i["epss.csv"],
+        "build-vdr-report.py", "--collected", str(collected),
+        "--kev", i["kev.json"], "--epss", i["epss.csv"],
         "--checkov-yaml", i["checkov.yaml"], "--previous-vdr", i["previous-vdr.json"],
         "--ksi-signal", i["ksi-signal.json"], "--decisions", i["decisions.json"],
         "--mitigations", i["mitigations.json"], "--check-records", i["check-records.json"],

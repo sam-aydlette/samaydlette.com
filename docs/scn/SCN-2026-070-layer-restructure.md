@@ -51,8 +51,8 @@ Each phase is one PR, with its own plan approved before work starts.
    register.
 4. `build-ksi-signal.py` splits into inventory collection (system) and the KSI
    signal (package).
-5. `build-vdr-report.py` splits into finding ingestion and decisions (system)
-   and the report (package).
+5. `build-vdr-report.py` splits into finding collection (system) and the
+   report, which applies the decisions (package).
 6. `reconcile.py` splits into three gates, keeping the invariant letters.
 7. The watchdog is renamed `evidence-sla-watchdog` and labeled trust.
 8. The deploy workflow splits into reusable system, package and trust

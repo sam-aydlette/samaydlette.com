@@ -1267,8 +1267,10 @@ jobs:
       working-directory: infrastructure
       run: |
         set -euo pipefail
-        # The inputs both workflows share are in run-gates.sh; the deploy adds its OPA results.
-        bash ../scripts/run-gates.sh vdr --opa validations.json
+        # The inputs both workflows share are in run-gates.sh: it collects the
+        # scanner findings (scripts/collect-findings.py, including this job's OPA
+        # results in validations.json), then builds the report from them.
+        bash ../scripts/run-gates.sh vdr
         echo "VDR summary:"
         jq '{summary, rules_reference, risk_accepted_count: (.risk_accepted | length)}' vdr-report.json
 
