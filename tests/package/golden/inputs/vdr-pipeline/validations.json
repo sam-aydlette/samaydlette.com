@@ -1,0 +1,6 @@
+{"results": [
+  {"compliant": true, "kind": "opa", "resource_type": "aws_s3_bucket", "resource_name": "fine", "violations": []},
+  {"compliant": false, "kind": "opa", "resource_type": "aws_cloudwatch_log_group", "resource_name": "golden",
+   "violations": [{"type": "log-retention", "message": "Log group retains logs for less than 365 days", "severity": "low",
+                   "resource": "aws_cloudwatch_log_group.golden"}]}
+]}

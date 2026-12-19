@@ -1,0 +1,350 @@
+{
+  "$comment": "Check records (method REQ-LEV-10): for each configuration check, what an attacker must already have before the setting helps them. network: reaching the component; credential: holding access to it; account: any identity in the account. A finding whose check has no record in force is likely exploitable. Decided by the ISSO (the operator) on 2026-12-15; each lapses at review_by. Read by scripts/build-vdr-report.py.",
+  "version": "1.1.0",
+  "records": {
+    "10036-2": {
+      "precondition": "network",
+      "justification": "ZAP: the server header is visible to anyone who requests a page.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "10099": {
+      "precondition": "network",
+      "justification": "ZAP: a source-disclosure pattern is visible to anyone who requests a page.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "Account.2": {
+      "precondition": "account",
+      "justification": "Not in an AWS Organization: no organization-level guardrail over any identity in the account.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV2_AWS_10": {
+      "precondition": "account",
+      "justification": "The trail has no CloudWatch Logs integration or SNS delivery notifications: an account-wide detection gap for any identity in the account.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV2_AWS_3": {
+      "precondition": "account",
+      "justification": "GuardDuty not organization-wide: an account-level detection setting.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV2_AWS_47": {
+      "precondition": "network",
+      "justification": "No Log4j WAF rule: an attacker needs only to send a request to the distribution.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV2_AWS_62": {
+      "precondition": "credential",
+      "justification": "No S3 event notifications: a detection gap for whoever already has access to the bucket.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_115": {
+      "precondition": "credential",
+      "justification": "No reserved concurrency: exhausting it takes the ability to invoke the function.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_117": {
+      "precondition": "credential",
+      "justification": "Lambda not in a VPC: matters only to someone who can already act through the function or its role.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_119": {
+      "precondition": "credential",
+      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_144": {
+      "precondition": "credential",
+      "justification": "No cross-region replication: recovery after someone with access damages the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_145": {
+      "precondition": "credential",
+      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_174": {
+      "precondition": "network",
+      "justification": "No Log4j WAF rule: an attacker needs only to send a request to the distribution.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_18": {
+      "precondition": "credential",
+      "justification": "The log bucket does not log itself: a detection gap for whoever already has access to it.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_23": {
+      "precondition": "credential",
+      "justification": "No S3 event notifications: a detection gap for whoever already has access to the bucket.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_252": {
+      "precondition": "account",
+      "justification": "The trail has no CloudWatch Logs integration or SNS delivery notifications: an account-wide detection gap for any identity in the account.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_272": {
+      "precondition": "credential",
+      "justification": "No code signing: replacing the code takes permission to update the function.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_273": {
+      "precondition": "account",
+      "justification": "IAM users rather than SSO: matters once any identity in the account is compromised.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_287": {
+      "precondition": "credential",
+      "justification": "Read-only actions on every resource: usable only by whoever holds the principal.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_290": {
+      "precondition": "credential",
+      "justification": "An unconstrained IAM write: usable only by whoever holds the principal.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_310": {
+      "precondition": "network",
+      "justification": "No origin failover: availability against anyone who can reach the distribution.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_35": {
+      "precondition": "credential",
+      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_355": {
+      "precondition": "credential",
+      "justification": "Read-only actions on every resource: usable only by whoever holds the principal.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_356": {
+      "precondition": "credential",
+      "justification": "Read-only actions on every resource: usable only by whoever holds the principal.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_374": {
+      "precondition": "network",
+      "justification": "No geo restriction: an attacker needs only to reach the distribution.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_50": {
+      "precondition": "credential",
+      "justification": "No X-Ray tracing: a detection gap for whoever already acts through the function.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_68": {
+      "precondition": "network",
+      "justification": "No WAF on CloudFront: an attacker needs only to reach the distribution.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CKV_AWS_86": {
+      "precondition": "credential",
+      "justification": "CloudFront logging in the legacy block: a detection gap for whoever already acts on the distribution's configuration.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CloudTrail.2": {
+      "precondition": "credential",
+      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "CloudTrail.5": {
+      "precondition": "account",
+      "justification": "The trail has no CloudWatch Logs integration or SNS delivery notifications: an account-wide detection gap for any identity in the account.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "DynamoDB.4": {
+      "precondition": "credential",
+      "justification": "No backup plan on the lock table: damaging it takes access to the table.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "IAM.19": {
+      "precondition": "account",
+      "justification": "Machine users without MFA: matters once any identity in the account is compromised.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "KMS.1": {
+      "precondition": "credential",
+      "justification": "A legacy deploy policy may decrypt with any key: usable only by whoever holds that role.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "Lambda.3": {
+      "precondition": "credential",
+      "justification": "Lambda not in a VPC: matters only to someone who can already act through the function or its role.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "Lambda.7": {
+      "precondition": "credential",
+      "justification": "No X-Ray tracing: a detection gap for whoever already acts through the function.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "Macie.1": {
+      "precondition": "account",
+      "justification": "Macie not enabled: an account-level detection gap.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "Policy:IAMUser/RootCredentialUsage": {
+      "precondition": "account",
+      "justification": "Root sign-in: the root user acts on the whole account.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "S3.11": {
+      "precondition": "credential",
+      "justification": "No S3 event notifications: a detection gap for whoever already has access to the bucket.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "S3.15": {
+      "precondition": "credential",
+      "justification": "No Object Lock: deleting or overwriting objects takes access to the bucket.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "S3.17": {
+      "precondition": "credential",
+      "justification": "AWS-managed rather than customer-managed keys: key custody matters only to someone with access to the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "S3.7": {
+      "precondition": "credential",
+      "justification": "No cross-region replication: recovery after someone with access damages the data.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "S3.9": {
+      "precondition": "credential",
+      "justification": "The log bucket does not log itself: a detection gap for whoever already has access to it.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    },
+    "external-access:AWS::IAM::Role": {
+      "precondition": "credential",
+      "justification": "A role assumable from outside the account: usable only by whoever holds the outside identity it trusts.",
+      "drafted_by": "AI-drafted for operator review",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-15",
+      "review_by": "2027-12-15"
+    }
+  }
+}

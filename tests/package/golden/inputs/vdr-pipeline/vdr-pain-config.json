@@ -1,0 +1,76 @@
+{
+  "$schema": "./vdr-pain-config.schema.json",
+  "version": "2.0",
+  "description": "Governed calibration for the VDR impact rating (REQ-PAI-1, REQ-PAI-4): the method's default combining table and scale mapping, the CVSS base-score bands, the scanner-severity fallback, the EPSS likely-exploitable threshold and the likely-overdue margin. The FedRAMP VDR-TFR-PVR remediation-day matrix is NOT here: it is FedRAMP's, read at build time from the pinned machine-readable rules in infrastructure/schemas/fedramp-rules/.",
+  "method_reference": "Vulnerability evidence method, Impact section (website/research/vulnerability-evidence.html#impact): severity band from the CVSS base score, moved down one band per criticality tier below critical, placed on the rules' scale by number of agencies.",
+  "severity_band_floors": {
+    "Critical": 9.0,
+    "High": 7.0,
+    "Medium": 4.0,
+    "Low": 0.0
+  },
+  "severity_band_floors_source": "CVSS v3.1 qualitative severity rating scale (FIRST CVSS v3.1 specification, section 5); a score of 0.0 (None) is read as Low.",
+  "scanner_severity_to_band": {
+    "CRITICAL": "Critical",
+    "HIGH": "High",
+    "ERROR": "High",
+    "MEDIUM": "Medium",
+    "WARNING": "Medium",
+    "LOW": "Low",
+    "INFO": "Low",
+    "INFORMATIONAL": "Low"
+  },
+  "scanner_severity_to_band_rationale": "REQ-PAI-7: where there is no CVSS base score, the scanner's own severity label sets the band, read on the same four-band scale. A label not listed here is treated as no fallback, so the band is Critical.",
+  "combining_table": {
+    "Low": {
+      "critical": "Low",
+      "high": "Low",
+      "moderate": "Low",
+      "low": "Low"
+    },
+    "Medium": {
+      "critical": "Medium",
+      "high": "Low",
+      "moderate": "Low",
+      "low": "Low"
+    },
+    "High": {
+      "critical": "High",
+      "high": "Medium",
+      "moderate": "Low",
+      "low": "Low"
+    },
+    "Critical": {
+      "critical": "Critical",
+      "high": "High",
+      "moderate": "Medium",
+      "low": "Low"
+    }
+  },
+  "scale_mapping": {
+    "Low": {
+      "none": "N0",
+      "one": "N1",
+      "many": "N1"
+    },
+    "Medium": {
+      "none": "N0",
+      "one": "N2",
+      "many": "N2"
+    },
+    "High": {
+      "none": "N0",
+      "one": "N3",
+      "many": "N4"
+    },
+    "Critical": {
+      "none": "N0",
+      "one": "N4",
+      "many": "N5"
+    }
+  },
+  "epss_threshold": 0.1,
+  "epss_threshold_rationale": "FIRST publishes no universal EPSS threshold; the right one depends on remediation capacity, risk tolerance and asset context. 0.10 is the value FIRST notes is commonly cited. At 0.10 a finding is likely exploitable once its estimated chance of exploitation activity in the next 30 days reaches 10%, a remediation volume this system can sustain. Known-exploited and actively exploited findings are LEV regardless of score. Revisited when remediation capacity changes or as EPSS's record on this system builds up.",
+  "likely_overdue_margin_days": 5,
+  "likely_overdue_margin_rationale": "REQ-DLN-2: an open finding is reported likely overdue once five days or fewer remain before its deadline. Five days matches the Class C evaluation window (VER-TFR-EVU): one operator needs at least that long to schedule, ship and verify a fix, so with less time left the deadline is likely to be missed."
+}

@@ -1,0 +1,2639 @@
+{
+  "exit_code": 0,
+  "report": {
+    "class": "C",
+    "criticality_queue": [],
+    "cve_findings": [
+      {
+        "assets": [
+          "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling"
+        ],
+        "cve": "CVE-2026-0001",
+        "decision_ids": [],
+        "dispositions": [
+          "open"
+        ],
+        "first_detected": "2026-11-01T00:00:00Z",
+        "is_kev": false,
+        "pain": "N4",
+        "scanners": [
+          "inspector"
+        ]
+      },
+      {
+        "assets": [
+          "pkg:npm/golden-lib@2.0.0"
+        ],
+        "cve": "CVE-2099-1101",
+        "decision_ids": [],
+        "dispositions": [
+          "open"
+        ],
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "is_kev": false,
+        "pain": "N1",
+        "scanners": [
+          "grype"
+        ]
+      },
+      {
+        "assets": [
+          "npm:golden-dep"
+        ],
+        "cve": "CVE-2099-1103",
+        "decision_ids": [],
+        "dispositions": [
+          "open"
+        ],
+        "first_detected": "2026-10-30T09:00:00Z",
+        "is_kev": false,
+        "pain": "N1",
+        "scanners": [
+          "dependabot"
+        ]
+      }
+    ],
+    "decision_register": "data/system/decisions.json",
+    "emitted_at": "2026-11-05T12:00:00+00:00",
+    "false_positives": [],
+    "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+    "findings": [
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 0,
+        "decision_id": null,
+        "description": "Log group retains logs for less than 365 days",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "no vector",
+            "value": "unknown"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-check-record",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-check-record",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "aws_cloudwatch_log_group.golden",
+        "setting": {
+          "check_id": "opa",
+          "checked": null,
+          "met_by": null,
+          "precondition": null,
+          "record": "not recorded"
+        },
+        "source": "opa",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "log-retention",
+        "tool_id": "opa",
+        "tracking_id": "opa-aws_cloudwatch_log_group-golden-log-retention",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "days_since_first_detected": 0,
+        "decision_id": "DEC-028",
+        "description": "Ensure the S3 bucket has access logging enabled",
+        "disposition_record": {
+          "decided_by": "Sam Aydlette",
+          "decided_on": "2026-06-29",
+          "decision_id": "DEC-028",
+          "disposition": "risk-accepted",
+          "key": "DEC-028",
+          "reason": null,
+          "review_by": "2027-06-29",
+          "source": "decision-record",
+          "status": "in-force"
+        },
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "network"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-unresolved",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "none",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "risk-accepted",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "cvss-base-score",
+          "base_score": 0.0,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-unresolved",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "documented suppression (risk-accepted); tracked as DEC-028",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "aws_s3_bucket.golden",
+        "setting": {
+          "check_id": "CKV_AWS_18",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "CKV_AWS_18",
+        "tool_id": "CKV_AWS_18",
+        "tracking_id": "checkov-CKV_AWS_18-aws_s3_bucket.golden",
+        "unresolved_component": true,
+        "vector_source": "governed-check-vector",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "days_since_first_detected": 0,
+        "decision_id": "DEC-010",
+        "description": "Ensure that AWS Lambda function is configured inside a VPC",
+        "disposition_record": {
+          "decided_by": "Sam Aydlette",
+          "decided_on": "2026-05-08",
+          "decision_id": "DEC-010",
+          "disposition": "risk-accepted",
+          "key": "DEC-010",
+          "reason": null,
+          "review_by": "2027-05-08",
+          "source": "decision-record",
+          "status": "in-force"
+        },
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "network"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-unresolved",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "none",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "risk-accepted",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "cvss-base-score",
+          "base_score": 0.0,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-unresolved",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "documented suppression (risk-accepted); tracked as DEC-010",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "aws_lambda_function.golden",
+        "setting": {
+          "check_id": "CKV_AWS_117",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "CKV_AWS_117",
+        "tool_id": "CKV_AWS_117",
+        "tracking_id": "checkov-CKV_AWS_117-aws_lambda_function.golden",
+        "unresolved_component": true,
+        "vector_source": "governed-check-vector",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": "CVE-2099-1103",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N",
+        "days_since_first_detected": 6,
+        "decision_id": null,
+        "description": "Frozen input for the VDR golden.",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": true,
+        "evaluation_days": 6,
+        "evaluation_explanation": "evaluated 6d after first detection; VER-TFR-EVU expects 5d",
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "network"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-score",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "resources sharing the CVE",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "high",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-10-30T09:00:00Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": "fixed",
+        "fix_versions": [
+          "3.2.1"
+        ],
+        "fully_mitigated": false,
+        "group": "CVE-2099-1103",
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "cvss-base-score",
+          "base_score": 2.0,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-score",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "npm:golden-dep",
+        "source": "dependabot",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "Golden low-severity advisory",
+        "tool_id": "GHSA-gold-0000-0003",
+        "tracking_id": "dependabot-GHSA-gold-0000-0003",
+        "unresolved_component": true,
+        "vector_source": "scanner",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": "CVE-2099-1101",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N",
+        "days_since_first_detected": 0,
+        "decision_id": null,
+        "description": "https://example.invalid/CVE-2099-1101",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "network"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-score",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "resources sharing the CVE",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "low",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": "fixed",
+        "fix_versions": [
+          "2.0.1"
+        ],
+        "fully_mitigated": false,
+        "group": "CVE-2099-1101",
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "cvss-base-score",
+          "base_score": 2.6,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-score",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "pkg:npm/golden-lib@2.0.0",
+        "source": "grype",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "CVE-2099-1101 in golden-lib",
+        "tool_id": "CVE-2099-1101",
+        "tracking_id": "grype-CVE-2099-1101-pkg:npm/golden-lib@2.0.0",
+        "unresolved_component": true,
+        "vector_source": "scanner",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:N/I:N/A:L",
+        "days_since_first_detected": 0,
+        "decision_id": null,
+        "description": "https://example.invalid/GHSA-gold-0000-0002",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "local"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-check-record",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "high",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": "not-fixed",
+        "fix_versions": [],
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "cvss-base-score",
+          "base_score": 1.8,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-check-record",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "pkg:pypi/golden-py@1.4.0",
+        "setting": {
+          "check_id": "GHSA-gold-0000-0002",
+          "checked": null,
+          "met_by": null,
+          "precondition": null,
+          "record": "not recorded"
+        },
+        "source": "grype",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "GHSA-gold-0000-0002 in golden-py",
+        "tool_id": "GHSA-gold-0000-0002",
+        "tracking_id": "grype-GHSA-gold-0000-0002-pkg:pypi/golden-py@1.4.0",
+        "unresolved_component": true,
+        "vector_source": "scanner",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N4",
+        "cve": "CVE-2026-0001",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+        "days_since_first_detected": 4,
+        "decision_id": null,
+        "description": "NVD",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 4,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "CVSS attack vector",
+            "value": "network"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "floor",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "resources sharing the CVE",
+            "value": 1
+          },
+          "privilege": {
+            "source": "CVSS vector",
+            "value": {
+              "required": "none",
+              "scope_changed": false
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-01T00:00:00Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": "fixed",
+        "fix_versions": [
+          "1.0.1"
+        ],
+        "fully_mitigated": false,
+        "group": "CVE-2026-0001",
+        "group_deadline": false,
+        "historical_pain": "N4",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "High",
+          "band_source": "cvss-base-score",
+          "base_score": 7.5,
+          "initial": "High",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "floor",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": {
+          "estimated_time": "2026-11-09T12:00:00+00:00",
+          "target_pain": "remediated"
+        },
+        "occurrences": 1,
+        "overdue_explanation": "within Class C SLA: 0d of 4d allowed",
+        "pain": "N4",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N4",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": "2026-11-09T12:00:00+00:00",
+        "remediation_sla_days": 4,
+        "resource": "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling",
+        "source": "inspector",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "CVE-2026-0001 in examplepkg (samaydlette-com-silk-reeling)",
+        "tool_id": "CVE-2026-0001",
+        "tracking_id": "inspector-CVE-2026-0001-samaydlette-com-silk-reeling-examplepkg",
+        "unresolved_component": true,
+        "vector_source": "scanner",
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": "aws::oidc_provider::github",
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 4,
+        "decision_id": null,
+        "description": "Federated: arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com can sts:AssumeRoleWithWebIdentity when {\"token.actions.githubusercontent.com:sub\": \"repo:example/example:environment:prod\"} (status ACTIVE).",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 4,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "inventory classification",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "internal",
+              "mission_criticality": "moderate"
+            }
+          },
+          "detectability": {
+            "source": "no vector",
+            "value": "unknown"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-not-met",
+            "value": false
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "other findings on the same component, any disposition",
+            "value": []
+          },
+          "reachability": {
+            "source": "inventory",
+            "value": false
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-01T00:00:00Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Medium",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "moderate",
+          "tier_basis": {
+            "declared": "moderate"
+          }
+        },
+        "internet_reachable": false,
+        "irv_basis": "inventory",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-not-met",
+        "lev_override": null,
+        "likely_exploitable": false,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": false,
+            "lev": false,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "arn:aws:iam::ACCOUNT:role/github-actions-deploy-oidc",
+        "setting": {
+          "check_id": "external-access:AWS::IAM::Role",
+          "checked": [],
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "access-analyzer",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "External access to AWS::IAM::Role github-actions-deploy-oidc",
+        "tool_id": "external-access:AWS::IAM::Role",
+        "tracking_id": "access-analyzer-11111111-2222-3333-4444-555555555555",
+        "unresolved_component": false,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": -17,
+        "decision_id": "DEC-010",
+        "description": "Lambda functions should be in a VPC.",
+        "disposition_record": {
+          "decided_by": "Sam Aydlette",
+          "decided_on": "2026-05-08",
+          "decision_id": "DEC-010",
+          "disposition": "risk-accepted",
+          "key": "DEC-010",
+          "reason": null,
+          "review_by": "2027-05-08",
+          "source": "decision-record",
+          "status": "in-force"
+        },
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "no vector",
+            "value": "unknown"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-unresolved",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "risk-accepted",
+        "first_detected": "2026-11-21T13:29:00.000Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-unresolved",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "documented suppression (risk-accepted); tracked as DEC-010",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "arn:aws:lambda:us-east-2:ACCOUNT:function:samaydlette-com-silk-reeling",
+        "setting": {
+          "check_id": "Lambda.3",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "security-hub",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "Lambda.3: Lambda functions should be in a VPC (samaydlette-com-silk-reeling)",
+        "tool_id": "Lambda.3",
+        "tracking_id": "security-hub-Lambda.3-samaydlette-com-silk-reeling",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "current_pain": "N2",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": -17,
+        "decision_id": "DEC-044",
+        "description": "MFA should be enabled for all IAM users.",
+        "disposition_record": {
+          "decided_by": "Sam Aydlette",
+          "decided_on": "2026-11-23",
+          "decision_id": "DEC-044",
+          "disposition": "risk-accepted",
+          "key": "DEC-044",
+          "reason": null,
+          "review_by": "2027-11-23",
+          "source": "decision-record",
+          "status": "in-force"
+        },
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "no vector",
+            "value": "unknown"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-unresolved",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "risk-accepted",
+        "first_detected": "2026-11-21T13:29:00.000Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N2",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Medium",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Medium",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-unresolved",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": {
+          "estimated_time": "2026-12-23T12:00:00+00:00",
+          "target_pain": "remediated"
+        },
+        "occurrences": 1,
+        "overdue_explanation": "documented suppression (risk-accepted); tracked as DEC-044",
+        "pain": "N2",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N2",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": "2026-12-23T12:00:00+00:00",
+        "remediation_sla_days": 48,
+        "resource": "arn:aws:iam::ACCOUNT:user/read_only",
+        "setting": {
+          "check_id": "IAM.19",
+          "checked": null,
+          "met_by": null,
+          "precondition": "account",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "account",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "security-hub",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "IAM.19: MFA should be enabled for all IAM users (read_only)",
+        "tool_id": "IAM.19",
+        "tracking_id": "security-hub-IAM.19-read_only",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 1,
+        "decision_id": null,
+        "description": "96 event(s) in 2 GuardDuty finding(s), 2026-11-03T14:31:18.000Z to 2026-11-03T15:28:36.000Z: The API DescribeRegions was invoked using root credentials. The API GetMFADevice was invoked using root credentials.",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 1,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "no vector",
+            "value": "unknown"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "precondition-unresolved",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "unresolved",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-03T14:31:18.000Z",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "precondition-unresolved",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "arn:aws:iam::ACCOUNT:root",
+        "setting": {
+          "check_id": "Policy:IAMUser/RootCredentialUsage",
+          "checked": null,
+          "met_by": null,
+          "precondition": "account",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "account",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "guardduty",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "Policy:IAMUser/RootCredentialUsage on 2026-11-03",
+        "tool_id": "Policy:IAMUser/RootCredentialUsage",
+        "tracking_id": "guardduty-Policy-IAMUser-RootCredentialUsage-2026-11-03",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "allowlisted": false,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N2",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 3,
+        "decision_id": null,
+        "description": "test fixture",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 3,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "outside-in scan",
+            "value": "observed from outside"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-check-record",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "observed",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-02T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N2",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Medium",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Medium",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "observed",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-check-record",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "locations": [
+          {
+            "allowlisted": false,
+            "host": "samaydlette.com",
+            "uri": "https://samaydlette.com/research/"
+          },
+          {
+            "allowlisted": false,
+            "host": "samaydlette.com",
+            "uri": "https://samaydlette.com/"
+          }
+        ],
+        "mitigation": null,
+        "next_reduction": {
+          "estimated_time": "2026-12-23T12:00:00+00:00",
+          "target_pain": "remediated"
+        },
+        "occurrences": 1,
+        "overdue_explanation": "within Class C SLA: 0d of 48d allowed",
+        "pain": "N2",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N2",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": "2026-12-23T12:00:00+00:00",
+        "remediation_sla_days": 48,
+        "resource": "https://samaydlette.com/research/",
+        "setting": {
+          "check_id": "10038",
+          "checked": null,
+          "met_by": null,
+          "precondition": null,
+          "record": "not recorded"
+        },
+        "source": "zap",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "Content Security Policy (CSP) Header Not Set",
+        "tool_id": "10038",
+        "tracking_id": "zap-10038",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "allowlisted": false,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 3,
+        "decision_id": null,
+        "description": "test fixture",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 3,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "outside-in scan",
+            "value": "observed from outside"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-check-record",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "observed",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-02T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "observed",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-check-record",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "locations": [
+          {
+            "allowlisted": false,
+            "host": "samaydlette.com",
+            "uri": "https://samaydlette.com/research/a.html"
+          }
+        ],
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "https://samaydlette.com/research/a.html",
+        "setting": {
+          "check_id": "10021",
+          "checked": null,
+          "met_by": null,
+          "precondition": null,
+          "record": "not recorded"
+        },
+        "source": "zap",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "X-Content-Type-Options Header Missing",
+        "tool_id": "10021",
+        "tracking_id": "zap-10021",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      },
+      {
+        "acceptance_explanation": null,
+        "accepted": false,
+        "accepted_at": null,
+        "allowlisted": false,
+        "block_reason": null,
+        "clock_basis": [
+          {
+            "mitigation": null,
+            "start": "2026-11-05T12:00:00+00:00"
+          }
+        ],
+        "clock_start": "2026-11-05T12:00:00+00:00",
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "completed_reductions": [],
+        "component_id": null,
+        "current_disposition": "open",
+        "current_pain": "N1",
+        "cve": null,
+        "cvss_vector": null,
+        "days_since_first_detected": 3,
+        "decision_id": null,
+        "description": "test fixture",
+        "disposition_record": null,
+        "epss": null,
+        "evaluated_late": false,
+        "evaluation_days": 3,
+        "evaluation_explanation": null,
+        "evaluation_factors": {
+          "criticality": {
+            "source": "fail-safe classification (unresolved asset)",
+            "value": {
+              "agency_scope": "multi",
+              "data_sensitivity": "cui",
+              "mission_criticality": "critical"
+            }
+          },
+          "detectability": {
+            "source": "outside-in scan",
+            "value": "observed from outside"
+          },
+          "exploitability": {
+            "epss": null,
+            "source": "no-check-record",
+            "value": true
+          },
+          "known_threats": {
+            "source": "CISA KEV and observed exploitation",
+            "value": false
+          },
+          "prevalence": {
+            "source": "single finding",
+            "value": 1
+          },
+          "privilege": {
+            "source": "no vector",
+            "value": {
+              "required": "unknown",
+              "scope_changed": null
+            }
+          },
+          "proximate": {
+            "source": "component unresolved",
+            "value": []
+          },
+          "reachability": {
+            "source": "observed",
+            "value": true
+          }
+        },
+        "final_disposition": "open",
+        "first_detected": "2026-11-02T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "fix_state": null,
+        "fix_versions": null,
+        "fully_mitigated": false,
+        "group": null,
+        "group_deadline": false,
+        "historical_pain": "N1",
+        "impact_inputs": {
+          "agencies": "many",
+          "band": "Low",
+          "band_source": "scanner-severity",
+          "base_score": null,
+          "initial": "Low",
+          "tier": "critical",
+          "tier_basis": {
+            "declared": "critical"
+          }
+        },
+        "internet_reachable": true,
+        "irv_basis": "observed",
+        "is_blocking": false,
+        "is_kev": false,
+        "is_overdue": false,
+        "kev_due_date": null,
+        "lev_basis": "no-check-record",
+        "lev_override": null,
+        "likely_exploitable": true,
+        "locations": [],
+        "mitigation": null,
+        "next_reduction": null,
+        "occurrences": 1,
+        "overdue_explanation": "informational severity; no remediation SLA applies",
+        "pain": "N1",
+        "rating_history": [
+          {
+            "at": "2026-11-05T12:00:00+00:00",
+            "irv": true,
+            "lev": true,
+            "pain": "N1",
+            "reason": "first evaluation"
+          }
+        ],
+        "remediation_due_at": null,
+        "remediation_sla_days": null,
+        "resource": "https://samaydlette.com",
+        "setting": {
+          "check_id": "90004",
+          "checked": null,
+          "met_by": null,
+          "precondition": null,
+          "record": "not recorded"
+        },
+        "source": "zap",
+        "supplementary_info": "",
+        "technical_impact": "partial",
+        "title": "Insufficient Site Isolation",
+        "tool_id": "90004",
+        "tracking_id": "zap-90004",
+        "unresolved_component": true,
+        "vector_source": null,
+        "will_be_overdue": false
+      }
+    ],
+    "impact_level": "Moderate",
+    "ksi_signal_id": "12345678-1234-4123-8123-123456789abc",
+    "ksi_signal_ref": "/.well-known/ksi-signal.json",
+    "methodology": {
+      "agency_scope": "SIMULATED: every component is rated as serving many agencies so the demonstration exercises the scale's multi-agency levels. No agency uses this offering.",
+      "check_records_in_force": 43,
+      "check_records_sha256": "29855e3ca05e9b1ea2a38f4ed11b6deb4c4ebab32a0010b9429c9cdb821f229d",
+      "check_vectors_in_force": 23,
+      "check_vectors_sha256": "bf31cd6c1a4a2c6c8eb061554e27bf8bd05bb1bc07726f5b132659b4a98d8253",
+      "detection": null,
+      "epss_feed": {
+        "model_version": "v2026.06.15",
+        "score_date": "2026-11-04T00:00:00Z"
+      },
+      "epss_scores_loaded": 1,
+      "epss_threshold": 0.1,
+      "epss_threshold_rationale": "FIRST publishes no universal EPSS threshold; the right one depends on remediation capacity, risk tolerance and asset context. 0.10 is the value FIRST notes is commonly cited. At 0.10 a finding is likely exploitable once its estimated chance of exploitation activity in the next 30 days reaches 10%, a remediation volume this system can sustain. Known-exploited and actively exploited findings are LEV regardless of score. Revisited when remediation capacity changes or as EPSS's record on this system builds up.",
+      "exploitation_assessment": {
+        "assessed": 1,
+        "excluded_classes": [
+          "Policy:"
+        ],
+        "observed": [],
+        "source": "Amazon GuardDuty threat findings on the same inventory component",
+        "threat_findings": 0,
+        "unassessed_unresolved_component": 12
+      },
+      "fedramp_rules": {
+        "commit": "43e916b3ad2c2a82b1bc682df894ec10de25f195",
+        "path": "fedramp-consolidated-rules.json",
+        "sha256": "f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+        "source": "https://github.com/FedRAMP/rules",
+        "version": "CR26.v33"
+      },
+      "gate_events": [],
+      "gates": {
+        "checks": [
+          {
+            "check": "preapply.kev",
+            "gate": "G1",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-12-12"
+          },
+          {
+            "check": "vdr.kev",
+            "gate": "G1",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "vdr.top-impact-lev-irv",
+            "gate": "G2",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "vdr.past-deadline",
+            "gate": "G3",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "vuln-gate.unhandled",
+            "gate": "G3",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.a",
+            "gate": "G4",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "runtime-divergence.diverged",
+            "gate": "G4",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.b",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.c",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.d",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.h",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.i",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.j",
+            "gate": "G5",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.e",
+            "gate": "G6",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.f",
+            "gate": "G6",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.l",
+            "gate": "G6",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.access-analyzer",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-19"
+          },
+          {
+            "check": "detection.checkov",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.dependabot",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.epss",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.grype",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.guardduty",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-12-01"
+          },
+          {
+            "check": "detection.inspector",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-19"
+          },
+          {
+            "check": "detection.kev",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.previous-vdr",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.security-hub",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-24"
+          },
+          {
+            "check": "detection.zap.missing",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "detection.zap.stale",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "reconcile.i.unreadable",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "block",
+            "review_by": "2027-11-04"
+          },
+          {
+            "check": "runtime-divergence.observer-fault",
+            "gate": "G7",
+            "method_default": "block",
+            "mode": "detect-and-recover",
+            "review_by": "2027-05-04"
+          }
+        ],
+        "sha256": "ada263336f0a0fe3b4fab8f4cc77347077db0ebf1af22ce2c4118d5118bf0681",
+        "version": "2026-12-17.1"
+      },
+      "lev_method": "Figure 7, first match deciding: fully mitigated -> known exploited -> exploitation observed -> floor (IRV and AV:N/PR:N/UI:N with direct impact) -> no direct impact -> assumed automatable (IRV, a score below threshold, and AV, PR or UI unknown; VER-EVA-AIA) -> EPSS >= threshold -> no score = LEV",
+      "lev_overrides_in_force": 0,
+      "pain_classifier": "method-default-tables",
+      "pain_classifier_method": "severity band from the CVSS base score (a governed per-check vector for configuration findings), else the scanner's severity, else Critical -> combining table by criticality tier (PII or CUI, or no tier, is critical; a component is at least as critical as what it can act on, REQ-PAI-8) -> scale mapping by number of agencies; a fully mitigated finding takes the scale's lowest level and a false positive is not rated (REQ-PAI-1)",
+      "pain_config_sha256": "cff14c68cacbc03fdcab71b5a0471e57f2bd9e9205eb04fbeaf0851cf098e478",
+      "pain_config_version": "2.0",
+      "profile": null,
+      "reference": "Vulnerability evidence method, Impact section (website/research/vulnerability-evidence.html#impact): severity band from the CVSS base score, moved down one band per criticality tier below critical, placed on the rules' scale by number of agencies.",
+      "setting_lev_method": "a finding with no advisory is a setting: fully mitigated -> exploitation observed -> floor (network precondition on a reachable component) -> override -> no check record in force = LEV -> holders, senders or identities unresolved = LEV -> an open LEV finding upstream = LEV -> else NLEV; the chain is settled from footholds (findings LEV for a reason of their own), so a cycle with no foothold behind it is NLEV (REQ-LEV-9 to REQ-LEV-12)"
+    },
+    "report_id": "12345678-1234-4123-8123-123456789abc",
+    "report_version": "3.0.0",
+    "risk_accepted": [
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "decision_id": "DEC-003",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N1",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_144",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_144 suppressed",
+        "tool_id": "CKV_AWS_144",
+        "tracking_id": "CKV_AWS_144",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "decision_id": "DEC-004",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N1",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_23",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_23 suppressed",
+        "tool_id": "CKV_AWS_23",
+        "tracking_id": "CKV_AWS_23",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "decision_id": "DEC-007",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints; AWS Shield Standard is the baseline DDoS protection at zero marginal cost.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "floor-network-precondition",
+        "likely_exploitable": true,
+        "pain": "N2",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_68",
+          "checked": null,
+          "met_by": null,
+          "precondition": "network",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "network",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_68 suppressed",
+        "tool_id": "CKV_AWS_68",
+        "tracking_id": "CKV_AWS_68",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "decision_id": "DEC-008",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "floor-network-precondition",
+        "likely_exploitable": true,
+        "pain": "N1",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_174",
+          "checked": null,
+          "met_by": null,
+          "precondition": "network",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "network",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_174 suppressed",
+        "tool_id": "CKV_AWS_174",
+        "tracking_id": "CKV_AWS_174",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "decision_id": "DEC-010",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway adds cost without commensurate isolation benefit.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N1",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_117",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_117 suppressed",
+        "tool_id": "CKV_AWS_117",
+        "tracking_id": "CKV_AWS_117",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+        "decision_id": "DEC-012",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N2",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_115",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_115 suppressed",
+        "tool_id": "CKV_AWS_115",
+        "tracking_id": "CKV_AWS_115",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+        "decision_id": "DEC-014",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N1",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_50",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_50 suppressed",
+        "tool_id": "CKV_AWS_50",
+        "tracking_id": "CKV_AWS_50",
+        "vector_source": "governed-check-vector"
+      },
+      {
+        "completed_evaluation": "2026-11-05T12:00:00+00:00",
+        "component_id": null,
+        "current_disposition": "risk-accepted",
+        "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:H/A:N",
+        "decision_id": "DEC-015",
+        "evaluated_late": false,
+        "evaluation_days": 0,
+        "evaluation_explanation": null,
+        "explanation": "Suppressed in .checkov.yaml; see the corresponding decision record for rationale.",
+        "first_detected": "2026-11-05T12:00:00+00:00",
+        "first_evaluated": "2026-11-05T12:00:00+00:00",
+        "internet_reachable": true,
+        "irv_basis": "unresolved",
+        "is_kev": false,
+        "lev_basis": "precondition-unresolved",
+        "likely_exploitable": true,
+        "pain": "N2",
+        "resource": ".checkov.yaml",
+        "setting": {
+          "check_id": "CKV_AWS_272",
+          "checked": null,
+          "met_by": null,
+          "precondition": "credential",
+          "record": {
+            "decided_by": "Sam Aydlette",
+            "decided_on": "2026-12-15",
+            "in_force": true,
+            "precondition": "credential",
+            "review_by": "2027-12-15",
+            "state": "in force"
+          }
+        },
+        "source": "checkov-suppression",
+        "title": "CKV_AWS_272 suppressed",
+        "tool_id": "CKV_AWS_272",
+        "tracking_id": "CKV_AWS_272",
+        "vector_source": "governed-check-vector"
+      }
+    ],
+    "rules_reference": {
+      "evaluation": "FedRAMP 20x VER-EVA-* (PAIN, IRV, LEV)",
+      "fedramp_rules": {
+        "commit": "43e916b3ad2c2a82b1bc682df894ec10de25f195",
+        "path": "fedramp-consolidated-rules.json",
+        "sha256": "f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+        "source": "https://github.com/FedRAMP/rules",
+        "version": "CR26.v33"
+      },
+      "kev": "VDR-TFR-KEV / CISA BOD 26-04",
+      "reporting": "FedRAMP 20x VER-RPT-VDT (per-vulnerability), VER-RPT-AVI (accepted); human-readable rendering published per VER-TFR-MHR",
+      "timeframes": "FedRAMP 20x VDR-TFR-PVR Class C remediation; VDR-TFR-PDD 14-day drift detection; VER-TFR-EVU 5-day evaluation; VDR-TFR-MVX 3-day machine V&V"
+    },
+    "summary": {
+      "blocking": 0,
+      "by_pain": {
+        "N1": 8,
+        "N2": 1,
+        "N3": 0,
+        "N4": 1,
+        "N5": 0
+      },
+      "dispositioned_findings": 4,
+      "kev": 0,
+      "lapsed_dispositions": [],
+      "ledger_carried_forward": 0,
+      "ledger_newly_detected": 14,
+      "open_findings": 10,
+      "risk_accepted_findings": 4,
+      "settings_without_check_record": [
+        "10021",
+        "10038",
+        "90004",
+        "GHSA-gold-0000-0002",
+        "opa"
+      ],
+      "suppressed_checks": 8,
+      "unique_cves": 3,
+      "unique_cves_open": 3,
+      "unmatched_dispositions": [
+        "access-analyzer-20ea0634-7fe0-4393-97f2-54ad79e36462",
+        "access-analyzer-c471f183-d7c4-4d8e-8577-0569f2f2bb1e",
+        "access-analyzer-d5125db0-4daf-4b87-af6a-6a2432b98664",
+        "guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-10",
+        "guardduty-Policy-IAMUser-RootCredentialUsage-2026-12-15",
+        "zap-10036-2",
+        "zap-10099"
+      ],
+      "unmatched_mitigations": [],
+      "unresolved_components": 13
+    },
+    "system_id": "urn:samaydlette:website-prod"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "matches": [
+    {
+      "vulnerability": {"id": "CVE-2099-1101", "severity": "Medium", "dataSource": "https://example.invalid/CVE-2099-1101",
+                        "cvss": [{"version": "3.1", "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:U/C:L/I:N/A:N"}],
+                        "fix": {"state": "fixed", "versions": ["2.0.1"]}},
+      "artifact": {"name": "golden-lib", "version": "2.0.0", "purl": "pkg:npm/golden-lib@2.0.0"}
+    },
+    {
+      "vulnerability": {"id": "GHSA-gold-0000-0002", "severity": "Negligible", "dataSource": "https://example.invalid/GHSA-gold-0000-0002",
+                        "fix": {"state": "not-fixed", "versions": []}},
+      "relatedVulnerabilities": [{"id": "CVE-2099-1102", "cvss": [{"version": "3.1", "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:N/I:N/A:L"}]}],
+      "artifact": {"name": "golden-py", "version": "1.4.0", "purl": "pkg:pypi/golden-py@1.4.0"}
+    }
+  ]
+}

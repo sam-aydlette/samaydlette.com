@@ -1,0 +1,11 @@
+[
+  {"number": 41, "state": "open", "created_at": "2026-10-30T09:00:00Z",
+   "dependency": {"package": {"ecosystem": "npm", "name": "golden-dep"}},
+   "security_advisory": {"ghsa_id": "GHSA-gold-0000-0003", "cve_id": "CVE-2099-1103", "severity": "low",
+                         "summary": "Golden low-severity advisory", "description": "Frozen input for the VDR golden.",
+                         "cvss": {"vector_string": "CVSS:3.1/AV:N/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N"}},
+   "security_vulnerability": {"first_patched_version": {"identifier": "3.2.1"}}},
+  {"number": 42, "state": "dismissed", "created_at": "2026-10-01T09:00:00Z",
+   "dependency": {"package": {"ecosystem": "npm", "name": "golden-dismissed"}},
+   "security_advisory": {"ghsa_id": "GHSA-gold-0000-0004", "severity": "high", "summary": "Dismissed: never ingested"}}
+]
