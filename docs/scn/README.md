@@ -120,3 +120,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-067](SCN-2026-067-cbom.md) | Adaptive | A Cryptographic Bill of Materials is published | Closed 2026-12-19, verified |
 | [SCN-2026-068](SCN-2026-068-scn-rules-implemented.md) | Adaptive | Seven significant change rules recorded as Implemented | Closed 2026-12-18, verified |
 | [SCN-2026-069](SCN-2026-069-cbom-tls-policy.md) | Adaptive | The inventory carries the distribution's TLS policy | Closed 2026-12-19, verified |
+| [SCN-2026-070](SCN-2026-070-layer-restructure.md) | Adaptive | Layer restructure: system → package → trust | Open |
