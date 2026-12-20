@@ -52,6 +52,10 @@ It is Adaptive, because published output changes. It is not Transformative:
     - the vendored Rev5 Moderate baseline (`data/profiles/`) and the
       component definition (`data/component-definitions/`);
     - the projection helpers in `scripts/_common.py`.
+  - **Method profile:** conformance test T30 ("findings opened from Rev5
+    control status changes") becomes Not Applicable: the system keeps no Rev5
+    control statuses, so its trigger can't happen (operator decision,
+    2026-12-19).
   - **Boundary page:** the "POA&M cross-references" paragraph on the
     authorization boundary page now names the decision records (DEC-001,
     DEC-020) and their former POA&M IDs.

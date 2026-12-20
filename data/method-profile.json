@@ -6,7 +6,7 @@
     "appendix": "B"
   },
   "decided_by": "Sam Aydlette",
-  "decided_on": "2026-12-16",
+  "decided_on": "2026-12-19",
   "review_by": "2027-01-20",
   "tests": {
     "T1": {
@@ -226,9 +226,9 @@
       "reason": "No penetration-test report ingestion."
     },
     "T30": {
-      "status": "not-implemented",
+      "status": "not-applicable",
       "pytest": [],
-      "reason": "No findings opened from Rev5 control status changes (T11)."
+      "reason": "The system follows the FedRAMP 20x path and keeps no Rev5 control statuses, so no Rev5 control status can change (SCN-2026-076)."
     },
     "T31": {
       "status": "not-implemented",
