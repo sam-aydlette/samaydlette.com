@@ -46,7 +46,6 @@ dnssec_signing(r) if {
 #   id: kms_key_not_enabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-12]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_kms_key]
 #   runtime_only: true
@@ -69,7 +68,6 @@ violations contains violation if {
 #   id: kms_rotation_disabled
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [sc-12]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_kms_key]
 #   runtime_only: true
@@ -96,7 +94,6 @@ violations contains violation if {
 #   id: kms_signing_key_overdue
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [sc-12]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_kms_key]
 #   runtime_only: true
@@ -123,7 +120,6 @@ violations contains violation if {
 #   id: certificate_not_issued
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-17]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_acm_certificate]
 #   runtime_only: true
@@ -148,7 +144,6 @@ violations contains violation if {
 #   id: certificate_expiring
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-17]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_acm_certificate]
 #   runtime_only: true
@@ -174,7 +169,6 @@ violations contains violation if {
 #   id: certificate_not_renewable
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [sc-17]
 #   ksi_ids: [KSI-SVC-ASM]
 #   resource_types: [aws_acm_certificate]
 #   runtime_only: true
@@ -202,7 +196,6 @@ violations contains violation if {
 #   id: dnssec_not_signing
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-20, sc-21]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_route53_zone]
 #   runtime_only: true
@@ -232,7 +225,6 @@ violations contains violation if {
 #   id: trail_not_logging
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudtrail]
 #   runtime_only: true
@@ -255,7 +247,6 @@ violations contains violation if {
 #   id: trail_delivery_error
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudtrail]
 #   runtime_only: true
@@ -279,7 +270,6 @@ violations contains violation if {
 #   id: trail_not_multi_region
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cm-6]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: [aws_cloudtrail]
 #   runtime_only: true
@@ -302,7 +292,6 @@ violations contains violation if {
 #   id: trail_validation_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [au-9]
 #   ksi_ids: [KSI-MLA-OSM]
 #   resource_types: [aws_cloudtrail]
 #   runtime_only: true

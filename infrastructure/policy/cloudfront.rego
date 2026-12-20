@@ -37,7 +37,6 @@ meets_tls_minimum(version) if {
 #   id: insecure_protocol
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-8, sc-8.1]
 #   ksi_ids: [KSI-SVC-SIN, KSI-CNA-ULN]
 #   resource_types: [aws_cloudfront_distribution]
 violations contains violation if {
@@ -59,7 +58,6 @@ violations contains violation if {
 #   id: weak_tls
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [sc-8, sc-13]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_cloudfront_distribution]
 violations contains violation if {

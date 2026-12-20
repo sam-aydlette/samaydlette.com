@@ -24,7 +24,6 @@ authorization_type(r) := object.get(r, ["values", "authorization_type"], object.
 #   id: unauthenticated_api_route
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-3, ia-2]
 #   ksi_ids: [KSI-IAM-ELP, KSI-CNA-MAT]
 #   resource_types: [aws_apigatewayv2_route]
 violations contains violation if {
@@ -46,7 +45,6 @@ violations contains violation if {
 #   id: unauthenticated_function_url
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [ac-3, ia-2]
 #   ksi_ids: [KSI-IAM-ELP, KSI-CNA-MAT]
 #   resource_types: [aws_lambda_function_url]
 violations contains violation if {

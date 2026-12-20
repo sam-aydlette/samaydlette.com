@@ -140,15 +140,17 @@ def test_an_impractical_ksi_gives_its_reasons_says_it_is_not_met_and_who_accepte
 def test_rule_records_no_longer_claim_the_same_verification_for_every_ksi():
     import json
     catalog = json.loads((REPO / "infrastructure" / "schemas" / "ksi-catalog.json").read_text())
-    for r in sdr.build_records(catalog, {}):
+    for r in sdr.build_records(catalog):
         assert "verification" not in r and "validation" not in r
+        # Each KSI's controls are FedRAMP's mapping, with no status of our own (20x only).
+        assert all(set(c) == {"control_id"} for c in r["controls"])
 
 
 def test_the_markdown_shows_each_ksis_status_and_summary():
     md = sdr.render_markdown({
         "note": "n", "class": "C", "impact_level": "moderate", "ksi_signal_id": "s",
         "metadata": sdr.sdr_metadata(NOW, "abc123", RUN),
-        "metrics": {"current": {"ksi_in_scope": 0, "controls_in_scope": 0, "signal_validations": 0,
+        "metrics": {"current": {"ksi_in_scope": 0, "signal_validations": 0,
                                 "signal_failing": 0, "vdr_total": 0, "vdr_blocking": 0,
                                 "vdr_accepted": 0, "vdr_kev": 0}, "daily_metric_data": []},
         "status_summary": {"rules": {"rules": 0, "by_status": {}, "awaiting_approval": 0},

@@ -52,7 +52,7 @@ BOUNDARY_PAGE = "https://samaydlette.com/research/authorization-boundary.html"
 # The certification package's files under /.well-known/: (file, repository types, description).
 PACKAGE = [
     ("security-decision-record.json", ["Security Decision Record"],
-     "Every applicable FedRAMP rule and KSI with its status, and the Rev5 control projection "
+     "Every applicable FedRAMP rule and KSI with its status "
      "(with this overview, the CR26 replacement for the System Security Plan). Signed."),
     ("ksi-signal.json", ["Key Security Indicators"],
      "The canonical inventory and per-KSI results that every other file is bound to. Signed."),

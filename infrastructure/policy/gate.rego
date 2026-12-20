@@ -68,7 +68,7 @@ valid_input if is_scan_input
 # rego.metadata.rule().custom block; the rego.metadata.rule() call must
 # happen inside the calling rule itself — placed here it would read this
 # function's metadata, not the rule's. The annotation is therefore the single
-# source of truth for a rule's id, severity, and control lineage, and
+# source of truth for a rule's id, severity, and KSI lineage, and
 # scripts/check-policy-annotations.py verifies that lineage against the KSI
 # catalog in CI.
 make_violation(meta, resource, address, message) := {
@@ -76,7 +76,6 @@ make_violation(meta, resource, address, message) := {
 	"type": meta.id, # legacy alias of id; published consumers key on `type`
 	"category": meta.category,
 	"severity": meta.severity,
-	"control_ids": object.get(meta, "nist_controls", []),
 	"ksi_ids": object.get(meta, "ksi_ids", []),
 	"resource": resource,
 	"address": address,
@@ -90,7 +89,6 @@ make_violation(meta, resource, address, message) := {
 #   id: input_error
 #   category: input
 #   severity: HIGH
-#   nist_controls: [si-10]
 #   ksi_ids: [KSI-PIY-RSD]
 #   resource_types: []
 violations contains violation if {
@@ -129,7 +127,6 @@ violations contains violation if {
 #   id: config_error
 #   category: input
 #   severity: HIGH
-#   nist_controls: [cm-6, ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: []
 violations contains violation if {
@@ -149,7 +146,6 @@ violations contains violation if {
 #   id: config_error
 #   category: input
 #   severity: HIGH
-#   nist_controls: [cm-6, ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: []
 violations contains violation if {
@@ -200,7 +196,6 @@ violations contains violation if {
 #   id: resource_read_error
 #   category: input
 #   severity: HIGH
-#   nist_controls: [cm-6, ca-7]
 #   ksi_ids: [KSI-MLA-EVC]
 #   resource_types: ["*"]
 #   runtime_only: true

@@ -121,8 +121,9 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-068](SCN-2026-068-scn-rules-implemented.md) | Adaptive | Seven significant change rules recorded as Implemented | Closed 2026-12-18, verified |
 | [SCN-2026-069](SCN-2026-069-cbom-tls-policy.md) | Adaptive | The inventory carries the distribution's TLS policy | Closed 2026-12-19, verified |
 | [SCN-2026-070](SCN-2026-070-layer-restructure.md) | Adaptive | Layer restructure: system → package → trust | Open |
-| [SCN-2026-071](SCN-2026-071-tests-by-layer.md) | Adaptive | Tests and fixtures move into layer folders | Open |
-| [SCN-2026-072](SCN-2026-072-impact-level-and-class.md) | Adaptive | The impact level and the FedRAMP class are stated as two facts | Open |
-| [SCN-2026-073](SCN-2026-073-deploy-on-dispatch.md) | Adaptive | A deploy is started by hand; a merge runs the checks | Open |
-| [SCN-2026-074](SCN-2026-074-decision-register-system-layer.md) | Adaptive | The decision register moves to the system layer; the Trust Center reads package output | Open |
-| [SCN-2026-075](SCN-2026-075-ksi-signal-split.md) | Adaptive | The KSI signal's builder splits into inventory collection and signal derivation | Open |
+| [SCN-2026-071](SCN-2026-071-tests-by-layer.md) | Adaptive | Tests and fixtures move into layer folders | Closed 2026-12-19, verified |
+| [SCN-2026-072](SCN-2026-072-impact-level-and-class.md) | Adaptive | The impact level and the FedRAMP class are stated as two facts | Closed 2026-12-19, verified |
+| [SCN-2026-073](SCN-2026-073-deploy-on-dispatch.md) | Adaptive | A deploy is started by hand; a merge runs the checks | Closed 2026-12-19, verified |
+| [SCN-2026-074](SCN-2026-074-decision-register-system-layer.md) | Adaptive | The decision register moves to the system layer; the Trust Center reads package output | Closed 2026-12-19, verified |
+| [SCN-2026-075](SCN-2026-075-ksi-signal-split.md) | Adaptive | The KSI signal's builder splits into inventory collection and signal derivation | Closed 2026-12-19, verified |
+| [SCN-2026-076](SCN-2026-076-align-on-20x.md) | Adaptive | The package aligns on FedRAMP 20x: the Rev5 control mapping is removed | Open |

@@ -78,7 +78,6 @@ missing_classification(r) := {key |
 #   id: missing_required_tags
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [cm-8, cm-12]
 #   ksi_ids: [KSI-PIY-GIV]
 #   resource_types:
 #     - aws_accessanalyzer_analyzer
@@ -121,7 +120,6 @@ violations contains violation if {
 #   id: missing_classification_tag
 #   category: classification
 #   severity: HIGH
-#   nist_controls: [cm-8, cm-8.1, cm-12]
 #   ksi_ids: [KSI-PIY-GIV]
 #   resource_types:
 #     - aws_accessanalyzer_analyzer

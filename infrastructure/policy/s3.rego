@@ -7,11 +7,10 @@
 # runtime.
 #
 # CONTROL TRACEABILITY: each rule's METADATA block carries its violation id,
-# severity, and its (PROPOSED) NIST 800-53 / FedRAMP KSI lineage. The
-# violation object is built from rego.metadata.rule(), so the annotation is
-# the single source of truth — and scripts/check-policy-annotations.py diffs
-# every annotation against the KSI catalog in CI, failing the build if a rule
-# claims a control its declared KSIs do not carry.
+# severity, and its FedRAMP KSI lineage. The violation object is built from
+# rego.metadata.rule(), so the annotation is the single source of truth — and
+# scripts/check-policy-annotations.py checks every annotation against the KSI
+# catalog in CI, failing the build if a rule names a KSI the catalog lacks.
 # =============================================================================
 
 package policy.terraform.s3
@@ -25,7 +24,6 @@ import data.policy.gate
 #   id: versioning_disabled
 #   category: infrastructure
 #   severity: MEDIUM
-#   nist_controls: [cp-9, cp-10, si-12]
 #   ksi_ids: [KSI-RPL-ABO]
 #   resource_types: [aws_s3_bucket]
 violations contains violation if {
@@ -48,7 +46,6 @@ violations contains violation if {
 #   id: encryption_disabled
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-28, sc-28.1]
 #   ksi_ids: [KSI-SVC-SIN]
 #   resource_types: [aws_s3_bucket]
 violations contains violation if {
@@ -74,7 +71,6 @@ violations contains violation if {
 #   id: public_access_not_fully_blocked
 #   category: infrastructure
 #   severity: HIGH
-#   nist_controls: [sc-7, sc-7.7]
 #   ksi_ids: [KSI-CNA-ULN]
 #   resource_types: [aws_s3_bucket]
 violations contains violation if {

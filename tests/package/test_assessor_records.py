@@ -155,7 +155,7 @@ def test_t74_output_dropping_a_signed_record_fails(tmp_path):
 def test_sdr_markdown_states_no_assessor_record():
     sdr = {"note": "n", "class": "C", "impact_level": "low", "ksi_signal_id": "s",
            "metadata": {"version": "v", "last_updated": "t", "source_of_update": "s"},
-           "metrics": {"current": {"ksi_in_scope": 0, "controls_in_scope": 0, "signal_validations": 0,
+           "metrics": {"current": {"ksi_in_scope": 0, "signal_validations": 0,
                                    "signal_failing": 0, "vdr_total": 0, "vdr_blocking": 0,
                                    "vdr_accepted": 0, "vdr_kev": 0},
                        "daily_metric_data": []},

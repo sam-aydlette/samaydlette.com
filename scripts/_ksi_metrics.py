@@ -35,7 +35,7 @@ import _ksi_methods  # noqa: E402
 SCHEMA = "ksi-metrics/1"
 HISTORY_DAYS = 366
 URI = "https://samaydlette.com/.well-known/ksi-metrics.json"
-SYSTEM_FIELDS = ("ksi_in_scope", "controls_in_scope", "signal_validations", "signal_failing",
+SYSTEM_FIELDS = ("ksi_in_scope", "signal_validations", "signal_failing",
                  "vdr_total", "vdr_blocking", "vdr_accepted", "vdr_kev")
 SOURCES = ("deploy", "nightly", "sdr")
 
@@ -69,10 +69,10 @@ def evaluate(*, deploy_signal, vdr, beacon, runtime_signal, now, methods=None):
 
 # --- one day's point -------------------------------------------------------------------
 
-def system_metrics(ksi_in_scope, controls_in_scope, vdr, signal):
+def system_metrics(ksi_in_scope, vdr, signal):
     vals = (signal or {}).get("validations") or []
     vsum = (vdr or {}).get("summary") or {}
-    return {"ksi_in_scope": ksi_in_scope, "controls_in_scope": controls_in_scope,
+    return {"ksi_in_scope": ksi_in_scope,
             "signal_validations": len(vals),
             "signal_failing": sum(1 for v in vals if v.get("result") == "fail"),
             "vdr_total": vsum.get("open_findings", vsum.get("total_findings", 0)),

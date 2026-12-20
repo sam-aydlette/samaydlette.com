@@ -15,7 +15,7 @@ const ARTIFACTS = [
     ['boundary-map.json', 'The authorization boundary map'],
     ['reconcile-report.json', 'The reconciliation gate\u2019s report for this deploy'],
     ['ksi-signal.json', 'The canonical inventory and KSI results'],
-    ['security-decision-record.json', 'Security Decision Record: how each rule, KSI and Rev5 control is met'],
+    ['security-decision-record.json', 'Security Decision Record: how each rule and KSI is met'],
     ['certification-package-overview.json', 'Certification Package Overview'],
     ['ongoing-certification-report.json', 'Ongoing Certification Report'],
     ['vdr-report.json', 'Vulnerability Detection and Response report'],
@@ -548,11 +548,6 @@ function render(doc, live) {
     checks.append(box('The pipeline’s own gates', `Last deploy, ${day(doc.generated_at)}.`, ['reconciliation', 'conformance', 'trust_root', 'boundary'].filter((id) => pic[id])
         .map((id) => [pic[id].status === 'ok' ? 'pass' : 'attn', String(pic[id].detail).split('.')[0]])));
     renderPolicy(doc);
-    const f = doc.posture?.frameworks || {};
-    if (f.moderate_coverage) {
-        slot('policy').append(el('p', { class: 'tc-check-meta', text: `FedRAMP Rev 5 Moderate controls with an implementation statement in the Security Decision Record: ${f.moderate_coverage}`
-            + (f.moderate_implemented ? ` (${f.moderate_implemented} implemented by this system, ${f.moderate_inherited} inherited from AWS, ${f.moderate_na} not applicable)` : '') + '. This measures documentation coverage, not an assessment result.' }));
-    }
     for (const [file, what] of ARTIFACTS) slot('artifacts').append(el('li', {}, link(`/.well-known/${file}`, file), ` — ${what}`));
     // Ask your own AI: the URL of the package's plain-text map, from this page's
     // own origin, and the seat's example questions from the framing register.

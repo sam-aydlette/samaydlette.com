@@ -83,7 +83,7 @@ def test_plan_fixture_verdict(name):
 @requires_opa1
 def test_every_violation_is_uniform():
     """Every violation object carries the uniform contract fields."""
-    required = {"id", "type", "category", "severity", "resource", "address", "message", "control_ids", "ksi_ids"}
+    required = {"id", "type", "category", "severity", "resource", "address", "message", "ksi_ids"}
     for name in sorted(EXPECTED):
         report = eval_report(PLANS / f"{name}.json")
         for v in report["violations"]:
