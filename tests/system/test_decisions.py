@@ -94,7 +94,7 @@ def test_every_consumer_stops_on_a_known_bad_register(tmp_path, fixture, reason)
                         "--output", str(tmp_path / "vdr.json"), "--md-output", ""],
         "vulnerability gate": [sys.executable, str(REPO / "scripts" / "vuln-gate.py"), "--findings",
                                str(_findings(tmp_path)), "--register", bad],
-        "reconciliation": [sys.executable, str(REPO / "scripts" / "reconcile.py"), "--artifacts-dir",
+        "reconciliation": [sys.executable, str(REPO / "scripts" / "reconcile-package.py"), "--artifacts-dir",
                            str(REPO / "tests" / "system" / "fixtures" / "clean"), "--decisions", bad],
     }
     for name, cmd in runs.items():

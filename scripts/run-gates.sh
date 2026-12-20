@@ -162,7 +162,13 @@ case "$cmd" in
     ;;
   reconcile)
     commit="${EXPECT_COMMIT:-$(git rev-parse HEAD)}"
-    "${PYTHON:-python3}" "$here/reconcile.py" --artifacts-dir . --live --expect-commit "$commit" \
+    # One gate per layer, in order (scripts/_reconcile.py). The evidence refresh
+    # collects no inventory; it passes the verified published signal instead.
+    inventory="${RECONCILE_INVENTORY:-$here/../build/system/inventory-components.json}"
+    "${PYTHON:-python3}" "$here/reconcile-system.py" --live --inventory "$inventory"
+    "${PYTHON:-python3}" "$here/reconcile-package.py" --artifacts-dir . \
+      --system-handoff "$here/../build/system/reconcile-system.json" --collected "$inventory"
+    "${PYTHON:-python3}" "$here/reconcile-trust.py" --artifacts-dir . --expect-commit "$commit" \
       --report reconcile-report.json
     ;;
   redaction)

@@ -452,7 +452,7 @@ jobs:
     # -------------------------------------------------------------------------
     # GATE INPUTS — built, never signed, never published
     # -------------------------------------------------------------------------
-    # scripts/reconcile.py loads the signal, VDR, SDR and CPO and reads the
+    # The reconciliation gates load the signal, VDR, SDR and CPO and read the
     # decision register from the checkout. The SDR and CPO are the ones the last
     # reviewed deploy published with this inventory; they arrive over the public
     # internet, so each is verified against the deploy workflow's pinned identity
@@ -583,7 +583,9 @@ jobs:
       id: reconcile
       if: ${{ !cancelled() && steps.vdr.outcome == 'success' }}
       working-directory: infrastructure
-      run: EXPECT_COMMIT="${SIGNAL_COMMIT}" bash ../scripts/run-gates.sh reconcile
+      # No inventory is collected here: the system gate compares live AWS with
+      # the verified published signal.
+      run: EXPECT_COMMIT="${SIGNAL_COMMIT}" RECONCILE_INVENTORY=ksi-signal.json bash ../scripts/run-gates.sh reconcile
 
     # -------------------------------------------------------------------------
     # SIGN — only the artifacts this workflow publishes

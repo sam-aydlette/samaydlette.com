@@ -111,7 +111,7 @@
     "exit_code": 1,
     "report": null,
     "violations": [
-      "(l) aws::function::app is unclassified: add a rule for it to docs/boundary/boundary-classification.json",
+      "(l) aws::function::app is unclassified: add a rule for it to the boundary classification",
       "(l) boundary map contains an AWS account ID"
     ]
   }

@@ -259,7 +259,7 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   ├── fetch-detection-feeds.sh    # cloud-agnostic feeds
 │   ├── fetch-aws-feeds.sh aws-findings-adapter.py   # the AWS-native feeds and their adapter
 │   ├── build-sdr.py build-cpo.py build-ocr.py ...
-│   ├── reconcile.py                # the fail-closed reconciliation gate
+│   ├── reconcile-system.py reconcile-package.py reconcile-trust.py   # the fail-closed reconciliation gates, one per layer
 │   ├── vuln-gate.py check-exceptions.py check-policy-annotations.py check-wasm-safe.py
 │   └── verify-published.sh         # verify the LIVE evidence, no AWS needed
 ├── website/                        # static site; every *.html is hashed into the inventory

@@ -590,7 +590,19 @@
       "layer": "package"
     },
     {
-      "glob": "scripts/reconcile.py",
+      "glob": "scripts/reconcile-system.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/reconcile-package.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/reconcile-trust.py",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/_reconcile.py",
       "layer": "system"
     },
     {
@@ -936,16 +948,23 @@
       "reason": "Writes the trend ledger inside the published tree; Phase 8 moves package output to build/package/."
     },
     {
-      "path": "scripts/reconcile.py",
-      "direction": "from",
-      "until_phase": 6,
-      "reason": "Holds system, package and trust invariants; Phase 6 splits it into three gates."
-    },
-    {
       "path": "scripts/verify-published.sh",
       "direction": "from",
-      "until_phase": 6,
-      "reason": "Reads the decision register from git at the published commit to re-run reconciliation; the register is not published. Phase 6 splits reconciliation, and decides what an outside verifier re-runs."
+      "until_phase": "permanent",
+      "reason": "An outside verifier re-runs the package and trust reconciliation gates over the published set, which needs the decision register at the published commit; the register is not published, so it is read from git.",
+      "accepted": "Sam Aydlette, 2026-12-19"
+    },
+    {
+      "path": "scripts/_gates.py",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "The governed gate modes, applied by gates in every layer (the trust reconciliation gate among them); Phase 9 decides where shared code lives."
+    },
+    {
+      "path": "scripts/_reconcile.py",
+      "direction": "to",
+      "until_phase": 9,
+      "reason": "What the three reconciliation gates share (loaders, ARN normalization, governed modes, the hand-off); Phase 9 decides where shared code lives."
     },
     {
       "path": "scripts/build-provenance.py",

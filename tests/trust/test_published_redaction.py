@@ -39,7 +39,7 @@ def _load(name, path):
 bks = _load("bks_redact", REPO / "scripts" / "collect-inventory.py")
 sig = _load("sig_redact", REPO / "scripts" / "build-ksi-signal.py")
 gate = _load("gate_redact", REPO / "scripts" / "check-published-redaction.py")
-rc = _load("rc_redact", REPO / "scripts" / "reconcile.py")
+rc = _load("rc_redact", REPO / "scripts" / "reconcile-system.py")
 bbg = _load("bbg_redact", REPO / "scripts" / "build-boundary-graph.py")
 vdr = _load("vdr_redact", REPO / "scripts" / "build-vdr-report.py")
 corr = _load("corr_redact", REPO / "tools" / "boundary-map" / "corroborate.py")

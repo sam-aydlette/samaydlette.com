@@ -432,7 +432,7 @@
       ]
     },
     {
-      "path": ".well-known/reconcile-report.json", "generator": "scripts/reconcile.py",
+      "path": ".well-known/reconcile-report.json", "generator": "scripts/reconcile-trust.py",
       "purpose": "The reconciliation gate's report: whether the inventory matches what Terraform and live AWS say exists.",
       "cadence": "deploy",
       "max_age_hours": 720,

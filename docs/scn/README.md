@@ -127,3 +127,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-074](SCN-2026-074-decision-register-system-layer.md) | Adaptive | The decision register moves to the system layer; the Trust Center reads package output | Closed 2026-12-19, verified |
 | [SCN-2026-075](SCN-2026-075-ksi-signal-split.md) | Adaptive | The KSI signal's builder splits into inventory collection and signal derivation | Closed 2026-12-19, verified |
 | [SCN-2026-076](SCN-2026-076-align-on-20x.md) | Adaptive | The package aligns on FedRAMP 20x: the Rev5 control mapping is removed | Open |
+| [SCN-2026-077](SCN-2026-077-reconcile-split.md) | Adaptive | The reconciliation gate splits into system, package and trust gates | Open |

@@ -2,7 +2,7 @@
 """Assert that PUBLISHED compliance evidence is fresh — the check that was missing.
 
 The policy has always been that published reporting is less than 24 hours old.
-Nothing enforced it. `check_f_freshness` in scripts/reconcile.py verifies that the
+Nothing enforced it. `check_f_freshness` in scripts/reconcile-trust.py verifies that the
 *staged* signal carries the current commit and has an `emitted_at` at all; it has
 no staleness threshold and never looks at the live edge. So when the nightly
 deploy started failing, the served artifacts simply stopped moving and every gate

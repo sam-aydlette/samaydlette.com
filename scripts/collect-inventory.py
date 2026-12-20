@@ -83,7 +83,7 @@ TYPE_BY_TF_TYPE = {
     # In-boundary components previously omitted (assessment F-1/B-1): the API
     # Gateway fronting the Silk Reeling app, the two Secrets Manager secrets it
     # reads, and the customer-managed KMS key. The reconciliation gate's live
-    # deny-by-default enumeration (scripts/reconcile.py, invariant a) fails the
+    # deny-by-default enumeration (scripts/reconcile-system.py, invariant a) fails the
     # build if any live in-boundary resource is still missing from the inventory.
     "aws_apigatewayv2_api": "api_gateway",
     "aws_secretsmanager_secret": "secrets_manager",
@@ -1870,7 +1870,7 @@ CRYPTO_ATTRIBUTES = ("key_spec", "key_usage", "key_rotation", "tls_min_version")
 
 
 # System name prefix: in-boundary AWS resources are named with it. Keep in sync
-# with SYSTEM_PREFIX in scripts/reconcile.py (the gate enumerates the same set).
+# with SYSTEM_PREFIX in scripts/reconcile-system.py (the gate enumerates the same set).
 SYSTEM_PREFIX = "samaydlette"
 
 

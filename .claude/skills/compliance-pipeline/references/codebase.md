@@ -16,7 +16,7 @@ Confirm against the working tree on first use, and correct this file in the same
 
 ## Gates
 
-- `scripts/reconcile.py`: the reconciliation gate. It runs in CI before publish and fails closed. Its invariants are lettered (a)–(l) in the file header; (g) and (k) are retired. The ones referred to most:
+- The reconciliation gate runs in CI before publish and fails closed, as three gates in order, one per layer (`scripts/_reconcile.py` holds what they share): `reconcile-system.py` ((a) live AWS against the collected inventory, (i) live tags), `reconcile-package.py` ((a) the signal carries the collected inventory, (b), (c), (d) for the FedRAMP files, (e), (h), (j)) and `reconcile-trust.py` ((d) for the Trust Center page, (f), (l), and the published `reconcile-report.json`). Each passes a hand-off to the next. The letters run (a)–(l); (g) and (k) are retired. The ones referred to most:
   - (e) binding: the VDR, SDR and CPO are built from one inventory `signal_id`.
   - (f) publish freshness: the staged artifacts carry the current commit and an `emitted_at`. It has **no staleness threshold**; see pitfalls.
   - (h) finding coverage: every VDR finding carries a `decision_id` that resolves to an in-force record in `data/system/decisions.json`.

@@ -2557,7 +2557,7 @@
         },
         {
           "kind": "test",
-          "ref": "tests/system/test_reconcile_boundary_map.py::test_unclassified_fails_the_gate"
+          "ref": "tests/trust/test_reconcile_boundary_map.py::test_unclassified_fails_the_gate"
         },
         {
           "kind": "step",

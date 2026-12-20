@@ -26,6 +26,7 @@ TODAY = date(2026, 11, 4)
 
 sys.path.insert(0, str(REPO / "scripts"))
 import _gates  # noqa: E402
+import _reconcile as reconcile_shared  # noqa: E402
 
 
 def _load(name, file):
@@ -245,16 +246,15 @@ def test_divergence_observer_fault_follows_its_recorded_mode(tmp_path, monkeypat
 
 def test_reconcile_names_the_invariants_its_broken_fixture_violates(tmp_path):
     broken = REPO / "tests" / "system" / "fixtures" / "broken"
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "reconcile.py"), "--artifacts-dir", str(broken)],
-                       capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "reconcile-package.py"), "--artifacts-dir", str(broken),
+                        "--handoff", str(tmp_path / "h.json")], capture_output=True, text=True)
     assert r.returncode == 1
     failed = {line.split("(")[1][0] for line in r.stderr.splitlines() if line.strip().startswith("✗ (")}
     assert {"b", "c", "d", "e"} <= failed, r.stderr
 
 
 def test_reconcile_check_names_cover_every_invariant():
-    rec = _load("rec_names", "reconcile.py")
-    letters = set(rec.INVARIANT_TITLES)
+    letters = set(reconcile_shared.INVARIANT_TITLES)
     assert {f"reconcile.{x}" for x in letters} <= set(_gates.CHECKS)
 
 
@@ -364,23 +364,24 @@ def _divergence(tmp_path, e, monkeypatch):
 
 
 def _reconcile(tmp_path, e, monkeypatch, capsys):
-    """reconcile.py on the clean set with the fixture laid over it."""
-    rec = _load("rec_registry", "reconcile.py")
+    """The three reconciliation gates, in order, on the clean set with the fixture laid over it."""
     work = tmp_path / "w"
     shutil.copytree(CLEAN, work)
     for src in _fixture(e).iterdir():
         shutil.copy(src, work / src.name)
     commit = json.loads((CLEAN / "ksi-signal.json").read_text())["provenance"]["source"]["commit"]
-    argv = ["reconcile.py", "--artifacts-dir", str(work), "--dashboard", str(work / "viewer.html"),
-            "--checkov", str(work / ".checkov.yaml"), "--decisions", str(work / "decisions.json"),
-            "--expect-commit", commit]
+    collected = tmp_path / "inventory-components.json"
+    collected.write_text(json.dumps({"components": json.loads((work / "ksi-signal.json").read_text())["components"]}))
+    sysh, pkgh = tmp_path / "reconcile-system.json", tmp_path / "reconcile-package.json"
+    system = _load("rec_registry_system", "reconcile-system.py")
+    argv = ["--inventory", str(collected), "--handoff", str(sysh)]
     if (work / "live-tags.error").exists():
         denied = (work / "live-tags.error").read_text().strip()
 
         def refuse():
             raise RuntimeError(denied)
-        monkeypatch.setattr(rec, "enumerate_live_arns", lambda: set(json.loads((work / "live-arns.json").read_text())))
-        monkeypatch.setattr(rec, "enumerate_live_tags", refuse)
+        monkeypatch.setattr(system, "enumerate_live_arns", lambda: set(json.loads((work / "live-arns.json").read_text())))
+        monkeypatch.setattr(system, "enumerate_live_tags", refuse)
         argv.append("--live")
     else:
         argv += ["--live-fixture", str(work / "live-arns.json")]
@@ -389,9 +390,18 @@ def _reconcile(tmp_path, e, monkeypatch, capsys):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.delenv("GATE_MODES_FILE", raising=False)
     monkeypatch.setenv(_gates.EVENTS_ENV, str(tmp_path / "events.jsonl"))
-    monkeypatch.setattr(sys, "argv", argv)
-    code = rec.main()
-    return code != 0, capsys.readouterr().err
+    runs = [(system, argv),
+            (_load("rec_registry_package", "reconcile-package.py"),
+             ["--artifacts-dir", str(work), "--checkov", str(work / ".checkov.yaml"),
+              "--decisions", str(work / "decisions.json"), "--system-handoff", str(sysh),
+              "--collected", str(collected), "--handoff", str(pkgh)]),
+            (_load("rec_registry_trust", "reconcile-trust.py"),
+             ["--artifacts-dir", str(work), "--dashboard", str(work / "viewer.html"), "--expect-commit", commit,
+              "--package-handoff", str(pkgh)])]
+    for gate, args in runs:
+        if gate.main(args) != 0:
+            return True, capsys.readouterr().err
+    return False, capsys.readouterr().err
 
 
 def _script(tmp_path, args, cwd=None):
@@ -559,14 +569,10 @@ def test_each_check_rejects_its_registered_fixture(check, tmp_path, monkeypatch,
 
 
 def test_the_clean_reconcile_set_passes_so_each_overlay_fails_for_its_own_change(monkeypatch, capsys, tmp_path):
-    rec = _load("rec_clean", "reconcile.py")
-    commit = json.loads((CLEAN / "ksi-signal.json").read_text())["provenance"]["source"]["commit"]
-    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
-    monkeypatch.setattr(sys, "argv", ["reconcile.py", "--artifacts-dir", str(CLEAN), "--dashboard",
-                                      str(CLEAN / "viewer.html"), "--checkov", str(CLEAN / ".checkov.yaml"),
-                                      "--decisions", str(CLEAN / "decisions.json"), "--expect-commit", commit,
-                                      "--live-fixture", str(CLEAN / "live-arns.json")])
-    assert rec.main() == 0, capsys.readouterr().err
+    empty = tmp_path / "empty-fixture"
+    empty.mkdir()
+    failed, err = _reconcile(tmp_path, {"fixture": str(empty)}, monkeypatch, capsys)
+    assert not failed, err
 
 
 def test_every_owner_is_a_governance_role():
@@ -584,7 +590,7 @@ def test_every_fixture_exists():
 # runner runs under `make gates STAGE=<stage>`.
 RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detection.zap.": "run-gates.sh vdr", "detection.": "run-gates.sh detection",
         "vuln-gate.": "scripts/vuln-gate.py", "runtime-divergence.": "scripts/check-runtime-divergence.py",
-        "reconcile.": "scripts/reconcile.py --artifacts-dir . --live", "opa.plan": "scripts/terraform-plan.sh",
+        "reconcile.": "run-gates.sh reconcile", "opa.plan": "scripts/terraform-plan.sh",
         "policy.annotations": "make gates STAGE=pr", "policy.wasm-safe": "make gates STAGE=pr",
         "exceptions.register": "make gates STAGE=pr", "records.agree": "make gates STAGE=pr", "scn.tag": "scripts/sia.py",
         "inventory.signal": "scripts/validate-ksi-signal.py", "frr.claims": "scripts/_frr.py --claims",
