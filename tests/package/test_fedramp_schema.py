@@ -1,4 +1,4 @@
-"""The CR26 schema validator (scripts/_fedramp_schema.py) and the vendored schemas.
+"""The CR26 schema validator (scripts/package/_fedramp_schema.py) and the vendored schemas.
 
 Pins:
 - the vendored set is exactly FedRAMP's 2026-06-24 files, by sha256; a changed,
@@ -23,7 +23,9 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _fedramp_schema as fs  # noqa: E402
 
 FIX = REPO / "tests" / "package" / "fixtures" / "cr26"

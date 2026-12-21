@@ -1,4 +1,4 @@
-"""VDR-CSO-AKE: the pre-apply KEV gate (scripts/kev-preapply-gate.py) stops a
+"""VDR-CSO-AKE: the pre-apply KEV gate (scripts/system/kev-preapply-gate.py) stops a
 deploy before `terraform apply` when a scanned package has a Known Exploited
 Vulnerability, and when it cannot read what it would match."""
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-GATE = REPO / "scripts" / "kev-preapply-gate.py"
+GATE = REPO / "scripts" / "system" / "kev-preapply-gate.py"
 FIX = REPO / "tests" / "system" / "fixtures" / "gates" / "ake-kev"
 
 

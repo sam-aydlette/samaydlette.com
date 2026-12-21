@@ -132,7 +132,7 @@ def references(path, text, tracked, basenames):
     if path.endswith(".py"):
         for m in IMPORT.finditer(body):
             name = m.group(1) or m.group(2)
-            for mod in (f"scripts/{name}.py", f"scripts/lib/{name}.py"):
+            for mod in (f"scripts/{d}/{name}.py" for d in ("system", "package", "trust", "lib")):
                 if mod in tracked and mod != path:
                     found.add(mod)
     return found

@@ -2012,7 +2012,7 @@
     "methodology": {
       "agency_scope": "SIMULATED: every component is rated as serving many agencies so the demonstration exercises the scale's multi-agency levels. No agency uses this offering.",
       "check_records_in_force": 43,
-      "check_records_sha256": "29855e3ca05e9b1ea2a38f4ed11b6deb4c4ebab32a0010b9429c9cdb821f229d",
+      "check_records_sha256": "ecb5cb1024fc98143d9118de44ab58d538d96775e68e7ebb9d7e8e53fbed6f9b",
       "check_vectors_in_force": 23,
       "check_vectors_sha256": "bf31cd6c1a4a2c6c8eb061554e27bf8bd05bb1bc07726f5b132659b4a98d8253",
       "detection": null,
@@ -2254,7 +2254,7 @@
             "review_by": "2027-05-04"
           }
         ],
-        "sha256": "ada263336f0a0fe3b4fab8f4cc77347077db0ebf1af22ce2c4118d5118bf0681",
+        "sha256": "f66b95e4cd77b30669c250a76e6828e81c9cff6d4a9f2765c862f23f1626d45b",
         "version": "2026-12-17.1"
       },
       "lev_method": "Figure 7, first match deciding: fully mitigated -> known exploited -> exploitation observed -> floor (IRV and AV:N/PR:N/UI:N with direct impact) -> no direct impact -> assumed automatable (IRV, a score below threshold, and AV, PR or UI unknown; VER-EVA-AIA) -> EPSS >= threshold -> no score = LEV",

@@ -1,7 +1,7 @@
 /**
  * Live boundary map: an interactive rendering of /.well-known/boundary-map.json.
  *
- * The map is generated on every deploy by scripts/build-boundary-graph.py from the
+ * The map is generated on every deploy by scripts/package/build-boundary-graph.py from the
  * signed canonical inventory, Terraform state and the operator's classification
  * (docs/boundary/boundary-classification.json), signed, and bound to the build by the
  * reconciliation gate (invariant l). This module lays it out and draws it; it adds

@@ -1,7 +1,7 @@
 """Reconstructed trend points merge without ever rewriting live history.
 
 The ledger lost three months of points to a sync ordering bug. The daily data
-survived as vdr-report.json object versions, and scripts/backfill-vdr-trend.py
+survived as vdr-report.json object versions, and scripts/package/backfill-vdr-trend.py
 rebuilds points from them through the live builder's own point_from_report(), so
 a reconstructed point and a live one are the same function of the same input.
 
@@ -17,12 +17,12 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "backfill-vdr-trend.py"
+SCRIPT = REPO / "scripts" / "package" / "backfill-vdr-trend.py"
 DATA = REPO / "data" / "vdr-trend-backfill.json"
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 
 _spec = importlib.util.spec_from_file_location(
-    "vdr_trend_builder", REPO / "scripts" / "build-vdr-trend.py"
+    "vdr_trend_builder", REPO / "scripts" / "package" / "build-vdr-trend.py"
 )
 builder = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(builder)

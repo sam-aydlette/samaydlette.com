@@ -3,7 +3,7 @@
 
 infrastructure/schemas/freshness-config.json sets the maximum age of every
 output published under /.well-known/. This loader is the one Python reader of
-it: scripts/build-trust-center.py and scripts/check-evidence-freshness.py both
+it: scripts/trust/build-trust-center.py and scripts/trust/check-evidence-freshness.py both
 use it, and the watchdog (infrastructure/evidence-sla-watchdog/logic.mjs) applies the same
 rules in node. Terraform reads the file with jsondecode(), so a missing entry
 fails the plan.
@@ -44,7 +44,7 @@ SCHEMA_RE = re.compile(r"^schemas/[A-Za-z0-9][A-Za-z0-9._-]*\.schema\.json$")
 PATH_RE = re.compile(r"^\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$")
 # The code that writes an artifact: a script, an operator tool, the runtime Lambda, or a
 # workflow whose own step writes it.
-GENERATOR_RE = re.compile(r"^(scripts/[A-Za-z0-9_-]+\.(py|sh)|tools/[a-z0-9-]+/[A-Za-z0-9_-]+\.py|infrastructure/lambda/[A-Za-z0-9_-]+\.js|\.github/workflows/[A-Za-z0-9_-]+\.yml)$")
+GENERATOR_RE = re.compile(r"^(scripts/(system|package|trust)/[A-Za-z0-9_-]+\.(py|sh)|tools/[a-z0-9-]+/[A-Za-z0-9_-]+\.py|infrastructure/lambda/[A-Za-z0-9_-]+\.js|\.github/workflows/[A-Za-z0-9_-]+\.yml)$")
 FIELD_RE = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_WINDOW_HOURS = 8760

@@ -8,7 +8,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 
 
 def _load(name, path):
@@ -18,9 +20,9 @@ def _load(name, path):
     return mod
 
 
-vdr = _load("vdr_vocab", "build-vdr-report.py")
-ksi = _load("ksi_vocab", "collect-inventory.py")
-cr26 = _load("cr26_vocab", "build-cr26-vdr.py")
+vdr = _load("vdr_vocab", "package/build-vdr-report.py")
+ksi = _load("ksi_vocab", "system/collect-inventory.py")
+cr26 = _load("cr26_vocab", "package/build-cr26-vdr.py")
 
 
 def test_t85_a_component_with_no_declared_tier_is_critical():

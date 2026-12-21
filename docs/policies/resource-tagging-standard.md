@@ -9,7 +9,7 @@ tagged directly. This keeps the inputs auditable (a tag carries a
 clear chain of thought) and keeps a single source of truth.
 
 This standard is the asset-metadata layer the VDR impact rating
-reads (see `scripts/build-vdr-report.py` and the governed
+reads (see `scripts/package/build-vdr-report.py` and the governed
 `infrastructure/schemas/vdr-pain-config.json`). It is **not** itself a FedRAMP
 requirement; it is a method for assigning the asset half of the PAIN score
 systematically. The remediation-deadline numbers it ultimately selects are
@@ -40,7 +40,7 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
   the component's FIPS-199 confidentiality category in the canonical inventory
   (`not-applicable/low → public`, `moderate → internal`, `high → cui`), so the
   two cannot drift; a declared data class (`DATA_SENSITIVITY_OVERRIDES` in
-  `scripts/collect-inventory.py`, today only the pool) is the one exception.
+  `scripts/system/collect-inventory.py`, today only the pool) is the one exception.
 - **`mission_criticality`** is the high-water mark of the integrity and
   availability requirements, read on the method's four tiers: FIPS-199 `high`
   derives `critical`, and `high` is set only by declaration (operator decision,
@@ -68,7 +68,7 @@ fixed by FedRAMP (VDR-TFR-PVR); nothing here calibrates them.
   reached only through a front door: the site bucket through CloudFront, the app
   Lambda through the API) or `internal` (everything else). Public components
   also carry a one-sentence `ExposureRationale`. The inventory derives the intent
-  from type and reachability (`exposure_intent` in `scripts/collect-inventory.py`),
+  from type and reachability (`exposure_intent` in `scripts/system/collect-inventory.py`),
   and reconcile invariant (i) checks the live tag against it.
 - **`owner`** is a governed **role** label (e.g. `platform-operator`), never a
   personal identifier. One operator owns everything today; the role label keeps
@@ -100,7 +100,7 @@ catalog is deliberately not imported.
 ## Source of truth and enforcement
 
 The **live AWS resource tag is authoritative.** The canonical inventory
-(`scripts/collect-inventory.py`) projects each resource's classification onto its
+(`scripts/system/collect-inventory.py`) projects each resource's classification onto its
 component (`attributes.classification`), so every derived risk input traces back
 to the tag. A future build-time gate (PR-D) applies these keys as real AWS
 resource tags on every taggable resource, fails the build if any required key is

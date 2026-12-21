@@ -9,7 +9,7 @@ report as the `zap-dast-report` artifact.
 
 - The deploy and the nightly fetch the report (`report_json.json`) from the
   latest successful `main`-branch run of that workflow
-  (`scripts/fetch-detection-feeds.sh`).
+  (`scripts/system/fetch-detection-feeds.sh`).
 - The VDR build **fails** if there is no such report (`detection.zap.missing`).
   It also fails if the report is older than **14 days** or carries no
   `@generated` time (`detection.zap.stale`, `--zap-max-age-days`, the Class C
@@ -17,7 +17,7 @@ report as the `zap-dast-report` artifact.
   is a decision record in `infrastructure/schemas/gate-modes.json`. A skipped
   scan never reads as "0 findings".
 - Every ZAP alert above informational then flows into the VDR as a
-  vulnerability. The **vulnerability gate** (`scripts/vuln-gate.py`) fails the
+  vulnerability. The **vulnerability gate** (`scripts/system/vuln-gate.py`) fails the
   build unless each one is fixed or covered by an in-force decision in
   `data/system/decisions.json`. Allowlisted alerts are recorded in
   `allowlist.json`.

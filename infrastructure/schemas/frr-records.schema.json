@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://samaydlette.com/schemas/frr-records.schema.json",
   "title": "FedRAMP rule records (SDR-CSO-FRR)",
-  "description": "One record per FedRAMP rule applicable to 20x Program Class C, with one of five statuses. scripts/_frr.py enforces this shape and what a schema cannot (the record set equals the applicable rules in the pinned corpus; a status's field appears only on that status). policies/compliance/claims.rego decides which records claim more than their fields support (evidence that resolves, the reasons and cost of an Impractical record, the operator's approval of every stand-in and scope cut), which this schema leaves optional so that an unapproved proposal can be recorded and reviewed.",
+  "description": "One record per FedRAMP rule applicable to 20x Program Class C, with one of five statuses. scripts/package/_frr.py enforces this shape and what a schema cannot (the record set equals the applicable rules in the pinned corpus; a status's field appears only on that status). policies/compliance/claims.rego decides which records claim more than their fields support (evidence that resolves, the reasons and cost of an Impractical record, the operator's approval of every stand-in and scope cut), which this schema leaves optional so that an unapproved proposal can be recorded and reviewed.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "basis", "records"],

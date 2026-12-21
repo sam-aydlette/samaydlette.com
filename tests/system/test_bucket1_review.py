@@ -17,7 +17,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _triage  # noqa: E402
 
 
@@ -28,10 +30,10 @@ def _load(name, file):
     return m
 
 
-vdr = _load("vdr_review", "build-vdr-report.py")
-collector = _load("collector_review", "collect-findings.py")
-vg = _load("vg_review", "vuln-gate.py")
-bg = _load("bg_review", "build-boundary-graph.py")
+vdr = _load("vdr_review", "package/build-vdr-report.py")
+collector = _load("collector_review", "system/collect-findings.py")
+vg = _load("vg_review", "system/vuln-gate.py")
+bg = _load("bg_review", "package/build-boundary-graph.py")
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
 NS = _triage.to_ns(NOW)
 

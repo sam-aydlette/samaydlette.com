@@ -1,4 +1,4 @@
-"""The package's plain-text map (scripts/build-llms-txt.py)."""
+"""The package's plain-text map (scripts/trust/build-llms-txt.py)."""
 
 import copy
 import importlib.util
@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("llms", REPO / "scripts" / "build-llms-txt.py")
+spec = importlib.util.spec_from_file_location("llms", REPO / "scripts" / "trust" / "build-llms-txt.py")
 llms = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(llms)
 import _freshness  # noqa: E402  (on sys.path through the module above)
@@ -125,7 +125,7 @@ def test_an_artifact_without_a_purpose_fails_the_config(tmp_path):
 
 def test_the_deploy_builds_and_signs_it():
     wf = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
-    assert "scripts/build-llms-txt.py" in wf
+    assert "scripts/trust/build-llms-txt.py" in wf
     assert "--bundle llms.bundle llms.txt" in wf
 
 

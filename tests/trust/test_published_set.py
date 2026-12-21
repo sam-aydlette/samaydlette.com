@@ -1,6 +1,6 @@
-"""One publish list (scripts/published-set.py).
+"""One publish list (scripts/trust/published-set.py).
 
-The deploy's redaction gate (scripts/run-gates.sh redaction, its pre-publish
+The deploy's redaction gate (scripts/system/run-gates.sh redaction, its pre-publish
 stage), upload and round-trip check all read the governed freshness config
 through published-set.py. These tests run the real gate and workflow steps
 against a fake `aws`, so a step that stops reading the list, or a list that
@@ -18,7 +18,9 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _freshness  # noqa: E402
 
@@ -89,7 +91,7 @@ def _gate(infra, env):
     stub.write_text(f'#!/bin/sh\ncase "$1" in *check-published-redaction.py) shift; echo "$@";; '
                     f'*) exec {sys.executable} "$@";; esac\n')
     stub.chmod(0o755)
-    return subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "redaction"], cwd=infra,
+    return subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "redaction"], cwd=infra,
                           env={**env, "PYTHON": str(stub)}, capture_output=True, text=True, check=False)
 
 
@@ -131,7 +133,7 @@ def test_the_gate_scans_exactly_the_text_the_deploy_uploads(tmp_path):
     assert gate.returncode == 0, gate.stderr
     assert set(gate.stdout.split()) == text and len(text) == 37
     # Never a directory scan: the deploy downloads live files it does not publish.
-    script = (REPO / "scripts" / "run-gates.sh").read_text()
+    script = (REPO / "scripts" / "system" / "run-gates.sh").read_text()
     assert "--root" not in script[script.index("  redaction)"):]
 
 
@@ -165,7 +167,7 @@ def test_the_round_trip_compares_every_uploaded_object_and_attestation(tmp_path)
     env = _bin(tmp_path)
     served = tmp_path / "served" / ".well-known"
     served.mkdir(parents=True)
-    rows = _rows(subprocess.run([sys.executable, str(REPO / "scripts" / "published-set.py"), "served", "--by", "deploy"],
+    rows = _rows(subprocess.run([sys.executable, str(REPO / "scripts" / "trust" / "published-set.py"), "served", "--by", "deploy"],
                                 cwd=infra, capture_output=True, text=True, check=True).stdout)
     assert len(rows) == 67
     for f, key in rows:

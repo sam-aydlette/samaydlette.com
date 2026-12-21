@@ -25,14 +25,16 @@ GOLDEN = REPO / "tests" / "package" / "golden"
 INPUTS = GOLDEN / "inputs" / "ksi-pipeline"
 EXPECTED = GOLDEN / "expected" / "ksi-signal.json"
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 
 import _apps  # noqa: E402
 import _ksi_methods  # noqa: E402
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_") + "_golden", REPO / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_") + "_golden", next((REPO / "scripts").glob(f"*/{name}.py")))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

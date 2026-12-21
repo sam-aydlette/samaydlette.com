@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("ksi_holders", REPO / "scripts" / "collect-inventory.py")
+spec = importlib.util.spec_from_file_location("ksi_holders", REPO / "scripts" / "system" / "collect-inventory.py")
 ksi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ksi)
 

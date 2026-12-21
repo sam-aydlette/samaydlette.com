@@ -24,14 +24,16 @@ GOLDEN = REPO / "tests" / "package" / "golden"
 INPUTS = GOLDEN / "inputs" / "vdr-pipeline"
 EXPECTED = GOLDEN / "expected"
 NOW = datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc)
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 
 import _gates  # noqa: E402
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_") + "_golden", REPO / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_") + "_golden", next((REPO / "scripts").glob(f"*/{name}.py")))
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

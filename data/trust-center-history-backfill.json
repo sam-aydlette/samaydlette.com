@@ -1,5 +1,5 @@
 {
-  "about": "Reconstructed from stored object versions of trust-center.json and ksi-signal.json by scripts/build-trust-center-history.py reconstruct. Merged into the ledger on every deploy; points the ledger already holds always win.",
+  "about": "Reconstructed from stored object versions of trust-center.json and ksi-signal.json by scripts/trust/build-trust-center-history.py reconstruct. Merged into the ledger on every deploy; points the ledger already holds always win.",
   "points": [
     {
       "date": "2026-09-29",

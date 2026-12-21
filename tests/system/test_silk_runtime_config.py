@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "check-silk-runtime-config.py"
+SCRIPT = REPO / "scripts" / "system" / "check-silk-runtime-config.py"
 
 spec = importlib.util.spec_from_file_location("_silk_runtime_config", SCRIPT)
 check = importlib.util.module_from_spec(spec)

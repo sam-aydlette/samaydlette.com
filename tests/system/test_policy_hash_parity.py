@@ -1,6 +1,6 @@
 """IAM policy hashes agree between the inventory and the runtime Lambda.
 
-scripts/collect-inventory.py (policy_sha256) hashes the policy Terraform holds;
+scripts/system/collect-inventory.py (policy_sha256) hashes the policy Terraform holds;
 infrastructure/lambda/status.js (policySha256) hashes the live one IAM returns.
 The runtime rule iam_policy_drift compares the two, so they must give the same
 hash for the same policy, whatever its formatting, and a different hash for a
@@ -17,8 +17,10 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
-_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "collect-inventory.py")
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
+_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "system" / "collect-inventory.py")
 bks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bks)
 

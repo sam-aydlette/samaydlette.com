@@ -1,6 +1,6 @@
 """The external verifier checks every signature in the governed publish list.
 
-scripts/verify-published.sh reads the list through published-set.py and accepts
+scripts/trust/verify-published.sh reads the list through published-set.py and accepts
 each signature only from a workflow the config says publishes the artifact.
 These tests run the real script over a local copy of the site with a fake
 cosign that accepts exactly the identity each bundle was "signed" with.
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "verify-published.sh"
+SCRIPT = REPO / "scripts" / "trust" / "verify-published.sh"
 DEPLOY = "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main"
 NIGHTLY = "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main"
 
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.skipif(not (shutil.which("jq") and shutil.which("curl")
 
 
 def _signed():
-    out = subprocess.run([sys.executable, str(REPO / "scripts" / "published-set.py"), "signed"],
+    out = subprocess.run([sys.executable, str(REPO / "scripts" / "trust" / "published-set.py"), "signed"],
                          capture_output=True, text=True, check=True).stdout
     return [line.split("\t") for line in out.splitlines()]
 
@@ -141,7 +141,7 @@ def test_each_published_notification_is_checked_against_fedramps_scn_schema(tmp_
     built.mkdir()
     signal = built / "ksi-signal.json"
     signal.write_text('{"signal_id": "sig-1"}')
-    subprocess.run([sys.executable, str(REPO / "scripts" / "build-scn.py"), "--ksi-signal", str(signal),
+    subprocess.run([sys.executable, str(REPO / "scripts" / "package" / "build-scn.py"), "--ksi-signal", str(signal),
                     "--output", str(built / "n.json"), "--md-output", str(built / "n.md"),
                     "--atom-output", str(built / "n.atom")], check=True, capture_output=True)
     doc = json.loads((built / "n.json").read_text())

@@ -1,5 +1,5 @@
 # =============================================================================
-# Reconciliation, trust layer (scripts/reconcile-trust.py): (d) for the Trust
+# Reconciliation, trust layer (scripts/trust/reconcile-trust.py): (d) for the Trust
 # Center page, (f), and the published report. (l) is in
 # test_reconcile_boundary_map.py.
 # =============================================================================
@@ -14,7 +14,7 @@ CLEAN = REPO / "tests" / "system" / "fixtures" / "clean"
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("reconcile_trust", REPO / "scripts" / "reconcile-trust.py")
+    spec = importlib.util.spec_from_file_location("reconcile_trust", REPO / "scripts" / "trust" / "reconcile-trust.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

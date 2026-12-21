@@ -210,7 +210,7 @@ jobs:
     # output names the profile version and their sha256. A failing mapped
     # test, or one that does not exist, fails this job, and the deploy needs it.
     - name: Run the conformance suite (REQ-GOV-2)
-      run: python3 scripts/build-conformance.py --output conformance-results.json
+      run: python3 scripts/package/build-conformance.py --output conformance-results.json
 
     - name: Upload the conformance results
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -430,7 +430,7 @@ jobs:
         ls -la lambda/policy.wasm lambda/policy-data.json
 
         echo "Creating Lambda deployment package..."
-        ../scripts/zip-deterministic.sh lambda opa-compliance.zip
+        ../scripts/system/zip-deterministic.sh lambda opa-compliance.zip
         echo "Zip file created:"
         ls -la opa-compliance.zip
 
@@ -441,7 +441,7 @@ jobs:
     # result, not a given (a %v-formatted set already diverged once).
     - name: Policy parity test (CLI vs Wasm)
       run: |
-        NODE_PATH=infrastructure/lambda/node_modules node scripts/policy-parity-test.js \
+        NODE_PATH=infrastructure/lambda/node_modules node scripts/system/policy-parity-test.js \
           --wasm infrastructure/lambda/policy.wasm \
           --data infrastructure/lambda/policy-data.json
 
@@ -540,7 +540,7 @@ jobs:
             fi
           fi
         fi
-        python3 ../../scripts/summarize-trust-root-plan.py --exit-code "$rc" $empty "${stateargs[@]}" \
+        python3 ../../scripts/package/summarize-trust-root-plan.py --exit-code "$rc" $empty "${stateargs[@]}" \
           --plan-json trust-root-plan-full.json --commit "$GITHUB_SHA" > ../trust-root-plan.json
         rm -f trust-root-plan-full.json trust-root.tfplan
         echo "Trust root: $(python3 -c 'import json;print(json.load(open("../trust-root-plan.json"))["status"])')"
@@ -567,8 +567,8 @@ jobs:
       working-directory: infrastructure
       id: compliance
       run: |
-        chmod +x ../scripts/terraform-plan.sh
-        if ../scripts/terraform-plan.sh; then
+        chmod +x ../scripts/system/terraform-plan.sh
+        if ../scripts/system/terraform-plan.sh; then
           echo "compliant=true" >> $GITHUB_OUTPUT
           echo "✅ All compliance checks passed"
         else
@@ -640,7 +640,7 @@ jobs:
       actions: read
     # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
     # appended here by scripts/lib/_gates.py and published with this run's evidence.
-    # Each gate's result (scripts/run-gates.sh) goes to GATE_RESULTS_FILE, for
+    # Each gate's result (scripts/system/run-gates.sh) goes to GATE_RESULTS_FILE, for
     # the gate alerts job.
     env:
       GATE_EVENTS_FILE: /tmp/gate-events.jsonl
@@ -772,7 +772,7 @@ jobs:
         ls -la lambda/policy.wasm lambda/policy-data.json
 
         echo "Creating Lambda deployment package..."
-        ../scripts/zip-deterministic.sh lambda opa-compliance.zip
+        ../scripts/system/zip-deterministic.sh lambda opa-compliance.zip
         echo "Lambda package created:"
         ls -la opa-compliance.zip
 
@@ -1012,7 +1012,7 @@ jobs:
 
     - name: Take the expected app files
       working-directory: infrastructure
-      run: bash ../scripts/take-app-build.sh full _app-build
+      run: bash ../scripts/system/take-app-build.sh full _app-build
 
     # -------------------------------------------------------------------------
     # IMPORT APP RESOURCES (disaster recovery) — each app's import hook adopts
@@ -1022,7 +1022,7 @@ jobs:
     - name: Import app resources (if needed)
       if: ${{ env.REBUILD_STATE == 'true' }}
       working-directory: infrastructure
-      run: bash ../scripts/app-hooks.sh import
+      run: bash ../scripts/system/app-hooks.sh import
 
     # -------------------------------------------------------------------------
     # STOP THE LINE — refuse to deploy over a system already in drift.
@@ -1060,8 +1060,8 @@ jobs:
         ACTIONS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Cloud-agnostic feeds, then the AWS-native ones (Inspector, Access Analyzer).
       run: |
-        bash ../scripts/fetch-detection-feeds.sh
-        bash ../scripts/fetch-aws-feeds.sh
+        bash ../scripts/system/fetch-detection-feeds.sh
+        bash ../scripts/system/fetch-aws-feeds.sh
 
     # The pre-apply gates the gate register (infrastructure/schemas/gate-modes.json)
     # lists, through the same runner as `make gates` locally: the runtime
@@ -1086,7 +1086,7 @@ jobs:
     # reported it updated.) The checks are named in data/apps.json.
     - name: App runtime checks
       working-directory: infrastructure
-      run: bash ../scripts/app-hooks.sh runtime-check
+      run: bash ../scripts/system/app-hooks.sh runtime-check
 
     # -------------------------------------------------------------------------
     # CACHE-BUST WEBSITE ASSETS
@@ -1150,7 +1150,7 @@ jobs:
           ver=$(terraform state pull 2>/dev/null | jq -r '"\(.serial) \(.lineage)"' 2>/dev/null) || ver=""
           read -r serial lineage <<< "$ver" || true
           if [[ "${serial:-}" =~ ^[0-9]+$ && -n "${lineage:-}" && -s ../trust-root-plan.json ]]; then
-            python3 ../../scripts/summarize-trust-root-plan.py --reconcile-state "$serial" "$lineage" --in ../trust-root-plan.json
+            python3 ../../scripts/package/summarize-trust-root-plan.py --reconcile-state "$serial" "$lineage" --in ../trust-root-plan.json
           fi
         else
           rm -f ../tfstate-bootstrap.json
@@ -1171,8 +1171,8 @@ jobs:
         echo "Building deploy-time KSI signal..."
         # Collect the inventory (system layer), then derive the signal from it
         # (package layer); layers.json.
-        python3 ../scripts/collect-inventory.py
-        python3 ../scripts/build-ksi-signal.py
+        python3 ../scripts/system/collect-inventory.py
+        python3 ../scripts/package/build-ksi-signal.py
         echo "Signal contents (truncated):"
         jq '{signal_id, emitted_at, csp, system_id,
              component_count: (.components | length),
@@ -1264,9 +1264,9 @@ jobs:
       run: |
         set -euo pipefail
         # The inputs both workflows share are in run-gates.sh: it collects the
-        # scanner findings (scripts/collect-findings.py, including this job's OPA
+        # scanner findings (scripts/system/collect-findings.py, including this job's OPA
         # results in validations.json), then builds the report from them.
-        bash ../scripts/run-gates.sh vdr
+        bash ../scripts/system/run-gates.sh vdr
         echo "VDR summary:"
         jq '{summary, rules_reference, risk_accepted_count: (.risk_accepted | length)}' vdr-report.json
 
@@ -1294,9 +1294,9 @@ jobs:
         # Reads no AWS API, so it needs no permission the deploy role lacks, and
         # existing points always win — idempotent, a no-op once absorbed, and it
         # re-heals the ledger if it is ever reset again.
-        python3 ../scripts/backfill-vdr-trend.py \
+        python3 ../scripts/package/backfill-vdr-trend.py \
           --points ../data/vdr-trend-backfill.json --trend vdr-trend.json
-        python3 ../scripts/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
+        python3 ../scripts/package/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
         cosign sign-blob --yes --new-bundle-format --bundle vdr-trend.bundle vdr-trend.json
 
     - name: Sign VDR Report
@@ -1337,7 +1337,7 @@ jobs:
             echo "No previous $name.json published; its period starts at the earliest detection."
           fi
         done
-        python3 ../scripts/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
+        python3 ../scripts/package/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
         for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
           cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
         done
@@ -1367,13 +1367,13 @@ jobs:
           echo "::error::fetching the published OCR issue index returned HTTP $code"; exit 1
         fi
         rm -f ocr-issues-published.bundle
-        python3 ../scripts/issue-ocr.py plan --index ocr-issues.json
+        python3 ../scripts/package/issue-ocr.py plan --index ocr-issues.json
 
     - name: Build Ongoing Certification Report (CCM)
       working-directory: infrastructure
       run: |
         echo "Building Ongoing Certification Report (CCM-OCR-AVL: quarterly human-readable summary)..."
-        python3 ../scripts/build-ocr.py \
+        python3 ../scripts/package/build-ocr.py \
           --vdr vdr-report.json \
           --decisions ../data/system/decisions.json \
           --ksi-signal ksi-signal.json \
@@ -1396,7 +1396,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
-        python3 ../scripts/build-scn.py \
+        python3 ../scripts/package/build-scn.py \
           --scn-register ../docs/scn/scn-register.csv \
           --ksi-signal ksi-signal.json \
           --output significant-change-notifications.json \
@@ -1405,7 +1405,7 @@ jobs:
         gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&base=main&per_page=100" \
           --jq '.[] | select(.merged_at != null) | {number, title, body, merged_at, merge_commit_sha, author: .user.login}' \
           > merged-prs.jsonl
-        python3 ../scripts/build-scn-evaluations.py \
+        python3 ../scripts/package/build-scn-evaluations.py \
           --prs merged-prs.jsonl \
           --scn-register ../docs/scn/scn-register.csv \
           --ksi-signal ksi-signal.json \
@@ -1418,7 +1418,7 @@ jobs:
     # marked for quantum vulnerability. Metadata only; fails on an unknown.
     - name: Build the Cryptographic Bill of Materials
       working-directory: infrastructure
-      run: python3 ../scripts/build-cbom.py --ksi-signal ksi-signal.json --output cbom.json
+      run: python3 ../scripts/package/build-cbom.py --ksi-signal ksi-signal.json --output cbom.json
 
     - name: Build CDS certification-data artifacts (availability, policy index)
       working-directory: infrastructure
@@ -1427,14 +1427,14 @@ jobs:
         # availability history: fetch the previously-published feed (best-effort)
         curl -sfL -o previous-availability.json "https://samaydlette.com/.well-known/availability.json" \
           || echo '{"history":[]}' > previous-availability.json
-        python3 ../scripts/build-availability.py \
+        python3 ../scripts/package/build-availability.py \
           --previous previous-availability.json --ksi-signal ksi-signal.json
-        python3 ../scripts/build-policy-index.py --output policy-index.json --md-output policy-index.md
+        python3 ../scripts/package/build-policy-index.py --output policy-index.json --md-output policy-index.md
 
     - name: Build the secure configuration guide (SCG, cryptographic modules)
       working-directory: infrastructure
       run: |
-        python3 ../scripts/build-scg.py --output secure-configuration-guide.json --md-output secure-configuration-guide.md
+        python3 ../scripts/package/build-scg.py --output secure-configuration-guide.json --md-output secure-configuration-guide.md
 
     - name: Build Security Decision Record (SDR — 20x SSP replacement)
       working-directory: infrastructure
@@ -1447,9 +1447,9 @@ jobs:
         # 404 means there is none yet; anything else stops the build.
         DEPLOY_ID='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
         NIGHTLY_ID='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
-        bash ../scripts/fetch-verified.sh security-decision-record previous-sdr.json "$DEPLOY_ID"
+        bash ../scripts/trust/fetch-verified.sh security-decision-record previous-sdr.json "$DEPLOY_ID"
         [ -f previous-sdr.json ] || echo '{}' > previous-sdr.json
-        bash ../scripts/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "$DEPLOY_ID" "$NIGHTLY_ID"
+        bash ../scripts/trust/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "$DEPLOY_ID" "$NIGHTLY_ID"
         # The nightly beacon: a nightly-stage KSI method counts only while it is
         # inside its freshness window and its signature verifies against the
         # nightly workflow. The runtime signal fetched above counts only when its
@@ -1472,21 +1472,21 @@ jobs:
               --runtime-signal ksi-signal-runtime.json --sdr previous-sdr.json)
         if [ -f vdr-status-nightly.json ]; then args+=(--vdr-status vdr-status-nightly.json); fi
         if [ -f ksi-metrics-previous.json ]; then args+=(--previous ksi-metrics-previous.json); fi
-        python3 ../scripts/build-ksi-metrics.py "${args[@]}"
-        python3 ../scripts/build-sdr.py \
+        python3 ../scripts/package/build-ksi-metrics.py "${args[@]}"
+        python3 ../scripts/package/build-sdr.py \
           --catalog schemas/ksi-catalog.json --ksi-signal ksi-signal.json \
           --vdr vdr-report.json --profile ../data/system-profile.json --previous-sdr previous-sdr.json \
           --runtime-signal ksi-signal-runtime.json --vdr-status vdr-status-nightly.json \
           --ksi-metrics ksi-metrics.json --ksi-short-output ksi-short.json
         # REQ-ASR-1 / T74: re-read the written SDR and fail if any assessor text
         # differs from the assessor's signed record, or a signed record is missing.
-        python3 ../scripts/_assessor.py --sdr security-decision-record.json
+        python3 ../scripts/package/_assessor.py --sdr security-decision-record.json
 
     - name: Build Certification Package Overview (CPO)
       working-directory: infrastructure
       run: |
         echo "Building Certification Package Overview (CPO-CSO-OVR); with the SDR, the SSP replacement..."
-        python3 ../scripts/build-cpo.py \
+        python3 ../scripts/package/build-cpo.py \
           --offering ../data/cds/offering.json --profile ../data/system-profile.json \
           --ksi-signal ksi-signal.json --issues ocr-issues.json
 
@@ -1511,14 +1511,14 @@ jobs:
         if [ -s tfstate-bootstrap.json ]; then
           states+=(--state tfstate-bootstrap.json)
         fi
-        python3 ../scripts/build-boundary-graph.py \
+        python3 ../scripts/package/build-boundary-graph.py \
           --ksi-signal ksi-signal.json --classification ../docs/boundary/boundary-classification.json \
           "${states[@]}" --offering ../data/cds/offering.json --vdr vdr-report.json \
           --trust-root-plan trust-root-plan.json --commit "$GITHUB_SHA" --output boundary-map.json
 
     # The gates the register (infrastructure/schemas/gate-modes.json) lists for
     # post-apply, through the same runner as `make gates` locally, each with its
-    # arguments in scripts/run-gates.sh: the inventory gate (the KSI signal is
+    # arguments in scripts/system/run-gates.sh: the inventory gate (the KSI signal is
     # well formed), the vulnerability gate (every vulnerability fixed or
     # categorized in data/system/decisions.json), the rule claims gate (the register
     # claims only what its fields support) and the reconciliation gate (every
@@ -1550,7 +1550,7 @@ jobs:
         set -euo pipefail
         # The hand-applied settings (GitHub, DNSSEC, the alarm subscription),
         # observed and compared with their expected values. Never fails the build.
-        python3 ../scripts/check-manual-settings.py --output manual-settings.json
+        python3 ../scripts/system/check-manual-settings.py --output manual-settings.json
         fetch() { curl -fsS --max-time 20 -o "$2" "$SITE/$1" || { rm -f "$2"; echo "note: could not read $1"; }; }
         fetch ksi-signal-runtime.json runtime-observed.json
         fetch vdr-status.json vdr-status-observed.json
@@ -1560,8 +1560,8 @@ jobs:
         if [ -f ../docs/boundary/corroboration.json ]; then cp ../docs/boundary/corroboration.json boundary-corroboration.json; fi
         # The system registers the trust center shows, as package output: the
         # trust center reads no system register directly (layers.json).
-        python3 ../scripts/build-trust-center-inputs.py
-        python3 ../scripts/build-trust-center.py \
+        python3 ../scripts/package/build-trust-center-inputs.py
+        python3 ../scripts/trust/build-trust-center.py \
           --runtime runtime-observed.json --vdr-status vdr-status-observed.json \
           --previous trust-center-previous.json --manual-settings manual-settings.json \
           --corroboration boundary-corroboration.json --sdr security-decision-record.json \
@@ -1586,12 +1586,12 @@ jobs:
         else
           echo "::error::could not read the published trust-center-history.json (HTTP $code)"; exit 1
         fi
-        python3 ../scripts/build-trust-center-history.py build --trust-center trust-center.json \
+        python3 ../scripts/trust/build-trust-center-history.py build --trust-center trust-center.json \
           --ksi-signal ksi-signal.json --history trust-center-history.json \
           --points ../data/trust-center-history-backfill.json
         # The package's plain-text map for a person or an LLM, from the governed
-        # artifact list and this build's trust center (scripts/build-llms-txt.py).
-        python3 ../scripts/build-llms-txt.py --site "https://$DOMAIN_NAME" --output llms.txt
+        # artifact list and this build's trust center (scripts/trust/build-llms-txt.py).
+        python3 ../scripts/trust/build-llms-txt.py --site "https://$DOMAIN_NAME" --output llms.txt
 
     - name: Sign Ongoing Certification Report
       working-directory: infrastructure
@@ -1642,7 +1642,7 @@ jobs:
       working-directory: infrastructure
       run: |
         rm -rf ocr
-        issued=$(python3 ../scripts/issue-ocr.py freeze --index ocr-issues.json --root . --out ocr)
+        issued=$(python3 ../scripts/package/issue-ocr.py freeze --index ocr-issues.json --root . --out ocr)
         if [ -n "$issued" ]; then
           echo "Issued $issued: $(ls ocr/"$issued" | wc -l) files frozen."
         fi
@@ -1657,10 +1657,10 @@ jobs:
     # It scans exactly what the next step uploads (bundles and the compiled
     # policy archive aside), never inputs this run downloaded: the live runtime
     # signal is read here but published by the runtime Lambda.
-    # The list comes from the governed config (scripts/published-set.py), the
+    # The list comes from the governed config (scripts/trust/published-set.py), the
     # same one the upload step reads, so the two cannot drift apart.
-    # Run through `make gates STAGE=pre-publish` (scripts/run-gates.sh redaction).
-    # The same stage scans the rendered Trust Center (scripts/run-gates.sh
+    # Run through `make gates STAGE=pre-publish` (scripts/system/run-gates.sh redaction).
+    # The same stage scans the rendered Trust Center (scripts/system/run-gates.sh
     # accessibility), which needs the accessibility scanner installed here too,
     # as in the compliance-check job: the runner's system Chrome, no dependency
     # lifecycle scripts in this credentialed job.
@@ -1695,7 +1695,7 @@ jobs:
         # freshness-config.json) says the deploy publishes, with its signature,
         # Markdown rendering and schema. published-set.py fails if one was not
         # built; the operator-run corroboration is the only optional one.
-        objects=$(python3 ../scripts/published-set.py upload --by deploy)
+        objects=$(python3 ../scripts/trust/published-set.py upload --by deploy)
 
         # An issued quarterly snapshot is published once and never replaced: the
         # run fails if anything is already under its prefix. It goes up before
@@ -1779,7 +1779,7 @@ jobs:
         # Each app's static bundle is published under its own path by the next
         # step; the sync must not delete it (data/apps.json `static`).
         # A manifest that cannot be read stops the step (set -e) before the sync.
-        statics=$(python3 -I scripts/_apps.py statics)
+        statics=$(python3 -I scripts/system/_apps.py statics)
         static_excludes=()
         while IFS=$'\t' read -r _app _bundle path; do
           if [ -n "$path" ]; then static_excludes+=(--exclude "$path/*"); fi
@@ -1819,7 +1819,7 @@ jobs:
         while IFS=$'\t' read -r app bundle path; do
           [ -n "$path" ] || continue
           rm -rf "_static/$path"
-          python3 -I scripts/unpack-static-bundle.py "infrastructure/$bundle" "_static/$path"
+          python3 -I scripts/system/unpack-static-bundle.py "infrastructure/$bundle" "_static/$path"
           aws s3 sync "_static/$path/" "s3://$BUCKET_NAME/$path/" --exclude "index.html" \
             --cache-control "public, max-age=31536000, immutable"
           aws s3 cp "_static/$path/index.html" "s3://$BUCKET_NAME/$path/index.html" \
@@ -1845,7 +1845,7 @@ jobs:
         BUCKET_NAME=$(terraform output -raw s3_bucket_name)
         attest() {
           art="$1"; gen="$2"
-          python3 ../scripts/build-provenance.py \
+          python3 ../scripts/trust/build-provenance.py \
             --ksi-signal ksi-signal.json --generator "../$gen" \
             --output "$art.predicate.json"
           # --new-bundle-format emits a Sigstore bundle with the DSSE envelope
@@ -1863,7 +1863,7 @@ jobs:
           # 2) a dependency-free, non-cosign consumer reads the predicate and
           #    checks the bindings (subject==artifact, inventory sha256, generator,
           #    commit) - the reciprocity claim, exercised in CI, fail-closed.
-          python3 ../scripts/verify-attestation.py \
+          python3 ../scripts/trust/verify-attestation.py \
             --bundle "$art.intoto.jsonl" --artifact "$art" --ksi-signal ksi-signal.json
           aws s3 cp "$art.intoto.jsonl" "s3://$BUCKET_NAME/.well-known/$art.intoto.jsonl" \
             --content-type application/json --cache-control "public, max-age=300"
@@ -1871,9 +1871,9 @@ jobs:
         }
         # Core canonical evidence set (the SDR took the retired SSP's place). Extending
         # to the remaining CDS/CPO artifacts is one attest() line each (tracked follow-on).
-        attest ksi-signal.json scripts/build-ksi-signal.py
-        attest security-decision-record.json scripts/build-sdr.py
-        attest vdr-report.json scripts/build-vdr-report.py
+        attest ksi-signal.json scripts/package/build-ksi-signal.py
+        attest security-decision-record.json scripts/package/build-sdr.py
+        attest vdr-report.json scripts/package/build-vdr-report.py
         echo "✅ SLSA/in-toto provenance attestations published for the core compliance artifacts"
 
     # Post-publish round-trip (Task 1.5 / reconciliation invariant f, live half):
@@ -1896,7 +1896,7 @@ jobs:
           fi
         }
         # Every object the upload and attest steps published, from the same list.
-        served=$(python3 ../scripts/published-set.py served --by deploy)
+        served=$(python3 ../scripts/trust/published-set.py served --by deploy)
         while IFS=$'\t' read -r file key; do
           check "$file" "$key" </dev/null
         done <<< "$served"
@@ -2024,7 +2024,7 @@ jobs:
     # -------------------------------------------------------------------------
     # RECIPROCITY HANDSHAKE: prove the EXTERNAL verification path still works
     # -------------------------------------------------------------------------
-    # Run the same verifier a third party would (scripts/verify-published.sh)
+    # Run the same verifier a third party would (scripts/trust/verify-published.sh)
     # against the LIVE public URL: fetch the artifacts, check the Sigstore
     # signatures + SLSA provenance against the pinned identity, and reconcile
     # them (AWS-free, invariants b–h). Waits for the invalidation above so the
@@ -2037,7 +2037,7 @@ jobs:
           --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
           --id "$CLOUDFRONT_INVALIDATION_ID"
         echo "Reproducing third-party verification against the live site:"
-        bash scripts/verify-published.sh
+        bash scripts/trust/verify-published.sh
 
     # Help debug file system issues
     - name: Debug - List files before upload
@@ -2195,7 +2195,7 @@ jobs:
   # JOB 4: ALERT WHEN A GATE FAILS
   # ===========================================================================
   # One issue per failing gate, labelled with its owners (design principle 9),
-  # from the results each gate recorded (scripts/gate-alerts.py). A failing gate
+  # from the results each gate recorded (scripts/system/gate-alerts.py). A failing gate
   # opens or reopens its issue; a passing gate closes it, so it runs on every
   # deploy run, not only failed ones. A run that failed outside any gate keeps
   # one fallback issue. Every issue is reused, never duplicated: a new issue per
@@ -2238,5 +2238,5 @@ jobs:
           [ "$r" = failure ] && failed=true
         done
         cat gate-results/*/gate-results.jsonl > /tmp/gate-results.jsonl 2>/dev/null || true
-        python3 scripts/gate-alerts.py deploy /tmp/gate-results.jsonl pr,pre-apply,post-apply,pre-publish \
+        python3 scripts/system/gate-alerts.py deploy /tmp/gate-results.jsonl pr,pre-apply,post-apply,pre-publish \
           --run-failed "$failed"

@@ -21,7 +21,9 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "trust" / "fixtures" / "redaction"
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "tests" / "package"))
 import _gates  # noqa: E402
@@ -37,12 +39,12 @@ def _load(name, path):
     return m
 
 
-bks = _load("bks_redact", REPO / "scripts" / "collect-inventory.py")
-sig = _load("sig_redact", REPO / "scripts" / "build-ksi-signal.py")
-gate = _load("gate_redact", REPO / "scripts" / "check-published-redaction.py")
-rc = _load("rc_redact", REPO / "scripts" / "reconcile-system.py")
-bbg = _load("bbg_redact", REPO / "scripts" / "build-boundary-graph.py")
-vdr = _load("vdr_redact", REPO / "scripts" / "build-vdr-report.py")
+bks = _load("bks_redact", REPO / "scripts" / "system" / "collect-inventory.py")
+sig = _load("sig_redact", REPO / "scripts" / "package" / "build-ksi-signal.py")
+gate = _load("gate_redact", REPO / "scripts" / "trust" / "check-published-redaction.py")
+rc = _load("rc_redact", REPO / "scripts" / "system" / "reconcile-system.py")
+bbg = _load("bbg_redact", REPO / "scripts" / "package" / "build-boundary-graph.py")
+vdr = _load("vdr_redact", REPO / "scripts" / "package" / "build-vdr-report.py")
 corr = _load("corr_redact", REPO / "tools" / "boundary-map" / "corroborate.py")
 
 
@@ -204,7 +206,7 @@ def test_the_beacon_publishes_whether_or_not_it_can_be_signed(tmp_path, signs):
 
 
 def test_verify_published_runs_the_same_gate():
-    text = (REPO / "scripts" / "verify-published.sh").read_text()
+    text = (REPO / "scripts" / "trust" / "verify-published.sh").read_text()
     assert "check-published-redaction.py\" --root \"$work/scan\"" in text
 
 

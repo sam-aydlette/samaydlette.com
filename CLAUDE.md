@@ -202,7 +202,7 @@ Confirm against the working tree, and fix this table when it is wrong.
 | `website/feed.xml`, `website/sitemap.xml` | Feed (generated from `pages/articles.html`) and sitemap (hand-maintained, checked by `tests/system/test_sitemap.py`) | site-content |
 | `website/trust/`, `website/assets/js/trust.js` | Trust Center: a shell over `/.well-known/trust-center.json` | compliance-pipeline |
 | `website/.well-known/` | Published artifacts. Git tracks only `security.txt` and `vdr-trend.json`; the rest is gitignored build output | compliance-pipeline |
-| `scripts/` | Artifact generators and gates | compliance-pipeline |
+| `scripts/` | Artifact generators and gates, one folder per layer (`system/`, `package/`, `trust/`; `layers.json`), plus `lib/`, the shared library any layer may import | compliance-pipeline |
 | `data/` | Registers: `decisions.json`, mappings, profiles, third-party components | compliance-pipeline |
 | `infrastructure/` | Terraform, OPA policies, schemas, Lambdas. `bootstrap/` is operator-applied | compliance-pipeline |
 | `.github/workflows/` | `deploy-with-opa.yml` (gated deploy), `evidence-nightly.yml` (unattended VDR refresh), ZAP, SCN tagging | compliance-pipeline |

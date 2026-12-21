@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "check-evidence-freshness.py"
+SCRIPT = REPO / "scripts" / "trust" / "check-evidence-freshness.py"
 
 
 def load_module():

@@ -16,7 +16,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _freshness  # noqa: E402
 
@@ -29,7 +31,7 @@ def _reach(workflow):
     """The workflow's text plus every repository shell script it runs (run-gates.sh
     calls build-vdr-report.py, for example)."""
     text = workflow.read_text()
-    for sh in sorted(set(re.findall(r"scripts/([A-Za-z0-9_-]+\.sh)", text))):
+    for sh in sorted(set(re.findall(r"scripts/((?:system|package|trust)/[A-Za-z0-9_-]+\.sh)", text))):
         if (REPO / "scripts" / sh).is_file():
             text += (REPO / "scripts" / sh).read_text()
     return text
@@ -60,7 +62,7 @@ def problems(cfg, frr=None):
                 out.append(f"{path}: the {by} workflow never runs its generator {gen}")
     # The deploy's provenance attestations name each artifact's generator too.
     reg = {a["path"]: a for a in cfg["artifacts"]}
-    for art, gen in re.findall(r"^\s*attest ([A-Za-z0-9._-]+)\s+(scripts/[A-Za-z0-9_-]+\.py)\s*$",
+    for art, gen in re.findall(r"^\s*attest ([A-Za-z0-9._-]+)\s+(scripts/(?:system|package|trust)/[A-Za-z0-9_-]+\.py)\s*$",
                                WORKFLOWS["deploy"].read_text(), re.M):
         a = reg.get(f".well-known/{art}")
         if a is None or a["generator"] != gen:
@@ -98,8 +100,8 @@ def test_a_missing_generator_is_caught(cfg):
 
 def test_a_generator_the_publishing_workflow_never_runs_is_caught(cfg):
     # build-ocr.py runs in the deploy only; a nightly-published artifact can't claim it.
-    bad = _with(cfg, ".well-known/vdr-trend.json", generator="scripts/build-ocr.py")
-    assert ".well-known/vdr-trend.json: the nightly workflow never runs its generator scripts/build-ocr.py" in problems(bad)
+    bad = _with(cfg, ".well-known/vdr-trend.json", generator="scripts/package/build-ocr.py")
+    assert ".well-known/vdr-trend.json: the nightly workflow never runs its generator scripts/package/build-ocr.py" in problems(bad)
 
 
 def test_a_workflow_generator_must_be_the_publishing_workflow(cfg):
@@ -108,8 +110,8 @@ def test_a_workflow_generator_must_be_the_publishing_workflow(cfg):
 
 
 def test_an_attestation_that_names_another_generator_is_caught(cfg):
-    bad = _with(cfg, ".well-known/vdr-report.json", generator="scripts/build-ksi-signal.py")
-    assert any(p.startswith("vdr-report.json: the deploy attests it as built by scripts/build-vdr-report.py")
+    bad = _with(cfg, ".well-known/vdr-report.json", generator="scripts/package/build-ksi-signal.py")
+    assert any(p.startswith("vdr-report.json: the deploy attests it as built by scripts/package/build-vdr-report.py")
                for p in problems(bad))
 
 

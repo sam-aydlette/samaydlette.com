@@ -25,8 +25,10 @@ REPO = Path(__file__).resolve().parents[2]
 LAMBDA = REPO / "infrastructure" / "lambda"
 ACCOUNT = "123456789012"
 
-sys.path.insert(0, str(REPO / "scripts"))
-_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "collect-inventory.py")
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
+_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "system" / "collect-inventory.py")
 bks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bks)
 

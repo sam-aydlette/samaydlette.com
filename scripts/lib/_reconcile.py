@@ -2,10 +2,10 @@
 
 Reconciliation runs in three gates, one per layer (SCN-2026-070, phase 6), and each invariant keeps its letter:
 
-- scripts/reconcile-system.py: (a) live AWS against the collected inventory, (i) live classification tags;
-- scripts/reconcile-package.py: (a) the signal carries the collected inventory, (b), (c), (d) for the FedRAMP files,
+- scripts/system/reconcile-system.py: (a) live AWS against the collected inventory, (i) live classification tags;
+- scripts/package/reconcile-package.py: (a) the signal carries the collected inventory, (b), (c), (d) for the FedRAMP files,
   (e), (h), (j);
-- scripts/reconcile-trust.py: (d) for the Trust Center page, (f), (l), and the published report.
+- scripts/trust/reconcile-trust.py: (d) for the Trust Center page, (f), (l), and the published report.
 
 A gate that passes writes a hand-off: which invariants held and which it deferred. The next gate carries it forward,
 so the published report (written by the trust gate) lists every invariant, and is written only when all three passed.

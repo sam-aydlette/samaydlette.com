@@ -239,7 +239,7 @@
         },
         {
           "name": "samaydlette:evidence",
-          "value": "scripts/build-ksi-signal.py (sha256_file), scripts/check-page-hashes.py"
+          "value": "scripts/package/build-ksi-signal.py (sha256_file), scripts/system/check-page-hashes.py"
         },
         {
           "name": "samaydlette:checked-on",

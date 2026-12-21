@@ -15,9 +15,9 @@ same verdict independently. This is that handshake.
 From a clone of this public repo:
 
 ```
-scripts/verify-published.sh                 # verify the live site
+scripts/trust/verify-published.sh                 # verify the live site
 make verify-published                       # same, via make
-scripts/verify-published.sh https://host/.well-known   # any other base
+scripts/trust/verify-published.sh https://host/.well-known   # any other base
 ```
 
 It fetches the live artifacts and runs three layers of checks, then prints
@@ -70,20 +70,20 @@ NIGHTLY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evide
 ```
 
 Verifying the VDR means accepting **either** identity, which is what
-`scripts/verify-published.sh` does. Both are pinned workflows in this public
+`scripts/trust/verify-published.sh` does. Both are pinned workflows in this public
 repository running on `main`, so the claim being made is unchanged: the evidence
 came from this repo's CI, not from someone holding a key. If you prefer one
 expression, `--certificate-identity-regexp` over
 `https://github.com/sam-aydlette/samaydlette.com/.github/workflows/.+` covers
 both — that is the form the README uses.
 
-**2. Provenance claims — dependency-free.** `scripts/verify-attestation.py` reads
+**2. Provenance claims — dependency-free.** `scripts/trust/verify-attestation.py` reads
 the in-toto predicate (no cosign, no third-party libraries) and checks it binds
 each artifact's sha256 to the canonical inventory (`signal_id` + hash), the
 generator, and a commit.
 
 **3. Cross-artifact consistency — AWS-free.** The package and trust reconciliation
-gates (`scripts/reconcile-package.py`, `scripts/reconcile-trust.py`) check the
+gates (`scripts/package/reconcile-package.py`, `scripts/trust/reconcile-trust.py`) check the
 published set is internally coherent: every artifact carries the same inventory
 `signal_id` and commit, and every VDR finding resolves to an in-force record in
 the decision register at that commit (invariants **b–f, h, j, l**). The system

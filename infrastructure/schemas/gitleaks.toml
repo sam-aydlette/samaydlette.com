@@ -1,5 +1,5 @@
 # Sensitive-information screen for every artifact published under /.well-known/
-# (CDS-CSO-RIS, CCM-OCR-LSI). scripts/check-published-redaction.py runs gitleaks
+# (CDS-CSO-RIS, CCM-OCR-LSI). scripts/trust/check-published-redaction.py runs gitleaks
 # with this file over exactly what a workflow is about to publish, after its own
 # AWS account ID check; any hit stops the publish.
 #
@@ -44,7 +44,7 @@ description = "An email address outside the allowed domains"
 regex = '''[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b'''
 keywords = ["@"]
 
-# The same domains scripts/_frr.py allows in rule records.
+# The same domains scripts/package/_frr.py allows in rule records.
 [[rules.allowlists]]
 regexTarget = "match"
 regexes = ['''(?i)@(?:samaydlette\.com|fedramp\.gov|gsa\.gov)$''']

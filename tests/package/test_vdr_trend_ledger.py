@@ -25,7 +25,7 @@ import pytest
 yaml = pytest.importorskip("yaml")
 
 REPO = Path(__file__).resolve().parents[2]
-BUILDER = REPO / "scripts" / "build-vdr-trend.py"
+BUILDER = REPO / "scripts" / "package" / "build-vdr-trend.py"
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 LEDGER_KEY = ".well-known/vdr-trend.json"
 

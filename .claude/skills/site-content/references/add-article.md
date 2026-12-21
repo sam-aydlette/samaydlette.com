@@ -27,7 +27,7 @@ A small task (CLAUDE.md §1). Do these steps and nothing else. Copy markup from 
 
 ## 3. The feed: `website/feed.xml`
 
-- Run `python3 scripts/build-feed.py`. Never edit the generated block by hand.
+- Run `python3 scripts/system/build-feed.py`. Never edit the generated block by hand.
 - `make feed-check` (or `make check`) confirms the feed matches the index.
 
 ## 4. The homepage: `website/index.html`, "Recent Articles"

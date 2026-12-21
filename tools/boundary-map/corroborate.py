@@ -550,7 +550,7 @@ def assemble(report: dict[str, Any], sections: dict[str, dict[str, Any]]) -> dic
 
 def _vdr_builder() -> Any:
     import importlib.util
-    spec = importlib.util.spec_from_file_location("vdr_builder", REPO / "scripts" / "build-vdr-report.py")
+    spec = importlib.util.spec_from_file_location("vdr_builder", REPO / "scripts" / "package" / "build-vdr-report.py")
     m = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
     spec.loader.exec_module(m)  # type: ignore[union-attr]
     return m

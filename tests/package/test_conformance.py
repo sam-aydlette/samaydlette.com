@@ -2,7 +2,7 @@
 the signed results of that version's conformance tests.
 
 data/method-profile.json maps Appendix B (T1-T91) to the tests that implement
-them; scripts/build-conformance.py runs them and records the results. These
+them; scripts/package/build-conformance.py runs them and records the results. These
 tests pin the profile's validation (fail closed), the result logic, and that the
 outputs carry the profile.
 """
@@ -30,7 +30,7 @@ def _load(name, file):
     return m
 
 
-bc = _load("build_conformance", "build-conformance.py")
+bc = _load("build_conformance", "package/build-conformance.py")
 
 
 def good():
@@ -112,7 +112,7 @@ def test_results_name_the_profile_and_the_method_they_were_built_against():
 
 
 def test_the_vdr_names_the_conformance_results_and_refuses_a_missing_file(tmp_path):
-    vdr = _load("vdr_conf", "build-vdr-report.py")
+    vdr = _load("vdr_conf", "package/build-vdr-report.py")
     p = tmp_path / "conformance-results.json"
     p.write_text(json.dumps({"schema": "conformance-results/1", "profile_version": "x/1", "generated_at": "t",
                              "summary": {"failed": 0}}))
@@ -128,7 +128,7 @@ def test_the_vdr_names_the_conformance_results_and_refuses_a_missing_file(tmp_pa
 def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the_vdr():
     deploy = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
     nightly = (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text()
-    assert "scripts/build-conformance.py" in deploy
+    assert "scripts/package/build-conformance.py" in deploy
     assert "--bundle conformance-results.bundle conformance-results.json" in deploy
     # The suite runs in the credential-less test job, never in the deploy job,
     # which downloads its results before the VDR build.
@@ -141,10 +141,12 @@ def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the
         "Build VDR Report (FedRAMP 20x Class C)")
     # Both build the VDR through run-gates.sh, which passes the results.
     for wf in (deploy, nightly):
-        assert "bash ../scripts/run-gates.sh vdr" in wf
-    assert "--conformance conformance-results.json" in (REPO / "scripts" / "run-gates.sh").read_text()
+        assert "bash ../scripts/system/run-gates.sh vdr" in wf
+    assert "--conformance conformance-results.json" in (REPO / "scripts" / "system" / "run-gates.sh").read_text()
     assert "verify-blob --bundle conformance-results.bundle" in nightly
-    sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "system"))
+    sys.path.insert(0, str(REPO / "scripts" / "package"))
+    sys.path.insert(0, str(REPO / "scripts" / "trust"))
     sys.path.insert(0, str(REPO / "scripts" / "lib"))
     from _freshness import load_freshness_config
     art = next(a for a in load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"] if a["path"] == ".well-known/conformance-results.json")
@@ -165,7 +167,7 @@ def test_the_trend_carries_the_profile_of_the_report_it_came_from(tmp_path):
                                   "summary": {"unique_cves": 0, "unique_cves_open": 0, "blocking": 0, "kev": 0,
                                               "by_pain": {}, "total_findings": 0, "risk_accepted": 0}}))
     trend = tmp_path / "t.json"
-    subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-trend.py"), "--report", str(report),
+    subprocess.run([sys.executable, str(REPO / "scripts" / "package" / "build-vdr-trend.py"), "--report", str(report),
                     "--trend", str(trend)], check=True, capture_output=True)
     assert json.loads(trend.read_text())["profile"] == PROFILE_STAMP
 

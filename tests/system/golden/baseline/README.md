@@ -11,7 +11,7 @@ behavior lives in `tests/system/golden/current/`.
 - `plan-*.json` — for each raw-plan fixture in `tests/system/fixtures/plans/`:
   1. `flattener` / `resources[]`: the plan was run through the Python
      flattener extracted **verbatim** from the heredoc in
-     `scripts/terraform-plan.sh` (the pre-refactor harness), then each
+     `scripts/system/terraform-plan.sh` (the pre-refactor harness), then each
      flattened resource was evaluated one-at-a-time as
      `opa eval -d policies.rego -i '{"resource": ...}'
      "data.terraform.compliance.compliance_report"` — exactly how the

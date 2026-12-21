@@ -1,5 +1,5 @@
 """The FedRAMP ID in every FedRAMP report and notification (CDS-CSO-FID), and the
-publication gate that holds the published reports to it (scripts/check-fedramp-id.py).
+publication gate that holds the published reports to it (scripts/package/check-fedramp-id.py).
 
 CDS-CSO-FID and FRC-CSO-MRA cite these tests.
 """
@@ -12,7 +12,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _common  # noqa: E402
 import _freshness  # noqa: E402
@@ -25,28 +27,28 @@ def _load(name, file):
     return mod
 
 
-gate = _load("check_fedramp_id", "check-fedramp-id.py")
-alerts = _load("gate_alerts", "gate-alerts.py")
+gate = _load("check_fedramp_id", "package/check-fedramp-id.py")
+alerts = _load("gate_alerts", "system/gate-alerts.py")
 OFFERING = json.loads((REPO / "data" / "cds" / "offering.json").read_text())
 FID = OFFERING["fedramp_id"]
 CERTIFICATION_DATA = {
-    "vdr-report.json": "scripts/build-vdr-report.py",
-    "vdr-detail-report.json": "scripts/build-cr26-vdr.py",
-    "vdr-accepted-vulnerabilities.json": "scripts/build-cr26-vdr.py",
-    "vdr-history.json": "scripts/build-cr26-vdr.py",
+    "vdr-report.json": "scripts/package/build-vdr-report.py",
+    "vdr-detail-report.json": "scripts/package/build-cr26-vdr.py",
+    "vdr-accepted-vulnerabilities.json": "scripts/package/build-cr26-vdr.py",
+    "vdr-history.json": "scripts/package/build-cr26-vdr.py",
     "vdr-status.json": ".github/workflows/evidence-nightly.yml",
-    "ksi-signal.json": "scripts/build-ksi-signal.py",
-    "ongoing-certification-report.json": "scripts/build-ocr.py",
-    "significant-change-notifications.json": "scripts/build-scn.py",
-    "scn-evaluations.json": "scripts/build-scn-evaluations.py",
-    "ocr-issues.json": "scripts/issue-ocr.py",
-    "availability.json": "scripts/build-availability.py",
-    "policy-index.json": "scripts/build-policy-index.py",
-    "secure-configuration-guide.json": "scripts/build-scg.py",
-    "security-decision-record.json": "scripts/build-sdr.py",
-    "ksi-metrics.json": "scripts/build-ksi-metrics.py",
-    "certification-package-overview.json": "scripts/build-cpo.py",
-    "trust-center.json": "scripts/build-trust-center.py",
+    "ksi-signal.json": "scripts/package/build-ksi-signal.py",
+    "ongoing-certification-report.json": "scripts/package/build-ocr.py",
+    "significant-change-notifications.json": "scripts/package/build-scn.py",
+    "scn-evaluations.json": "scripts/package/build-scn-evaluations.py",
+    "ocr-issues.json": "scripts/package/issue-ocr.py",
+    "availability.json": "scripts/package/build-availability.py",
+    "policy-index.json": "scripts/package/build-policy-index.py",
+    "secure-configuration-guide.json": "scripts/package/build-scg.py",
+    "security-decision-record.json": "scripts/package/build-sdr.py",
+    "ksi-metrics.json": "scripts/package/build-ksi-metrics.py",
+    "certification-package-overview.json": "scripts/package/build-cpo.py",
+    "trust-center.json": "scripts/trust/build-trust-center.py",
 }
 
 
@@ -92,7 +94,7 @@ def test_each_certification_data_generator_writes_the_offerings_id(generator):
     if generator.endswith(".yml"):
         assert "FEDRAMP_ID=\"$(jq -er '.fedramp_id' ../data/cds/offering.json)\"" in src
         assert "fedramp_id: $fedramp_id" in src
-    elif generator == "scripts/build-cpo.py":
+    elif generator == "scripts/package/build-cpo.py":
         assert '"fedramp_id": off["fedramp_id"]' in src
     else:
         assert '"fedramp_id": fedramp_id(OFFERING)' in src or 'report["fedramp_id"] = fedramp_id(OFFERING)' in src
@@ -100,13 +102,13 @@ def test_each_certification_data_generator_writes_the_offerings_id(generator):
 
 def test_the_availability_feed_carries_the_id(tmp_path):
     out = tmp_path / "availability.json"
-    subprocess.run([sys.executable, str(REPO / "scripts" / "build-availability.py"), "--ksi-signal", "absent.json",
+    subprocess.run([sys.executable, str(REPO / "scripts" / "package" / "build-availability.py"), "--ksi-signal", "absent.json",
                     "--output", str(out), "--md-output", ""], check=True, capture_output=True, cwd=tmp_path)
     assert json.loads(out.read_text())["fedramp_id"] == FID
 
 
 def test_the_three_cr26_vulnerability_reports_carry_the_id():
-    cr26 = _load("build_cr26_vdr", "build-cr26-vdr.py")
+    cr26 = _load("build_cr26_vdr", "package/build-cr26-vdr.py")
     import _decisions
     vdr = {"report_id": "r", "ksi_signal_id": "s", "findings": [], "risk_accepted": []}
     from datetime import datetime, timezone
@@ -115,7 +117,7 @@ def test_the_three_cr26_vulnerability_reports_carry_the_id():
 
 
 def test_the_cpo_carries_the_same_id_in_fedramps_field_and_ours():
-    cpo = _load("build_cpo", "build-cpo.py")
+    cpo = _load("build_cpo", "package/build-cpo.py")
     prof = json.loads((REPO / "data" / "system-profile.json").read_text())
     from datetime import datetime, timezone
     doc = cpo.build(OFFERING, prof, {"signal_id": "s", "components": []}, datetime.now(timezone.utc), "abc", None)

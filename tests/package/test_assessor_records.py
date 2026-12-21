@@ -21,10 +21,12 @@ pytest.importorskip("cryptography")
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "package" / "fixtures" / "assessor"
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _assessor  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("sdr", REPO / "scripts" / "build-sdr.py")
+spec = importlib.util.spec_from_file_location("sdr", REPO / "scripts" / "package" / "build-sdr.py")
 sdr_mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sdr_mod)
 

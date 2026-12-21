@@ -18,7 +18,7 @@ def _load(name, relpath):
     return m
 
 
-ksi = _load("ksi", "scripts/collect-inventory.py")
+ksi = _load("ksi", "scripts/system/collect-inventory.py")
 
 SBOM = {
     "bomFormat": "CycloneDX",
@@ -71,7 +71,9 @@ import sys  # noqa: E402
 
 import pytest  # noqa: E402
 
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _apps  # noqa: E402
 
 CI_TOOLING_LABEL = "Open-source policy and signing tooling running inside CI"
@@ -102,7 +104,7 @@ def test_an_app_dependency_never_takes_the_ci_tooling_label():
 
 
 def test_the_generator_names_no_app_in_dependency_text():
-    src = (REPO / "scripts" / "collect-inventory.py").read_text()
+    src = (REPO / "scripts" / "system" / "collect-inventory.py").read_text()
     assert "Dependency of the Silk Reeling" not in src
     assert "dependency of the Silk Reeling app" not in src
 

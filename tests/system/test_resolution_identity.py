@@ -9,14 +9,14 @@ FIX = REPO / "tests" / "system" / "fixtures" / "resolution"
 
 
 def _vdr():
-    spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "build-vdr-report.py")
+    spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "package" / "build-vdr-report.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
 vdr = _vdr()
-_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "system" / "collect-findings.py")
 collector = importlib.util.module_from_spec(_cspec)
 _cspec.loader.exec_module(collector)
 SIG = str(FIX / "ksi-signal.json")
@@ -89,7 +89,7 @@ def test_suppression_record_without_a_resource_is_irv():
 
 
 def test_no_name_hint_table_remains():
-    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    src = (REPO / "scripts" / "package" / "build-vdr-report.py").read_text()
     assert "INTERNET_REACHABLE_RESOURCE_HINTS" not in src
     assert all(set(v) == {"pain"} for v in vdr.SUPPRESSION_EVALUATION.values())
 

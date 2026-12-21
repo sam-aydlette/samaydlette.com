@@ -1,7 +1,7 @@
 {
   "$schema": "./detection-feeds.schema.json",
   "version": "2026-12-17.1",
-  "description": "What G7 (detection) requires of every input the VDR build reads: present, well-formed and, where the source dates itself, no older than max_age_hours. Read by scripts/detection-gate.py, which fails closed on a missing or invalid file. Each feed's mode (block or detect-and-recover) is in gate-modes.json under detection.<feed>. Each feed's platform says whether it depends on a cloud provider: aws feeds are fetched by scripts/fetch-aws-feeds.sh and reach the VDR only through scripts/aws-findings-adapter.py; any feeds work on any platform.",
+  "description": "What G7 (detection) requires of every input the VDR build reads: present, well-formed and, where the source dates itself, no older than max_age_hours. Read by scripts/system/detection-gate.py, which fails closed on a missing or invalid file. Each feed's mode (block or detect-and-recover) is in gate-modes.json under detection.<feed>. Each feed's platform says whether it depends on a cloud provider: aws feeds are fetched by scripts/system/fetch-aws-feeds.sh and reach the VDR only through scripts/system/aws-findings-adapter.py; any feeds work on any platform.",
   "decided_by": "Sam Aydlette",
   "decided_on": "2026-11-04",
   "review_by": "2027-11-04",

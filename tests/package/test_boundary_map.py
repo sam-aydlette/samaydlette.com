@@ -1,6 +1,6 @@
 """The live boundary map page draws the signed, generated map and nothing hand-made.
 
-The map's data is built on every deploy (scripts/build-boundary-graph.py; tested in
+The map's data is built on every deploy (scripts/package/build-boundary-graph.py; tested in
 test_build_boundary_graph.py) and bound to the build by reconciliation invariant (l).
 These checks cover what the site commits: the page wiring, the classification that
 drives the build, and the icons served from this origin.

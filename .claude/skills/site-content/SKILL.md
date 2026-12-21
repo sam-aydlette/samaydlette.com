@@ -33,8 +33,8 @@ Follow `references/add-article.md`. It always touches five files: the new page, 
 ### Edit an article *(small task)*
 
 - Change only what was asked.
-- The entries in `pages/articles.html` deliberately differ from the pages' own titles, categories and dates (see the `scripts/build-feed.py` docstring). Don't sync them.
-- If you changed an index entry, regenerate the feed: `python3 scripts/build-feed.py`.
+- The entries in `pages/articles.html` deliberately differ from the pages' own titles, categories and dates (see the `scripts/system/build-feed.py` docstring). Don't sync them.
+- If you changed an index entry, regenerate the feed: `python3 scripts/system/build-feed.py`.
 
 ### Retire an article or page *(small task, when the operator asked for it)*
 

@@ -1,4 +1,4 @@
-"""Tests for scripts/build-provenance.py (Task 14 / S2).
+"""Tests for scripts/trust/build-provenance.py (Task 14 / S2).
 
 Verifies the SLSA v1 provenance predicate binds an artifact to the canonical
 inventory's content hash + signal_id, the generator, the commit, and the run;
@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "build_provenance", REPO / "scripts" / "build-provenance.py"
+    "build_provenance", REPO / "scripts" / "trust" / "build-provenance.py"
 )
 bp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bp)
@@ -48,7 +48,7 @@ def _deps(pred):
 def test_predicate_structure_and_bindings(tmp_path, monkeypatch):
     _ci_env(monkeypatch)
     sig = _signal(tmp_path)
-    gen = REPO / "scripts" / "build-sdr.py"
+    gen = REPO / "scripts" / "package" / "build-sdr.py"
     pred = bp.build_predicate(str(sig), str(gen))
 
     assert set(pred) == {"buildDefinition", "runDetails"}
@@ -62,14 +62,14 @@ def test_predicate_structure_and_bindings(tmp_path, monkeypatch):
     assert deps["canonical-inventory"]["annotations"]["signal_id"] == "test-uuid-1234"
     assert pred["buildDefinition"]["internalParameters"]["inventory_signal_id"] == "test-uuid-1234"
     # generator digest is the real sha256 of the generator file
-    assert deps["generator"]["uri"] == "scripts/build-sdr.py"
+    assert deps["generator"]["uri"] == "scripts/package/build-sdr.py"
     assert deps["generator"]["digest"]["sha256"] == hashlib.sha256(gen.read_bytes()).hexdigest()
 
 
 def test_builder_id_single_sourced_and_pinned(tmp_path, monkeypatch):
     _ci_env(monkeypatch)
     sig = _signal(tmp_path)
-    pred = bp.build_predicate(str(sig), str(REPO / "scripts" / "build-sdr.py"))
+    pred = bp.build_predicate(str(sig), str(REPO / "scripts" / "package" / "build-sdr.py"))
     bid = pred["runDetails"]["builder"]["id"]
     assert bid == EXPECTED_BUILDER          # derived from WORKFLOW_REF, not hardcoded drift
     assert " " not in bid                   # never the spaced display name

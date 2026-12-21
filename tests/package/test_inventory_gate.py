@@ -5,7 +5,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("gate", REPO / "scripts" / "validate-ksi-signal.py")
+spec = importlib.util.spec_from_file_location("gate", REPO / "scripts" / "package" / "validate-ksi-signal.py")
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 

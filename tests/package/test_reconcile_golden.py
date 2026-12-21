@@ -27,11 +27,11 @@ OVERLAYS = ["a", "f", "h", "i", "j", "l"]
 
 
 def run_gate(work, tmp_path):
-    """The three gates in order, as scripts/run-gates.sh runs them, with fixtures in place of live AWS.
+    """The three gates in order, as scripts/system/run-gates.sh runs them, with fixtures in place of live AWS.
     Returns (exit code, violations, report)."""
     commit = json.loads((CLEAN / "ksi-signal.json").read_text())["provenance"]["source"]["commit"]
     report = tmp_path / "reconcile-report.json"
-    # The collected inventory the signal was built from: the signal's own components, as scripts/build-ksi-signal.py
+    # The collected inventory the signal was built from: the signal's own components, as scripts/package/build-ksi-signal.py
     # carries them.
     collected = tmp_path / "inventory-components.json"
     collected.write_text(json.dumps({"components": json.loads((work / "ksi-signal.json").read_text())["components"]}))
@@ -42,11 +42,11 @@ def run_gate(work, tmp_path):
     if (work / "live-tags.json").exists():
         live += ["--live-tags-fixture", str(work / "live-tags.json")]
     gates = [
-        ("reconcile-system.py", ["--inventory", str(collected), *live, "--handoff", str(system_handoff)]),
-        ("reconcile-package.py", ["--artifacts-dir", str(work), "--checkov", str(work / ".checkov.yaml"),
+        ("system/reconcile-system.py", ["--inventory", str(collected), *live, "--handoff", str(system_handoff)]),
+        ("package/reconcile-package.py", ["--artifacts-dir", str(work), "--checkov", str(work / ".checkov.yaml"),
                                   "--decisions", str(work / "decisions.json"), "--system-handoff", str(system_handoff),
                                   "--collected", str(collected), "--handoff", str(package_handoff)]),
-        ("reconcile-trust.py", ["--artifacts-dir", str(work), "--dashboard", str(work / "viewer.html"),
+        ("trust/reconcile-trust.py", ["--artifacts-dir", str(work), "--dashboard", str(work / "viewer.html"),
                                 "--expect-commit", commit, "--package-handoff", str(package_handoff),
                                 "--report", str(report)]),
     ]

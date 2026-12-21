@@ -22,7 +22,9 @@ CONFIG = REPO / "infrastructure" / "schemas" / "freshness-config.json"
 SCHEMA = REPO / "infrastructure" / "schemas" / "freshness-config.schema.json"
 BAD = REPO / "tests" / "trust" / "fixtures" / "freshness" / "freshness-config-invalid.json"
 
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from _freshness import load_freshness_config  # noqa: E402
 
@@ -141,7 +143,7 @@ def test_every_artifact_the_pipelines_publish_has_a_governed_window():
     cfg = good()
     listed = {a["path"].removeprefix(".well-known/") for a in cfg["artifacts"]}
     deploy_text = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
-    runner = (REPO / "scripts" / "run-gates.sh").read_text()
+    runner = (REPO / "scripts" / "system" / "run-gates.sh").read_text()
     redaction = runner[runner.index("  redaction)"):]
     assert "published-set.py" in redaction[:redaction.index(";;")] and "--by deploy" in redaction[:redaction.index(";;")]
     for step in ("Publish all signed artifacts to /.well-known/", "Post-publish round-trip verify"):
@@ -169,7 +171,7 @@ def test_every_listed_signature_is_published():
 
 
 def _btc():
-    spec = importlib.util.spec_from_file_location("btc_fresh", REPO / "scripts" / "build-trust-center.py")
+    spec = importlib.util.spec_from_file_location("btc_fresh", REPO / "scripts" / "trust" / "build-trust-center.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

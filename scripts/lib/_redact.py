@@ -13,7 +13,7 @@ One rule, used on both sides of every comparison:
     every string (and key) of a JSON document, with ACCOUNT. An ARN keeps its
     shape: arn:aws:lambda:us-east-2:ACCOUNT:function:name.
   * `find` reports the twelve-digit numbers left in a text, for the publication
-    gate (scripts/check-published-redaction.py).
+    gate (scripts/trust/check-published-redaction.py).
 
 Consumers that hold AWS credentials (reconcile's live invariants, the boundary
 map's Terraform state, the operator's corroboration) redact what they read

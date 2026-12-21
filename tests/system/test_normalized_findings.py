@@ -14,13 +14,13 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((REPO / "infrastructure" / "schemas" / "findings.schema.json").read_text())
 
-spec = importlib.util.spec_from_file_location("vdr_norm", REPO / "scripts" / "build-vdr-report.py")
+spec = importlib.util.spec_from_file_location("vdr_norm", REPO / "scripts" / "package" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
-_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "system" / "collect-findings.py")
 collector = importlib.util.module_from_spec(_cspec)
 _cspec.loader.exec_module(collector)
-spec = importlib.util.spec_from_file_location("gate_norm", REPO / "scripts" / "vuln-gate.py")
+spec = importlib.util.spec_from_file_location("gate_norm", REPO / "scripts" / "system" / "vuln-gate.py")
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 

@@ -152,7 +152,7 @@
       "title": "System Owner / Authorizing Operator"
     },
     "last_updated": "2026-12-19T12:00:00+00:00",
-    "source_of_update": "scripts/build-cpo.py at commit 0000000000000000000000000000000000000000, deploy run https://example.test/run",
+    "source_of_update": "scripts/package/build-cpo.py at commit 0000000000000000000000000000000000000000, deploy run https://example.test/run",
     "version": "0000000000000000000000000000000000000000"
   },
   "minimum_assessment_scope": {

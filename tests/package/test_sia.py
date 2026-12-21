@@ -1,4 +1,4 @@
-"""Security impact analysis (scripts/sia.py, SCN-CSO-EVA).
+"""Security impact analysis (scripts/package/sia.py, SCN-CSO-EVA).
 
 The SCN type is derived from answers to the governed questions in
 data/sia-questions.json, in SCN-CSO-EVA's order, and the declared SCN-Type
@@ -15,7 +15,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import sia  # noqa: E402
 
 DOC = sia.load_questions()
@@ -148,7 +150,7 @@ def test_the_script_reads_the_git_diff_between_base_and_head(tmp_path):
     shutil.copytree(REPO / "scripts", tmp_path / "scripts")
     (tmp_path / "data").mkdir()
     shutil.copy(sia.QUESTIONS, tmp_path / "data" / "sia-questions.json")
-    script = tmp_path / "scripts" / "sia.py"
+    script = tmp_path / "scripts" / "package" / "sia.py"
     env = {**os.environ, "PR_BODY": "SCN-Type: adaptive\n\nSIA:\n- crypto: yes\n- new-component: yes\n"}
     env.pop("GITHUB_STEP_SUMMARY", None)
 
@@ -168,6 +170,6 @@ def test_the_workflow_validates_every_pull_request_into_main():
     step = text[text.index("- name: Validate the SCN evaluation"):]
     assert "github.event.pull_request.base.ref == 'main'" in step
     assert "PR_BODY: ${{ github.event.pull_request.body }}" in step
-    assert 'python3 scripts/sia.py --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR"' in step
+    assert 'python3 scripts/package/sia.py --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR"' in step
     assert "${{" not in step.split("run:", 1)[1], "PR text is passed through env, never interpolated into the script"
     assert "not-significant" in text[: text.index("- name: Validate the SCN evaluation")]

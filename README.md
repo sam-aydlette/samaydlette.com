@@ -62,9 +62,9 @@ passed with `--findings`:
 
 | Part | Platform | Files |
 |---|---|---|
-| Scanner and threat-intelligence feeds (Grype, Dependabot, ZAP, Checkov, KEV, EPSS) | any | `scripts/fetch-detection-feeds.sh` |
-| AWS service findings (Inspector, Access Analyzer) | AWS | `scripts/fetch-aws-feeds.sh` fetches; `scripts/aws-findings-adapter.py` normalizes |
-| Scoring, decisions, the vulnerability gate, the VDR | any | `scripts/build-vdr-report.py`, `scripts/vuln-gate.py`, `data/system/decisions.json` |
+| Scanner and threat-intelligence feeds (Grype, Dependabot, ZAP, Checkov, KEV, EPSS) | any | `scripts/system/fetch-detection-feeds.sh` |
+| AWS service findings (Inspector, Access Analyzer) | AWS | `scripts/system/fetch-aws-feeds.sh` fetches; `scripts/system/aws-findings-adapter.py` normalizes |
+| Scoring, decisions, the vulnerability gate, the VDR | any | `scripts/package/build-vdr-report.py`, `scripts/system/vuln-gate.py`, `data/system/decisions.json` |
 
 Each detection feed's platform is recorded in
 [`infrastructure/schemas/detection-feeds.json`](infrastructure/schemas/detection-feeds.json).
@@ -225,11 +225,11 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 
 | Path | Producer | Cadence | Signed |
 |------|----------|---------|--------|
-| `/.well-known/ksi-signal.json` | CI emitter, `scripts/collect-inventory.py` then `scripts/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
+| `/.well-known/ksi-signal.json` | CI emitter, `scripts/system/collect-inventory.py` then `scripts/package/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
 | `/.well-known/ksi-signal.bundle` | `cosign sign-blob` in CI | Every deploy (started by hand from `main`) | (the bundle itself) |
 | `/.well-known/ksi-signal-runtime.json` | Lambda, `infrastructure/lambda/index.js` | EventBridge schedule (default daily) | No (PoC) — implicitly trusted via S3 + IAM |
 | `/.well-known/ksi-signal.schema.json` | Static, `infrastructure/schemas/` | Republished on each deploy | No (informational) |
-| `/.well-known/security-decision-record.json` | CI generator, `scripts/build-sdr.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless, plus an in-toto attestation) |
+| `/.well-known/security-decision-record.json` | CI generator, `scripts/package/build-sdr.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless, plus an in-toto attestation) |
 
 ## File Structure
 

@@ -2,7 +2,7 @@
   "source": "https://www.fedramp.gov/schemas/ (fedramp.gov/schemas/* redirects here with HTTP 301)",
   "fetched": "2026-11-05",
   "cross_check": "Every sha256 equals the independently fetched copy vendored in storycheck (fetched 2026-11-03).",
-  "note": "Vendored, never edited. scripts/_fedramp_schema.py refuses to validate against any file whose sha256 differs from this list, and any file in this directory not listed here.",
+  "note": "Vendored, never edited. scripts/package/_fedramp_schema.py refuses to validate against any file whose sha256 differs from this list, and any file in this directory not listed here.",
   "files": {
     "fedramp-accepted-vulnerability-info-schema-2026-06-24.json": {
       "sha256": "2c17ba6e21abd1951e29cf59d90e69d39468c01eb1ad69a6c690233e196f68e2",

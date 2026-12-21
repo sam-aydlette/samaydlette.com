@@ -1,7 +1,7 @@
 # Assessor records (REQ-ASR-1)
 
 Signed records from an assessor go here, one JSON file per record, in the format
-`infrastructure/schemas/assessor-record.schema.json`. `scripts/build-sdr.py`
+`infrastructure/schemas/assessor-record.schema.json`. `scripts/package/build-sdr.py`
 verifies each against the identity pinned at
 `infrastructure/keys/assessor-identity.json` and fails the build on any record
 that is unsigned, altered, or signed by anyone else. The SDR carries each

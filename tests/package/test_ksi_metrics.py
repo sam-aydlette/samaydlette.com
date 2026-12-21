@@ -1,7 +1,7 @@
-"""Daily KSI metrics (SDR-CSX-KMT): scripts/_ksi_metrics.py, the one writer both
-workflows run (scripts/build-ksi-metrics.py), the SDR's check that it carries this
+"""Daily KSI metrics (SDR-CSX-KMT): scripts/package/_ksi_metrics.py, the one writer both
+workflows run (scripts/package/build-ksi-metrics.py), the SDR's check that it carries this
 deploy's statuses, and the signature check on the history it appends to
-(scripts/fetch-verified.sh)."""
+(scripts/trust/fetch-verified.sh)."""
 
 import functools
 import http.server
@@ -17,7 +17,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "tests" / "package"))
 import _common  # noqa: E402
@@ -157,7 +159,7 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
     beacon = tmp_path / "vdr-status.json"
     beacon.write_text(json.dumps(GOOD_BEACON))
     out = tmp_path / "ksi-metrics.json"
-    bkm = _mod("build_ksi_metrics", "build-ksi-metrics.py")
+    bkm = _mod("build_ksi_metrics", "package/build-ksi-metrics.py")
     monkeypatch.setattr(km, "verified_runtime", lambda path, now: None)
     assert bkm.main(["--source", "deploy", "--ksi-signal", str(sig), "--vdr", str(tmp_path / "absent.json"),
                      "--vdr-status", str(beacon), "--runtime-signal", str(tmp_path / "absent.json"),
@@ -173,7 +175,7 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
 # --- the SDR carries this deploy's point -------------------------------------------------
 
 def _sdr_check(doc, statuses, now=NOW):
-    sdr = _mod("build_sdr_kmt", "build-sdr.py")
+    sdr = _mod("build_sdr_kmt", "package/build-sdr.py")
     return sdr.build_metrics(doc, {"ksis": {k: {"status": v} for k, v in statuses.items()}}, now)
 
 
@@ -227,7 +229,7 @@ done
     out = tmp_path / "work" / "prev.json"
     out.parent.mkdir(exist_ok=True)
     env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "SITE_ORIGIN": origin}
-    r = subprocess.run(["bash", str(REPO / "scripts" / "fetch-verified.sh"), "ksi-metrics", str(out), *ids],
+    r = subprocess.run(["bash", str(REPO / "scripts" / "trust" / "fetch-verified.sh"), "ksi-metrics", str(out), *ids],
                        capture_output=True, text=True, env=env, check=False)
     return r, out
 

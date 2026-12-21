@@ -1,6 +1,6 @@
 """The trust center's status history is one point per day and append-only.
 
-scripts/build-trust-center-history.py derives each point from a trust center
+scripts/trust/build-trust-center-history.py derives each point from a trust center
 and the KSI signal it was built from. Reconstructed points (from stored object
 versions, committed as data/trust-center-history-backfill.json) fill gaps but
 never overwrite a point the ledger already holds; the live point for today
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "build-trust-center-history.py"
+SCRIPT = REPO / "scripts" / "trust" / "build-trust-center-history.py"
 BACKFILL = REPO / "data" / "trust-center-history-backfill.json"
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 

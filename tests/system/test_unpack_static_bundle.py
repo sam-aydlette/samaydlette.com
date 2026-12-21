@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("unpack", REPO / "scripts" / "unpack-static-bundle.py")
+spec = importlib.util.spec_from_file_location("unpack", REPO / "scripts" / "system" / "unpack-static-bundle.py")
 unpack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(unpack)
 
@@ -77,14 +77,14 @@ def test_an_existing_destination_is_refused(tmp_path):
 
 
 def test_the_manifest_lists_the_silk_reeling_bundle():
-    spec2 = importlib.util.spec_from_file_location("apps_u", REPO / "scripts" / "_apps.py")
+    spec2 = importlib.util.spec_from_file_location("apps_u", REPO / "scripts" / "system" / "_apps.py")
     apps = importlib.util.module_from_spec(spec2)
     spec2.loader.exec_module(apps)
     assert apps.statics(apps.load()) == [("silk-reeling", "silk-reeling-spa.zip", "silk-reeling")]
 
 
 def test_the_inventory_records_each_static_bundle_on_the_website_bucket(tmp_path):
-    spec3 = importlib.util.spec_from_file_location("ksi_static", REPO / "scripts" / "collect-inventory.py")
+    spec3 = importlib.util.spec_from_file_location("ksi_static", REPO / "scripts" / "system" / "collect-inventory.py")
     ksi = importlib.util.module_from_spec(spec3)
     spec3.loader.exec_module(ksi)
     doc = ksi._apps.load()
@@ -108,7 +108,7 @@ def test_the_inventory_records_each_static_bundle_on_the_website_bucket(tmp_path
 ])
 def test_a_malformed_static_entry_fails_the_manifest(tmp_path, static, message):
     import json
-    spec2 = importlib.util.spec_from_file_location("apps_v", REPO / "scripts" / "_apps.py")
+    spec2 = importlib.util.spec_from_file_location("apps_v", REPO / "scripts" / "system" / "_apps.py")
     apps = importlib.util.module_from_spec(spec2)
     spec2.loader.exec_module(apps)
     doc = json.loads(apps.MANIFEST.read_text())

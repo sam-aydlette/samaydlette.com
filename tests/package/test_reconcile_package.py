@@ -1,5 +1,5 @@
 # =============================================================================
-# Reconciliation, package layer (scripts/reconcile-package.py): one test per
+# Reconciliation, package layer (scripts/package/reconcile-package.py): one test per
 # invariant, driven by a hermetic clean set that is mutated to trigger each
 # violation. Also asserts the committed broken fixture under
 # tests/system/fixtures/broken/ fails the gate (the Done-check).
@@ -16,7 +16,7 @@ FIXTURES = REPO / "tests" / "system" / "fixtures"
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("reconcile_package", REPO / "scripts" / "reconcile-package.py")
+    spec = importlib.util.spec_from_file_location("reconcile_package", REPO / "scripts" / "package" / "reconcile-package.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

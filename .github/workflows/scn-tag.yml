@@ -8,7 +8,7 @@
 # that record carries a recognized SCN-Type categorization.
 #
 # On a pull request into main, "Validate the SCN evaluation" runs the security
-# impact analysis (scripts/sia.py over data/sia-questions.json): the questions
+# impact analysis (scripts/package/sia.py over data/sia-questions.json): the questions
 # the diff touches must be answered in the PR description, the SCN type is
 # derived from the answers in SCN-CSO-EVA's order, and the declared SCN-Type
 # must equal it. A missing SCN-Type is allowed only when the analysis gives
@@ -89,4 +89,4 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: python3 scripts/sia.py --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR"
+        run: python3 scripts/package/sia.py --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR"

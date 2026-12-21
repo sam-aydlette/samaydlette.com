@@ -13,10 +13,10 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "zap"
-spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "build-vdr-report.py")
+spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "package" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
-_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "collect-findings.py")
+_cspec = importlib.util.spec_from_file_location("collector", REPO / "scripts" / "system" / "collect-findings.py")
 collector = importlib.util.module_from_spec(_cspec)
 _cspec.loader.exec_module(collector)
 

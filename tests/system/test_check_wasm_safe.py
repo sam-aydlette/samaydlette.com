@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "check-wasm-safe.py"
+SCRIPT = REPO / "scripts" / "system" / "check-wasm-safe.py"
 FIXTURES = REPO / "tests" / "system" / "fixtures" / "wasm-safe"
 
 spec = importlib.util.spec_from_file_location("cws", SCRIPT)

@@ -12,7 +12,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _decisions  # noqa: E402
 import _fedramp_schema as fs  # noqa: E402
 import _ocr_calendar as oc  # noqa: E402
@@ -25,8 +27,8 @@ def _load(name, file):
     return mod
 
 
-ocr = _load("build_ocr", "build-ocr.py")
-cpo = _load("build_cpo", "build-cpo.py")
+ocr = _load("build_ocr", "package/build-ocr.py")
+cpo = _load("build_cpo", "package/build-cpo.py")
 CAL = oc.load()
 NOW = datetime(2026, 11, 18, 12, tzinfo=timezone.utc)
 ISSUED_Q4 = [{"id": "2026-Q4", "due": "2026-11-15", "issued_on": "2026-11-18",

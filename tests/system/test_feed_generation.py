@@ -13,7 +13,7 @@ import sys
 import xml.dom.minidom
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / 'scripts' / 'build-feed.py'
+SCRIPT = ROOT / 'scripts' / 'system' / 'build-feed.py'
 FEED = ROOT / 'website' / 'feed.xml'
 
 

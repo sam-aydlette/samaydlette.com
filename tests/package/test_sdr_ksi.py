@@ -1,5 +1,5 @@
 """The Security Decision Record's metadata (SDR-CSO-MTD) and per-KSI summaries
-(SDR-CSX-KSI) in scripts/build-sdr.py.
+(SDR-CSX-KSI) in scripts/package/build-sdr.py.
 
 SDR-CSO-MTD and SDR-CSX-KSI cite these tests.
 """
@@ -11,13 +11,15 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _fedramp_schema  # noqa: E402
 import _frr  # noqa: E402
 import _ksi_methods  # noqa: E402
 import _rules  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("build_sdr", REPO / "scripts" / "build-sdr.py")
+_spec = importlib.util.spec_from_file_location("build_sdr", REPO / "scripts" / "package" / "build-sdr.py")
 assert _spec and _spec.loader
 sdr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sdr)

@@ -1,4 +1,4 @@
-"""The SDR's FedRAMP-shaped statuses (scripts/build-sdr.py: build_fedramp, status_summary)."""
+"""The SDR's FedRAMP-shaped statuses (scripts/package/build-sdr.py: build_fedramp, status_summary)."""
 
 import copy
 import importlib.util
@@ -8,17 +8,19 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _frr  # noqa: E402
 import _ksi_methods  # noqa: E402
 import _rules  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("build_sdr", REPO / "scripts" / "build-sdr.py")
+_spec = importlib.util.spec_from_file_location("build_sdr", REPO / "scripts" / "package" / "build-sdr.py")
 assert _spec and _spec.loader
 sdr = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sdr)
 
-_cpo_spec = importlib.util.spec_from_file_location("build_cpo", REPO / "scripts" / "build-cpo.py")
+_cpo_spec = importlib.util.spec_from_file_location("build_cpo", REPO / "scripts" / "package" / "build-cpo.py")
 assert _cpo_spec and _cpo_spec.loader
 cpo = importlib.util.module_from_spec(_cpo_spec)
 _cpo_spec.loader.exec_module(cpo)

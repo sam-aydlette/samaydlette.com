@@ -6,7 +6,7 @@
 #
 # Every generator here is deliberately standalone-runnable and stdlib-only: CI
 # invokes them as plain scripts from varying working directories (the KSI signal
-# builder runs as `python3 ../scripts/build-ksi-signal.py` from infrastructure/),
+# builder runs as `python3 ../scripts/package/build-ksi-signal.py` from infrastructure/),
 # and there is no package, no install step, and no PYTHONPATH to depend on. That
 # constraint is worth keeping. This module is part of the shared library in
 # scripts/lib/, which names no repository path: a caller puts the library on

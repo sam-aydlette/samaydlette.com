@@ -1,6 +1,6 @@
 """Amazon Inspector and IAM Access Analyzer findings as VDR evidence.
 
-The AWS adapter (scripts/aws-findings-adapter.py) turns each into a normalized
+The AWS adapter (scripts/system/aws-findings-adapter.py) turns each into a normalized
 finding, which the VDR build reads like any other platform's and the
 vulnerability gate governs: without a decision record naming it, the gate fails.
 The published fields carry no account ID, and the resource resolves to the
@@ -21,10 +21,10 @@ def _load(name, file):
     return m
 
 
-vdr = _load("vdr_aws", "build-vdr-report.py")
-collector = _load("collector_aws", "collect-findings.py")
-aws = _load("aws_adapter", "aws-findings-adapter.py")
-gate = _load("vuln_gate_aws", "vuln-gate.py")
+vdr = _load("vdr_aws", "package/build-vdr-report.py")
+collector = _load("collector_aws", "system/collect-findings.py")
+aws = _load("aws_adapter", "system/aws-findings-adapter.py")
+gate = _load("vuln_gate_aws", "system/vuln-gate.py")
 
 
 def test_an_inspector_finding_is_one_cve_in_one_package_of_one_function():

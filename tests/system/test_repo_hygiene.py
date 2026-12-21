@@ -33,7 +33,7 @@ CODE_SUFFIXES = {".py", ".sh", ".js", ".mjs", ".tf", ".rego", ".yml", ".yaml"}
 
 # Files under data/ that no code reads, on purpose. Each needs a reason.
 DATA_ALLOWLIST = {
-    "data/assessor-records/README.md": "documents the directory scripts/_assessor.py reads; read by people",
+    "data/assessor-records/README.md": "documents the directory scripts/package/_assessor.py reads; read by people",
 }
 
 # Files under scripts/ with no caller that runs them, on purpose. Each needs a reason.
@@ -54,7 +54,7 @@ def _files(root: Path, top: str) -> list[Path]:
 def _code(root: Path, include_tests: bool) -> dict[Path, str]:
     """Files whose text can name a data file or a script: things that run."""
     found: list[Path] = []
-    # The gate register lists the scripts `make gates` runs (scripts/run-gates.sh stage).
+    # The gate register lists the scripts `make gates` runs (scripts/system/run-gates.sh stage).
     for name in ("Makefile", "package.json", "update-cache-version.js", "infrastructure/schemas/gate-modes.json"):
         if (root / name).is_file():
             found.append(root / name)

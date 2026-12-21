@@ -25,7 +25,7 @@
 #
 # `reconcile` is also excluded, for a different reason: it consumes generated
 # artifacts (ksi-signal.json, vdr-report.json, the SDR and CPO, ...) which are built by
-# scripts/collect-inventory.py from `terraform output -json` / `terraform show
+# scripts/system/collect-inventory.py from `terraform output -json` / `terraform show
 # -json`, i.e. they need AWS credentials and remote state. It cannot run in a
 # fresh clone. It is CI-enforced on every deploy, and is available here as
 # `make check-full` for when the artifacts are present.
@@ -63,7 +63,7 @@ help:
 	@echo "  make check-claims - the deploy's rule-claims gate: fails while a record"
 	@echo "                     claims more than its fields support (incl. unapproved)"
 	@echo "  make gates STAGE=pr - every gate the gate register lists for STAGE,"
-	@echo "                     the same runner CI uses (scripts/run-gates.sh stage)"
+	@echo "                     the same runner CI uses (scripts/system/run-gates.sh stage)"
 	@echo "  make test        - Python unit/integration suite (tests/)"
 	@echo "  make lint        - ruff check scripts/ tests/"
 	@echo "  make typecheck   - mypy scripts/"
@@ -137,13 +137,13 @@ check-full: check require-artifacts
 # Not part of `check`: an Impractical or Not Applicable record waiting on the
 # operator's approval fails it, and that is a decision, not a build error.
 check-claims:
-	$(PY) scripts/_frr.py --claims
+	$(PY) scripts/package/_frr.py --claims
 
 # The gates the register (infrastructure/schemas/gate-modes.json) lists for a
 # stage, run the same way here and in CI.
 gates:
 	@[ -n "$(STAGE)" ] || { echo "usage: make gates STAGE=pr|pre-apply|post-apply|pre-publish|nightly" >&2; exit 2; }
-	PYTHON=$(PY) bash scripts/run-gates.sh stage $(STAGE)
+	PYTHON=$(PY) bash scripts/system/run-gates.sh stage $(STAGE)
 
 require-artifacts:
 	@missing=""; \
@@ -154,7 +154,7 @@ require-artifacts:
 	  echo "❌ check-full needs generated artifacts that are missing:"; \
 	  for f in $$missing; do echo "     $$f"; done; \
 	  echo "   These are gitignored build products, derived from 'terraform output -json'"; \
-	  echo "   by scripts/collect-inventory.py — they need AWS credentials and remote state."; \
+	  echo "   by scripts/system/collect-inventory.py — they need AWS credentials and remote state."; \
 	  echo "   CI builds and enforces them on every deploy."; \
 	  echo "   For a hermetic gate that needs none of this, run:  make check"; \
 	  exit 1; \
@@ -231,7 +231,7 @@ preview:
 # regenerated, never hand-edited.
 feed-check:
 	@echo "Checking the feed against the article index..."
-	python3 scripts/build-feed.py --check
+	python3 scripts/system/build-feed.py --check
 
 fmt:
 	@echo "==> fmt (ruff format) — rewrites files under scripts/ and tests/"

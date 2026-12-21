@@ -12,7 +12,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 
 
-def _load(name="collect-inventory.py"):
+def _load(name="system/collect-inventory.py"):
     spec = importlib.util.spec_from_file_location(name.replace("-", "_")[:-3], REPO / "scripts" / name)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -20,7 +20,7 @@ def _load(name="collect-inventory.py"):
 
 
 bks = _load()
-signal = _load("build-ksi-signal.py")
+signal = _load("package/build-ksi-signal.py")
 
 # The AWS-documentation example account, not the real one — this repo is public.
 ACCOUNT = "123456789012"

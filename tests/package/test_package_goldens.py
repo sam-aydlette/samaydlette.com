@@ -27,11 +27,13 @@ INPUTS = GOLDEN / "inputs"
 EXPECTED = GOLDEN / "expected"
 NOW = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
 COMMIT = "0" * 40
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), REPO / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), next((REPO / "scripts").glob(f"*/{name}.py")))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

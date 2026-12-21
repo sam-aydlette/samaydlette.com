@@ -1,4 +1,4 @@
-"""Significant Change Notifications (scripts/build-scn.py): SCN-CSO-INF, SCN-CSO-HRM,
+"""Significant Change Notifications (scripts/package/build-scn.py): SCN-CSO-INF, SCN-CSO-HRM,
 SCN-CSO-HIS, SCN-CSO-NOM, SCN-CSO-ARI and SCN-RTR-NNR."""
 
 import csv
@@ -21,8 +21,8 @@ def _load(name, file):
     return m
 
 
-scn = _load("build_scn", "build-scn.py")
-fs = _load("_fedramp_schema", "_fedramp_schema.py")
+scn = _load("build_scn", "package/build-scn.py")
+fs = _load("_fedramp_schema", "package/_fedramp_schema.py")
 NOW = datetime(2026, 12, 17, tzinfo=timezone.utc)
 REGISTER = REPO / "docs" / "scn" / "scn-register.csv"
 
@@ -118,7 +118,7 @@ def test_every_notification_is_in_the_markdown_and_the_feed(scn_dir):
 
 def test_the_package_documents_the_notification_mechanism():
     """SCN-CSO-NOM: the certification package overview lists the notifications and the feed."""
-    cpo = _load("build_cpo", "build-cpo.py")
+    cpo = _load("build_cpo", "package/build-cpo.py")
     listed = {f for f, _t, _d in cpo.PACKAGE}
     assert {scn.JSON_NAME, scn.FEED_NAME} <= listed
     assert scn.FEED_NAME in scn.MECHANISM

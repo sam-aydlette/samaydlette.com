@@ -320,7 +320,7 @@ jobs:
     environment: evidence-nightly
     # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
     # appended here by scripts/lib/_gates.py and published with this run's evidence.
-    # Each gate's result (scripts/run-gates.sh) is appended to GATE_RESULTS_FILE;
+    # Each gate's result (scripts/system/run-gates.sh) is appended to GATE_RESULTS_FILE;
     # the status beacon reports every nightly check in the register from it.
     env:
       GATE_EVENTS_FILE: /tmp/gate-events.jsonl
@@ -409,7 +409,7 @@ jobs:
     # deployed commit's manifest. The manifest that decides which scans the
     # detection gate requires is written here, from this repository, not taken
     # from the artifact; the artifact lands apart and only the expected scan
-    # files are taken from it (scripts/take-app-build.sh). A missing scan stays
+    # files are taken from it (scripts/system/take-app-build.sh). A missing scan stays
     # missing, and the detection gate fails on it.
     - name: Download the dependency scans
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -424,7 +424,7 @@ jobs:
         # The trees production runs: the deployed commit's manifest. A deployed
         # commit without the manifest has no trees to require: fail.
         git show "${SIGNAL_COMMIT}:data/apps.json" > deployed-apps.json
-        bash ../scripts/take-app-build.sh deps _app-build deployed-apps.json
+        bash ../scripts/system/take-app-build.sh deps _app-build deployed-apps.json
 
     # -------------------------------------------------------------------------
     # DETECTION INPUTS AND G7
@@ -439,15 +439,15 @@ jobs:
         ACTIONS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Cloud-agnostic feeds, then the AWS-native ones (Inspector, Access Analyzer).
       run: |
-        bash ../scripts/fetch-detection-feeds.sh
-        bash ../scripts/fetch-aws-feeds.sh
+        bash ../scripts/system/fetch-detection-feeds.sh
+        bash ../scripts/system/fetch-aws-feeds.sh
 
     - name: Detection gate (G7)
       id: detection
       working-directory: infrastructure
       env:
         APPS_MANIFEST: deployed-apps.json
-      run: bash ../scripts/run-gates.sh detection
+      run: bash ../scripts/system/run-gates.sh detection
 
     # -------------------------------------------------------------------------
     # GATE INPUTS — built, never signed, never published
@@ -520,7 +520,7 @@ jobs:
     # -------------------------------------------------------------------------
     # --ksi-signal binds the report to the published inventory (invariant e).
     # No OPA results exist here; see the header. run-gates.sh points the
-    # collector (scripts/collect-findings.py) at validations.json, which this
+    # collector (scripts/system/collect-findings.py) at validations.json, which this
     # workflow never writes, and ingest_opa reads that as an empty finding set.
     - name: Build VDR Report (FedRAMP 20x Class C)
       id: vdr
@@ -528,7 +528,7 @@ jobs:
       run: |
         set -euo pipefail
         # The inputs both workflows share are in run-gates.sh; the nightly binds to the published inventory.
-        bash ../scripts/run-gates.sh vdr --ksi-signal ksi-signal.json
+        bash ../scripts/system/run-gates.sh vdr --ksi-signal ksi-signal.json
         jq '{summary, risk_accepted_count: (.risk_accepted | length)}' vdr-report.json
 
     # Unchanged gate, new schedule. Fails the build on any scanner-reported
@@ -540,7 +540,7 @@ jobs:
     - name: Vulnerability gate (fix or categorize every vuln)
       id: vulngate
       working-directory: infrastructure
-      run: bash ../scripts/run-gates.sh vuln
+      run: bash ../scripts/system/run-gates.sh vuln
 
     - name: Build VDR vuln trend ledger (RA-5(6))
       working-directory: infrastructure
@@ -552,9 +552,9 @@ jobs:
           echo "::warning::No previous VDR trend ledger; starting a fresh one."
           rm -f vdr-trend.json
         fi
-        python3 ../scripts/backfill-vdr-trend.py \
+        python3 ../scripts/package/backfill-vdr-trend.py \
           --points ../data/vdr-trend-backfill.json --trend vdr-trend.json
-        python3 ../scripts/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
+        python3 ../scripts/package/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
 
     # -------------------------------------------------------------------------
     # THE GATE — unchanged assertions, fail closed
@@ -585,14 +585,14 @@ jobs:
       working-directory: infrastructure
       # No inventory is collected here: the system gate compares live AWS with
       # the verified published signal.
-      run: EXPECT_COMMIT="${SIGNAL_COMMIT}" RECONCILE_INVENTORY=ksi-signal.json bash ../scripts/run-gates.sh reconcile
+      run: EXPECT_COMMIT="${SIGNAL_COMMIT}" RECONCILE_INVENTORY=ksi-signal.json bash ../scripts/system/run-gates.sh reconcile
 
     # -------------------------------------------------------------------------
     # SIGN — only the artifacts this workflow publishes
     # -------------------------------------------------------------------------
     # Sigstore keyless via the GitHub Actions OIDC provider. Note that these
     # bundles carry THIS workflow's identity, not the deploy workflow's, so a
-    # verifier must accept both. scripts/verify-published.sh and the README's
+    # verifier must accept both. scripts/trust/verify-published.sh and the README's
     # verification instructions need the evidence-nightly identity added.
     - name: Sign VDR report and trend ledger
       working-directory: infrastructure
@@ -628,7 +628,7 @@ jobs:
             echo "No previous $name.json published; its period starts at the earliest detection."
           fi
         done
-        python3 ../scripts/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
+        python3 ../scripts/package/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
         for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
           cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
         done
@@ -637,7 +637,7 @@ jobs:
     # attestation binds to the artifact's sha256. Republishing vdr-report.json
     # without re-attesting it would leave the served
     # `vdr-report.json.intoto.jsonl` bound to bytes that are no longer there —
-    # so scripts/verify-published.sh, and any third party following the README,
+    # so scripts/trust/verify-published.sh, and any third party following the README,
     # would get a verification FAILURE on the published evidence between
     # deploys. Publishing evidence that does not verify is the exact defect this
     # project exists to argue against, so the attestation is refreshed with the
@@ -650,8 +650,8 @@ jobs:
       working-directory: infrastructure
       run: |
         set -euo pipefail
-        python3 ../scripts/build-provenance.py \
-          --ksi-signal ksi-signal.json --generator ../scripts/build-vdr-report.py \
+        python3 ../scripts/trust/build-provenance.py \
+          --ksi-signal ksi-signal.json --generator ../scripts/package/build-vdr-report.py \
           --output vdr-report.json.predicate.json
         cosign attest-blob --yes --new-bundle-format \
           --predicate vdr-report.json.predicate.json --type slsaprovenance1 \
@@ -664,7 +664,7 @@ jobs:
           vdr-report.json
         # 2) the dependency-free consumer checks the bindings (subject==artifact,
         #    inventory sha256, generator, commit) — fail closed.
-        python3 ../scripts/verify-attestation.py \
+        python3 ../scripts/trust/verify-attestation.py \
           --bundle vdr-report.json.intoto.jsonl --artifact vdr-report.json \
           --ksi-signal ksi-signal.json
 
@@ -677,11 +677,11 @@ jobs:
     # SSE-S3 (AES256), so no KMS grant is involved.
 
     # CDS-CSO-FID: every report this run publishes carries the offering's FedRAMP
-    # ID (scripts/check-fedramp-id.py over the certification-data reports built here).
+    # ID (scripts/package/check-fedramp-id.py over the certification-data reports built here).
     - name: FedRAMP ID gate (every report carries it)
       working-directory: infrastructure
       run: >-
-        bash ../scripts/run-gates.sh fedrampid
+        bash ../scripts/system/run-gates.sh fedrampid
         vdr-report.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json
 
     - name: Setup gitleaks
@@ -701,7 +701,7 @@ jobs:
     - name: Publication redaction gate (no AWS account ID)
       working-directory: infrastructure
       run: >-
-        bash ../scripts/run-gates.sh redaction
+        bash ../scripts/system/run-gates.sh redaction
         vdr-report.json vdr-report.md vdr-trend.json
         vdr-detail-report.json vdr-detail-report.md vdr-accepted-vulnerabilities.json
         vdr-accepted-vulnerabilities.md vdr-history.json
@@ -774,8 +774,8 @@ jobs:
     - name: Assert published evidence is fresh at the edge
       working-directory: infrastructure
       run: |
-        # The served VDR is the one this run built (scripts/run-gates.sh freshness).
-        bash ../scripts/run-gates.sh freshness
+        # The served VDR is the one this run built (scripts/system/run-gates.sh freshness).
+        bash ../scripts/system/run-gates.sh freshness
 
     # VDR-TFR-MVX: every page the verified inventory lists is still served with
     # the hash the deploy recorded. After publishing, so a changed page fails
@@ -783,7 +783,7 @@ jobs:
     - name: Published pages match the inventory (VDR-TFR-MVX)
       if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
       working-directory: infrastructure
-      run: bash ../scripts/run-gates.sh pages
+      run: bash ../scripts/system/run-gates.sh pages
 
     # VDR-TFR-MVX: the GitHub settings (the prod environment's required
     # reviewer, the nightly environment's main-only branch policy, main's
@@ -797,7 +797,7 @@ jobs:
       working-directory: infrastructure
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: bash ../scripts/run-gates.sh github
+      run: bash ../scripts/system/run-gates.sh github
 
     # SCG-ENH-CMP: every setting in the published Secure Configuration Guide
     # (verified against the deploy's signature) compared with its live value:
@@ -812,13 +812,13 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
-        bash ../scripts/fetch-verified.sh secure-configuration-guide scg-guide.json \
+        bash ../scripts/trust/fetch-verified.sh secure-configuration-guide scg-guide.json \
           'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
         [ -f scg-guide.json ] || { echo "::error::no published secure configuration guide"; exit 1; }
         curl -fsS --retry 3 --retry-delay 5 -o security-settings.json \
           https://samaydlette.com/.well-known/security-settings.json \
           || echo '{}' > security-settings.json
-        bash ../scripts/run-gates.sh scg scg-guide.json security-settings.json
+        bash ../scripts/system/run-gates.sh scg scg-guide.json security-settings.json
 
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
@@ -893,13 +893,13 @@ jobs:
     # -------------------------------------------------------------------------
     # Class C needs daily metric data for each KSI, including the status of
     # persistent validation, and only this workflow runs every day. It decides
-    # each KSI's status with the deploy's evaluator (scripts/_ksi_metrics.py:
-    # scripts/_ksi_methods.py and policies/compliance/ksi.rego) from inputs this
+    # each KSI's status with the deploy's evaluator (scripts/package/_ksi_metrics.py:
+    # scripts/package/_ksi_methods.py and policies/compliance/ksi.rego) from inputs this
     # run verified: the pinned inventory, this run's VDR, this run's beacon (only
     # when it was signed) and the runtime signal (checked against its key). A
     # failed run still records its day: that is the persistent-validation status.
     # It appends to the published history only after the history's signature
-    # verifies against the deploy or this workflow (scripts/fetch-verified.sh).
+    # verifies against the deploy or this workflow (scripts/trust/fetch-verified.sh).
     # The role writes `.well-known/ksi-metrics*`, its second prefix
     # (infrastructure/bootstrap/evidence-nightly.tf). The SDR, which carries this
     # history, stays on the reviewed deploy path.
@@ -911,17 +911,17 @@ jobs:
         NIGHTLY_SIGNER_IDENTITY: 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
       run: |
         set -euo pipefail
-        bash ../scripts/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
+        bash ../scripts/trust/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
           "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         args=(--source nightly --ksi-signal ksi-signal.json --vdr vdr-report.json
               --runtime-signal ksi-signal-runtime.json)
         if [ -f vdr-status.bundle ]; then args+=(--vdr-status vdr-status.json); fi
         if [ -f ksi-metrics-previous.json ]; then args+=(--previous ksi-metrics-previous.json); fi
         if [ -f security-decision-record.json ]; then args+=(--sdr security-decision-record.json); fi
-        python3 ../scripts/build-ksi-metrics.py "${args[@]}"
+        python3 ../scripts/package/build-ksi-metrics.py "${args[@]}"
         # The publication gates over exactly this file (the run's gate results are already in the beacon).
-        python3 ../scripts/check-fedramp-id.py ksi-metrics.json
-        python3 ../scripts/check-published-redaction.py ksi-metrics.json
+        python3 ../scripts/package/check-fedramp-id.py ksi-metrics.json
+        python3 ../scripts/trust/check-published-redaction.py ksi-metrics.json
         rm -f ksi-metrics.bundle
         cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
         put() {
@@ -956,7 +956,7 @@ jobs:
   # This job takes the opposite defaults:
   #   - no event gating whatsoever; every run that was not deliberately dropped
   #     reports, so a passing gate also closes its issue
-  #   - one issue per failing gate (scripts/gate-alerts.py), labelled with the
+  #   - one issue per failing gate (scripts/system/gate-alerts.py), labelled with the
   #     owners the gate register names, reopened and commented rather than
   #     duplicated (the deploy path once left 99 identical open issues, which is
   #     the same as no alert at all); a run that failed outside any gate keeps
@@ -1006,7 +1006,7 @@ jobs:
         # One artifact downloads straight into gate-results/, several into a
         # directory each; find reads either layout.
         find gate-results -name gate-results.jsonl -exec cat {} + > /tmp/gate-results.jsonl 2>/dev/null || true
-        python3 scripts/gate-alerts.py nightly /tmp/gate-results.jsonl nightly --run-failed "$failed"
+        python3 scripts/system/gate-alerts.py nightly /tmp/gate-results.jsonl nightly --run-failed "$failed"
 
     # Independent of why the run failed, report how stale the published evidence
     # actually is right now. This is the number the policy is about, and it puts
