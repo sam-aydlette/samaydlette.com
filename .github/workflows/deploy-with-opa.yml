@@ -1648,6 +1648,20 @@ jobs:
         fi
         cosign sign-blob --yes --new-bundle-format --bundle ocr-issues.bundle ocr-issues.json
 
+    # The package manifest: one signed index of every package artifact this
+    # deploy built, with its sha256 and freshness window, so a consumer checks
+    # the whole package from one file (scripts/package/build-package-manifest.py).
+    # Built last, after the OCR index is frozen, so every hash is of the bytes
+    # the publish step uploads. It fails if a package artifact was not built.
+    - name: Build and sign the package manifest
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        python3 ../scripts/package/build-package-manifest.py --by deploy --output package-manifest.json
+        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
+
     # Publication redaction gate: no artifact this run is about to publish
     # carries an AWS account ID, or anything the sensitive-information screen
     # (infrastructure/schemas/gitleaks.toml, run with the pinned gitleaks) flags.

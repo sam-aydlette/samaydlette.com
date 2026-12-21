@@ -6,6 +6,8 @@ These tests run the real script over a local copy of the site with a fake
 cosign that accepts exactly the identity each bundle was "signed" with.
 """
 
+import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -60,10 +62,10 @@ done
 
 def test_every_listed_signature_is_checked_against_its_publisher(tmp_path):
     rows = _signed()
-    assert len(rows) == 30
+    assert len(rows) == 31
     _, lines = _run(tmp_path, _site(tmp_path))
     sig_lines = [line for line in lines if "bound to the published inventory" not in line]
-    assert len(sig_lines) == 30 and all(line.startswith("PASS") for line in sig_lines), sig_lines
+    assert len(sig_lines) == 31 and all(line.startswith("PASS") for line in sig_lines), sig_lines
     assert "PASS  vdr-status.json signed by the pinned nightly workflow on main" in sig_lines
 
 
@@ -160,3 +162,35 @@ def test_each_published_notification_is_checked_against_fedramps_scn_schema(tmp_
     out, _ = _run(tmp_path / "bad", site)
     assert ok_line not in out.stdout
     assert "FAIL  significant-change-notifications.json has no notifications, or one fails" in out.stdout
+
+
+def _manifest_site(tmp_path, tamper=False, signal_id="sig-1"):
+    """A served package whose manifest lists two files by sha256."""
+    site = _site(tmp_path)
+    (site / "ksi-signal.json").write_text(json.dumps({"signal_id": "sig-1"}))
+    entries = []
+    for name in ("vdr-report.json", "cbom.json"):
+        body = json.dumps({"name": name})
+        (site / name).write_text(body)
+        entries.append({"path": ".well-known/" + name, "sha256": hashlib.sha256(body.encode()).hexdigest()})
+    (site / "package-manifest.json").write_text(json.dumps({"signal_id": signal_id, "artifacts": entries}))
+    if tamper:
+        (site / "cbom.json").write_text(json.dumps({"name": "changed after the manifest was signed"}))
+    return site
+
+
+def _manifest_line(tmp_path, site):
+    out, _ = _run(tmp_path, site)
+    return [line.strip() for line in out.stdout.splitlines() if "package-manifest.json" in line and
+            ("served" in line or "match" in line) and line.strip().startswith(("PASS", "FAIL"))]
+
+
+def test_the_manifest_matches_the_package_it_was_served_with(tmp_path):
+    assert _manifest_line(tmp_path, _manifest_site(tmp_path)) == [
+        "PASS  package-manifest.json matches every package file served and the published inventory"]
+
+
+@pytest.mark.parametrize("kw", [{"tamper": True}, {"signal_id": "sig-0"}])
+def test_a_changed_file_or_another_inventory_fails_the_manifest_check(tmp_path, kw):
+    assert _manifest_line(tmp_path, _manifest_site(tmp_path, **kw)) == [
+        "FAIL  package-manifest.json does not match the served package"]

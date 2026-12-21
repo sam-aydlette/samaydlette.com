@@ -224,6 +224,10 @@
       "layer": "package"
     },
     {
+      "glob": "infrastructure/schemas/package-manifest.schema.json",
+      "layer": "package"
+    },
+    {
       "glob": "infrastructure/schemas/vdr-pain-config.json",
       "layer": "package"
     },
@@ -663,6 +667,10 @@
     },
     {
       "glob": "scripts/package/build-ocr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/build-package-manifest.py",
       "layer": "package"
     },
     {
