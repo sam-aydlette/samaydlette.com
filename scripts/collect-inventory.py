@@ -92,7 +92,7 @@ TYPE_BY_TF_TYPE = {
     # Reeling app (replaced the shared Basic-Auth secret). Its app client and
     # Hosted-UI domain fold into it as attributes (ATTRIBUTE_PARENTS below).
     "aws_cognito_user_pool": "identity_provider",
-    # The evidence-alerting path (infrastructure/watchdog.tf) and the compliance
+    # The evidence-alerting path (infrastructure/evidence-sla-watchdog.tf) and the compliance
     # Lambda's dead-letter queue. These were silently skipped, so the SSP, IIW
     # and VDR did not show the topic that pages the operator, the alarms that
     # drive it, or the queue that holds failed runs.

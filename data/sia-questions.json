@@ -110,7 +110,7 @@
       "id": "monitoring",
       "question": "Does it add, replace or remove monitoring, logging or alerting?",
       "outcome": "adaptive",
-      "triggers": {"paths": ["infrastructure/logging.tf", "infrastructure/cloudtrail.tf", "infrastructure/watchdog.tf", "infrastructure/watchdog/**"], "diff": ["aws_cloudwatch_", "aws_sns_", "aws_cloudtrail"]}
+      "triggers": {"paths": ["infrastructure/logging.tf", "infrastructure/cloudtrail.tf", "infrastructure/evidence-sla-watchdog.tf", "infrastructure/evidence-sla-watchdog/**"], "diff": ["aws_cloudwatch_", "aws_sns_", "aws_cloudtrail"]}
     },
     {
       "id": "scanning",

@@ -1,6 +1,6 @@
 # Runbook: an evidence SLA alarm fired
 
-The evidence SLA watchdog (`infrastructure/watchdog.tf`) emails the operator through the `samaydlette-com-evidence-alerts` SNS topic when published compliance evidence goes stale. It runs hourly on AWS's clock, independent of GitHub, and pages when a metric breaches in 2 of the last 3 hourly periods. When an alarm clears you get an OK email.
+The evidence SLA watchdog (`infrastructure/evidence-sla-watchdog.tf`) emails the operator through the `samaydlette-com-evidence-alerts` SNS topic when published compliance evidence goes stale. It runs hourly on AWS's clock, independent of GitHub, and pages when a metric breaches in 2 of the last 3 hourly periods. When an alarm clears you get an OK email.
 
 | Alarm (`samaydlette-com-evidence-watchdog-…`) | Fires when | Usually means |
 |---|---|---|

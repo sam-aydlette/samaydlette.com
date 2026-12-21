@@ -175,7 +175,7 @@ variable "create_lambda_compliance" {
 }
 
 # Whether to create the evidence SLA watchdog (hourly freshness check, alarms,
-# and the email-alert SNS topic). See watchdog.tf. Requires the compliance
+# and the email-alert SNS topic). See evidence-sla-watchdog.tf. Requires the compliance
 # Lambda's DLQ, so it is also off when create_lambda_compliance is false.
 variable "create_evidence_watchdog" {
   description = "Whether to create the evidence SLA watchdog and its alarms"

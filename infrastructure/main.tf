@@ -765,7 +765,7 @@ resource "aws_kms_key" "at_rest" {
       {
         # The evidence-alert SNS topic is encrypted with this key, and CloudWatch
         # alarms can only publish to it if they may use the key. Scoped to this
-        # account's evidence alarms (watchdog.tf), per the CloudWatch
+        # account's evidence alarms (evidence-sla-watchdog.tf), per the CloudWatch
         # confused-deputy guidance.
         Sid       = "AllowEvidenceAlarmsToPublishEncrypted"
         Effect    = "Allow"
