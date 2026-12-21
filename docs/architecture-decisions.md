@@ -168,9 +168,17 @@ and one manifest. The manifest carries:
   version, and freshness window.
 
 Removing or renaming an artifact, or a breaking change to one artifact's
-schema, is a major version of the manifest. The data the trust layer needs
-about the package travels in the manifest, not in repository files: the
-freshness windows, the offering's identity, and the trust gate's modes.
+schema, is a major version of the manifest. The package's own freshness
+windows travel in the manifest. Two other things the trust layer reads today
+move by changing who owns them, not by adding them to the manifest (operator,
+2026-12-21): the freshness register splits, so the package declares windows
+for its artifacts and the trust layer keeps windows for its own outputs; and
+the offering's identity and its recorded decision move from package data to
+system data, which every later layer may read. The nightly refreshes the
+manifest entries for the files it republishes and carries the rest forward
+after verifying the published manifest, so the served manifest always matches
+the served files; the nightly role writes the manifest's two exact keys for
+this (operator, 2026-12-21).
 
 **Who signs.** The package layer signs the manifest, which covers every
 artifact by hash. Each artifact keeps its own signature, so existing
