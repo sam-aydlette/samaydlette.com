@@ -65,6 +65,8 @@ Each phase is one PR, with its own plan approved before work starts.
     consumer) only publishes and verifies it. It settles the signer identity,
     how artifacts signed under the old identity keep verifying, and the
     approval model.
+    Recorded in `docs/architecture-decisions.md` ("The signed package
+    bundle").
 11. The deploy and evidence workflows split into system, package and trust
     workflows around that bundle. This needs an operator apply of the bootstrap
     OIDC trust policies.

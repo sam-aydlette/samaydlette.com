@@ -150,3 +150,65 @@ Cross-component communications:
 - CI ↔ AWS APIs: TLS, with an ephemeral OIDC-assumed role scoped via IAM
 
 Authenticity at the application layer: the canonical inventory is signed (KSI-SVC-VRI). Communication integrity at the transport layer is AWS-default TLS. End-to-end signed-message integrity at the application layer beyond the signed signal is not implemented because no application-layer protocol exists between components beyond the standard AWS APIs.
+
+## The signed package bundle (SCN-2026-070, phase 10)
+
+Decided by the operator on 2026-12-21. Phases 11 and 12 build it; until then
+the system works as described in the sections above.
+
+**Goal.** A trust center, or any other consumer, can be swapped with minimal
+impact. A consumer depends on one versioned, signed package bundle, never on
+how or where the package was built.
+
+**The bundle.** The package layer writes its artifacts under `build/package/`
+and one manifest. The manifest carries:
+
+- `schema_version`, `signal_id`, `commit` and `built_at`;
+- one entry per artifact: its path, sha256, media type, schema name and
+  version, and freshness window.
+
+Removing or renaming an artifact, or a breaking change to one artifact's
+schema, is a major version of the manifest. The data the trust layer needs
+about the package travels in the manifest, not in repository files: the
+freshness windows, the offering's identity, and the trust gate's modes.
+
+**Who signs.** The package layer signs the manifest, which covers every
+artifact by hash. Each artifact keeps its own signature, so existing
+verifiers keep working. A trust target holds no signing identity. It verifies
+the manifest and every hash, then publishes the files and nothing else.
+
+**D1. One signer.** A reusable `package-build.yml`, called by both the
+reviewed deploy and the unattended evidence refresh, signs all package output.
+The evidence refresh keeps its own narrow role. Only the workflow holding that
+role changes. The certificate also records which workflow called the signer,
+so a verifier can tell a reviewed deploy from an unattended refresh. Before
+relying on that, phase 11 must show that the verification tooling can check
+the caller.
+
+**D2. History is re-signed, after it is verified.** Nearly everything
+published is rebuilt and re-signed on every run already. The only frozen
+history is the issued OCR. A one-time step in the first run under the new
+signer does three things:
+
+- verifies every published signed file under its current identity, and stops
+  if any file does not verify;
+- re-signs each file under the new identity;
+- updates the OCR issue index's signature hashes.
+
+The step is then deleted. The JSON bytes never change, the original
+signatures stay in Sigstore's public transparency log, and the cutover date is
+recorded in SCN-2026-070. From then on every verifier pins one identity.
+
+**D3. One approval per deploy.** `deploy.yml`, dispatched on `main`, is the
+only workflow that names the `prod` environment. It calls the system, package
+and trust workflows. Each AWS role's trust requires both the calling workflow
+and the called one. This changes the bootstrap trust policies, which the
+operator applies by hand. Before the first deploy relies on one approval,
+phase 11 must show that the reviewer approval on the caller covers the jobs
+it calls.
+
+**D4. The evidence refresh** calls `package-build.yml` for the vulnerability
+reports only, then a trust publish limited to the keys its role may write.
+
+**The proof (phase 12).** A second, minimal trust target publishes the same
+bundle with no change to the package layer.
