@@ -21,14 +21,16 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "triage"
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(FIX))
 import _triage  # noqa: E402
 import golden_cases  # noqa: E402
 
 
 def _vdr():
-    spec = importlib.util.spec_from_file_location("vdr_t7", REPO / "scripts" / "build-vdr-report.py")
+    spec = importlib.util.spec_from_file_location("vdr_t7", REPO / "scripts" / "package" / "build-vdr-report.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -183,7 +185,7 @@ def test_builder_evaluates_the_policy_once_per_report(monkeypatch):
 
 
 def test_no_decision_code_remains_in_the_builder():
-    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    src = (REPO / "scripts" / "package" / "build-vdr-report.py").read_text()
     for gone in ("def evaluate_disposition", "def irv_determination", "def clock_for", "CLOSING_DISPOSITIONS",
                  "REGISTER_PASS_DISPOSITIONS", "DISPOSITIONS = {"):
         assert gone not in src, gone
@@ -198,7 +200,7 @@ def test_kev_blocks_even_when_dispositioned_false_positive():
 
 
 def test_vocabulary_matches_the_vulnerability_gate():
-    spec = importlib.util.spec_from_file_location("vg_t7", REPO / "scripts" / "vuln-gate.py")
+    spec = importlib.util.spec_from_file_location("vg_t7", REPO / "scripts" / "system" / "vuln-gate.py")
     vg = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(vg)
     v = _triage.vocabulary()

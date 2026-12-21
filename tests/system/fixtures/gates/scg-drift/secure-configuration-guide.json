@@ -1,5 +1,5 @@
 {
-  "$comment": "Fixture: the parts of a built guide scripts/compare-scg.py reads (version, each setting's id and expected), from data/secure-configuration.json.",
+  "$comment": "Fixture: the parts of a built guide scripts/package/compare-scg.py reads (version, each setting's id and expected), from data/secure-configuration.json.",
   "version": "1.1.0",
   "settings": [
     {

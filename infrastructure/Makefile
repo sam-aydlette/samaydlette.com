@@ -103,8 +103,8 @@ deploy:
 # publishes nothing.
 build-ksi-signal:
 	@echo "Building deploy-time KSI signal..."
-	python3 ../scripts/collect-inventory.py
-	python3 ../scripts/build-ksi-signal.py
+	python3 ../scripts/system/collect-inventory.py
+	python3 ../scripts/package/build-ksi-signal.py
 	@echo "✅ ksi-signal.json built (local only)"
 
 
@@ -184,7 +184,7 @@ dev-setup: init
 # native_id uniqueness, ecosystem-faithful typing). Blocks the deploy in CI.
 gate:
 	@echo "Running KSI inventory gate..."
-	python3 ../scripts/validate-ksi-signal.py ksi-signal.json
+	python3 ../scripts/package/validate-ksi-signal.py ksi-signal.json
 	@echo "✅ Inventory gate passed"
 
 # Python unit/integration tests (inventory gate, provenance, PURLs, control params,
@@ -200,10 +200,10 @@ python-test:
 # the system gate's invariants (a) and (i).
 reconcile:
 	@echo "Running reconciliation gates..."
-	cd .. && python3 scripts/reconcile-system.py $(RECONCILE_FLAGS) \
-	  && python3 scripts/reconcile-package.py --artifacts-dir infrastructure \
+	cd .. && python3 scripts/system/reconcile-system.py $(RECONCILE_FLAGS) \
+	  && python3 scripts/package/reconcile-package.py --artifacts-dir infrastructure \
 	       --system-handoff build/system/reconcile-system.json --collected build/system/inventory-components.json \
-	  && python3 scripts/reconcile-trust.py --artifacts-dir infrastructure
+	  && python3 scripts/trust/reconcile-trust.py --artifacts-dir infrastructure
 
 # Independent verification: fetch the LIVE published evidence and reproduce the
 # verdict from the public internet — cosign signature/provenance (Sigstore +
@@ -211,7 +211,7 @@ reconcile:
 # cross-artifact reconciliation. Needs no secrets and no AWS. Override the base
 # with VERIFY_BASE=https://host/.well-known.
 verify-published:
-	cd .. && scripts/verify-published.sh $(VERIFY_BASE)
+	cd .. && scripts/trust/verify-published.sh $(VERIFY_BASE)
 
 # Test OPA policies locally (unit tests + coverage floor + one live example)
 test-policies:

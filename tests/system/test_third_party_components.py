@@ -13,7 +13,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "third-party"
-spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "collect-inventory.py")
+spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "system" / "collect-inventory.py")
 bks = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bks)
 

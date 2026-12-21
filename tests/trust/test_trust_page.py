@@ -235,7 +235,9 @@ def test_the_page_carries_no_status_text_and_every_slot_trust_js_fills():
 def test_the_cr26_figure_cites_only_rules_that_exist():
     import re
     import sys
-    sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "system"))
+    sys.path.insert(0, str(REPO / "scripts" / "package"))
+    sys.path.insert(0, str(REPO / "scripts" / "trust"))
     import _rules
     rules, _ = _rules.load_rules()
     known = set()

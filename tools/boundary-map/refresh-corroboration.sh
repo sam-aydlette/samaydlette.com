@@ -10,7 +10,7 @@
 # 2. In a new worktree of origin/main, runs corroborate.py --collect with the
 #    session's boot record, which names each collector's run configuration.
 # 3. Commits docs/boundary/corroboration.json alone on a new branch, checks the
-#    PR description with scripts/sia.py, pushes, and opens the PR.
+#    PR description with scripts/package/sia.py, pushes, and opens the PR.
 #
 # Stops at the first failure. Nothing is published until the PR is merged and
 # the deploy is approved. Needs podman, git, gh, jq and the repo's Python
@@ -83,7 +83,7 @@ SIA:
 
 ## Verified
 - \`tools/boundary-map/refresh-corroboration.sh\` ran the collection and the comparison; the report passed its own redaction check.
-- \`scripts/sia.py\` passed on this description.
+- \`scripts/package/sia.py\` passed on this description.
 
 ## Residual / needs human
 - Read the result before merging. Anything other than \`agrees\` needs a look at the section that differs.
@@ -94,7 +94,7 @@ SIA:
 ## Follow-ups noticed
 - None.
 EOF
-PR_BODY="$(cat "$body")" python3 scripts/sia.py --base origin/main --head HEAD >/dev/null || die "scripts/sia.py refused the description; the commit is on $branch in $wt"
+PR_BODY="$(cat "$body")" python3 scripts/package/sia.py --base origin/main --head HEAD >/dev/null || die "scripts/package/sia.py refused the description; the commit is on $branch in $wt"
 
 git push -q -u origin "$branch"
 gh pr create --base main --head "$branch" --title "chore: corroboration refresh $day ($result)" --body-file "$body"

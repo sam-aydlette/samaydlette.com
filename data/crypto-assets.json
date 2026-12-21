@@ -1,5 +1,5 @@
 {
-  "_note": "Cryptographic facts the Bill of Materials (scripts/build-cbom.py) cannot read from Terraform state or the live site. Each entry names its source and the date it was checked. Metadata only: never a key, a secret or a token value. Quantum security: nistQuantumSecurityLevel is the NIST post-quantum security strength category (1 = AES-128 key search, 2 = SHA-256 collision, 3 = AES-192, 4 = SHA-384, 5 = AES-256); 0 means none is met. RSA and elliptic-curve algorithms are 0 because Shor's algorithm on a large enough quantum computer recovers their private keys.",
+  "_note": "Cryptographic facts the Bill of Materials (scripts/package/build-cbom.py) cannot read from Terraform state or the live site. Each entry names its source and the date it was checked. Metadata only: never a key, a secret or a token value. Quantum security: nistQuantumSecurityLevel is the NIST post-quantum security strength category (1 = AES-128 key search, 2 = SHA-256 collision, 3 = AES-192, 4 = SHA-384, 5 = AES-256); 0 means none is met. RSA and elliptic-curve algorithms are 0 because Shor's algorithm on a large enough quantum computer recovers their private keys.",
   "algorithms": {
     "aes-256-gcm": {"name": "AES-256-GCM", "primitive": "ae", "parameterSetIdentifier": "256", "mode": "gcm",
                      "cryptoFunctions": ["encrypt", "decrypt"], "classicalSecurityLevel": 256, "nistQuantumSecurityLevel": 5},
@@ -71,7 +71,7 @@
     {"bom_ref": "crypto:page-digests", "name": "SHA-256 digests of the site's pages and published artifacts",
      "component": null, "type": "digest", "algorithm": "sha-256", "size": 256,
      "use": "The inventory hashes every page and the published artifacts carry SHA-256 digests; verify-published and the page-hash gate compare them.",
-     "source": "scripts/collect-inventory.py (sha256_file), scripts/check-page-hashes.py",
+     "source": "scripts/system/collect-inventory.py (sha256_file), scripts/system/check-page-hashes.py",
      "checked_on": "2026-12-18"}
   ],
   "not_covered": [

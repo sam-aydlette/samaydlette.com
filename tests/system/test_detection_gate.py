@@ -28,7 +28,7 @@ GOOD = {"kev": "kev.json", "epss": "epss.csv", "grype": "grype.json", "dependabo
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("detection_gate", REPO / "scripts" / "detection-gate.py")
+    spec = importlib.util.spec_from_file_location("detection_gate", REPO / "scripts" / "system" / "detection-gate.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -42,7 +42,7 @@ def run(tmp_path, **swap):
     for name in set(files.values()):
         for src in FIX.glob(name + "*"):
             shutil.copy(src, work / src.name)
-    args = [sys.executable, str(REPO / "scripts" / "detection-gate.py"), "--now", NOW, "--output", "detection.json"]
+    args = [sys.executable, str(REPO / "scripts" / "system" / "detection-gate.py"), "--now", NOW, "--output", "detection.json"]
     for feed, name in files.items():
         args += [f"--{feed}", name]
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE")}
@@ -118,7 +118,9 @@ def test_each_grype_scan_is_checked_separately(tmp_path):
 
 
 def test_every_detection_feed_has_a_governed_mode():
-    sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "system"))
+    sys.path.insert(0, str(REPO / "scripts" / "package"))
+    sys.path.insert(0, str(REPO / "scripts" / "trust"))
     sys.path.insert(0, str(REPO / "scripts" / "lib"))
     import _gates
     reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
@@ -148,11 +150,11 @@ def test_the_workflows_no_longer_substitute_empty_documents():
                          "echo '{\"results\": []}'", "> grype-python.json || true"):
             assert stand_in not in text, f"{wf} still writes {stand_in}"
         # The deploy runs detection through the gate runner, which runs the
-        # register's `run` for it: scripts/run-gates.sh detection.
-        runs_detection = "scripts/run-gates.sh detection" in text or "run: make gates STAGE=pre-apply" in text
-        assert runs_detection and "fetch-detection-feeds.sh" in text and "fetch-aws-feeds.sh" in text
+        # register's `run` for it: scripts/system/run-gates.sh detection.
+        runs_detection = "scripts/system/run-gates.sh detection" in text or "run: make gates STAGE=pre-apply" in text
+        assert runs_detection and "system/fetch-detection-feeds.sh" in text and "system/fetch-aws-feeds.sh" in text
     reg = json.loads((REPO / "infrastructure" / "schemas" / "gate-modes.json").read_text())
-    assert {c.get("run") for c in reg["checks"] if c["check"] == "detection.kev"} == {"scripts/run-gates.sh detection"}
+    assert {c.get("run") for c in reg["checks"] if c["check"] == "detection.kev"} == {"scripts/system/run-gates.sh detection"}
 
 
 def test_the_deploy_checks_detection_before_it_applies():
@@ -162,8 +164,8 @@ def test_the_deploy_checks_detection_before_it_applies():
 
 
 def test_the_fetch_scripts_never_write_a_stand_in():
-    assert "fail()" in (REPO / "scripts" / "_fetch-common.sh").read_text()
-    for script in ("fetch-detection-feeds.sh", "fetch-aws-feeds.sh"):
+    assert "fail()" in (REPO / "scripts" / "system" / "_fetch-common.sh").read_text()
+    for script in ("system/fetch-detection-feeds.sh", "system/fetch-aws-feeds.sh"):
         text = (REPO / "scripts" / script).read_text()
         assert "source \"$here/_fetch-common.sh\"" in text and "fail " in text
         for stand_in in ("echo '[]'", "{\"vulnerabilities\":[]}", "{\"findings\":[]}"):
@@ -174,8 +176,8 @@ def test_only_the_aws_fetch_script_calls_aws_and_it_fetches_exactly_the_aws_feed
     cfg = json.loads(CONFIG.read_text())["feeds"]
     aws_feeds = {name for name, f in cfg.items() if f["platform"] == "aws"}
     assert aws_feeds == {"inspector", "access-analyzer", "security-hub", "guardduty"}
-    assert "aws " not in (REPO / "scripts" / "fetch-detection-feeds.sh").read_text()
-    fetched = set(re.findall(r"^rm -f (.*)$", (REPO / "scripts" / "fetch-aws-feeds.sh").read_text(), re.M)[0].split())
+    assert "aws " not in (REPO / "scripts" / "system" / "fetch-detection-feeds.sh").read_text()
+    fetched = set(re.findall(r"^rm -f (.*)$", (REPO / "scripts" / "system" / "fetch-aws-feeds.sh").read_text(), re.M)[0].split())
     assert fetched == {f"{name}-findings.json*" for name in aws_feeds}
 
 
@@ -190,7 +192,7 @@ def test_a_feed_without_a_known_platform_fails_closed(tmp_path):
 
 
 def test_the_fetch_script_keeps_error_text_on_one_line(tmp_path):
-    r = subprocess.run(["bash", "-c", f"source {REPO / 'scripts' / '_fetch-common.sh'}; "
+    r = subprocess.run(["bash", "-c", f"source {REPO / 'scripts' / 'system' / '_fetch-common.sh'}; "
                         "cd " + str(tmp_path) + " && fail x.json $'bad\\n::error::forged'"],
                        capture_output=True, text=True)
     assert r.stdout.count("\n") == 1 and "::error::" not in r.stdout
@@ -203,7 +205,7 @@ def test_a_missing_dast_report_now_blocks_the_build(tmp_path):
     (work / "kev.json").write_text('{"vulnerabilities": []}')
     (work / "zap-report.json.error").write_text("no zap-dast-report artifact")
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE")}
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "collect-findings.py"), "--grype", "grype.json",
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "system" / "collect-findings.py"), "--grype", "grype.json",
                         "--zap", "zap-report.json", "--opa", "absent.json", "--output", "collected.json"],
                        cwd=work, capture_output=True, text=True, env=env)
     assert r.returncode == 1 and "No ZAP report at zap-report.json (no zap-dast-report artifact)" in r.stderr

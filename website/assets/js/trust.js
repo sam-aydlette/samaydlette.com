@@ -2,7 +2,7 @@
 // then this system's evidence from the seat of an Authorizing Official, an
 // assessor or the provider (Part 2). Every number, status and reason comes from
 // the signed artifacts under /.well-known/: trust-center.json (built on every
-// deploy by scripts/build-trust-center.py, with the hand-written framing from
+// deploy by scripts/trust/build-trust-center.py, with the hand-written framing from
 // data/trust-center-framing.json) and the reports it sits beside. Dates, ages
 // and the streams that change between deploys are judged when the page is read.
 // All data reaches the DOM through textContent, never as markup.

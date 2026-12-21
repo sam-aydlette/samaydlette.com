@@ -1,4 +1,4 @@
-"""One alert issue per failing gate command, routed to its owners (scripts/gate-alerts.py)."""
+"""One alert issue per failing gate command, routed to its owners (scripts/system/gate-alerts.py)."""
 import importlib.util
 import subprocess
 import json
@@ -8,16 +8,18 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _gates  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("gate_alerts", REPO / "scripts" / "gate-alerts.py")
+spec = importlib.util.spec_from_file_location("gate_alerts", REPO / "scripts" / "system" / "gate-alerts.py")
 ga = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ga)
 
-RECONCILE = "scripts/run-gates.sh reconcile"
-VULN = "scripts/run-gates.sh vuln"
+RECONCILE = "scripts/system/run-gates.sh reconcile"
+VULN = "scripts/system/run-gates.sh vuln"
 
 
 def _results(tmp_path, **runs):
@@ -85,8 +87,8 @@ def test_the_nightly_alert_job_reads_the_results_in_either_download_layout(tmp_p
     # failure fell to the fallback issue.
     f = tmp_path / layout
     f.parent.mkdir(parents=True)
-    f.write_text(json.dumps({"run": "scripts/run-gates.sh scg", "result": "fail", "at": "t"}) + "\n")
+    f.write_text(json.dumps({"run": "scripts/system/run-gates.sh scg", "result": "fail", "at": "t"}) + "\n")
     out = tmp_path / "collected.jsonl"
     cmd = _nightly_collect_line().replace("/tmp/gate-results.jsonl", str(out))
     subprocess.run(["bash", "-c", cmd], cwd=tmp_path, check=True)
-    assert "scripts/run-gates.sh scg" in out.read_text()
+    assert "scripts/system/run-gates.sh scg" in out.read_text()

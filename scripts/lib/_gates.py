@@ -59,11 +59,11 @@ STAGES = ("pr", "pre-apply", "post-apply", "pre-publish", "nightly")
 # overlay: the files that differ from tests/system/fixtures/clean/.
 OWNER_RE = re.compile(r"^role:[a-z0-9]+(-[a-z0-9]+)*$")
 FIXTURE_RE = re.compile(r"^tests/(?:system|package|trust)/fixtures/[A-Za-z0-9_./-]+$")
-# The script `make gates STAGE=<stage>` (scripts/run-gates.sh stage) runs for a
+# The script `make gates STAGE=<stage>` (scripts/system/run-gates.sh stage) runs for a
 # check, from infrastructure/, where the workflows gather gate inputs. Only a
 # script under scripts/ with at most one lowercase subcommand, so the register
 # cannot carry a shell command.
-RUN_RE = re.compile(r"^scripts/[a-z0-9_-]+\.(py|sh)( [a-z]+)?$")
+RUN_RE = re.compile(r"^scripts/(system|package|trust)/[a-z0-9_-]+\.(py|sh)( [a-z]+)?$")
 
 # Every check a gate script consults, with the gate it implements. A check here
 # with no entry in the register, or an entry for a check not here, fails the load.
@@ -323,7 +323,7 @@ def read_events(path):
 def stage_results(register, stage, path):
     """Each check the register lists for a stage, with its owner and its result
     this run: pass or fail from the runner's results file (GATE_RESULTS_FILE,
-    written by scripts/run-gates.sh), "not run" when its run script did not
+    written by scripts/system/run-gates.sh), "not run" when its run script did not
     report, or "not on the runner" when it has none. A check reported_by another
     script takes that script's result. A run that reported twice
     counts its last result."""
@@ -358,7 +358,7 @@ if __name__ == "__main__":
         _fail("(none)", "usage: _gates.py REGISTER [stage STAGE | status EVENTS [RESULTS STAGE]]")
     reg = load_gate_modes(default=sys.argv.pop(1))
     if len(sys.argv) == 3 and sys.argv[1] == "stage":
-        # For scripts/run-gates.sh: the scripts to run, one per line; the rest to stderr.
+        # For scripts/system/run-gates.sh: the scripts to run, one per line; the rest to stderr.
         runs, missing, covered = stage_runs(reg, sys.argv[2])
         if covered:
             print(f"covered by the pr stage on this commit ({sys.argv[2]}): {', '.join(covered)}", file=sys.stderr)

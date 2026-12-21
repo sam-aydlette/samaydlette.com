@@ -1,4 +1,4 @@
-"""The 'stop the line' pre-flight gate (scripts/check-runtime-divergence.py).
+"""The 'stop the line' pre-flight gate (scripts/system/check-runtime-divergence.py).
 
 This gate can only be cleared by a deploy, so both of its failure directions are
 expensive: blocking when it should not wedges the pipeline shut, and passing when
@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "divgate", REPO / "scripts" / "check-runtime-divergence.py"
+    "divgate", REPO / "scripts" / "system" / "check-runtime-divergence.py"
 )
 divgate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(divgate)

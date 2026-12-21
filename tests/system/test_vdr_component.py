@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("vdr_c", REPO / "scripts" / "build-vdr-report.py")
+spec = importlib.util.spec_from_file_location("vdr_c", REPO / "scripts" / "package" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
 

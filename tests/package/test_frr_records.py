@@ -1,4 +1,4 @@
-"""data/frr-records.json: shape (scripts/_frr.py) and claims (policies/compliance/claims.rego)."""
+"""data/frr-records.json: shape (scripts/package/_frr.py) and claims (policies/compliance/claims.rego)."""
 
 import copy
 import json
@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _frr  # noqa: E402
 import _rules  # noqa: E402
 

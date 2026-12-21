@@ -11,11 +11,13 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _rules  # noqa: E402
 import _triage  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("vdr_settings", REPO / "scripts" / "build-vdr-report.py")
+spec = importlib.util.spec_from_file_location("vdr_settings", REPO / "scripts" / "package" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
 

@@ -1,4 +1,4 @@
-"""CR26 vulnerability reports from the VDR report (scripts/build-cr26-vdr.py).
+"""CR26 vulnerability reports from the VDR report (scripts/package/build-cr26-vdr.py).
 
 Pins:
 - every VDR finding lands in exactly one of the VDT or the AVI, and the accepted
@@ -27,8 +27,10 @@ from referencing import Registry, Resource
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "package" / "fixtures" / "cr26"
-SCRIPT = REPO / "scripts" / "build-cr26-vdr.py"
-sys.path.insert(0, str(REPO / "scripts"))
+SCRIPT = REPO / "scripts" / "package" / "build-cr26-vdr.py"
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _decisions  # noqa: E402
 import _fedramp_schema as fs  # noqa: E402
@@ -247,7 +249,7 @@ def _steps(wf):
 @pytest.mark.parametrize("wf", ["deploy-with-opa.yml", "evidence-nightly.yml"])
 def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forward(wf):
     steps = _steps(wf)
-    build = next(s for s in steps if "scripts/build-cr26-vdr.py" in s.get("run", ""))
+    build = next(s for s in steps if "scripts/package/build-cr26-vdr.py" in s.get("run", ""))
     run = build["run"]
     assert "set -euo pipefail" in run
     # The previous copy is read only after its signature verifies, against a
@@ -255,13 +257,13 @@ def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forwa
     assert run.index("cosign verify-blob") < run.index('prev+=("$flag"')
     assert "--certificate-identity" in run and "refusing to carry it forward" in run and "exit 1" in run
     assert run.index("build-cr26-vdr.py") < run.index("cosign sign-blob")
-    vdr = next(s for s in steps if "scripts/run-gates.sh vdr" in s.get("run", ""))
+    vdr = next(s for s in steps if "scripts/system/run-gates.sh vdr" in s.get("run", ""))
     assert steps.index(vdr) < steps.index(build)
 
 
 def test_the_deploy_publishes_and_round_trips_the_reports():
     # The deploy uploads and round-trips what the config lists for it
-    # (scripts/published-set.py; tests/trust/test_published_set.py runs both steps).
+    # (scripts/trust/published-set.py; tests/trust/test_published_set.py runs both steps).
     import _freshness
     arts = {a["path"]: a for a in _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]}
     for name in (mod.VDT_OUT, mod.AVI_OUT, mod.MRH_OUT):
@@ -278,7 +280,7 @@ def test_the_nightly_publishes_them_under_its_vdr_prefix():
 
 
 def test_external_verification_checks_signature_and_schema():
-    text = (REPO / "scripts" / "verify-published.sh").read_text()
+    text = (REPO / "scripts" / "trust" / "verify-published.sh").read_text()
     assert 'published-set.py" signed' in text  # signatures: tests/trust/test_verify_published.py
     assert "for pair in vdr-detail-report:vdt vdr-accepted-vulnerabilities:avi vdr-history:mrh; do" in text
     assert "fs.validate(" in text and "providerExtensions.vdrReportId" in text

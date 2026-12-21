@@ -2,7 +2,7 @@
 
 Every human decision about a finding lives in one register, read by the VDR
 builder, the vulnerability gate, reconciliation and the trust center through
-scripts/_decisions.py. These tests pin:
+scripts/system/_decisions.py. These tests pin:
 
 - the loader fails closed, and every known-bad register under
   tests/system/fixtures/decisions/ stops each consumer for its own reason;
@@ -27,7 +27,9 @@ MIG = REPO / "tests" / "system" / "fixtures" / "migration"
 REGISTER = REPO / "data" / "system" / "decisions.json"
 SCHEMA = REPO / "infrastructure" / "schemas" / "decisions.schema.json"
 
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _decisions  # noqa: E402
 
 KNOWN_BAD = [
@@ -90,11 +92,11 @@ def test_a_former_poam_id_resolves_to_its_record():
 def test_every_consumer_stops_on_a_known_bad_register(tmp_path, fixture, reason):
     bad = str(FIX / fixture)
     runs = {
-        "vdr builder": [sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--decisions", bad,
+        "vdr builder": [sys.executable, str(REPO / "scripts" / "package" / "build-vdr-report.py"), "--decisions", bad,
                         "--output", str(tmp_path / "vdr.json"), "--md-output", ""],
-        "vulnerability gate": [sys.executable, str(REPO / "scripts" / "vuln-gate.py"), "--findings",
+        "vulnerability gate": [sys.executable, str(REPO / "scripts" / "system" / "vuln-gate.py"), "--findings",
                                str(_findings(tmp_path)), "--register", bad],
-        "reconciliation": [sys.executable, str(REPO / "scripts" / "reconcile-package.py"), "--artifacts-dir",
+        "reconciliation": [sys.executable, str(REPO / "scripts" / "package" / "reconcile-package.py"), "--artifacts-dir",
                            str(REPO / "tests" / "system" / "fixtures" / "clean"), "--decisions", bad],
     }
     for name, cmd in runs.items():
@@ -108,9 +110,9 @@ def test_the_trust_center_and_ocr_read_the_register_through_the_same_loader():
     # Both read their other inputs first, so they are not driven from a bad
     # register alone above; they call the loader the other consumers do. The
     # trust center reads it through its package inputs (build-trust-center-inputs.py).
-    for script in ("build-trust-center-inputs.py", "build-ocr.py"):
+    for script in ("package/build-trust-center-inputs.py", "package/build-ocr.py"):
         assert "_decisions.load(" in (REPO / "scripts" / script).read_text(), script
-    assert "decision-log.json" in (REPO / "scripts" / "build-trust-center.py").read_text()
+    assert "decision-log.json" in (REPO / "scripts" / "trust" / "build-trust-center.py").read_text()
 
 
 def _findings(tmp_path):
@@ -213,13 +215,13 @@ def test_the_poam_is_neither_built_nor_published_nor_watched():
         assert "build-oscal-poam" not in text and "poam-items" not in text, wf
     fresh = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
     assert not [a for a in fresh["artifacts"] if "oscal-poam" in a["path"]]
-    assert "oscal-poam" not in (REPO / "scripts" / "verify-published.sh").read_text()
+    assert "oscal-poam" not in (REPO / "scripts" / "trust" / "verify-published.sh").read_text()
 
 
 def test_external_verification_reads_the_register_at_the_published_commit():
     # Not the verifier's working copy: the register the published set was built with.
-    text = (REPO / "scripts" / "verify-published.sh").read_text()
-    assert 'git -C "$SCRIPTS/.." show "$commit:data/system/decisions.json"' in text
+    text = (REPO / "scripts" / "trust" / "verify-published.sh").read_text()
+    assert 'git -C "$SCRIPTS/../.." show "$commit:data/system/decisions.json"' in text
     assert "'^[0-9a-f]{40}$'" in text and '--decisions "$work/decisions.json"' in text
 
 

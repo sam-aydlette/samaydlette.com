@@ -307,7 +307,7 @@
           "additionalProperties": false,
           "properties": {
             "purl": {
-              "description": "Package URL per https://github.com/package-url/purl-spec. Used for software components. Coarse syntactic filter: no unencoded '@' immediately after the type (scoped npm must be %40-encoded) and a trailing @version is required. Full spec-validity is enforced by scripts/validate-ksi-signal.py.",
+              "description": "Package URL per https://github.com/package-url/purl-spec. Used for software components. Coarse syntactic filter: no unencoded '@' immediately after the type (scoped npm must be %40-encoded) and a trailing @version is required. Full spec-validity is enforced by scripts/package/validate-ksi-signal.py.",
               "type": "string",
               "pattern": "^pkg:[a-zA-Z0-9._-]+/(?!@)[^@]+@[^@]+$"
             },

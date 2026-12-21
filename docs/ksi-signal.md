@@ -2,7 +2,7 @@
 
 This document describes the **KSI signal** this repository emits. It is a developer-facing reference: schema, component vocabulary, join semantics, provenance, verification, and the normalization decisions that make the signal compose across CSPs and across systems within a portfolio.
 
-The emitter runs in two steps: [`scripts/collect-inventory.py`](../scripts/collect-inventory.py) collects the components (system layer), and [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py) joins them with the validations, KSI statuses and provenance into the signal (package layer). The runtime emitter is [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js). The schema is at [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) and republished at `https://samaydlette.com/.well-known/ksi-signal.schema.json`.
+The emitter runs in two steps: [`scripts/system/collect-inventory.py`](../scripts/system/collect-inventory.py) collects the components (system layer), and [`scripts/package/build-ksi-signal.py`](../scripts/package/build-ksi-signal.py) joins them with the validations, KSI statuses and provenance into the signal (package layer). The runtime emitter is [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js). The schema is at [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) and republished at `https://samaydlette.com/.well-known/ksi-signal.schema.json`.
 
 ## What this is
 
@@ -151,7 +151,7 @@ python3 -c "import json, jsonschema; jsonschema.validate(json.load(open('ksi-sig
 
 ## The Security Decision Record
 
-The KSI signal is the wire format: it carries the canonical inventory and the validation report in the shape FedRAMP 20x intends. The CR26 **Security Decision Record** (`/.well-known/security-decision-record.json`, built by [`scripts/build-sdr.py`](../scripts/build-sdr.py)) records how each applicable FedRAMP rule and KSI is met. Each KSI's summary (`SDR-CSX-KSI`) is in `keySecurityIndicators`, computed from the methods that ran; `rule_records` list each KSI with the NIST SP 800-53 controls FedRAMP's KSI catalog maps it to. The system follows the 20x path, so the SDR carries no Rev5 per-control record (`SDR-CSF-CTF`). The SDR carries `ksi_signal_id`, and reconciliation invariant (e) fails the deploy if it names a different inventory than the signal. Until 2026-11-05 a per-control view was published as an OSCAL Rev 5 SSP (`oscal-ssp.json`); CR26 retired the SSP and the deploy deleted it.
+The KSI signal is the wire format: it carries the canonical inventory and the validation report in the shape FedRAMP 20x intends. The CR26 **Security Decision Record** (`/.well-known/security-decision-record.json`, built by [`scripts/package/build-sdr.py`](../scripts/package/build-sdr.py)) records how each applicable FedRAMP rule and KSI is met. Each KSI's summary (`SDR-CSX-KSI`) is in `keySecurityIndicators`, computed from the methods that ran; `rule_records` list each KSI with the NIST SP 800-53 controls FedRAMP's KSI catalog maps it to. The system follows the 20x path, so the SDR carries no Rev5 per-control record (`SDR-CSF-CTF`). The SDR carries `ksi_signal_id`, and reconciliation invariant (e) fails the deploy if it names a different inventory than the signal. Until 2026-11-05 a per-control view was published as an OSCAL Rev 5 SSP (`oscal-ssp.json`); CR26 retired the SSP and the deploy deleted it.
 
 ```bash
 curl -s https://samaydlette.com/.well-known/security-decision-record.json | jq '{
@@ -191,9 +191,9 @@ The canonical inventory composes across CSPs because the schema makes a small nu
 |------|---------|
 | [`infrastructure/schemas/ksi-signal.schema.json`](../infrastructure/schemas/ksi-signal.schema.json) | The KSI signal schema. Self-publishes at `/.well-known/`. |
 | [`infrastructure/schemas/ksi-catalog.json`](../infrastructure/schemas/ksi-catalog.json) | FedRAMP KSI catalog (FRMR.KSI source), including its KSI→NIST SP 800-53 control mapping. |
-| [`scripts/collect-inventory.py`](../scripts/collect-inventory.py) | Deploy-time inventory collector (the signal's `components[]`). |
-| [`scripts/build-ksi-signal.py`](../scripts/build-ksi-signal.py) | Deploy-time KSI emitter. |
-| [`scripts/terraform-plan.sh`](../scripts/terraform-plan.sh) | OPA gate; produces `validations.json` consumed by the emitter. |
+| [`scripts/system/collect-inventory.py`](../scripts/system/collect-inventory.py) | Deploy-time inventory collector (the signal's `components[]`). |
+| [`scripts/package/build-ksi-signal.py`](../scripts/package/build-ksi-signal.py) | Deploy-time KSI emitter. |
+| [`scripts/system/terraform-plan.sh`](../scripts/system/terraform-plan.sh) | OPA gate; produces `validations.json` consumed by the emitter. |
 | [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js) | Runtime KSI emitter. |
-| [`infrastructure/policy/`](../infrastructure/policy/) | Source-of-truth policy packages for both enforcement points: the deploy gate evaluates them with the OPA CLI; CI compiles the same source to Wasm (`opa build -t wasm`) and the runtime emitter executes it via `@open-policy-agent/opa-wasm`. There is no JavaScript port of the rules; a CI parity test (`scripts/policy-parity-test.js`) proves the two evaluators agree on the full fixture corpus. |
+| [`infrastructure/policy/`](../infrastructure/policy/) | Source-of-truth policy packages for both enforcement points: the deploy gate evaluates them with the OPA CLI; CI compiles the same source to Wasm (`opa build -t wasm`) and the runtime emitter executes it via `@open-policy-agent/opa-wasm`. There is no JavaScript port of the rules; a CI parity test (`scripts/system/policy-parity-test.js`) proves the two evaluators agree on the full fixture corpus. |
 | [`.github/workflows/deploy-with-opa.yml`](../.github/workflows/deploy-with-opa.yml) | CI pipeline: gate → apply → build signal → cosign sign → build VDR, SDR, CPO → reconcile → publish. |

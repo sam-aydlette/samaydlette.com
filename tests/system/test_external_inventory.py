@@ -22,8 +22,8 @@ def _load(name: str, path: Path):
     return mod
 
 
-bks = _load("bks", REPO / "scripts" / "collect-inventory.py")
-bbg = _load("bbg", REPO / "scripts" / "build-boundary-graph.py")
+bks = _load("bks", REPO / "scripts" / "system" / "collect-inventory.py")
+bbg = _load("bbg", REPO / "scripts" / "package" / "build-boundary-graph.py")
 CLASSIFICATION = json.loads((REPO / "docs" / "boundary" / "boundary-classification.json").read_text())
 
 

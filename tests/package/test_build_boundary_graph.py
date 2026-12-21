@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("bbg", REPO / "scripts" / "build-boundary-graph.py")
+spec = importlib.util.spec_from_file_location("bbg", REPO / "scripts" / "package" / "build-boundary-graph.py")
 assert spec and spec.loader
 bbg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bbg)

@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("reconcile_l", REPO / "scripts" / "reconcile-trust.py")
+spec = importlib.util.spec_from_file_location("reconcile_l", REPO / "scripts" / "trust" / "reconcile-trust.py")
 rec = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rec)
 

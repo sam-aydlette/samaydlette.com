@@ -21,7 +21,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 LAMBDA = REPO / "infrastructure" / "lambda"
-_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "collect-inventory.py")
+_spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "system" / "collect-inventory.py")
 bks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bks)
 

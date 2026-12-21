@@ -4,7 +4,7 @@ Each app in the factory names its governance domain, its service in the offering
 the Terraform flag that enables it and, when it builds from another repository,
 the exact commit. The manifest must agree with the governance registry, the
 offering and both workflows, and the workflows build apps only through
-scripts/build-apps.sh, which checks each one out through scripts/app-source.sh
+scripts/system/build-apps.sh, which checks each one out through scripts/system/app-source.sh
 at that commit.
 """
 
@@ -16,13 +16,13 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "system"))
 import _apps  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 MANIFEST = REPO / "data" / "apps.json"
 BAD = REPO / "tests" / "system" / "fixtures" / "apps" / "apps-bad.json"
-SCRIPT = REPO / "scripts" / "app-source.sh"
+SCRIPT = REPO / "scripts" / "system" / "app-source.sh"
 DOMAINS = REPO / "docs" / "governance" / "domains.json"
 OFFERING = REPO / "data" / "cds" / "offering.json"
 DEPLOY = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
@@ -68,7 +68,7 @@ def problems(manifest_path):
                 out.append(f"{i}: package {a['package_path']!r} is not in both tfvars blocks")
     # The deploy builds through the credential-free app-build workflow, which runs build-apps.sh.
     # Both workflows build through the credential-free app-build workflow, which runs build-apps.sh.
-    if ('bash ../scripts/build-apps.sh "$MODE" app-manifest.json' not in APP_BUILD.read_text()
+    if ('bash ../scripts/system/build-apps.sh "$MODE" app-manifest.json' not in APP_BUILD.read_text()
             or any("uses: ./.github/workflows/app-build.yml" not in wf for wf in (deploy, nightly))):
         out.append("both workflows must build the apps through build-apps.sh")
     return out
@@ -104,7 +104,7 @@ def test_every_offering_component_is_an_app():
 def test_no_workflow_clones_app_source_by_branch():
     for wf in (REPO / ".github" / "workflows").glob("*.yml"):
         text = wf.read_text()
-        assert "git clone" not in text, f"{wf.name} clones a repository; use scripts/app-source.sh"
+        assert "git clone" not in text, f"{wf.name} clones a repository; use scripts/system/app-source.sh"
         assert "SILK_REELING_REF" not in text, f"{wf.name} still reads a branch for app source"
 
 
@@ -148,6 +148,6 @@ def test_only_the_checkout_sees_the_repository_token():
         assert text.count("APP_REPO_TOKEN:") == 1, wf.name
         step = "\n".join(ln for ln in text[text.index("APP_REPO_TOKEN:"):].split("- name:", 1)[0].splitlines()
                          if not ln.strip().startswith("#"))
-        assert "scripts/build-apps.sh" in step and "npm " not in step and "pip " not in step, wf.name
-    script = (REPO / "scripts" / "build-apps.sh").read_text()
-    assert script.index("app-source.sh") < script.index("unset APP_REPO_TOKEN") < script.index('bash "$here/../$script"')
+        assert "scripts/system/build-apps.sh" in step and "npm " not in step and "pip " not in step, wf.name
+    script = (REPO / "scripts" / "system" / "build-apps.sh").read_text()
+    assert script.index("app-source.sh") < script.index("unset APP_REPO_TOKEN") < script.index('bash "$here/../../$script"')

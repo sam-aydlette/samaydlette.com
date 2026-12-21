@@ -24,7 +24,9 @@ SCHEMA = REPO / "infrastructure" / "schemas" / "gate-modes.schema.json"
 FIX = REPO / "tests" / "system" / "fixtures" / "gates"
 TODAY = date(2026, 11, 4)
 
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _gates  # noqa: E402
 import _reconcile as reconcile_shared  # noqa: E402
@@ -40,11 +42,11 @@ def _load(name, file):
 def vdr_pipeline(work, collect, build, env):
     """run-gates.sh vdr in a fixture directory: collect the findings, then build the report from them.
     (exit code, stderr); the builder runs only when the collection succeeded, as under `set -e`."""
-    c = subprocess.run([sys.executable, str(REPO / "scripts" / "collect-findings.py"), *collect,
+    c = subprocess.run([sys.executable, str(REPO / "scripts" / "system" / "collect-findings.py"), *collect,
                         "--output", "collected.json"], cwd=work, capture_output=True, text=True, env=env)
     if c.returncode != 0:
         return c.returncode, c.stderr
-    b = subprocess.run([sys.executable, str(REPO / "scripts" / "build-vdr-report.py"), "--collected", "collected.json",
+    b = subprocess.run([sys.executable, str(REPO / "scripts" / "package" / "build-vdr-report.py"), "--collected", "collected.json",
                         *build], cwd=work, capture_output=True, text=True, env=env)
     return b.returncode, c.stderr + b.stderr
 
@@ -216,7 +218,7 @@ def test_the_builder_refuses_an_undecided_register(tmp_path):
 # ---- the vulnerability gate (G3) ---------------------------------------------------
 
 def test_vuln_gate_rejects_its_known_bad_input():
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "vuln-gate.py"),
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "system" / "vuln-gate.py"),
                         "--vdr", str(FIX / "vuln-gate-unhandled.json")], capture_output=True, text=True)
     assert r.returncode == 1 and "CVE-2099-0004" in r.stderr
 
@@ -224,14 +226,14 @@ def test_vuln_gate_rejects_its_known_bad_input():
 # ---- the runtime divergence gate (G4, G7) -------------------------------------------
 
 def test_divergence_gate_rejects_its_known_bad_input():
-    rd = _load("rd_gate", "check-runtime-divergence.py")
+    rd = _load("rd_gate", "system/check-runtime-divergence.py")
     signal = json.loads((FIX / "runtime-divergence-diverged.json").read_text())
     code, lines = rd.evaluate(signal, 48, now=datetime(2026, 11, 4, 12, tzinfo=timezone.utc))
     assert code == rd.BLOCK and any("KSI-FIXTURE-01" in line for line in lines)
 
 
 def test_divergence_observer_fault_follows_its_recorded_mode(tmp_path, monkeypatch):
-    rd = _load("rd_gate2", "check-runtime-divergence.py")
+    rd = _load("rd_gate2", "system/check-runtime-divergence.py")
     signal = {"emitted_at": "2026-11-04T06:00:00+00:00", "divergence": {"status": "degraded", "unassessed": [{"ksi_id": "K"}]}}
     now = datetime(2026, 11, 4, 12, tzinfo=timezone.utc)
     assert rd.evaluate(signal, 48, now=now)[0] == rd.PASS
@@ -247,7 +249,7 @@ def test_divergence_observer_fault_follows_its_recorded_mode(tmp_path, monkeypat
 
 def test_reconcile_names_the_invariants_its_broken_fixture_violates(tmp_path):
     broken = REPO / "tests" / "system" / "fixtures" / "broken"
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "reconcile-package.py"), "--artifacts-dir", str(broken),
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "package" / "reconcile-package.py"), "--artifacts-dir", str(broken),
                         "--handoff", str(tmp_path / "h.json")], capture_output=True, text=True)
     assert r.returncode == 1
     failed = {line.split("(")[1][0] for line in r.stderr.splitlines() if line.strip().startswith("✗ (")}
@@ -266,7 +268,7 @@ def test_reconcile_unreadable_tags_now_block():
 # ---- publication: the trust center queues a detect-and-recover event ---------------
 
 def test_trust_center_queues_each_gate_event_once_with_its_opening_time():
-    tc = _load("tc_gates", "build-trust-center.py")
+    tc = _load("tc_gates", "trust/build-trust-center.py")
     inp = {"vdr": {"methodology": {"gate_events": [
                {"check": "detection.zap.missing", "gate": "G7", "mode": "detect-and-recover",
                 "detail": "no report", "at": "2026-11-04T08:00:00+00:00"}]}},
@@ -274,7 +276,7 @@ def test_trust_center_queues_each_gate_event_once_with_its_opening_time():
                {"check": "detection.zap.missing", "gate": "G7", "mode": "detect-and-recover",
                 "detail": "no report", "at": "2026-11-03T08:00:00+00:00"},
                {"check": "not-a-check", "at": "garbage"}]},
-           "gate_checks": _load("tc_inputs_gates", "build-trust-center-inputs.py").gate_checks()}
+           "gate_checks": _load("tc_inputs_gates", "package/build-trust-center-inputs.py").gate_checks()}
     events = tc.gate_events(inp)
     assert list(events) == ["detection.zap.missing"]
     assert events["detection.zap.missing"]["at"] == "2026-11-03T08:00:00+00:00"
@@ -342,7 +344,7 @@ def _detection(tmp_path, e):
     work.mkdir()
     for src in det.iterdir():
         shutil.copy(src, work / src.name)
-    args = [sys.executable, str(REPO / "scripts" / "detection-gate.py"), "--now", "2026-11-04T12:00:00+00:00",
+    args = [sys.executable, str(REPO / "scripts" / "system" / "detection-gate.py"), "--now", "2026-11-04T12:00:00+00:00",
             "--output", "detection.json"]
     for f, name in {**good, feed: _fixture(e).name}.items():
         args += [f"--{f}", name]
@@ -351,13 +353,13 @@ def _detection(tmp_path, e):
 
 
 def _vuln_gate(tmp_path, e):
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "vuln-gate.py"), "--vdr", str(_fixture(e))],
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "system" / "vuln-gate.py"), "--vdr", str(_fixture(e))],
                        capture_output=True, text=True, env=_env(tmp_path))
     return r.returncode != 0, r.stderr
 
 
 def _divergence(tmp_path, e, monkeypatch):
-    rd = _load("rd_registry", "check-runtime-divergence.py")
+    rd = _load("rd_registry", "system/check-runtime-divergence.py")
     monkeypatch.setenv(_gates.EVENTS_ENV, str(tmp_path / "events.jsonl"))
     code, lines = rd.evaluate(json.loads(_fixture(e).read_text()), 48,
                               now=datetime(2026, 11, 4, 12, tzinfo=timezone.utc))
@@ -374,7 +376,7 @@ def _reconcile(tmp_path, e, monkeypatch, capsys):
     collected = tmp_path / "inventory-components.json"
     collected.write_text(json.dumps({"components": json.loads((work / "ksi-signal.json").read_text())["components"]}))
     sysh, pkgh = tmp_path / "reconcile-system.json", tmp_path / "reconcile-package.json"
-    system = _load("rec_registry_system", "reconcile-system.py")
+    system = _load("rec_registry_system", "system/reconcile-system.py")
     argv = ["--inventory", str(collected), "--handoff", str(sysh)]
     if (work / "live-tags.error").exists():
         denied = (work / "live-tags.error").read_text().strip()
@@ -392,11 +394,11 @@ def _reconcile(tmp_path, e, monkeypatch, capsys):
     monkeypatch.delenv("GATE_MODES_FILE", raising=False)
     monkeypatch.setenv(_gates.EVENTS_ENV, str(tmp_path / "events.jsonl"))
     runs = [(system, argv),
-            (_load("rec_registry_package", "reconcile-package.py"),
+            (_load("rec_registry_package", "package/reconcile-package.py"),
              ["--artifacts-dir", str(work), "--checkov", str(work / ".checkov.yaml"),
               "--decisions", str(work / "decisions.json"), "--system-handoff", str(sysh),
               "--collected", str(collected), "--handoff", str(pkgh)]),
-            (_load("rec_registry_trust", "reconcile-trust.py"),
+            (_load("rec_registry_trust", "trust/reconcile-trust.py"),
              ["--artifacts-dir", str(work), "--dashboard", str(work / "viewer.html"), "--expect-commit", commit,
               "--package-handoff", str(pkgh)])]
     for gate, args in runs:
@@ -411,7 +413,7 @@ def _script(tmp_path, args, cwd=None):
 
 
 def _opa_plan(tmp_path, e):
-    """The deploy's OPA evaluation of a Terraform plan (scripts/terraform-plan.sh)."""
+    """The deploy's OPA evaluation of a Terraform plan (scripts/system/terraform-plan.sh)."""
     if not shutil.which("opa"):
         pytest.skip("opa is not on PATH")
     r = subprocess.run(["opa", "eval", "--strict-builtin-errors", "-d", str(REPO / "infrastructure" / "policy"),
@@ -422,13 +424,13 @@ def _opa_plan(tmp_path, e):
 
 
 def _exceptions(tmp_path, e, monkeypatch, capsys):
-    ex = _load("exceptions_registry", "check-exceptions.py")
+    ex = _load("exceptions_registry", "system/check-exceptions.py")
     monkeypatch.setattr(ex, "REGISTER", _fixture(e))
     return ex.main() != 0, capsys.readouterr().err
 
 
 def _sia(tmp_path, e):
-    sia = _load("sia_registry", "sia.py")
+    sia = _load("sia_registry", "package/sia.py")
     ev = sia.evaluate(sia.load_questions(str(REPO / "data" / "sia-questions.json")),
                       (_fixture(e) / "body.md").read_text(), sia.parse_diff((_fixture(e) / "change.diff").read_text()))
     return bool(ev["errors"]), "\n".join(ev["errors"])
@@ -440,17 +442,17 @@ def _claims(tmp_path, e):
     doc = json.loads((REPO / "data" / "frr-records.json").read_text())
     doc["records"] = [record if r["frr_id"] == record["frr_id"] else r for r in doc["records"]]
     (tmp_path / "records.json").write_text(json.dumps(doc))
-    return _script(tmp_path, [str(REPO / "scripts" / "_frr.py"), "--records", str(tmp_path / "records.json"), "--claims"])
+    return _script(tmp_path, [str(REPO / "scripts" / "package" / "_frr.py"), "--records", str(tmp_path / "records.json"), "--claims"])
 
 
 A11Y = REPO / "tools" / "a11y"
 
 
 def _accessibility(tmp_path, site):
-    """The rendered-page accessibility gate (scripts/run-gates.sh accessibility) on a site directory."""
+    """The rendered-page accessibility gate (scripts/system/run-gates.sh accessibility) on a site directory."""
     if not (shutil.which("node") and shutil.which("opa") and shutil.which("jq") and (A11Y / "node_modules").is_dir()):
         pytest.skip("the accessibility scanner (node, opa, jq and npm ci in tools/a11y) is not installed")
-    r = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "accessibility", str(site)],
+    r = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "accessibility", str(site)],
                        capture_output=True, text=True, cwd=tmp_path, env={**_env(tmp_path), "A11Y_NO_SANDBOX": "1"})
     return r.returncode != 0, r.stdout + r.stderr
 
@@ -463,36 +465,36 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
     if check == "policy.annotations":
         if not shutil.which("opa"):
             pytest.skip("opa is not on PATH")
-        return _script(tmp_path, [str(s / "check-policy-annotations.py"), "--policy-dir", fx])
+        return _script(tmp_path, [str(s / "package/check-policy-annotations.py"), "--policy-dir", fx])
     if check == "policy.wasm-safe":
-        return _script(tmp_path, [str(s / "check-wasm-safe.py"), fx])
+        return _script(tmp_path, [str(s / "system/check-wasm-safe.py"), fx])
     if check == "exceptions.register":
         return _exceptions(tmp_path, e, monkeypatch, capsys)
     if check == "scn.tag":
         return _sia(tmp_path, e)
     if check == "records.agree":
-        return _script(tmp_path, [str(s / "check-record-agreement.py"), "--root", fx])
+        return _script(tmp_path, [str(s / "package/check-record-agreement.py"), "--root", fx])
     if check == "inventory.signal":
-        return _script(tmp_path, [str(s / "validate-ksi-signal.py"), fx])
+        return _script(tmp_path, [str(s / "package/validate-ksi-signal.py"), fx])
     if check == "frr.claims":
         return _claims(tmp_path, e)
     if check == "redaction.published":
-        return _script(tmp_path, [str(s / "check-published-redaction.py"), "--root", fx])
+        return _script(tmp_path, [str(s / "trust/check-published-redaction.py"), "--root", fx])
     if check == "fedramp-id.published":
-        return _script(tmp_path, [str(s / "check-fedramp-id.py"), "--root", fx])
+        return _script(tmp_path, [str(s / "package/check-fedramp-id.py"), "--root", fx])
     if check == "a11y.rendered":
         return _accessibility(tmp_path, _fixture(e))
     if check == "freshness.published":
-        return _script(tmp_path, [str(s / "check-evidence-freshness.py"), "--url",
+        return _script(tmp_path, [str(s / "trust/check-evidence-freshness.py"), "--url",
                                   (_fixture(e) / "vdr-report.json").as_uri()])
     if check == "pages.hash":
-        return _script(tmp_path, [str(s / "check-page-hashes.py"), "--inventory", str(_fixture(e) / "ksi-signal.json"),
+        return _script(tmp_path, [str(s / "system/check-page-hashes.py"), "--inventory", str(_fixture(e) / "ksi-signal.json"),
                                   "--origin", (_fixture(e) / "site").as_uri()])
     if check == "github.settings":
-        return _script(tmp_path, [str(s / "check-manual-settings.py"), "--gate", "--github-recorded", fx])
+        return _script(tmp_path, [str(s / "system/check-manual-settings.py"), "--gate", "--github-recorded", fx])
     if check == "scg.compare":
         f = _fixture(e)
-        return _script(tmp_path, [str(s / "compare-scg.py"), "--gate", "--guide", str(f / "secure-configuration-guide.json"),
+        return _script(tmp_path, [str(s / "package/compare-scg.py"), "--gate", "--guide", str(f / "secure-configuration-guide.json"),
                                   "--settings", str(f / "security-settings.json"), "--pubkey", str(f / "test-key.json"),
                                   "--github-recorded", str(f / "github"), "--now", "2026-12-14T13:00:00Z"])
     raise AssertionError(f"no runner for {check}")
@@ -536,8 +538,8 @@ def _marker(check):
 
 
 def _kev_preapply(tmp_path, e):
-    """The pre-apply KEV gate (scripts/run-gates.sh kev) on the fixture's catalog and scan."""
-    return _script(tmp_path, [str(REPO / "scripts" / "kev-preapply-gate.py"), "--kev", str(_fixture(e) / "kev.json"),
+    """The pre-apply KEV gate (scripts/system/run-gates.sh kev) on the fixture's catalog and scan."""
+    return _script(tmp_path, [str(REPO / "scripts" / "system" / "kev-preapply-gate.py"), "--kev", str(_fixture(e) / "kev.json"),
                               "--grype", str(_fixture(e) / "grype.json")])
 
 
@@ -590,14 +592,14 @@ def test_every_fixture_exists():
 # The command each check's script runs under in the workflows. A check on the
 # runner runs under `make gates STAGE=<stage>`.
 RUNS = {"vdr.": "run-gates.sh vdr", "preapply.kev": "run-gates.sh kev", "detection.zap.": "run-gates.sh vdr", "detection.": "run-gates.sh detection",
-        "vuln-gate.": "scripts/vuln-gate.py", "runtime-divergence.": "scripts/check-runtime-divergence.py",
-        "reconcile.": "run-gates.sh reconcile", "opa.plan": "scripts/terraform-plan.sh",
+        "vuln-gate.": "scripts/system/vuln-gate.py", "runtime-divergence.": "scripts/system/check-runtime-divergence.py",
+        "reconcile.": "run-gates.sh reconcile", "opa.plan": "scripts/system/terraform-plan.sh",
         "policy.annotations": "make gates STAGE=pr", "policy.wasm-safe": "make gates STAGE=pr",
-        "exceptions.register": "make gates STAGE=pr", "records.agree": "make gates STAGE=pr", "scn.tag": "scripts/sia.py",
-        "inventory.signal": "scripts/validate-ksi-signal.py", "frr.claims": "scripts/_frr.py --claims",
-        "redaction.published": "scripts/check-published-redaction.py",
+        "exceptions.register": "make gates STAGE=pr", "records.agree": "make gates STAGE=pr", "scn.tag": "scripts/package/sia.py",
+        "inventory.signal": "scripts/package/validate-ksi-signal.py", "frr.claims": "scripts/package/_frr.py --claims",
+        "redaction.published": "scripts/trust/check-published-redaction.py",
         "fedramp-id.published": "run-gates.sh fedrampid",
-        "freshness.published": "scripts/check-evidence-freshness.py",
+        "freshness.published": "scripts/trust/check-evidence-freshness.py",
         "a11y.rendered": "run-gates.sh accessibility",
         "pages.hash": "run-gates.sh pages", "github.settings": "run-gates.sh github",
         "scg.compare": "run-gates.sh scg"}
@@ -663,11 +665,11 @@ def test_each_checks_stages_match_the_workflows():
     ("owner", "role:Risk Owner", "owner must be a governance role"),
     ("fixture", "/etc/passwd", "fixture must be a path under tests/<layer>/fixtures/"),
     ("fixture", "tests/system/fixtures/../../etc", "fixture must be a path under tests/<layer>/fixtures/"),
-    ("run", "scripts/check-exceptions.py; rm -rf /", "run must be a script under scripts/"),
+    ("run", "scripts/system/check-exceptions.py; rm -rf /", "run must be a script under scripts/"),
     ("run", "../check-exceptions.py", "run must be a script under scripts/"),
-    ("run", "scripts/run-gates.sh detection extra", "run must be a script under scripts/"),
-    ("run", "scripts/run-gates.sh $(id)", "run must be a script under scripts/"),
-    ("reported_by", "scripts/run-gates.sh vdr; id", "reported_by must be a script under scripts/"),
+    ("run", "scripts/system/run-gates.sh detection extra", "run must be a script under scripts/"),
+    ("run", "scripts/system/run-gates.sh $(id)", "run must be a script under scripts/"),
+    ("reported_by", "scripts/system/run-gates.sh vdr; id", "reported_by must be a script under scripts/"),
     ("reported_by", "../run-gates.sh vdr", "reported_by must be a script under scripts/"),
 ])
 def test_a_bad_stage_owner_or_fixture_fails(tmp_path, field, value, msg):
@@ -681,8 +683,8 @@ def test_a_bad_stage_owner_or_fixture_fails(tmp_path, field, value, msg):
 
 def test_the_pr_stage_runs_exactly_the_registered_scripts():
     runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pr")
-    assert runs == ["scripts/check-policy-annotations.py", "scripts/check-wasm-safe.py",
-                    "scripts/check-exceptions.py", "scripts/check-record-agreement.py"]
+    assert runs == ["scripts/package/check-policy-annotations.py", "scripts/system/check-wasm-safe.py",
+                    "scripts/system/check-exceptions.py", "scripts/package/check-record-agreement.py"]
     assert missing == ["opa.plan", "scn.tag"]
     assert covered == []
 
@@ -691,8 +693,8 @@ def test_pre_apply_runs_only_what_needs_the_deploy_context():
     # A check also listed for pr ran in the jobs the deploy needs, on the same
     # commit: it is covered, not run twice.
     runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pre-apply")
-    assert runs == ["scripts/check-runtime-divergence.py", "scripts/run-gates.sh detection",
-                    "scripts/run-gates.sh kev"]
+    assert runs == ["scripts/system/check-runtime-divergence.py", "scripts/system/run-gates.sh detection",
+                    "scripts/system/run-gates.sh kev"]
     assert missing == []
     assert covered == ["opa.plan", "policy.annotations", "policy.wasm-safe", "exceptions.register", "records.agree"]
 
@@ -700,12 +702,12 @@ def test_pre_apply_runs_only_what_needs_the_deploy_context():
 def test_post_apply_and_pre_publish_run_the_deploys_later_gates():
     # The VDR's own checks run inside its build, not as separate scripts.
     runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "post-apply")
-    assert sorted(runs) == ["scripts/run-gates.sh claims", "scripts/run-gates.sh ksi",
-                            "scripts/run-gates.sh reconcile", "scripts/run-gates.sh vuln"]
+    assert sorted(runs) == ["scripts/system/run-gates.sh claims", "scripts/system/run-gates.sh ksi",
+                            "scripts/system/run-gates.sh reconcile", "scripts/system/run-gates.sh vuln"]
     assert all(m.startswith(("vdr.", "detection.zap.")) for m in missing) and covered == []
-    assert _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pre-publish") == (["scripts/run-gates.sh redaction",
-                                                                                "scripts/run-gates.sh fedrampid",
-                                                                                "scripts/run-gates.sh accessibility"], [], [])
+    assert _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pre-publish") == (["scripts/system/run-gates.sh redaction",
+                                                                                "scripts/system/run-gates.sh fedrampid",
+                                                                                "scripts/system/run-gates.sh accessibility"], [], [])
 
 
 def test_the_accessibility_gate_passes_a_readable_page_once_its_data_has_loaded(tmp_path):
@@ -740,14 +742,14 @@ def test_the_runner_runs_every_gate_and_fails_if_any_failed(tmp_path):
     stub.write_text(f'#!/bin/sh\ncase "$1" in *_gates.py) exec {sys.executable} "$@";; esac\nexit 1\n')
     stub.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE")}
-    out = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "stage", "pr"],
+    out = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "stage", "pr"],
                          env={**env, "PYTHON": str(stub)}, capture_output=True, text=True)
     assert out.returncode == 1
     assert "4 gate(s) failed" in out.stderr
 
 
 def test_the_runner_runs_a_shell_gate_with_its_subcommand(tmp_path):
-    # bash runs `scripts/run-gates.sh detection` from infrastructure/; with no
+    # bash runs `scripts/system/run-gates.sh detection` from infrastructure/; with no
     # detection inputs present it fails closed, which the runner reports.
     stub = tmp_path / "py"
     stub.write_text(f'#!/bin/sh\ncase "$1" in *_gates.py) exec {sys.executable} "$@";; esac\nexit 0\n')
@@ -755,7 +757,7 @@ def test_the_runner_runs_a_shell_gate_with_its_subcommand(tmp_path):
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE", "GITHUB_ACTIONS")}
     reg = json.loads((REPO / "infrastructure" / "schemas" / "gate-modes.json").read_text())
     for c in reg["checks"]:
-        if "run" in c and c["run"] != "scripts/run-gates.sh detection":
+        if "run" in c and c["run"] != "scripts/system/run-gates.sh detection":
             del c["run"]
     path = tmp_path / "gate-modes.json"
     path.write_text(json.dumps(reg))
@@ -763,15 +765,15 @@ def test_the_runner_runs_a_shell_gate_with_its_subcommand(tmp_path):
     written = REPO / "infrastructure" / "detection.json"
     existed = written.exists()
     try:
-        out = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "stage", "nightly"],
+        out = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "stage", "nightly"],
                              env={**env, "PYTHON": str(stub), "GATE_MODES_FILE": str(path)},
                              capture_output=True, text=True, cwd=tmp_path)
     finally:
         if not existed:
             written.unlink(missing_ok=True)
     assert out.returncode == 1
-    assert "== scripts/run-gates.sh detection" in out.stdout
-    assert "1 gate(s) failed: scripts/run-gates.sh detection" in out.stderr
+    assert "== scripts/system/run-gates.sh detection" in out.stdout
+    assert "1 gate(s) failed: scripts/system/run-gates.sh detection" in out.stderr
 
 
 
@@ -784,12 +786,12 @@ def test_the_runner_records_each_gates_result(tmp_path):
     stub.chmod(0o755)
     results = tmp_path / "results.jsonl"
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE")}
-    subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "stage", "pr"],
+    subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "stage", "pr"],
                    env={**env, "PYTHON": str(stub), "GATE_RESULTS_FILE": str(results)}, capture_output=True, text=True)
     rows = [json.loads(line) for line in results.read_text().splitlines()]
     assert [(r["run"], r["result"]) for r in rows] == [
-        ("scripts/check-policy-annotations.py", "fail"), ("scripts/check-wasm-safe.py", "fail"),
-        ("scripts/check-exceptions.py", "fail"), ("scripts/check-record-agreement.py", "fail")]
+        ("scripts/package/check-policy-annotations.py", "fail"), ("scripts/system/check-wasm-safe.py", "fail"),
+        ("scripts/system/check-exceptions.py", "fail"), ("scripts/package/check-record-agreement.py", "fail")]
 
 
 @pytest.mark.parametrize("files,result", [(["clean.json"], "pass"), (["leaky.json"], "fail")])
@@ -797,21 +799,21 @@ def test_a_runner_command_records_its_own_result(tmp_path, files, result):
     (tmp_path / "clean.json").write_text('{"a": 1}')
     (tmp_path / "leaky.json").write_text('{"arn": "arn:aws:iam::123456789012:role/x"}')
     results = tmp_path / "results.jsonl"
-    out = subprocess.run(["bash", str(REPO / "scripts" / "run-gates.sh"), "redaction", *files], cwd=tmp_path,
+    out = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "redaction", *files], cwd=tmp_path,
                          env={**os.environ, "PYTHON": sys.executable, "GATE_RESULTS_FILE": str(results)},
                          capture_output=True, text=True)
     assert (out.returncode == 0) is (result == "pass")
     row = json.loads(results.read_text())
-    assert row["run"] == "scripts/run-gates.sh redaction" and row["result"] == result
+    assert row["run"] == "scripts/system/run-gates.sh redaction" and row["result"] == result
 
 
 def test_the_beacon_reports_every_nightly_check_with_its_owner(tmp_path):
     results = tmp_path / "results.jsonl"
     results.write_text("\n".join(json.dumps(r) for r in [
-        {"run": "scripts/run-gates.sh vuln", "result": "fail"},
-        {"run": "scripts/run-gates.sh vuln", "result": "pass"},       # the last result counts
-        {"run": "scripts/run-gates.sh reconcile", "result": "fail"},
-        {"run": "scripts/run-gates.sh detection", "result": "maybe"},  # not a result: ignored
+        {"run": "scripts/system/run-gates.sh vuln", "result": "fail"},
+        {"run": "scripts/system/run-gates.sh vuln", "result": "pass"},       # the last result counts
+        {"run": "scripts/system/run-gates.sh reconcile", "result": "fail"},
+        {"run": "scripts/system/run-gates.sh detection", "result": "maybe"},  # not a result: ignored
     ]) + "\n")
     reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     got = {r["check"]: r for r in _gates.stage_results(reg, "nightly", results)}
@@ -832,7 +834,7 @@ VDR_CHECKS = ("vdr.kev", "vdr.top-impact-lev-irv", "vdr.past-deadline")
 def test_the_vdr_checks_report_the_vdr_builds_result(tmp_path, result):
     # The three checks run inside one VDR build, which records one result.
     results = tmp_path / "results.jsonl"
-    results.write_text(json.dumps({"run": "scripts/run-gates.sh vdr", "result": result}) + "\n")
+    results.write_text(json.dumps({"run": "scripts/system/run-gates.sh vdr", "result": result}) + "\n")
     reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     for stage in ("post-apply", "nightly"):
         got = {r["check"]: r["result"] for r in _gates.stage_results(reg, stage, results)}
@@ -843,13 +845,13 @@ def test_the_runner_does_not_run_a_check_another_step_reports():
     reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     for stage in ("post-apply", "nightly"):
         runs, missing, covered = _gates.stage_runs(reg, stage)
-        assert "scripts/run-gates.sh vdr" not in runs
+        assert "scripts/system/run-gates.sh vdr" not in runs
         assert not set(VDR_CHECKS) & set(missing) and not set(VDR_CHECKS) & set(covered)
 
 
 def test_a_check_with_both_a_run_script_and_a_reporter_fails(tmp_path):
     cfg = good()
-    entry(cfg, "vdr.kev")["run"] = "scripts/run-gates.sh vuln"
+    entry(cfg, "vdr.kev")["run"] = "scripts/system/run-gates.sh vuln"
     with pytest.raises(SystemExit, match="not both"):
         _gates.load_gate_modes(write(tmp_path, cfg), today=TODAY)
     jsonschema = pytest.importorskip("jsonschema")
@@ -860,13 +862,13 @@ def test_a_check_with_both_a_run_script_and_a_reporter_fails(tmp_path):
 def test_every_nightly_gate_run_through_run_gates_records_its_result():
     """The status beacon reports a nightly check as "not run" unless its runner
     records a result, and the watchdog counts that as a failing gate. Every
-    `scripts/run-gates.sh <cmd>` a nightly-stage check names must be on the
+    `scripts/system/run-gates.sh <cmd>` a nightly-stage check names must be on the
     runner's record list."""
-    src = (REPO / "scripts" / "run-gates.sh").read_text()
+    src = (REPO / "scripts" / "system" / "run-gates.sh").read_text()
     recorded = set(re.search(r"^  ([a-z|]+)\)\n    trap 'record ", src, re.M).group(1).split("|"))
     reg = json.loads(REGISTER.read_text())
     nightly = {(c.get("run") or c["reported_by"]).split()[1] for c in reg["checks"]
                if "nightly" in c["stages"]
-               and (c.get("run") or c.get("reported_by") or "").startswith("scripts/run-gates.sh ")}
+               and (c.get("run") or c.get("reported_by") or "").startswith("scripts/system/run-gates.sh ")}
     assert "vdr" in nightly
     assert nightly and nightly <= recorded, nightly - recorded

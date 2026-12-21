@@ -1,7 +1,7 @@
 {
   "fixture": "tests/system/fixtures/plans/cloudfront-insecure-protocol.json",
   "opa_version": "0.57.0",
-  "harness": "verbatim flattener extracted from scripts/terraform-plan.sh + per-resource opa eval of data.terraform.compliance.compliance_report",
+  "harness": "verbatim flattener extracted from scripts/system/terraform-plan.sh + per-resource opa eval of data.terraform.compliance.compliance_report",
   "flattener": "ok",
   "resources": [
     {

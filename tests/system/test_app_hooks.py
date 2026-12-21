@@ -1,4 +1,4 @@
-"""Each app's deploy hooks: scripts/app-hooks.sh and scripts/apps/<id>/{import,runtime-check}.sh.
+"""Each app's deploy hooks: scripts/system/app-hooks.sh and scripts/system/apps/<id>/{import,runtime-check}.sh.
 
 The manifest names each app's hooks, and the deploy runs every app's through
 app-hooks.sh, so the workflow names no app. terraform, aws and the runtime
@@ -16,7 +16,9 @@ import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _apps  # noqa: E402
 
 DEPLOY = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
@@ -41,10 +43,10 @@ exit 1
 
 def factory(tmp_path, manifest=None):
     root = tmp_path / "repo"
-    (root / "scripts" / "apps").mkdir(parents=True)
-    for f in ("app-hooks.sh", "_apps.py", "check-silk-runtime-config.py"):
+    (root / "scripts" / "system" / "apps").mkdir(parents=True)
+    for f in ("system/app-hooks.sh", "system/_apps.py", "system/check-silk-runtime-config.py"):
         shutil.copy(REPO / "scripts" / f, root / "scripts" / f)
-    shutil.copytree(REPO / "scripts" / "apps" / "silk-reeling", root / "scripts" / "apps" / "silk-reeling")
+    shutil.copytree(REPO / "scripts" / "system" / "apps" / "silk-reeling", root / "scripts" / "system" / "apps" / "silk-reeling")
     (root / "data").mkdir()
     doc = manifest if manifest is not None else json.loads(_apps.MANIFEST.read_text())
     (root / "data" / "apps.json").write_text(json.dumps(doc))
@@ -62,7 +64,7 @@ def run(tmp_path, *args, manifest=None, **env):
     log = tmp_path / "hook.log"
     log.touch()
     e = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "HOOK_LOG": str(log), **env}
-    r = subprocess.run(["bash", str(root / "scripts" / "app-hooks.sh"), *args],
+    r = subprocess.run(["bash", str(root / "scripts" / "system" / "app-hooks.sh"), *args],
                        cwd=root / "infrastructure", env=e, capture_output=True, text=True, check=False)
     return r, log.read_text().splitlines(), root
 
@@ -71,13 +73,13 @@ def two_apps():
     """The real manifest plus a second app whose hooks are stubs that log and may fail."""
     doc = json.loads(_apps.MANIFEST.read_text())
     doc["apps"].append({"id": "second-app", "deploy": {
-        "import": "scripts/apps/second-app/import.sh",
-        "runtime-check": "scripts/apps/second-app/runtime-check.sh"}})
+        "import": "scripts/system/apps/second-app/import.sh",
+        "runtime-check": "scripts/system/apps/second-app/runtime-check.sh"}})
     return doc
 
 
 def add_second_app(root, fail=False):
-    d = root / "scripts" / "apps" / "second-app"
+    d = root / "scripts" / "system" / "apps" / "second-app"
     d.mkdir()
     for f in ("import.sh", "runtime-check.sh"):
         (d / f).write_text(f'echo "second-app {f} cwd=$(basename "$PWD")" >> "$HOOK_LOG"\n'
@@ -86,17 +88,17 @@ def add_second_app(root, fail=False):
 
 def test_the_manifest_names_each_hook_by_its_fixed_path():
     doc = _apps.load()
-    assert _apps.hooks(doc, "import") == [("silk-reeling", "scripts/apps/silk-reeling/import.sh")]
-    assert _apps.hooks(doc, "runtime-check") == [("silk-reeling", "scripts/apps/silk-reeling/runtime-check.sh")]
+    assert _apps.hooks(doc, "import") == [("silk-reeling", "scripts/system/apps/silk-reeling/import.sh")]
+    assert _apps.hooks(doc, "runtime-check") == [("silk-reeling", "scripts/system/apps/silk-reeling/runtime-check.sh")]
 
 
 @pytest.mark.parametrize("deploy", [
-    {"import": "scripts/apps/other/import.sh"},
-    {"import": "scripts/apps/silk-reeling/../../evil.sh"},
-    {"runtime-check": "scripts/apps/silk-reeling/import.sh"},
-    {"publish": "scripts/apps/silk-reeling/publish.sh"},
+    {"import": "scripts/system/apps/other/import.sh"},
+    {"import": "scripts/system/apps/silk-reeling/../../evil.sh"},
+    {"runtime-check": "scripts/system/apps/silk-reeling/import.sh"},
+    {"publish": "scripts/system/apps/silk-reeling/publish.sh"},
     {},
-    "scripts/apps/silk-reeling/import.sh",
+    "scripts/system/apps/silk-reeling/import.sh",
 ])
 def test_a_malformed_hook_is_refused(tmp_path, deploy):
     doc = json.loads(_apps.MANIFEST.read_text())
@@ -119,7 +121,7 @@ def test_every_apps_hook_runs_from_infrastructure(tmp_path):
     log = tmp_path / "hook.log"
     log.touch()
     e = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "HOOK_LOG": str(log)}
-    r = subprocess.run(["bash", str(root / "scripts" / "app-hooks.sh"), "import"],
+    r = subprocess.run(["bash", str(root / "scripts" / "system" / "app-hooks.sh"), "import"],
                        cwd=root / "infrastructure", env=e, capture_output=True, text=True, check=False)
     assert r.returncode == 0, r.stderr
     lines = log.read_text().splitlines()
@@ -129,16 +131,16 @@ def test_every_apps_hook_runs_from_infrastructure(tmp_path):
 
 def test_a_failed_hook_fails_the_run_and_stops_later_hooks(tmp_path):
     doc = two_apps()
-    doc["apps"].append({"id": "third-app", "deploy": {"runtime-check": "scripts/apps/third-app/runtime-check.sh"}})
+    doc["apps"].append({"id": "third-app", "deploy": {"runtime-check": "scripts/system/apps/third-app/runtime-check.sh"}})
     root, _ = factory(tmp_path, doc)
     add_second_app(root, fail=True)
-    (root / "scripts" / "apps" / "third-app").mkdir()
-    (root / "scripts" / "apps" / "third-app" / "runtime-check.sh").write_text('echo third >> "$HOOK_LOG"\n')
+    (root / "scripts" / "system" / "apps" / "third-app").mkdir()
+    (root / "scripts" / "system" / "apps" / "third-app" / "runtime-check.sh").write_text('echo third >> "$HOOK_LOG"\n')
     log = tmp_path / "hook.log"
     log.touch()
     e = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "HOOK_LOG": str(log),
          "TF_OUTPUT": ""}
-    r = subprocess.run(["bash", str(root / "scripts" / "app-hooks.sh"), "runtime-check"],
+    r = subprocess.run(["bash", str(root / "scripts" / "system" / "app-hooks.sh"), "runtime-check"],
                        cwd=root / "infrastructure", env=e, capture_output=True, text=True, check=False)
     assert r.returncode != 0
     assert "third" not in log.read_text().splitlines()

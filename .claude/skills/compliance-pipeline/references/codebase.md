@@ -4,14 +4,14 @@ Confirm against the working tree on first use, and correct this file in the same
 
 ## The canonical inventory and its artifacts
 
-- `scripts/collect-inventory.py` collects **the canonical inventory** (system layer) into `build/system/inventory-components.json`; `scripts/build-ksi-signal.py` joins it with the validations, KSI statuses and provenance into the KSI signal (package layer). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
-- `scripts/collect-findings.py` collects the scanner findings (OPA, Checkov, Dependabot, Grype, normalized findings, ZAP; system layer) into `build/system/findings.json` and checks the ZAP report's age. The VDR builder (`scripts/build-vdr-report.py`, package layer) evaluates them, and it and the CR26 record builders derive from the inventory:
+- `scripts/system/collect-inventory.py` collects **the canonical inventory** (system layer) into `build/system/inventory-components.json`; `scripts/package/build-ksi-signal.py` joins it with the validations, KSI statuses and provenance into the KSI signal (package layer). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
+- `scripts/system/collect-findings.py` collects the scanner findings (OPA, Checkov, Dependabot, Grype, normalized findings, ZAP; system layer) into `build/system/findings.json` and checks the ZAP report's age. The VDR builder (`scripts/package/build-vdr-report.py`, package layer) evaluates them, and it and the CR26 record builders derive from the inventory:
   - `build-sdr.py`: the Security Decision Record (the 20x record: per rule and per KSI; no Rev5 per-control view).
   - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies.
   - `build-cpo.py`: the Certification Package Overview.
   - `build-cr26-vdr.py`: turns the VDR report into FedRAMP's VDT, AVI and history reports.
-- The CR26 reports are validated against FedRAMP's 2026-06-24 JSON schemas by `scripts/_fedramp_schema.py` before they are written; a report that does not validate is never written. The schemas are vendored verbatim, with their sha256s, in `infrastructure/schemas/fedramp-2026-06-24/`.
-- `scripts/_decisions.py` reads the decision register `data/system/decisions.json`. Under CR26 the register replaced the POA&M. The VDR builder, the vulnerability gate, reconciliation and the trust center all read it.
+- The CR26 reports are validated against FedRAMP's 2026-06-24 JSON schemas by `scripts/package/_fedramp_schema.py` before they are written; a report that does not validate is never written. The schemas are vendored verbatim, with their sha256s, in `infrastructure/schemas/fedramp-2026-06-24/`.
+- `scripts/system/_decisions.py` reads the decision register `data/system/decisions.json`. Under CR26 the register replaced the POA&M. The VDR builder, the vulnerability gate, reconciliation and the trust center all read it.
 - `scripts/lib/_common.py` holds the shared helpers: `sha256_file`, `sid`.
 
 ## Gates
@@ -22,25 +22,25 @@ Confirm against the working tree on first use, and correct this file in the same
   - (h) finding coverage: every VDR finding carries a `decision_id` that resolves to an in-force record in `data/system/decisions.json`.
   - (l) boundary map: fails on an unclassified component.
 - OPA policies live in `infrastructure/policy/` (`accessibility.rego` among them), plus `policies/triage.rego`, which decides the VDR triage.
-- `scripts/vuln-gate.py` is the vulnerability gate; `scripts/detection-gate.py` fails the run when a scanner or feed failed.
-- AWS-native vs cloud-agnostic: `scripts/fetch-detection-feeds.sh` fetches only platform-neutral feeds; `scripts/fetch-aws-feeds.sh` fetches the AWS ones and `scripts/aws-findings-adapter.py` turns them into normalized findings (`infrastructure/schemas/findings.schema.json`), the only form `collect-findings.py --findings` reads. A new AWS feed goes in the adapter, never in the builder; each feed's `platform` is in `infrastructure/schemas/detection-feeds.json`.
-- `scripts/check-published-redaction.py` scans what the deploy publishes for identifiers that must not leave.
+- `scripts/system/vuln-gate.py` is the vulnerability gate; `scripts/system/detection-gate.py` fails the run when a scanner or feed failed.
+- AWS-native vs cloud-agnostic: `scripts/system/fetch-detection-feeds.sh` fetches only platform-neutral feeds; `scripts/system/fetch-aws-feeds.sh` fetches the AWS ones and `scripts/system/aws-findings-adapter.py` turns them into normalized findings (`infrastructure/schemas/findings.schema.json`), the only form `collect-findings.py --findings` reads. A new AWS feed goes in the adapter, never in the builder; each feed's `platform` is in `infrastructure/schemas/detection-feeds.json`.
+- `scripts/trust/check-published-redaction.py` scans what the deploy publishes for identifiers that must not leave.
 
 ## Published artifacts (`/.well-known/`)
 
 - `website/.well-known/` is the publish root. In git it tracks only `security.txt` and `vdr-trend.json`. Everything else there is gitignored build output that the deploy signs and uploads, and the website sync excludes `.well-known/*`.
-- Every freshness window is a governed value in `infrastructure/schemas/freshness-config.json`: one entry per published artifact, schema-validated, with who decided it and a review date. The trust center, the watchdog (Lambda and alarm thresholds) and `scripts/check-evidence-freshness.py` all read it and fail closed without it.
+- Every freshness window is a governed value in `infrastructure/schemas/freshness-config.json`: one entry per published artifact, schema-validated, with who decided it and a review date. The trust center, the watchdog (Lambda and alarm thresholds) and `scripts/trust/check-evidence-freshness.py` all read it and fail closed without it.
 - Published reporting must be under 24 hours old.
 
 ## Boundary map
 
-- `scripts/build-boundary-graph.py` generates the map **on every deploy** from the inventory and Terraform state, and publishes it signed at `/.well-known/boundary-map.json`.
+- `scripts/package/build-boundary-graph.py` generates the map **on every deploy** from the inventory and Terraform state, and publishes it signed at `/.well-known/boundary-map.json`.
 - `docs/boundary/boundary-classification.json` is the operator-owned meaning: zones, groups, declared nodes and the data-flow table.
 - `tools/boundary-map/corroborate.py` (local only) corroborates the map independently with RAMPART on TAP, which collects the account from the AWS APIs. The operator runs it and commits `docs/boundary/corroboration.json`. The deploy signs and publishes it as `/.well-known/boundary-corroboration.json`, and the trust center reports its result and age (30-day window). Resources only TAP sees go to the decision queue.
 
 ## Trust Center
 
-- `scripts/build-trust-center.py` builds `/.well-known/trust-center.json` (signed): the "is this picture true?" checks, the queue of decisions that need a person, the policy catalog, the escalation rate and the decision log. All of it is derived from this build's artifacts and from the registers, which it reads only through `scripts/build-trust-center-inputs.py` (package layer: `build/package/decision-log.json` and `trust-center-inputs.json`). It runs after the reconciliation gate, and fails closed if its inputs are bound to another inventory.
+- `scripts/trust/build-trust-center.py` builds `/.well-known/trust-center.json` (signed): the "is this picture true?" checks, the queue of decisions that need a person, the policy catalog, the escalation rate and the decision log. All of it is derived from this build's artifacts and from the registers, which it reads only through `scripts/package/build-trust-center-inputs.py` (package layer: `build/package/decision-log.json` and `trust-center-inputs.json`). It runs after the reconciliation gate, and fails closed if its inputs are bound to another inventory.
 - `website/trust/index.html` and `website/assets/js/trust.js` render it. The page re-checks the runtime signal and the nightly beacon live against the published freshness windows. `/viewer.html` is a redirect stub.
 
 ## Workflows and runtime

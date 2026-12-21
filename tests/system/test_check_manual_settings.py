@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("cms", REPO / "scripts" / "check-manual-settings.py")
+spec = importlib.util.spec_from_file_location("cms", REPO / "scripts" / "system" / "check-manual-settings.py")
 assert spec and spec.loader
 cms = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cms)

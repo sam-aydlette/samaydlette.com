@@ -466,303 +466,303 @@
       "note": "RAMPART on TAP corroboration, run by the operator as independent validation."
     },
     {
-      "glob": "scripts/_apps.py",
+      "glob": "scripts/system/_apps.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/_decisions.py",
+      "glob": "scripts/system/_decisions.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/_triage.py",
+      "glob": "scripts/package/_triage.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_fetch-common.sh",
+      "glob": "scripts/system/_fetch-common.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/app-hooks.sh",
+      "glob": "scripts/system/app-hooks.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/app-source.sh",
+      "glob": "scripts/system/app-source.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/build-apps.sh",
+      "glob": "scripts/system/build-apps.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/take-app-build.sh",
+      "glob": "scripts/system/take-app-build.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/scan-sca.sh",
+      "glob": "scripts/system/scan-sca.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/unpack-static-bundle.py",
+      "glob": "scripts/system/unpack-static-bundle.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/zip-deterministic.sh",
+      "glob": "scripts/system/zip-deterministic.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/aws-findings-adapter.py",
+      "glob": "scripts/system/aws-findings-adapter.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/build-feed.py",
+      "glob": "scripts/system/build-feed.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-exceptions.py",
+      "glob": "scripts/system/check-exceptions.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-manual-settings.py",
+      "glob": "scripts/system/check-manual-settings.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-runtime-divergence.py",
+      "glob": "scripts/system/check-runtime-divergence.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-silk-runtime-config.py",
+      "glob": "scripts/system/check-silk-runtime-config.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-wasm-safe.py",
+      "glob": "scripts/system/check-wasm-safe.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/detection-gate.py",
+      "glob": "scripts/system/detection-gate.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/kev-preapply-gate.py",
+      "glob": "scripts/system/kev-preapply-gate.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/vuln-gate.py",
+      "glob": "scripts/system/vuln-gate.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/fetch-aws-feeds.sh",
+      "glob": "scripts/system/fetch-aws-feeds.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/fetch-detection-feeds.sh",
+      "glob": "scripts/system/fetch-detection-feeds.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/terraform-plan.sh",
+      "glob": "scripts/system/terraform-plan.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/policy-parity-test.js",
+      "glob": "scripts/system/policy-parity-test.js",
       "layer": "system"
     },
     {
-      "glob": "scripts/check-page-hashes.py",
+      "glob": "scripts/system/check-page-hashes.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/gate-alerts.py",
+      "glob": "scripts/system/gate-alerts.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/run-gates.sh",
+      "glob": "scripts/system/run-gates.sh",
       "layer": "system"
     },
     {
-      "glob": "scripts/build-ksi-signal.py",
+      "glob": "scripts/package/build-ksi-signal.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-vdr-report.py",
+      "glob": "scripts/package/build-vdr-report.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/reconcile-system.py",
+      "glob": "scripts/system/reconcile-system.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/reconcile-package.py",
+      "glob": "scripts/package/reconcile-package.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/reconcile-trust.py",
+      "glob": "scripts/trust/reconcile-trust.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/apps/**",
+      "glob": "scripts/system/apps/**",
       "layer": "system"
     },
     {
-      "glob": "scripts/_assessor.py",
+      "glob": "scripts/package/_assessor.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_fedramp_schema.py",
+      "glob": "scripts/package/_fedramp_schema.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_frr.py",
+      "glob": "scripts/package/_frr.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_ksi_methods.py",
+      "glob": "scripts/package/_ksi_methods.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_ksi_metrics.py",
+      "glob": "scripts/package/_ksi_metrics.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_ocr_calendar.py",
+      "glob": "scripts/package/_ocr_calendar.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/_rules.py",
+      "glob": "scripts/package/_rules.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/backfill-vdr-trend.py",
+      "glob": "scripts/package/backfill-vdr-trend.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-availability.py",
+      "glob": "scripts/package/build-availability.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-boundary-graph.py",
+      "glob": "scripts/package/build-boundary-graph.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-cbom.py",
+      "glob": "scripts/package/build-cbom.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-conformance.py",
+      "glob": "scripts/package/build-conformance.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-cpo.py",
+      "glob": "scripts/package/build-cpo.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-cr26-vdr.py",
+      "glob": "scripts/package/build-cr26-vdr.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-ksi-metrics.py",
+      "glob": "scripts/package/build-ksi-metrics.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-ocr.py",
+      "glob": "scripts/package/build-ocr.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-policy-index.py",
+      "glob": "scripts/package/build-policy-index.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-scg.py",
+      "glob": "scripts/package/build-scg.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-scn-evaluations.py",
+      "glob": "scripts/package/build-scn-evaluations.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-scn.py",
+      "glob": "scripts/package/build-scn.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-sdr.py",
+      "glob": "scripts/package/build-sdr.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-vdr-trend.py",
+      "glob": "scripts/package/build-vdr-trend.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/check-fedramp-id.py",
+      "glob": "scripts/package/check-fedramp-id.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/check-policy-annotations.py",
+      "glob": "scripts/package/check-policy-annotations.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/check-record-agreement.py",
+      "glob": "scripts/package/check-record-agreement.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/compare-scg.py",
+      "glob": "scripts/package/compare-scg.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/issue-ocr.py",
+      "glob": "scripts/package/issue-ocr.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/sia.py",
+      "glob": "scripts/package/sia.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/summarize-trust-root-plan.py",
+      "glob": "scripts/package/summarize-trust-root-plan.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/validate-ksi-signal.py",
+      "glob": "scripts/package/validate-ksi-signal.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/build-llms-txt.py",
+      "glob": "scripts/trust/build-llms-txt.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/build-provenance.py",
+      "glob": "scripts/trust/build-provenance.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/build-trust-center-history.py",
+      "glob": "scripts/trust/build-trust-center-history.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/build-trust-center.py",
+      "glob": "scripts/trust/build-trust-center.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/check-evidence-freshness.py",
+      "glob": "scripts/trust/check-evidence-freshness.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/check-json-headers.py",
+      "glob": "scripts/trust/check-json-headers.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/check-published-redaction.py",
+      "glob": "scripts/trust/check-published-redaction.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/fetch-verified.sh",
+      "glob": "scripts/trust/fetch-verified.sh",
       "layer": "trust"
     },
     {
-      "glob": "scripts/published-set.py",
+      "glob": "scripts/trust/published-set.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/verify-attestation.py",
+      "glob": "scripts/trust/verify-attestation.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/verify-published.sh",
+      "glob": "scripts/trust/verify-published.sh",
       "layer": "trust"
     },
     {
@@ -872,7 +872,7 @@
     {
       "glob": "website/.well-known/vdr-trend.json",
       "layer": "package",
-      "note": "The VDR trend ledger, written by scripts/build-vdr-trend.py; it sits in the published tree."
+      "note": "The VDR trend ledger, written by scripts/package/build-vdr-trend.py; it sits in the published tree."
     },
     {
       "glob": ".github/dependabot.yml",
@@ -900,15 +900,15 @@
       "layer": "trust"
     },
     {
-      "glob": "scripts/build-trust-center-inputs.py",
+      "glob": "scripts/package/build-trust-center-inputs.py",
       "layer": "package"
     },
     {
-      "glob": "scripts/collect-inventory.py",
+      "glob": "scripts/system/collect-inventory.py",
       "layer": "system"
     },
     {
-      "glob": "scripts/collect-findings.py",
+      "glob": "scripts/system/collect-findings.py",
       "layer": "system"
     }
   ],
@@ -926,20 +926,20 @@
       "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 11 splits it alongside the deploy workflow."
     },
     {
-      "path": "scripts/verify-published.sh",
+      "path": "scripts/trust/verify-published.sh",
       "direction": "from",
       "until_phase": "permanent",
       "reason": "An outside verifier re-runs the package and trust reconciliation gates over the published set, which needs the decision register at the published commit; the register is not published, so it is read from git.",
       "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
-      "path": "scripts/build-provenance.py",
+      "path": "scripts/trust/build-provenance.py",
       "direction": "from",
       "until_phase": null,
       "reason": "Names the builder workflow and the inventory generator as provenance materials: a record of system files, not a read of their data."
     },
     {
-      "path": "scripts/check-record-agreement.py",
+      "path": "scripts/package/check-record-agreement.py",
       "direction": "from",
       "until_phase": "permanent",
       "reason": "Names the published tree only to exclude it from its scan.",
@@ -966,13 +966,13 @@
       "reason": "The published-artifact register, read by the FedRAMP rule records as well as the trust checks; Phase 11 carries the freshness windows in the signed package bundle, so the trust layer reads them from the bundle."
     },
     {
-      "path": "scripts/gate-alerts.py",
+      "path": "scripts/system/gate-alerts.py",
       "direction": "from",
       "until_phase": 11,
       "reason": "A system gate's alerts name the offering's FedRAMP ID, which the package holds (data/cds/offering.json); the read was hidden in the shared helpers until Phase 9 made each caller name its registers. Phase 11 decides where the offering's identity lives."
     },
     {
-      "path": "scripts/reconcile-trust.py",
+      "path": "scripts/trust/reconcile-trust.py",
       "direction": "from",
       "until_phase": 11,
       "reason": "The trust reconciliation gate reads its governed modes from the system's gate-mode register; Phase 11 carries the trust gate's modes in the signed package bundle."

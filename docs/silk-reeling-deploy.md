@@ -10,7 +10,7 @@ The pipeline builds the app from the commit pinned in `data/apps.json`, never fr
 a branch. A push to the app repository changes nothing in production. To ship it,
 open a pull request here that moves `source.commit` to the new commit; the
 security impact analysis classifies it and the deploy builds exactly that commit.
-`scripts/app-source.sh` checks the source out and fails if the commit does not
+`scripts/system/app-source.sh` checks the source out and fails if the commit does not
 match. The nightly scans the pin as of the deployed commit, so a merged bump is
 scanned only once it is deployed.
 
@@ -64,7 +64,7 @@ cd infrastructure && terraform init -backend=false
 make plan   # or: terraform plan -var create_silk_reeling=true -var silk_reeling_package_path=./silk-reeling.zip
 ```
 
-Watch the OPA gate (`scripts/terraform-plan.sh`) and Checkov evaluate the
+Watch the OPA gate (`scripts/system/terraform-plan.sh`) and Checkov evaluate the
 new resources, and review the generated VDR.
 
 ## Expected findings

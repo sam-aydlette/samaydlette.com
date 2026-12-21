@@ -1,6 +1,6 @@
 """The Secure Configuration Guide (SCG-CSO-RSC, SCG-ENH-MRG, CMU-CSO-CMD).
 
-scripts/build-scg.py publishes the guide from data/secure-configuration.json and
+scripts/package/build-scg.py publishes the guide from data/secure-configuration.json and
 the cryptographic modules in data/cds/offering.json. Each test breaks one input
 and shows the build refuses it.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "build-scg.py"
+SCRIPT = REPO / "scripts" / "package" / "build-scg.py"
 _spec = importlib.util.spec_from_file_location("build_scg", SCRIPT)
 scg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(scg)

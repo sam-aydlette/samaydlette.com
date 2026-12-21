@@ -1,5 +1,5 @@
 {
-  "_note": "Operator-declared editorial values for the Certification Package Overview (CPO-CSO-OVR: CDS-CSO-PUB, CDS-CSO-SVC, CPO-CSO-MTD). scripts/build-cpo.py reads this plus the system profile and the canonical inventory and writes /.well-known/certification-package-overview.json in FedRAMP's schema. No FedRAMP ID has been or will be assigned: fedramp_id is FedRAMP's fallback (the provider name and acronym) with a suffix that says so. There is no SAM.gov UEI, so none is published. No value here is an email address.",
+  "_note": "Operator-declared editorial values for the Certification Package Overview (CPO-CSO-OVR: CDS-CSO-PUB, CDS-CSO-SVC, CPO-CSO-MTD). scripts/package/build-cpo.py reads this plus the system profile and the canonical inventory and writes /.well-known/certification-package-overview.json in FedRAMP's schema. No FedRAMP ID has been or will be assigned: fedramp_id is FedRAMP's fallback (the provider name and acronym) with a suffix that says so. There is no SAM.gov UEI, so none is published. No value here is an email address.",
   "provider_name": "Sam Aydlette",
   "service_name": "samaydlette.com",
   "service_acronym": "SAMCOM",

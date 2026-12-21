@@ -1,7 +1,7 @@
 """The manifest-driven dependency scan and gate inputs.
 
-scripts/_apps.py is the one reader of data/apps.json. scripts/scan-sca.sh scans
-every tree it lists, and scripts/run-gates.sh hands each tree's Grype result to
+scripts/system/_apps.py is the one reader of data/apps.json. scripts/system/scan-sca.sh scans
+every tree it lists, and scripts/system/run-gates.sh hands each tree's Grype result to
 the detection gate, so a new app's trees are scanned and gated with no workflow
 edit. The scanners are stubbed here: each test is about which trees are scanned
 and what happens when a scan fails, not about Syft or Grype.
@@ -18,11 +18,13 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _apps  # noqa: E402
 
-SCAN = REPO / "scripts" / "scan-sca.sh"
-GATES = REPO / "scripts" / "run-gates.sh"
+SCAN = REPO / "scripts" / "system" / "scan-sca.sh"
+GATES = REPO / "scripts" / "system" / "run-gates.sh"
 WORKFLOWS = [REPO / ".github" / "workflows" / n for n in ("deploy-with-opa.yml", "evidence-nightly.yml")]
 SYFT, GRYPE = (re.search(rf"^{k}=(v\S+)$", SCAN.read_text(), re.M).group(1) for k in ("SYFT_VERSION", "GRYPE_VERSION"))
 
@@ -154,13 +156,13 @@ def test_the_loader_refuses_a_malformed_manifest(tmp_path, mutate, msg):
 def test_the_workflows_scan_and_gate_only_through_the_shared_scripts(wf):
     text = wf.read_text()
     # Both scan in the credential-free app-build workflow they call.
-    assert "run: bash ../scripts/scan-sca.sh" in (REPO / ".github" / "workflows" / "app-build.yml").read_text()
+    assert "run: bash ../scripts/system/scan-sca.sh" in (REPO / ".github" / "workflows" / "app-build.yml").read_text()
     assert "scan-sca.sh" not in text and "uses: ./.github/workflows/app-build.yml" in text
     # The nightly calls detection directly; the deploy through the gate runner.
-    assert "run: bash ../scripts/run-gates.sh detection" in text or "run: make gates STAGE=pre-apply" in text
-    assert "bash ../scripts/run-gates.sh vdr" in text
-    for direct in ("syft dir:", "grype sbom:", "SYFT_VERSION", "GRYPE_VERSION", "scripts/detection-gate.py",
-                   "python3 ../scripts/build-vdr-report.py"):
+    assert "run: bash ../scripts/system/run-gates.sh detection" in text or "run: make gates STAGE=pre-apply" in text
+    assert "bash ../scripts/system/run-gates.sh vdr" in text
+    for direct in ("syft dir:", "grype sbom:", "SYFT_VERSION", "GRYPE_VERSION", "scripts/system/detection-gate.py",
+                   "python3 ../scripts/package/build-vdr-report.py"):
         assert direct not in text, f"{wf.name} still runs {direct!r} itself"
 
 
@@ -175,7 +177,7 @@ def test_the_nightly_scans_and_gates_the_deployed_manifest():
 
 
 def test_the_inventory_reads_the_app_sboms_from_the_manifest():
-    src = (REPO / "scripts" / "collect-inventory.py").read_text()
+    src = (REPO / "scripts" / "system" / "collect-inventory.py").read_text()
     assert "_apps.app_sboms(_apps.load())" in src
     assert '"sbom-python.json"' not in src and '"sbom-js.json"' not in src
     assert _apps.app_sboms(_apps.load()) == ["sbom-python.json", "sbom-js.json"]

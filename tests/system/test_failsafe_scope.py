@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "build-vdr-report.py")
+spec = importlib.util.spec_from_file_location("vdr", REPO / "scripts" / "package" / "build-vdr-report.py")
 vdr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vdr)
 CFG, _ = vdr.load_pain_config()
@@ -30,7 +30,7 @@ def test_unresolved_debilitating_finding_reaches_n5():
 
 
 def test_methodology_names_the_default_tables():
-    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    src = (REPO / "scripts" / "package" / "build-vdr-report.py").read_text()
     assert '"pain_classifier": "method-default-tables",' in src
     assert "PAIN_CLASSIFIER_DEVIATION" not in src
 
@@ -40,5 +40,5 @@ def test_the_report_labels_agency_scope_as_simulated():
     customers, so the published methodology must say so."""
     assert vdr.AGENCY_SCOPE_NOTE.startswith("SIMULATED:")
     assert "No agency uses this offering" in vdr.AGENCY_SCOPE_NOTE
-    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    src = (REPO / "scripts" / "package" / "build-vdr-report.py").read_text()
     assert '"agency_scope": AGENCY_SCOPE_NOTE,' in src

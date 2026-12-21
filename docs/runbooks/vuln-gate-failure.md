@@ -1,6 +1,6 @@
 # Runbook: the vulnerability gate failed
 
-The vulnerability gate (`scripts/vuln-gate.py`) fails a run when a scanner reports a vulnerability that is neither fixed nor covered by an in-force decision in `data/system/decisions.json`, the decision register. It runs on every deploy and every night in `evidence-nightly.yml`. When it fails on the nightly, the published VDR stops refreshing, and the 24-hour reporting policy is breached one day later.
+The vulnerability gate (`scripts/system/vuln-gate.py`) fails a run when a scanner reports a vulnerability that is neither fixed nor covered by an in-force decision in `data/system/decisions.json`, the decision register. It runs on every deploy and every night in `evidence-nightly.yml`. When it fails on the nightly, the published VDR stops refreshing, and the 24-hour reporting policy is breached one day later.
 
 A failing gate is not an outage. It is the system refusing to publish evidence that is out of date with respect to a known vulnerability. The job is to make the finding go away honestly: fix it, or record why it does not apply.
 
@@ -41,7 +41,7 @@ Add a record to `data/system/decisions.json` with the next free `DEC-NNN` ID. Pu
 }
 ```
 
-The dispositions that pass the gate (`PASS_DISPOSITIONS` in `scripts/vuln-gate.py`):
+The dispositions that pass the gate (`PASS_DISPOSITIONS` in `scripts/system/vuln-gate.py`):
 
 - `false-positive`: the reason it is not exploitable lies inside the scanned artifact. A false positive whose reason is a control elsewhere is refused; record it as `mitigated`.
 - `mitigated`: a control protects it. Name the mitigation record from `data/mitigations.json` in `vuln_fields.mitigation`.
@@ -51,11 +51,11 @@ The dispositions that pass the gate (`PASS_DISPOSITIONS` in `scripts/vuln-gate.p
 
 `under-investigation` and `remediate` are recorded but do not pass.
 
-The loader (`scripts/_decisions.py`) refuses an in-force record without `decided_by`, `decided_on` and `review_by`, and an ID claimed by two in-force records. A record past `review_by` is lapsed: the VDR builder and the gate treat it as absent. The VDR finding carries the record's ID as `decision_id`, and reconciliation invariant (h) fails any finding whose `decision_id` does not resolve to an in-force record.
+The loader (`scripts/system/_decisions.py`) refuses an in-force record without `decided_by`, `decided_on` and `review_by`, and an ID claimed by two in-force records. A record past `review_by` is lapsed: the VDR builder and the gate treat it as absent. The VDR finding carries the record's ID as `decision_id`, and reconciliation invariant (h) fails any finding whose `decision_id` does not resolve to an in-force record.
 
 ## 3. Mind the clock
 
-Remediation timeframes come from FedRAMP's machine-readable rules (VDR-TFR-PVR, Class C), read by `scripts/_rules.py`, and are summarized in `docs/continuous-monitoring-plan.md`. The clock runs from first detection, which the VDR's first-detected ledger records. A KEV-listed or internet-reachable high-PAIN finding has days, not weeks.
+Remediation timeframes come from FedRAMP's machine-readable rules (VDR-TFR-PVR, Class C), read by `scripts/package/_rules.py`, and are summarized in `docs/continuous-monitoring-plan.md`. The clock runs from first detection, which the VDR's first-detected ledger records. A KEV-listed or internet-reachable high-PAIN finding has days, not weeks.
 
 ## 4. Close the loop
 

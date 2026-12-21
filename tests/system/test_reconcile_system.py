@@ -1,5 +1,5 @@
 # =============================================================================
-# Reconciliation, system layer (scripts/reconcile-system.py): invariant (a), live
+# Reconciliation, system layer (scripts/system/reconcile-system.py): invariant (a), live
 # AWS against the collected inventory. Invariant (i) is in
 # test_reconcile_classification.py.
 # =============================================================================
@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("reconcile_system", REPO / "scripts" / "reconcile-system.py")
+    spec = importlib.util.spec_from_file_location("reconcile_system", REPO / "scripts" / "system" / "reconcile-system.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

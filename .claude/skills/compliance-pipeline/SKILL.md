@@ -26,12 +26,12 @@ Supporting files. Read them before planning:
 2. Every artifact builds from one inventory `signal_id` and carries it.
 3. A new artifact published under `/.well-known/` needs a freshness window in `infrastructure/schemas/freshness-config.json`, with who decided it and a review date. Otherwise `tests/trust/test_freshness_config.py` fails. Never put a window back as a literal.
 4. Keep one unit test per gate invariant, plus a committed broken fixture that must fail the gate.
-5. Shared helpers live in `scripts/lib/_common.py`. Scripts import it through an `__file__`-relative `sys.path.insert`, so each stays standalone-runnable from any cwd. A new shared module is a check-in.
+5. Each script lives in its layer's folder (`scripts/system/`, `scripts/package/`, `scripts/trust/`). Shared helpers live in `scripts/lib/`, which names no repository path: a caller passes in every file it reads. Scripts reach both through an `__file__`-relative `sys.path.insert`, so each stays standalone-runnable from any cwd. A new shared module is a check-in.
 6. Never edit the vendored FedRAMP schemas in `infrastructure/schemas/fedramp-2026-06-24/`. The loader refuses any file whose hash differs from `SOURCES.json`.
 
 ### Record a decision about a finding
 
-- Every decision is a record in `data/system/decisions.json`, read through `scripts/_decisions.py`. Every in-force record carries `decided_by`, `decided_on` and an annual `review_by`; `tests/system/test_decision_records.py` enforces this.
+- Every decision is a record in `data/system/decisions.json`, read through `scripts/system/_decisions.py`. Every in-force record carries `decided_by`, `decided_on` and an annual `review_by`; `tests/system/test_decision_records.py` enforces this.
 - Decisions are human. Claude may draft a record, then stops for the operator to confirm who decided and when. A field that was not recorded is published as a gap; never fill it in.
 - A dismissed finding is a **false positive** (with justification) or **risk-accepted**. Never drop one.
 
@@ -68,7 +68,7 @@ It runs twice a day, plus once after every successful deploy to `main`, with **n
 
 ### Change the Trust Center
 
-- `website/trust/index.html` and `website/assets/js/trust.js` are a presentational shell over `/.well-known/trust-center.json` and `boundary-map.json`. The JSON is the source of truth. To change what it reports, change `scripts/build-trust-center.py`, not the HTML.
+- `website/trust/index.html` and `website/assets/js/trust.js` are a presentational shell over `/.well-known/trust-center.json` and `boundary-map.json`. The JSON is the source of truth. To change what it reports, change `scripts/trust/build-trust-center.py`, not the HTML.
 - It is written from an Authorizing Official's seat. The site adheres to FedRAMP 20x Class C requirements; it never claims to be certified or authorized.
 
 ## Verify
@@ -83,7 +83,7 @@ It runs twice a day, plus once after every successful deploy to `main`, with **n
 | `make -C infrastructure plan` | Before any apply |
 | `checkov` per `.checkov.yaml` | Infrastructure changes |
 | `make -C infrastructure verify-published` | After a deploy: checks the live evidence from outside |
-| `scripts/check-evidence-freshness.py --all <site>` | After a deploy, or when freshness is in doubt |
+| `scripts/trust/check-evidence-freshness.py --all <site>` | After a deploy, or when freshness is in doubt |
 
 **Publish freshness.** A green pipeline must publish *this run's* artifacts: the served `/.well-known/*` carries the current commit and a fresh `emitted_at`. A stale serve is a bug, not a cache quirk; verify the post-deploy round-trip.
 

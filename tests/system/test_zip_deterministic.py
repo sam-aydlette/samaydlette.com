@@ -1,4 +1,4 @@
-"""Reproducible Lambda packages (scripts/zip-deterministic.sh).
+"""Reproducible Lambda packages (scripts/system/zip-deterministic.sh).
 
 Terraform updates a Lambda whenever its package hash changes. The same contents
 must give the same bytes, whatever the files' modification times or the order
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "zip-deterministic.sh"
+SCRIPT = REPO / "scripts" / "system" / "zip-deterministic.sh"
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 
 pytestmark = pytest.mark.skipif(not shutil.which("zip"), reason="needs zip")
@@ -77,13 +77,13 @@ def test_a_missing_source_fails(tmp_path):
 
 def test_the_deploy_packages_every_lambda_it_builds_with_it():
     text = WORKFLOW.read_text()
-    assert text.count("../scripts/zip-deterministic.sh lambda opa-compliance.zip") == 2
+    assert text.count("../scripts/system/zip-deterministic.sh lambda opa-compliance.zip") == 2
     # Silk Reeling's package is built by its own build script, which the deploy runs in full.
-    silk = (REPO / "scripts" / "apps" / "silk-reeling" / "build.sh").read_text()
+    silk = (REPO / "scripts" / "system" / "apps" / "silk-reeling" / "build.sh").read_text()
     assert silk.count('zip-deterministic.sh" _pkg silk-reeling.zip') == 1
     app_build = (REPO / ".github" / "workflows" / "app-build.yml").read_text()
     assert "uses: ./.github/workflows/app-build.yml" in text and "mode: full" in text
-    assert 'bash ../scripts/build-apps.sh "$MODE"' in app_build
+    assert 'bash ../scripts/system/build-apps.sh "$MODE"' in app_build
     assert "zip -r ../opa-compliance.zip" not in text
     # The one plain zip of silk-reeling.zip left is the plan-only placeholder, never applied.
     assert text.count("zip -qr ../silk-reeling.zip") == 1 and "( cd _silk_stub && zip -qr" in text

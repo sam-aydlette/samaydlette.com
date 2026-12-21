@@ -29,9 +29,9 @@ def _module(name, filename):
     return m
 
 
-vdr = _module("vdr", "build-vdr-report.py")
-collector = _module("collector", "collect-findings.py")
-vg = _module("vuln_gate", "vuln-gate.py")
+vdr = _module("vdr", "package/build-vdr-report.py")
+collector = _module("collector", "system/collect-findings.py")
+vg = _module("vuln_gate", "system/vuln-gate.py")
 CFG, _ = vdr.load_pain_config()
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
 TODAY = NOW.date()

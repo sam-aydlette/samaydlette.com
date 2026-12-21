@@ -7,7 +7,7 @@
 #     verdict on which resources (S3 buckets, KMS keys, Lambda functions, IAM
 #     roles, SQS queues, Secrets Manager secrets) a principal outside this
 #     account can reach. Free. An inventoried component
-#     (scripts/build-ksi-signal.py, type access_analyzer).
+#     (scripts/package/build-ksi-signal.py, type access_analyzer).
 #   - Amazon Inspector, standard Lambda scanning: CVEs in the deployed Lambda
 #     packages, independent of the Grype scan of the build. About $0.30 per
 #     function per month (an unverified estimate, 2026-11-19). Lambda code scanning
@@ -19,7 +19,7 @@
 #     2026-11-11, checked 2026-11-19). That page has no row for IAM Access
 #     Analyzer, so this repository claims no FedRAMP status for it.
 #
-# Their findings enter the VDR as detection feeds (scripts/fetch-detection-feeds.sh),
+# Their findings enter the VDR as detection feeds (scripts/system/fetch-detection-feeds.sh),
 # and each needs a decision record like any other finding.
 #
 # Slice 2 (2026-11-21), us-east-2 only (us-east-1, where CloudFront's certificate

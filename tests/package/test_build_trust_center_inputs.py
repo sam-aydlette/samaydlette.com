@@ -1,11 +1,11 @@
-"""The Trust Center's system-layer inputs, as package output (scripts/build-trust-center-inputs.py)."""
+"""The Trust Center's system-layer inputs, as package output (scripts/package/build-trust-center-inputs.py)."""
 
 import importlib.util
 import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "build-trust-center-inputs.py")
+spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "package" / "build-trust-center-inputs.py")
 ti = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ti)
 

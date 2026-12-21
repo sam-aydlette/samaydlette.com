@@ -1,7 +1,7 @@
 """Live settings against the Secure Configuration Guide (SCG-ENH-EXP, SCG-ENH-CMP).
 
 infrastructure/lambda/settings.js exports the live value of each setting the
-guide says the runtime emitter reads; scripts/compare-scg.py compares that
+guide says the runtime emitter reads; scripts/package/compare-scg.py compares that
 signed export, and the GitHub settings, with the guide. Each test changes one
 input and shows the result changes with it.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPT = REPO / "scripts" / "compare-scg.py"
+SCRIPT = REPO / "scripts" / "package" / "compare-scg.py"
 FX = REPO / "tests" / "system" / "fixtures" / "gates" / "scg-drift"
 NOW = "2026-12-14T13:00:00Z"
 REG = json.loads((REPO / "data" / "secure-configuration.json").read_text())

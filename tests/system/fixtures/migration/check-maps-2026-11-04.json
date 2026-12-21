@@ -1,5 +1,5 @@
 {
-  "_note": "Frozen from scripts/build-vdr-report.py at the commit before the decision register: the check-ID maps the POA&M migration must preserve.",
+  "_note": "Frozen from scripts/package/build-vdr-report.py at the commit before the decision register: the check-ID maps the POA&M migration must preserve.",
   "risk_accepted": {
     "CKV2_AWS_10": "POAM-032",
     "CKV2_AWS_56": "POAM-026",

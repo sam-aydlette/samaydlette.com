@@ -1,4 +1,4 @@
-"""FedRAMP JSON Schemas (FRC-CSO-JSN): scripts/check-json-headers.py fails a
+"""FedRAMP JSON Schemas (FRC-CSO-JSN): scripts/trust/check-json-headers.py fails a
 published JSON file unless it serves CORS, Content-Type application/json and
 X-Content-Type-Options nosniff, asked the way a web app on another origin asks."""
 
@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("check_json_headers", REPO / "scripts" / "check-json-headers.py")
+spec = importlib.util.spec_from_file_location("check_json_headers", REPO / "scripts" / "trust" / "check-json-headers.py")
 chk = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(chk)
 

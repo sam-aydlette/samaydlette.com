@@ -1,6 +1,6 @@
 {
   "schema": "ocr-calendar/1",
-  "$comment": "The Ongoing Certification Report and Quarterly Review calendar (CCM-OCR-SOR, CCM-QTR-SAR, CCM-OCR-NRD, CCM-QTR-NRD). Read by scripts/_ocr_calendar.py. A report is due on each issue date; the Quarterly Review follows the report's release by review_business_days business days (Monday to Friday; federal holidays are not counted out).",
+  "$comment": "The Ongoing Certification Report and Quarterly Review calendar (CCM-OCR-SOR, CCM-QTR-SAR, CCM-OCR-NRD, CCM-QTR-NRD). Read by scripts/package/_ocr_calendar.py. A report is due on each issue date; the Quarterly Review follows the report's release by review_business_days business days (Monday to Friday; federal holidays are not counted out).",
   "issue_dates": {
     "months": [2, 5, 8, 11],
     "day": 15,

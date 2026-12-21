@@ -1,4 +1,4 @@
-"""records.agree (scripts/check-record-agreement.py): a fact stated in two places agrees."""
+"""records.agree (scripts/package/check-record-agreement.py): a fact stated in two places agrees."""
 
 import csv
 import importlib.util
@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "package" / "fixtures" / "record-agreement" / "dec-001-drift"
-spec = importlib.util.spec_from_file_location("check_record_agreement", REPO / "scripts" / "check-record-agreement.py")
+spec = importlib.util.spec_from_file_location("check_record_agreement", REPO / "scripts" / "package" / "check-record-agreement.py")
 ra = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ra)
 

@@ -18,11 +18,11 @@ def _module(name, filename):
 
 
 def _load():
-    return _module("vuln_gate", "vuln-gate.py")
+    return _module("vuln_gate", "system/vuln-gate.py")
 
 
 vg = _load()
-vdr_builder = _module("vdr_builder", "build-vdr-report.py")
+vdr_builder = _module("vdr_builder", "package/build-vdr-report.py")
 
 V_CRIT = {"id": "CVE-2026-1", "severity": "CRITICAL", "source": "grype"}
 V_LOW = {"id": "CVE-2026-2", "severity": "LOW", "source": "zap"}
@@ -119,7 +119,9 @@ def test_register_entries_are_well_formed():
 
 
 def test_every_register_entry_resolves_to_an_in_force_record():
-    sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "system"))
+    sys.path.insert(0, str(REPO / "scripts" / "package"))
+    sys.path.insert(0, str(REPO / "scripts" / "trust"))
     import _decisions
     in_force = {r["id"] for r in _decisions.in_force(_decisions.load(REGISTER_PATH))}
     unresolved = {k: v.get("decision_id") for k, v in _real_register().items()

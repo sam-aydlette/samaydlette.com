@@ -33,7 +33,7 @@ SAFE = {"data_sensitivity": "public", "mission_criticality": "critical", "agency
 
 
 def _load(repo):
-    spec = importlib.util.spec_from_file_location("vdr_golden", Path(repo) / "scripts" / "build-vdr-report.py")
+    spec = importlib.util.spec_from_file_location("vdr_golden", Path(repo) / "scripts" / "package" / "build-vdr-report.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

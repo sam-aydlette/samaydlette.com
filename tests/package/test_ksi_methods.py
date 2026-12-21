@@ -1,4 +1,4 @@
-"""KSI method count: facts (scripts/_ksi_methods.py), decision (policies/compliance/ksi.rego)."""
+"""KSI method count: facts (scripts/package/_ksi_methods.py), decision (policies/compliance/ksi.rego)."""
 
 import json
 import subprocess
@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _ksi_methods as km  # noqa: E402
 
 NOW = datetime(2026, 11, 7, 12, tzinfo=timezone.utc)
@@ -238,7 +240,7 @@ violations contains v if {
 \tsome v in input.nothing
 }
 """)
-    cmd = [sys.executable, str(REPO / "scripts" / "check-policy-annotations.py"), "--policy-dir", str(tmp_path)]
+    cmd = [sys.executable, str(REPO / "scripts" / "package" / "check-policy-annotations.py"), "--policy-dir", str(tmp_path)]
     bad = subprocess.run(cmd, capture_output=True, text=True, check=False)
     assert bad.returncode == 1 and "resource_types" in bad.stderr
     (tmp_path / "p.rego").write_text((tmp_path / "p.rego").read_text().replace(

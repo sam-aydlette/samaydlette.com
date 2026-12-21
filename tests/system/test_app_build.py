@@ -1,4 +1,4 @@
-"""The per-app build: scripts/build-apps.sh and scripts/apps/<id>/build.sh.
+"""The per-app build: scripts/system/build-apps.sh and scripts/system/apps/<id>/build.sh.
 
 The deploy builds every app in full and the nightly resolves only the dependency
 trees the SCA scans, through the same scripts. build-apps.sh checks every app out
@@ -18,7 +18,9 @@ import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _apps  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not shutil.which("zip"), reason="needs zip")
@@ -53,11 +55,11 @@ echo stub-id
 def factory(tmp_path):
     """A copy of the build scripts with the checkout stubbed, and stubs on PATH."""
     root = tmp_path / "repo"
-    (root / "scripts" / "apps").mkdir(parents=True)
-    for f in ("build-apps.sh", "_apps.py", "zip-deterministic.sh"):
+    (root / "scripts" / "system" / "apps").mkdir(parents=True)
+    for f in ("system/build-apps.sh", "system/_apps.py", "system/zip-deterministic.sh"):
         shutil.copy(REPO / "scripts" / f, root / "scripts" / f)
-    shutil.copytree(REPO / "scripts" / "apps" / "silk-reeling", root / "scripts" / "apps" / "silk-reeling")
-    (root / "scripts" / "app-source.sh").write_text(CHECKOUT)
+    shutil.copytree(REPO / "scripts" / "system" / "apps" / "silk-reeling", root / "scripts" / "system" / "apps" / "silk-reeling")
+    (root / "scripts" / "system" / "app-source.sh").write_text(CHECKOUT)
     (root / "data").mkdir()
     shutil.copy(_apps.MANIFEST, root / "data" / "apps.json")
     (root / "infrastructure").mkdir()
@@ -65,7 +67,7 @@ def factory(tmp_path):
     bin_dir.mkdir()
     for name, body in (("npm", NPM), ("python3", PYTHON), ("aws", AWS)):
         (bin_dir / name).write_text(body)
-    for p in [*bin_dir.iterdir(), root / "scripts" / "app-source.sh"]:
+    for p in [*bin_dir.iterdir(), root / "scripts" / "system" / "app-source.sh"]:
         p.chmod(0o755)
     return root, bin_dir
 
@@ -77,7 +79,7 @@ def build(tmp_path, *args, **env):
     e = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "BUILD_LOG": str(log),
          "REAL_PYTHON": sys.executable, "APP_REPO_TOKEN": "secret-token",
          "SILK_COGNITO_CLIENT_ID": "abc123clientid", **env}
-    r = subprocess.run(["bash", str(root / "scripts" / "build-apps.sh"), *args],
+    r = subprocess.run(["bash", str(root / "scripts" / "system" / "build-apps.sh"), *args],
                        cwd=root / "infrastructure", env=e, capture_output=True, text=True, check=False)
     return r, log.read_text().splitlines(), root / "infrastructure"
 
@@ -129,9 +131,9 @@ def test_an_unknown_mode_is_refused(tmp_path, args):
 
 
 @pytest.mark.parametrize("build_field, msg", [
-    ({"script": "scripts/evil.sh", "src": "_silk_src"}, "must be scripts/apps/silk-reeling/build.sh"),
-    ({"script": "scripts/apps/silk-reeling/build.sh", "src": "../outside"}, "must be _<name>"),
-    ({"script": "scripts/apps/silk-reeling/build.sh"}, "exactly a script and a src"),
+    ({"script": "scripts/evil.sh", "src": "_silk_src"}, "must be scripts/system/apps/silk-reeling/build.sh"),
+    ({"script": "scripts/system/apps/silk-reeling/build.sh", "src": "../outside"}, "must be _<name>"),
+    ({"script": "scripts/system/apps/silk-reeling/build.sh"}, "exactly a script and a src"),
 ])
 def test_a_malformed_build_checks_nothing_out(tmp_path, build_field, msg):
     doc = json.loads(_apps.MANIFEST.read_text())
@@ -145,7 +147,7 @@ def test_a_malformed_build_checks_nothing_out(tmp_path, build_field, msg):
 
 def test_a_build_needs_a_source(tmp_path):
     doc = json.loads(_apps.MANIFEST.read_text())
-    doc["apps"][0]["build"] = {"script": "scripts/apps/website/build.sh", "src": "_web"}
+    doc["apps"][0]["build"] = {"script": "scripts/system/apps/website/build.sh", "src": "_web"}
     bad = tmp_path / "apps.json"
     bad.write_text(json.dumps(doc))
     with pytest.raises(SystemExit, match="has a build but no source"):
@@ -194,7 +196,7 @@ def test_apps_build_and_scan_without_cloud_credentials():
         checkout = next(st for st in job["steps"] if "actions/checkout" in st.get("uses", ""))
         assert checkout["with"]["persist-credentials"] is False
         runs = " ".join(st.get("run", "") for st in job["steps"])
-        assert "build-apps.sh" in runs and "scan-sca.sh" in runs and "aws " not in runs
+        assert "system/build-apps.sh" in runs and "system/scan-sca.sh" in runs and "aws " not in runs
 
 
 def test_app_build_uses_the_deploys_node_version():
@@ -216,21 +218,21 @@ def test_the_deploy_ships_what_the_credential_free_job_built_and_scanned():
     steps = jobs["deploy"]["steps"]
     names = [st.get("name", "") for st in steps]
     runs = " ".join(st.get("run", "") for st in steps)
-    for direct in ("build-apps.sh", "scan-sca.sh", "app-source.sh", "npm run build"):
+    for direct in ("system/build-apps.sh", "system/scan-sca.sh", "system/app-source.sh", "npm run build"):
         assert direct not in runs, f"the deploy job runs {direct} itself"
     download = names.index("Download the app packages and scans")
     # The artifact lands apart, and only the expected names are taken from it.
     assert steps[download]["with"] == {"name": "app-build", "path": "infrastructure/_app-build"}
     take = names.index("Take the expected app files")
-    assert steps[take]["run"] == "bash ../scripts/take-app-build.sh full _app-build"
+    assert steps[take]["run"] == "bash ../scripts/system/take-app-build.sh full _app-build"
     assert download < take < names.index("Gates for the pre-apply stage (make gates STAGE=pre-apply)") < names.index("Terraform Apply")
     app_build = (WF / "app-build.yml").read_text()
     assert "infrastructure/*.zip" not in app_build, "upload only the packages the deploy ships"
 
 
-# --- taking the expected files out of the artifact (scripts/take-app-build.sh)
+# --- taking the expected files out of the artifact (scripts/system/take-app-build.sh)
 
-TAKE = REPO / "scripts" / "take-app-build.sh"
+TAKE = REPO / "scripts" / "system" / "take-app-build.sh"
 SCANS = [n for t in _apps.trees(_apps.load()) for n in (t["sbom"], _apps.grype_file(t))] + ["grype.json"]
 
 
@@ -319,7 +321,7 @@ def test_the_nightly_builds_and_scans_without_cloud_credentials():
     refresh = jobs["refresh"]
     assert {"pin", "apps"} <= set(refresh["needs"])
     runs = " ".join(st.get("run", "") for st in refresh["steps"])
-    for direct in ("build-apps.sh", "scan-sca.sh", "app-source.sh", "npm ci", "pip install", "curl -sfL --retry 3 --retry-delay 5 -o ksi-signal.json"):
+    for direct in ("system/build-apps.sh", "system/scan-sca.sh", "system/app-source.sh", "npm ci", "pip install", "curl -sfL --retry 3 --retry-delay 5 -o ksi-signal.json"):
         assert direct not in runs, f"the refresh job runs {direct} itself"
     assert not any("setup-node" in st.get("uses", "") for st in refresh["steps"])
     assert set(jobs["alert"]["needs"]) == {"sast", "pin", "apps", "refresh"}

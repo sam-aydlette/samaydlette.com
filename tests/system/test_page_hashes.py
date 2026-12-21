@@ -1,4 +1,4 @@
-"""Published pages match the inventory (VDR-TFR-MVX; scripts/check-page-hashes.py).
+"""Published pages match the inventory (VDR-TFR-MVX; scripts/system/check-page-hashes.py).
 
 The nightly fetches every html_artifact the verified inventory lists and
 compares its SHA-256 with the hash recorded at deploy. A changed page, a
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("page_hashes", REPO / "scripts" / "check-page-hashes.py")
+spec = importlib.util.spec_from_file_location("page_hashes", REPO / "scripts" / "system" / "check-page-hashes.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 

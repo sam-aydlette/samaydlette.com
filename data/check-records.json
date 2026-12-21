@@ -1,5 +1,5 @@
 {
-  "$comment": "Check records (method REQ-LEV-10): for each configuration check, what an attacker must already have before the setting helps them. network: reaching the component; credential: holding access to it; account: any identity in the account. A finding whose check has no record in force is likely exploitable. Decided by the ISSO (the operator) on 2026-12-15; each lapses at review_by. Read by scripts/build-vdr-report.py.",
+  "$comment": "Check records (method REQ-LEV-10): for each configuration check, what an attacker must already have before the setting helps them. network: reaching the component; credential: holding access to it; account: any identity in the account. A finding whose check has no record in force is likely exploitable. Decided by the ISSO (the operator) on 2026-12-15; each lapses at review_by. Read by scripts/package/build-vdr-report.py.",
   "version": "1.1.0",
   "records": {
     "10036-2": {

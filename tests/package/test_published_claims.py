@@ -92,7 +92,7 @@ def test_the_published_logo_exists_and_is_a_png():
 # --- the VDR's human-readable rendering ----------------------------------------
 
 def test_vdr_markdown_counts_agree_with_its_table():
-    vdr = _load("vdr_claims", "scripts/build-vdr-report.py")
+    vdr = _load("vdr_claims", "scripts/package/build-vdr-report.py")
     findings = ([{"tracking_id": f"fp-{i}", "final_disposition": "false-positive"} for i in range(3)]
                 + [{"tracking_id": "ra-1", "final_disposition": "risk-accepted"},
                    {"tracking_id": "op-1", "final_disposition": "open"}])
@@ -127,9 +127,9 @@ def _policy_repo(tmp_path):
     """A small repository with two policies last changed on known dates, so the
     test does not depend on how deep the CI checkout of this one is."""
     repo = tmp_path / "repo"
-    (repo / "scripts").mkdir(parents=True)
+    (repo / "scripts" / "package").mkdir(parents=True)
     (repo / "docs" / "policies").mkdir(parents=True)
-    shutil.copy(REPO / "scripts" / "build-policy-index.py", repo / "scripts" / "build-policy-index.py")
+    shutil.copy(REPO / "scripts" / "package" / "build-policy-index.py", repo / "scripts" / "package" / "build-policy-index.py")
     # The index carries the FedRAMP ID (CDS-CSO-FID), read through _common from the offering.
     (repo / "scripts" / "lib").mkdir()
     shutil.copy(REPO / "scripts" / "lib" / "_common.py", repo / "scripts" / "lib" / "_common.py")
@@ -149,7 +149,7 @@ def _policy_repo(tmp_path):
 def test_policy_index_dates_each_policy_by_its_own_last_commit(tmp_path):
     repo = _policy_repo(tmp_path)
     out = tmp_path / "pi.json"
-    subprocess.run(["python3", str(repo / "scripts" / "build-policy-index.py"), "--output", str(out),
+    subprocess.run(["python3", str(repo / "scripts" / "package" / "build-policy-index.py"), "--output", str(out),
                     "--md-output", ""], check=True, capture_output=True, cwd=repo)
     got = {e["file"]: (e["last_updated"], e["version"]) for e in json.loads(out.read_text())["entries"]}
     first = _git(repo, "rev-list", "--max-parents=0", "HEAD").strip()
@@ -164,7 +164,7 @@ def test_policy_index_refuses_a_shallow_clone(tmp_path):
     repo = _policy_repo(tmp_path)
     clone = tmp_path / "shallow"
     subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{repo}", str(clone)], check=True)
-    r = subprocess.run(["python3", str(clone / "scripts" / "build-policy-index.py"),
+    r = subprocess.run(["python3", str(clone / "scripts" / "package" / "build-policy-index.py"),
                         "--output", str(tmp_path / "x.json"), "--md-output", ""],
                        capture_output=True, text=True, cwd=clone)
     assert r.returncode != 0 and "shallow clone" in r.stderr

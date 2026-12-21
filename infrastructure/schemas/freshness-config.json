@@ -1,14 +1,14 @@
 {
   "$schema": "./freshness-config.schema.json",
   "version": "1.0",
-  "description": "Governed freshness windows for every output published under /.well-known/ (REQ-PUB-2, REQ-GOV-1). The single source for the maximum age of each artifact: scripts/build-trust-center.py, scripts/check-evidence-freshness.py and the evidence SLA watchdog (infrastructure/evidence-sla-watchdog.tf and infrastructure/evidence-sla-watchdog/) all read it, and each fails closed if it is missing or invalid. Signatures (.bundle), schemas and the human-readable .md renderings are published with the artifact they accompany and are covered through it. It is also the publish list: published_by names the workflow that uploads each artifact, and scripts/published-set.py derives from it what the deploy scans, uploads and checks after upload. generator names the code that writes each artifact (a script, the runtime Lambda, or a workflow whose own step writes it); tests/trust/test_evidence_registry.py checks that each exists and runs in the workflows that publish the artifact, and that every artifact the rule register cites as evidence is listed here.",
+  "description": "Governed freshness windows for every output published under /.well-known/ (REQ-PUB-2, REQ-GOV-1). The single source for the maximum age of each artifact: scripts/trust/build-trust-center.py, scripts/trust/check-evidence-freshness.py and the evidence SLA watchdog (infrastructure/evidence-sla-watchdog.tf and infrastructure/evidence-sla-watchdog/) all read it, and each fails closed if it is missing or invalid. Signatures (.bundle), schemas and the human-readable .md renderings are published with the artifact they accompany and are covered through it. It is also the publish list: published_by names the workflow that uploads each artifact, and scripts/trust/published-set.py derives from it what the deploy scans, uploads and checks after upload. generator names the code that writes each artifact (a script, the runtime Lambda, or a workflow whose own step writes it); tests/trust/test_evidence_registry.py checks that each exists and runs in the workflows that publish the artifact, and that every artifact the rule register cites as evidence is listed here.",
   "decided_by": "Operator",
   "decided_on": "2026-11-03",
   "review_by": "2027-11-03",
   "rationale": "Nightly evidence (the VDR, its trend and attestation) must be under 24 hours old, the reporting policy. The runtime signal and the nightly's status beacon get 26 hours: one daily (or twice-daily) run plus one late run. Artifacts regenerated only on a deploy, which is human-initiated and human-approved, get 30 days, the monthly continuous-monitoring cadence: older than that, the inventory has not been re-derived from live state within a reporting month. The operator-run independent corroboration gets the same 30 days. The certification package (the CPO and the files it lists, with their attestations) gets 14 days: Class C must keep the package up to date at least every 2 weeks (CPO-CSX-CPM), and the watchdog's stale-artifact alarm pages when a package file passes it (Sam Aydlette, 2026-11-18). The daily KSI metric history gets 26 hours, like the beacon: Class C needs a point for every day (SDR-CSX-KMT), and the nightly adds one twice a day (Sam Aydlette, 2026-11-19). The trust center's status history (the ledger behind its trends) gets the trust center's 30 days: one point per deploy (Sam Aydlette, 2026-12-02, review 2027-06-02). The plain-text map of the package (llms.txt), rebuilt on every deploy, gets the same 30 days (Sam Aydlette, 2026-12-03). Each artifact's purpose is the one description of it that the map publishes.",
   "artifacts": [
     {
-      "path": ".well-known/vdr-report.json", "generator": "scripts/build-vdr-report.py",
+      "path": ".well-known/vdr-report.json", "generator": "scripts/package/build-vdr-report.py",
       "purpose": "The vulnerability detection and response report: every finding, the inventory component it affects, its impact rating, KEV status and decision.",
       "certification_data": true,
       "cadence": "nightly",
@@ -26,7 +26,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/vdr-trend.json", "generator": "scripts/build-vdr-trend.py",
+      "path": ".well-known/vdr-trend.json", "generator": "scripts/package/build-vdr-trend.py",
       "purpose": "The vulnerability trend: finding counts over time.",
       "cadence": "nightly",
       "max_age_hours": 24,
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "path": ".well-known/vdr-report.json.intoto.jsonl", "generator": "scripts/build-provenance.py",
+      "path": ".well-known/vdr-report.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
       "purpose": "Provenance attestation (in-toto) for the VDR report: which workflow run built it from which commit.",
       "cadence": "nightly",
       "max_age_hours": 24,
@@ -57,7 +57,7 @@
       "note": "Provenance attestation; a DSSE envelope with no timestamp of its own, so the object's last-modified time is used."
     },
     {
-      "path": ".well-known/vdr-detail-report.json", "generator": "scripts/build-cr26-vdr.py",
+      "path": ".well-known/vdr-detail-report.json", "generator": "scripts/package/build-cr26-vdr.py",
       "purpose": "Vulnerability Detail Report (VER-RPT-VDT) in FedRAMP's schema: the findings not accepted.",
       "certification_data": true,
       "cadence": "nightly",
@@ -76,7 +76,7 @@
       "note": "CR26 Vulnerability Detail Report (VER-RPT-VDT), rebuilt from every VDR report."
     },
     {
-      "path": ".well-known/vdr-accepted-vulnerabilities.json", "generator": "scripts/build-cr26-vdr.py",
+      "path": ".well-known/vdr-accepted-vulnerabilities.json", "generator": "scripts/package/build-cr26-vdr.py",
       "purpose": "Accepted Vulnerability Info (VER-RPT-AVI) in FedRAMP's schema: accepted findings and why.",
       "certification_data": true,
       "cadence": "nightly",
@@ -95,7 +95,7 @@
       "note": "CR26 Accepted Vulnerability Info (VER-RPT-AVI), rebuilt from every VDR report."
     },
     {
-      "path": ".well-known/vdr-history.json", "generator": "scripts/build-cr26-vdr.py",
+      "path": ".well-known/vdr-history.json", "generator": "scripts/package/build-cr26-vdr.py",
       "purpose": "Historical vulnerability activity (VER-TFR-MRH) in FedRAMP's schema.",
       "certification_data": true,
       "cadence": "nightly",
@@ -130,7 +130,7 @@
       "note": "The nightly's status beacon, signed by the nightly workflow's identity. The deploy gives nightly KSI method credit only when that signature verifies; if the nightly cannot sign, it publishes the beacon without a bundle and earns no credit. The watchdog pages on its age. The nightly runs twice a day, so 26 hours means runs have been missed."
     },
     {
-      "path": ".well-known/ksi-metrics.json", "generator": "scripts/build-ksi-metrics.py",
+      "path": ".well-known/ksi-metrics.json", "generator": "scripts/package/build-ksi-metrics.py",
       "purpose": "Daily metric data for each KSI and the status of persistent validation (SDR-CSX-KMT).",
       "certification_data": true,
       "cadence": "nightly",
@@ -145,7 +145,7 @@
         "deploy",
         "nightly"
       ],
-      "note": "Daily metric data for each KSI and the status of persistent validation, up to a year (SDR-CSX-KMT). Both workflows add a point with scripts/build-ksi-metrics.py: the deploy just before it builds the SDR, which carries the history, and the nightly every day. Each writer appends to the published history only after its signature verifies against either workflow."
+      "note": "Daily metric data for each KSI and the status of persistent validation, up to a year (SDR-CSX-KMT). Both workflows add a point with scripts/package/build-ksi-metrics.py: the deploy just before it builds the SDR, which carries the history, and the nightly every day. Each writer appends to the published history only after its signature verifies against either workflow."
     },
     {
       "path": ".well-known/ksi-signal-runtime.json", "generator": "infrastructure/lambda/index.js",
@@ -164,7 +164,7 @@
     },
     {
       "path": ".well-known/security-settings.json", "generator": "infrastructure/lambda/index.js",
-      "purpose": "The live value of every security setting the Secure Configuration Guide says the runtime emitter reads, for comparison with the guide (scripts/compare-scg.py).",
+      "purpose": "The live value of every security setting the Secure Configuration Guide says the runtime emitter reads, for comparison with the guide (scripts/package/compare-scg.py).",
       "cadence": "runtime",
       "max_age_hours": 26,
       "timestamp": {
@@ -178,7 +178,7 @@
       "note": "Signed in-band (provenance.attestation) with the runtime signal's key, by the same daily run; 26 hours tolerates one late run."
     },
     {
-      "path": ".well-known/ksi-signal.json", "generator": "scripts/build-ksi-signal.py",
+      "path": ".well-known/ksi-signal.json", "generator": "scripts/package/build-ksi-signal.py",
       "purpose": "The canonical inventory: every component in the boundary and every KSI validation result, under one signal_id.",
       "certification_data": true,
       "cadence": "deploy",
@@ -195,7 +195,7 @@
       "json_schema": "schemas/ksi-signal.schema.json"
     },
     {
-      "path": ".well-known/ksi-signal.json.intoto.jsonl", "generator": "scripts/build-provenance.py",
+      "path": ".well-known/ksi-signal.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
       "purpose": "Provenance attestation (in-toto) for the canonical inventory.",
       "cadence": "deploy",
       "max_age_hours": 336,
@@ -222,7 +222,7 @@
       ]
     },
     {
-      "path": ".well-known/ongoing-certification-report.json", "generator": "scripts/build-ocr.py",
+      "path": ".well-known/ongoing-certification-report.json", "generator": "scripts/package/build-ocr.py",
       "purpose": "Ongoing Certification Report in FedRAMP's schema.",
       "certification_data": true,
       "cadence": "deploy",
@@ -239,7 +239,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/significant-change-notifications.json", "generator": "scripts/build-scn.py",
+      "path": ".well-known/significant-change-notifications.json", "generator": "scripts/package/build-scn.py",
       "purpose": "Every Adaptive and Transformative change as a Significant Change Notification in FedRAMP's schema, with its type, reason, customer impact, plan, approver and record.",
       "certification_data": true,
       "cadence": "deploy",
@@ -256,7 +256,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/scn-evaluations.json", "generator": "scripts/build-scn-evaluations.py",
+      "path": ".well-known/scn-evaluations.json", "generator": "scripts/package/build-scn-evaluations.py",
       "purpose": "The audit record of every significant change evaluation: each pull request merged since the first SCN, with its security impact analysis answers, declared type and derived type.",
       "certification_data": true,
       "cadence": "deploy",
@@ -273,7 +273,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/cbom.json", "generator": "scripts/build-cbom.py",
+      "path": ".well-known/cbom.json", "generator": "scripts/package/build-cbom.py",
       "purpose": "The Cryptographic Bill of Materials: every cryptographic asset the system holds or relies on, with its algorithms and their quantum security.",
       "certification_data": false,
       "cadence": "deploy",
@@ -289,7 +289,7 @@
       ]
     },
     {
-      "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/build-scn.py",
+      "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/package/build-scn.py",
       "purpose": "An Atom feed of the Significant Change Notifications, the notification mechanism the package documents.",
       "cadence": "deploy",
       "max_age_hours": 336,
@@ -304,7 +304,7 @@
       "note": "XML, so the object's last-modified time is used."
     },
     {
-      "path": ".well-known/availability.json", "generator": "scripts/build-availability.py",
+      "path": ".well-known/availability.json", "generator": "scripts/package/build-availability.py",
       "purpose": "Measured availability of the offering.",
       "certification_data": true,
       "cadence": "deploy",
@@ -321,7 +321,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/policy-index.json", "generator": "scripts/build-policy-index.py",
+      "path": ".well-known/policy-index.json", "generator": "scripts/package/build-policy-index.py",
       "purpose": "The index of policies and procedures and where each is published.",
       "certification_data": true,
       "cadence": "deploy",
@@ -337,7 +337,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/secure-configuration-guide.json", "generator": "scripts/build-scg.py",
+      "path": ".well-known/secure-configuration-guide.json", "generator": "scripts/package/build-scg.py",
       "purpose": "The Secure Configuration Guide: the administrative and privileged accounts, the recommended value of each security setting and the checks that read it live, the cryptographic modules and their CMVP status, and the guide's release history.",
       "certification_data": true,
       "cadence": "deploy",
@@ -353,7 +353,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/ocr-issues.json", "generator": "scripts/issue-ocr.py",
+      "path": ".well-known/ocr-issues.json", "generator": "scripts/package/issue-ocr.py",
       "purpose": "The index of issued quarterly Ongoing Certification Reports, each frozen under ocr/<id>/ with its SHA-256.",
       "certification_data": true,
       "cadence": "deploy",
@@ -370,7 +370,7 @@
       "note": "The index of issued quarterly reports. The frozen snapshots it lists under /.well-known/ocr/<id>/ are not freshness-governed: they are meant to stay as issued, and verify-published checks them against the SHA-256s recorded here."
     },
     {
-      "path": ".well-known/security-decision-record.json", "generator": "scripts/build-sdr.py",
+      "path": ".well-known/security-decision-record.json", "generator": "scripts/package/build-sdr.py",
       "purpose": "Security Decision Record: the status of every applicable CR26 rule and KSI, and how each is met.",
       "certification_data": true,
       "cadence": "deploy",
@@ -387,7 +387,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/security-decision-record.json.intoto.jsonl", "generator": "scripts/build-provenance.py",
+      "path": ".well-known/security-decision-record.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
       "purpose": "Provenance attestation (in-toto) for the Security Decision Record.",
       "cadence": "deploy",
       "max_age_hours": 336,
@@ -400,7 +400,7 @@
       ]
     },
     {
-      "path": ".well-known/certification-package-overview.json", "generator": "scripts/build-cpo.py",
+      "path": ".well-known/certification-package-overview.json", "generator": "scripts/package/build-cpo.py",
       "purpose": "Certification Package Overview in FedRAMP's schema: the offering, its services and their scope, contacts and assessment status.",
       "certification_data": true,
       "cadence": "deploy",
@@ -417,7 +417,7 @@
       "markdown": true
     },
     {
-      "path": ".well-known/boundary-map.json", "generator": "scripts/build-boundary-graph.py",
+      "path": ".well-known/boundary-map.json", "generator": "scripts/package/build-boundary-graph.py",
       "purpose": "The authorization boundary map: zones, groups, components and data flows.",
       "cadence": "deploy",
       "max_age_hours": 720,
@@ -432,7 +432,7 @@
       ]
     },
     {
-      "path": ".well-known/reconcile-report.json", "generator": "scripts/reconcile-trust.py",
+      "path": ".well-known/reconcile-report.json", "generator": "scripts/trust/reconcile-trust.py",
       "purpose": "The reconciliation gate's report: whether the inventory matches what Terraform and live AWS say exists.",
       "cadence": "deploy",
       "max_age_hours": 720,
@@ -447,7 +447,7 @@
       ]
     },
     {
-      "path": ".well-known/trust-center.json", "generator": "scripts/build-trust-center.py",
+      "path": ".well-known/trust-center.json", "generator": "scripts/trust/build-trust-center.py",
       "purpose": "The Trust Center's data: checks, decision queue and log, policy catalog, per-app view and the page's framing.",
       "certification_data": true,
       "cadence": "deploy",
@@ -463,7 +463,7 @@
       ]
     },
     {
-      "path": ".well-known/trust-center-history.json", "generator": "scripts/build-trust-center-history.py",
+      "path": ".well-known/trust-center-history.json", "generator": "scripts/trust/build-trust-center-history.py",
       "purpose": "The append-only status history behind the Trust Center's trends: one point per day.",
       "cadence": "deploy",
       "max_age_hours": 720,
@@ -495,7 +495,7 @@
       "note": "Run by the operator (tools/boundary-map/corroborate.py), committed, and signed and published by the deploy."
     },
     {
-      "path": ".well-known/conformance-results.json", "generator": "scripts/build-conformance.py",
+      "path": ".well-known/conformance-results.json", "generator": "scripts/package/build-conformance.py",
       "purpose": "The conformance suite's results for the method profile.",
       "cadence": "deploy",
       "max_age_hours": 720,
@@ -513,7 +513,7 @@
     {
       "path": ".well-known/llms.txt",
       "purpose": "A plain-text map of this package for a person or an LLM: what each artifact is, how they join, and how to check the signatures.",
-      "generator": "scripts/build-llms-txt.py",
+      "generator": "scripts/trust/build-llms-txt.py",
       "cadence": "deploy",
       "max_age_hours": 720,
       "timestamp": {

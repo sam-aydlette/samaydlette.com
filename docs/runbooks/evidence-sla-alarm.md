@@ -33,7 +33,7 @@ Check the compliance Lambda (`samaydlette-com-opa-compliance`): its CloudWatch l
 
 ## `artifact-stale`
 
-The watchdog's log line for the run lists the stale artifacts under `stale`. To see the same from outside, run `python3 scripts/check-evidence-freshness.py --all https://samaydlette.com`.
+The watchdog's log line for the run lists the stale artifacts under `stale`. To see the same from outside, run `python3 scripts/trust/check-evidence-freshness.py --all https://samaydlette.com`.
 
 - **Deploy-cadence artifacts** (KSI signal, SSP, POA&M, trust center, boundary map, CDS artifacts): no deploy has run inside the window. Start and approve a deploy.
 - **`boundary-corroboration.json`:** run `tools/boundary-map/refresh-corroboration.sh`, merge the PR it opens, then start a deploy (`gh workflow run deploy-with-opa.yml`) and approve it.

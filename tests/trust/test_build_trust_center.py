@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-_ti_spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "build-trust-center-inputs.py")
+_ti_spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "package" / "build-trust-center-inputs.py")
 TC_INPUTS = importlib.util.module_from_spec(_ti_spec)
 _ti_spec.loader.exec_module(TC_INPUTS)
-spec = importlib.util.spec_from_file_location("btc", REPO / "scripts" / "build-trust-center.py")
+spec = importlib.util.spec_from_file_location("btc", REPO / "scripts" / "trust" / "build-trust-center.py")
 assert spec and spec.loader
 btc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(btc)

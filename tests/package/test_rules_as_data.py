@@ -22,7 +22,7 @@ def _load(name, rel):
     return m
 
 
-rules = _load("_rules", "scripts/_rules.py")
+rules = _load("_rules", "scripts/package/_rules.py")
 
 
 def _independent_matrix():
@@ -48,7 +48,7 @@ def test_t19_n1_has_no_timeframe():
 
 
 def test_t19_no_timeframe_matrix_is_typed_into_the_builder():
-    src = (REPO / "scripts" / "build-vdr-report.py").read_text()
+    src = (REPO / "scripts" / "package" / "build-vdr-report.py").read_text()
     assert "CLASS_C_SLA_DAYS" not in src
     # No literal (pain, lev, irv) -> days table survives anywhere in the builder.
     assert not re.search(r'\("N[1-5]",\s*(True|False),\s*(True|False)\)\s*:\s*\d+', src)
@@ -70,7 +70,7 @@ def test_hash_mismatch_fails_closed():
 
 
 def test_pin_is_published_by_the_builder():
-    vdr = _load("vdr", "scripts/build-vdr-report.py")
+    vdr = _load("vdr", "scripts/package/build-vdr-report.py")
     pin = vdr.rules_pin()
     sources = json.loads((RULES_DIR / "SOURCES.json").read_text())
     assert pin["commit"] == sources["commit"] and len(pin["commit"]) == 40
@@ -78,7 +78,7 @@ def test_pin_is_published_by_the_builder():
 
 
 def test_builder_lookup_uses_the_rules():
-    vdr = _load("vdr", "scripts/build-vdr-report.py")
+    vdr = _load("vdr", "scripts/package/build-vdr-report.py")
     for (pain, lev, irv), days in _independent_matrix().items():
         assert vdr.class_sla_days(pain, lev, irv) == days
     assert vdr.class_sla_days("N1", True, True) is None
@@ -127,7 +127,7 @@ def test_another_class_changes_the_rules_that_apply():
 
 
 def test_the_triage_policy_takes_the_class_from_the_profile(monkeypatch, tmp_path):
-    vdr = _load("vdr_fcp", "scripts/build-vdr-report.py")
+    vdr = _load("vdr_fcp", "scripts/package/build-vdr-report.py")
     c = vdr.class_sla_days("N2", True, True)
     monkeypatch.setattr(vdr._rules, "PROFILE", _profile(tmp_path, "Class B"))
     b = vdr.class_sla_days("N2", True, True)

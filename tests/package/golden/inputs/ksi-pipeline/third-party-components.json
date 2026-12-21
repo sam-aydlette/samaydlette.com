@@ -1,5 +1,5 @@
 {
-  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/build-ksi-signal.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision.",
+  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/package/build-ksi-signal.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision.",
   "components": {
     "ext::sigstore-fulcio": {
       "upstream_offering": "Sigstore public-good instance: Fulcio certificate authority",
@@ -8,7 +8,7 @@
         "upstream_runs": "The certificate authority that issues short-lived signing certificates bound to the CI run's OIDC identity.",
         "provider_configures": "Keyless signing in CI (cosign sign-blob), and the certificate identity and OIDC issuer every verification pins."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob; --certificate-identity, --certificate-oidc-issuer)", "scripts/verify-published.sh (--certificate-identity, --certificate-oidc-issuer)"],
+      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob; --certificate-identity, --certificate-oidc-issuer)", "scripts/trust/verify-published.sh (--certificate-identity, --certificate-oidc-issuer)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -20,7 +20,7 @@
         "upstream_runs": "The append-only transparency log and its inclusion proofs.",
         "provider_configures": "Signing with transparency-log upload (cosign defaults, not disabled) and verification that checks the inclusion proof in each bundle."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob --new-bundle-format)", "scripts/verify-published.sh (cosign verify-blob)"],
+      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob --new-bundle-format)", "scripts/trust/verify-published.sh (cosign verify-blob)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -44,7 +44,7 @@
         "upstream_runs": "Repository hosting, the Actions runners, Dependabot, and secret scanning.",
         "provider_configures": "Branch protection on main, the workflows and their permissions, the OPA gate, the SCN tag validator, and secret scanning with push protection."
       },
-      "evidence": ["scripts/build-ksi-signal.py (ext::github-repo verification text)", ".github/workflows/"],
+      "evidence": ["scripts/package/build-ksi-signal.py (ext::github-repo verification text)", ".github/workflows/"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -53,7 +53,7 @@
       "upstream_offering": null,
       "upstream_component_id": null,
       "responsibility_split": null,
-      "evidence": ["scripts/build-ksi-signal.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
+      "evidence": ["scripts/package/build-ksi-signal.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03; updated 2026-12-04 from the operator's statement that it is the free Duo Mobile app with no Duo tenant, used for GitHub only (AWS root uses a hardware MFA device). No upstream offering or responsibility split is drafted",
       "decided_by": null,
       "decided_on": null

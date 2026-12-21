@@ -1,4 +1,4 @@
-"""The quarterly issue of the Ongoing Certification Report (scripts/issue-ocr.py):
+"""The quarterly issue of the Ongoing Certification Report (scripts/package/issue-ocr.py):
 when one is due, the deploy freezes the OCR and the package beside it, records
 each file's SHA-256 in a signed index, and never replaces an issued snapshot.
 
@@ -13,7 +13,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "system"))
+sys.path.insert(0, str(REPO / "scripts" / "package"))
+sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _ocr_calendar as oc  # noqa: E402
 
 
@@ -24,8 +26,8 @@ def _load(name, file):
     return mod
 
 
-issue = _load("issue_ocr", "issue-ocr.py")
-cpo = _load("build_cpo", "build-cpo.py")
+issue = _load("issue_ocr", "package/issue-ocr.py")
+cpo = _load("build_cpo", "package/build-cpo.py")
 CAL = oc.load()
 NOV18 = datetime(2026, 11, 18, 12, tzinfo=timezone.utc)
 WORKFLOW = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()

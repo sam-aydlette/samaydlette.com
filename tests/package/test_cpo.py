@@ -1,4 +1,4 @@
-"""The Certification Package Overview in FedRAMP's schema (scripts/build-cpo.py).
+"""The Certification Package Overview in FedRAMP's schema (scripts/package/build-cpo.py).
 
 CPO-CSO-MTD (metadata) and CDS-CSO-SVC (the service list) cite these tests.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("build_cpo", REPO / "scripts" / "build-cpo.py")
+spec = importlib.util.spec_from_file_location("build_cpo", REPO / "scripts" / "package" / "build-cpo.py")
 cpo = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cpo)
 fs = cpo.fs

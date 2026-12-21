@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "build-ksi-signal.py")
+    spec = importlib.util.spec_from_file_location("bks", REPO / "scripts" / "package" / "build-ksi-signal.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

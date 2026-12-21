@@ -1,5 +1,5 @@
 {
-  "about": "The only hand-written words on the Trust Center: what CR26 asks, the seat questions, the \"Ask your own AI\" panel and its example questions, the sayings on the agency-to-finding walk, the rule status definitions, and which KSI each trend shows and which direction is better. None of it states this system's status; every number, status and reason on the page comes from published artifacts. scripts/build-trust-center.py validates this file (every rule and KSI ID must exist in the vendored FedRAMP rules and KSI catalog) and publishes it inside trust-center.json.",
+  "about": "The only hand-written words on the Trust Center: what CR26 asks, the seat questions, the \"Ask your own AI\" panel and its example questions, the sayings on the agency-to-finding walk, the rule status definitions, and which KSI each trend shows and which direction is better. None of it states this system's status; every number, status and reason on the page comes from published artifacts. scripts/trust/build-trust-center.py validates this file (every rule and KSI ID must exist in the vendored FedRAMP rules and KSI catalog) and publishes it inside trust-center.json.",
   "decided_by": "Sam Aydlette",
   "decided_on": "2026-12-02",
   "review_by": "2027-06-02",

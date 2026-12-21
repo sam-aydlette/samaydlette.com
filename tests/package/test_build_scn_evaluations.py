@@ -1,4 +1,4 @@
-"""The significant change evaluation log (scripts/build-scn-evaluations.py):
+"""The significant change evaluation log (scripts/package/build-scn-evaluations.py):
 SCN-CSO-MAR (auditable records of every evaluation) and SCN-CSO-HRM (JSON and
 human-readable)."""
 
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("build_scn_evaluations", REPO / "scripts" / "build-scn-evaluations.py")
+spec = importlib.util.spec_from_file_location("build_scn_evaluations", REPO / "scripts" / "package" / "build-scn-evaluations.py")
 ev = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ev)
 NOW = datetime(2026, 12, 18, tzinfo=timezone.utc)

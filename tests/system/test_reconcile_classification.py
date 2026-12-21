@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("rc", REPO / "scripts" / "reconcile-system.py")
+    spec = importlib.util.spec_from_file_location("rc", REPO / "scripts" / "system" / "reconcile-system.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
