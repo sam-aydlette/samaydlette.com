@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from _common import fedramp_id  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -197,7 +198,7 @@ def build(reg, modules, history):
         for s in reg["customer"]["settings"]])
     return {
         "guide_type": "secure-configuration-guide",
-        "fedramp_id": fedramp_id(),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
         "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-EXP", "CMU-CSO-CMD"],
         "version": reg["version"],
         "last_changed": history[0]["date"],

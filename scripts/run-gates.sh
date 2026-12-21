@@ -44,7 +44,7 @@
 # and context. SITE_DIR, when given, is served as it is (the test fixtures).
 #
 # When GATE_RESULTS_FILE is set, each gate run appends {run, result, at} to it
-# as one JSON line; scripts/_gates.py status reads it into per-check results
+# as one JSON line; scripts/lib/_gates.py status reads it into per-check results
 # for the status beacon. vdr records the one result of the VDR build, which the
 # register's vdr checks report (reported_by).
 set -euo pipefail
@@ -81,7 +81,7 @@ case "$cmd" in
     case "$py" in */*) py="$(cd "$(dirname "$py")" && pwd)/$(basename "$py")" ;; esac
     export PYTHON="$py"
     root="$here/.."
-    listed=$("$py" "$here/_gates.py" stage "$1") || exit 1
+    listed=$("$py" "$here/lib/_gates.py" "$here/../infrastructure/schemas/gate-modes.json" stage "$1") || exit 1
     [ -n "$listed" ] || { echo "::error::the gate register lists no runnable gate for stage $1" >&2; exit 1; }
     failed=()
     while IFS= read -r run; do
@@ -162,7 +162,7 @@ case "$cmd" in
     ;;
   reconcile)
     commit="${EXPECT_COMMIT:-$(git rev-parse HEAD)}"
-    # One gate per layer, in order (scripts/_reconcile.py). The evidence refresh
+    # One gate per layer, in order (scripts/lib/_reconcile.py). The evidence refresh
     # collects no inventory; it passes the verified published signal instead.
     inventory="${RECONCILE_INVENTORY:-$here/../build/system/inventory-components.json}"
     "${PYTHON:-python3}" "$here/reconcile-system.py" --live --inventory "$inventory"

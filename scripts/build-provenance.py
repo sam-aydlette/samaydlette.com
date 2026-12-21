@@ -32,8 +32,9 @@ import sys
 from pathlib import Path
 
 # Shared generator helpers. The insert is __file__-relative, so this script stays
-# runnable standalone from any working directory (see scripts/_common.py).
+# runnable standalone from any working directory (see scripts/lib/_common.py).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from _common import sha256_file  # noqa: E402
 
 # Reuse the signal builder's provenance logic so builder.id is single-sourced.

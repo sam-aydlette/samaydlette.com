@@ -27,6 +27,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _fedramp_schema as fs  # noqa: E402
 from _common import commit as _commit, fedramp_id  # noqa: E402
 
@@ -47,6 +48,11 @@ MECHANISM = ("Notifications are published here, signed, on every deploy: this fi
              "overview lists all three. There are no agency customers to address, so nothing is emailed.")
 RETENTION = ("Every notification since the first is kept; register rows are never deleted (SCN-CSO-HIS asks for "
              "12 months).")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+OFFERING = REPO / "data" / "cds" / "offering.json"
 
 
 def _fail(msg):
@@ -131,7 +137,7 @@ def _sort_key(n):
 
 
 def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
-    fid = fedramp_id()
+    fid = fedramp_id(OFFERING)
     notes = [n for n in (notification(r, fid, scn_dir) for r in rows) if n]
     notes.sort(key=_sort_key, reverse=True)
     ids = [n["providerExtensions"]["scnId"] for n in notes]
@@ -139,7 +145,7 @@ def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
     if dupes:
         _fail(f"duplicate SCN ids: {dupes}")
     return {
-        "fedramp_id": fedramp_id(),
+        "fedramp_id": fedramp_id(OFFERING),
         "signal_id": signal_id,
         "emitted_at": now.isoformat(),
         "commit": commit,

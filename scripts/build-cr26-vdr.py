@@ -44,6 +44,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 import _fedramp_schema as fs  # noqa: E402
@@ -67,6 +68,12 @@ SOURCES = {
 VDT_OUT = "vdr-detail-report.json"
 AVI_OUT = "vdr-accepted-vulnerabilities.json"
 MRH_OUT = "vdr-history.json"
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
 
 
 def _fail(msg):
@@ -254,7 +261,7 @@ def build(vdr, register, previous_vdt, previous_avi, previous_mrh, now):
             [a["vulnerabilityDetail"]["detection"]["detectedAt"] for a in accepted]
     earliest = min(times) if times else now.isoformat()
     to = now.isoformat()
-    cpo = {"certificationPackageOverviewUri": fs.CPO_URI, "fedramp_id": fedramp_id()}  # CDS-CSO-FID
+    cpo = {"certificationPackageOverviewUri": fs.CPO_URI, "fedramp_id": fedramp_id(OFFERING)}  # CDS-CSO-FID
     # REQ-GOV-2: like every VDR-family output, each names the method profile and
     # conformance results of the VDR report it came from.
     ext = {"source": "vdr-report.json", "vdrReportId": vdr.get("report_id"),

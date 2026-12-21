@@ -20,9 +20,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
 
 CHECK = "preapply.kev"
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 class InputError(Exception):
@@ -72,7 +79,7 @@ def main(argv=None):
     ap.add_argument("--grype", required=True, nargs="+", help="Grype JSON scans of the trees to deploy")
     args = ap.parse_args(argv)
 
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
     try:
         hits = kev_matches(args.grype, kev_ids(args.kev))
     except InputError as e:

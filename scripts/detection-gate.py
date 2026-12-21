@@ -47,6 +47,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "detection-feeds.json"
@@ -57,6 +58,12 @@ NIST_800_53_R5 = "standards/nist-800-53/v/5.0.0"
 # Whether a feed depends on a cloud provider (detection-feeds.json, platform).
 PLATFORMS = ("any", "aws")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def _fail(where, msg):
@@ -354,7 +361,7 @@ def main(argv=None):
     ap.add_argument("--now", default=None, help="ISO time to evaluate at (tests)")
     args = ap.parse_args(argv)
 
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
     cfg = load_config(args.config)
     now = _parse_time(args.now) if args.now else datetime.now(timezone.utc)
     if now is None:

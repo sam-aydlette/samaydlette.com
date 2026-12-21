@@ -35,8 +35,9 @@ import sys
 from pathlib import Path
 
 # Shared generator helpers. The insert is __file__-relative, so this script stays
-# runnable standalone from any working directory (see scripts/_common.py).
+# runnable standalone from any working directory (see scripts/lib/_common.py).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from _common import sha256_file  # noqa: E402
 import _apps  # noqa: E402
 import _redact  # noqa: E402
@@ -1300,7 +1301,7 @@ def build_cloud_components(tf_state, tf_outputs, module_dir="infrastructure/main
         # Sensitive-content hashing: IAM policy bodies are NOT included in the
         # canonical inventory directly; only their SHA-256 hash. The hash is
         # taken over the redacted, normalized body (policy_sha256;
-        # scripts/_redact.py): the Terraform that
+        # scripts/lib/_redact.py): the Terraform that
         # produces it is public, so a hash over the account ID would let anyone
         # recover it by trying every twelve-digit number. The full body
         # is reviewable in infrastructure/main.tf for anyone with repo access.
@@ -1748,7 +1749,7 @@ def build_account_component(components):
     Organization, Macie off, the root user signing in) have no other resource to
     land on. The account ID is read from the ARNs of the components already
     built, so the component exists only when the build saw this account; the
-    published signal carries it redacted (scripts/_redact.py). None when no ARN
+    published signal carries it redacted (scripts/lib/_redact.py). None when no ARN
     names an account, or when the ARNs name more than one."""
     accounts = {m.group(1) for c in components
                 for m in [ACCOUNT_IN_ARN.match(str(c.get("native_id") or ""))] if m}

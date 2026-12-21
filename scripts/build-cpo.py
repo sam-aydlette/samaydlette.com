@@ -41,6 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _fedramp_schema as fs  # noqa: E402
 import _ocr_calendar  # noqa: E402
 from _common import commit as _commit, run_url as _run_url  # noqa: E402

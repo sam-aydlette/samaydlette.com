@@ -145,8 +145,9 @@ def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the
     assert "--conformance conformance-results.json" in (REPO / "scripts" / "run-gates.sh").read_text()
     assert "verify-blob --bundle conformance-results.bundle" in nightly
     sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "lib"))
     from _freshness import load_freshness_config
-    art = next(a for a in load_freshness_config()["artifacts"] if a["path"] == ".well-known/conformance-results.json")
+    art = next(a for a in load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"] if a["path"] == ".well-known/conformance-results.json")
     assert art["signed"] and art["signature"] == ".well-known/conformance-results.bundle"
 
 

@@ -119,8 +119,9 @@ def test_each_grype_scan_is_checked_separately(tmp_path):
 
 def test_every_detection_feed_has_a_governed_mode():
     sys.path.insert(0, str(REPO / "scripts"))
+    sys.path.insert(0, str(REPO / "scripts" / "lib"))
     import _gates
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     for feed in _load().FEEDS:
         assert _gates.blocks(reg, f"detection.{feed}")
     assert _gates.blocks(reg, "detection.zap.missing") and _gates.blocks(reg, "detection.zap.stale")

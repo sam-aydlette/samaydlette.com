@@ -22,10 +22,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO / "build" / "system" / "findings.json"
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+GATE_MODES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def ingest_opa(path):
@@ -529,7 +535,7 @@ def main(argv=None):
     parser.add_argument("--findings", action="append", default=[], metavar="FILE", help="A normalized findings document (infrastructure/schemas/findings.schema.json) from a platform adapter, e.g. scripts/aws-findings-adapter.py; repeatable. Given but absent or invalid: the build fails.")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help="The collected findings document to write (default build/system/findings.json)")
     args = parser.parse_args(argv)
-    findings, rc = collect(args, _gates.load_gate_modes())
+    findings, rc = collect(args, _gates.load_gate_modes(default=GATE_MODES))
     if findings is None:
         return rc
     out = Path(args.output)

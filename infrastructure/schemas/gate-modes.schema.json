@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "gate-modes.schema.json",
   "title": "Gate-mode register",
-  "description": "The mode each gate check runs in and the decision behind it (REQ-GAT-1, REQ-GAT-4), where it runs (stages), who a failure is routed to (owner: a role from docs/governance/domains.json) and the known-bad input it must reject (fixture; for a reconcile check, an overlay on tests/system/fixtures/clean/) and, once it is on the runner, the script that runs it (run) or, for a check that runs inside another step, the script whose result it reports (reported_by). scripts/_gates.py enforces these rules and the cross-field ones (a non-default mode needs a reason and an unexpired review_by; a pipeline gate, which does not read its mode, must be block; every implemented check has exactly one entry) at build time.",
+  "description": "The mode each gate check runs in and the decision behind it (REQ-GAT-1, REQ-GAT-4), where it runs (stages), who a failure is routed to (owner: a role from docs/governance/domains.json) and the known-bad input it must reject (fixture; for a reconcile check, an overlay on tests/system/fixtures/clean/) and, once it is on the runner, the script that runs it (run) or, for a check that runs inside another step, the script whose result it reports (reported_by). scripts/lib/_gates.py enforces these rules and the cross-field ones (a non-default mode needs a reason and an unexpired review_by; a pipeline gate, which does not read its mode, must be block; every implemented check has exactly one entry) at build time.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "checks"],

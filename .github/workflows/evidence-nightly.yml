@@ -319,7 +319,7 @@ jobs:
     # metric history (`.well-known/ksi-metrics*`).
     environment: evidence-nightly
     # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
-    # appended here by scripts/_gates.py and published with this run's evidence.
+    # appended here by scripts/lib/_gates.py and published with this run's evidence.
     # Each gate's result (scripts/run-gates.sh) is appended to GATE_RESULTS_FILE;
     # the status beacon reports every nightly check in the register from it.
     env:
@@ -696,7 +696,7 @@ jobs:
         gitleaks version
 
     # Publication redaction gate over exactly the files the next step uploads
-    # (scripts/_redact.py): fails closed on any AWS account ID, then on anything
+    # (scripts/lib/_redact.py): fails closed on any AWS account ID, then on anything
     # the sensitive-information screen flags (infrastructure/schemas/gitleaks.toml).
     - name: Publication redaction gate (no AWS account ID)
       working-directory: infrastructure
@@ -848,7 +848,7 @@ jobs:
         # The gate-mode register version and every detect-and-recover event this
         # run recorded (REQ-GAT-1: a mode that does not block still publishes).
         # And each nightly check's result and owner, from the register and the runner.
-        python3 ../scripts/_gates.py status "${GATE_EVENTS_FILE}" "${GATE_RESULTS_FILE}" nightly > gate-status.json \
+        python3 ../scripts/lib/_gates.py ../infrastructure/schemas/gate-modes.json status "${GATE_EVENTS_FILE}" "${GATE_RESULTS_FILE}" nightly > gate-status.json \
           || echo '{"gates": null, "gate_events": null, "gate_results": null}' > gate-status.json
         # What G7 found about each detection input, when the gate got that far.
         [ -s detection.json ] || echo 'null' > detection.json
@@ -875,8 +875,8 @@ jobs:
             detection: $det[0],
             profile: (if $prof[0] then {profile_version: $prof[0].profile_version, conformance_sha256: $profsha} else null end)}' > vdr-status.json
         # The beacon always publishes, so it is redacted rather than gated: a
-        # failed AWS call's text can name the account (scripts/_redact.py).
-        python3 ../scripts/_redact.py vdr-status.json
+        # failed AWS call's text can name the account (scripts/lib/_redact.py).
+        python3 ../scripts/lib/_redact.py vdr-status.json
         cat vdr-status.json
         rm -f vdr-status.bundle
         cosign sign-blob --yes --new-bundle-format --bundle vdr-status.bundle vdr-status.json \

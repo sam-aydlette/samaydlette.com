@@ -25,6 +25,7 @@ FIX = REPO / "tests" / "system" / "fixtures" / "gates"
 TODAY = date(2026, 11, 4)
 
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _gates  # noqa: E402
 import _reconcile as reconcile_shared  # noqa: E402
 
@@ -285,7 +286,7 @@ def test_ci_never_honors_a_register_override(monkeypatch):
     monkeypatch.setenv("GATE_MODES_FILE", str(FIX / "gate-modes-undecided.json"))
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     with pytest.raises(SystemExit, match="not honored in CI"):
-        _gates.load_gate_modes(today=TODAY)
+        _gates.load_gate_modes(today=TODAY, default=REGISTER)
 
 
 def test_event_detail_cannot_forge_a_workflow_command(tmp_path, monkeypatch, capsys):
@@ -679,7 +680,7 @@ def test_a_bad_stage_owner_or_fixture_fails(tmp_path, field, value, msg):
 # ---- one runner: make gates STAGE=<stage> -------------------------------------------
 
 def test_the_pr_stage_runs_exactly_the_registered_scripts():
-    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(), "pr")
+    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pr")
     assert runs == ["scripts/check-policy-annotations.py", "scripts/check-wasm-safe.py",
                     "scripts/check-exceptions.py", "scripts/check-record-agreement.py"]
     assert missing == ["opa.plan", "scn.tag"]
@@ -689,7 +690,7 @@ def test_the_pr_stage_runs_exactly_the_registered_scripts():
 def test_pre_apply_runs_only_what_needs_the_deploy_context():
     # A check also listed for pr ran in the jobs the deploy needs, on the same
     # commit: it is covered, not run twice.
-    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(), "pre-apply")
+    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pre-apply")
     assert runs == ["scripts/check-runtime-divergence.py", "scripts/run-gates.sh detection",
                     "scripts/run-gates.sh kev"]
     assert missing == []
@@ -698,11 +699,11 @@ def test_pre_apply_runs_only_what_needs_the_deploy_context():
 
 def test_post_apply_and_pre_publish_run_the_deploys_later_gates():
     # The VDR's own checks run inside its build, not as separate scripts.
-    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(), "post-apply")
+    runs, missing, covered = _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "post-apply")
     assert sorted(runs) == ["scripts/run-gates.sh claims", "scripts/run-gates.sh ksi",
                             "scripts/run-gates.sh reconcile", "scripts/run-gates.sh vuln"]
     assert all(m.startswith(("vdr.", "detection.zap.")) for m in missing) and covered == []
-    assert _gates.stage_runs(_gates.load_gate_modes(), "pre-publish") == (["scripts/run-gates.sh redaction",
+    assert _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "pre-publish") == (["scripts/run-gates.sh redaction",
                                                                                 "scripts/run-gates.sh fedrampid",
                                                                                 "scripts/run-gates.sh accessibility"], [], [])
 
@@ -722,7 +723,7 @@ def test_the_accessibility_gate_passes_a_readable_page_once_its_data_has_loaded(
 
 
 def test_every_run_script_exists_and_its_check_names_its_stages():
-    for e in _gates.load_gate_modes()["checks"].values():
+    for e in _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")["checks"].values():
         if "run" in e:
             assert (REPO / e["run"].split()[0]).is_file(), e["run"]
             assert e["stages"], e["check"]
@@ -730,7 +731,7 @@ def test_every_run_script_exists_and_its_check_names_its_stages():
 
 def test_an_unknown_stage_is_refused():
     with pytest.raises(SystemExit, match="unknown stage"):
-        _gates.stage_runs(_gates.load_gate_modes(), "whenever")
+        _gates.stage_runs(_gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json"), "whenever")
 
 
 def test_the_runner_runs_every_gate_and_fails_if_any_failed(tmp_path):
@@ -752,7 +753,7 @@ def test_the_runner_runs_a_shell_gate_with_its_subcommand(tmp_path):
     stub.write_text(f'#!/bin/sh\ncase "$1" in *_gates.py) exec {sys.executable} "$@";; esac\nexit 0\n')
     stub.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k not in ("GATE_EVENTS_FILE", "GATE_MODES_FILE", "GITHUB_ACTIONS")}
-    reg = json.loads(_gates.DEFAULT_PATH.read_text())
+    reg = json.loads((REPO / "infrastructure" / "schemas" / "gate-modes.json").read_text())
     for c in reg["checks"]:
         if "run" in c and c["run"] != "scripts/run-gates.sh detection":
             del c["run"]
@@ -812,7 +813,7 @@ def test_the_beacon_reports_every_nightly_check_with_its_owner(tmp_path):
         {"run": "scripts/run-gates.sh reconcile", "result": "fail"},
         {"run": "scripts/run-gates.sh detection", "result": "maybe"},  # not a result: ignored
     ]) + "\n")
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     got = {r["check"]: r for r in _gates.stage_results(reg, "nightly", results)}
     assert set(got) == {n for n, e in reg["checks"].items() if "nightly" in e["stages"]}
     assert got["vuln-gate.unhandled"]["result"] == "pass"
@@ -832,14 +833,14 @@ def test_the_vdr_checks_report_the_vdr_builds_result(tmp_path, result):
     # The three checks run inside one VDR build, which records one result.
     results = tmp_path / "results.jsonl"
     results.write_text(json.dumps({"run": "scripts/run-gates.sh vdr", "result": result}) + "\n")
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     for stage in ("post-apply", "nightly"):
         got = {r["check"]: r["result"] for r in _gates.stage_results(reg, stage, results)}
         assert all(got[c] == result for c in VDR_CHECKS), (stage, got)
 
 
 def test_the_runner_does_not_run_a_check_another_step_reports():
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     for stage in ("post-apply", "nightly"):
         runs, missing, covered = _gates.stage_runs(reg, stage)
         assert "scripts/run-gates.sh vdr" not in runs

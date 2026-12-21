@@ -30,8 +30,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # Shared generator helpers. The insert is __file__-relative, so this script stays
-# runnable standalone from any working directory (see scripts/_common.py).
+# runnable standalone from any working directory (see scripts/lib/_common.py).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from _common import commit, fedramp_id, run_url  # noqa: E402
 import _assessor  # noqa: E402
 import _fedramp_schema  # noqa: E402
@@ -43,6 +44,12 @@ import _triage  # noqa: E402
 
 REGRESSION_POLICY = Path(__file__).resolve().parent.parent / "policies" / "compliance" / "regression.rego"
 NO_IVV = "None performed. Independent verification and validation are Impractical here: one-person, no-budget."
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
 
 
 def build_records(catalog):
@@ -388,7 +395,7 @@ def main():
         "schema": "fedramp-security-decision-record-schema-2026-06-24.json",
         "note": "The CR26 replacement for the System Security Plan: per-KSI records (20x).",
         "metadata": fedramp["metadata"],         # SDR-CSO-MTD
-        "fedramp_id": fedramp_id(),               # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),               # CDS-CSO-FID
         "class": prof.get("fedramp_class"),
         "impact_level": prof.get("impact_level"),
         "ksi_signal_id": (signal or {}).get("signal_id"),

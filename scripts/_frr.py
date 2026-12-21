@@ -45,6 +45,7 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 import _freshness  # noqa: E402
 import _redact  # noqa: E402

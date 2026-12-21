@@ -27,8 +27,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _freshness  # noqa: E402
 from _common import fedramp_id  # noqa: E402
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 def reports(cfg, root):
@@ -61,12 +69,12 @@ def main(argv=None):
     ap.add_argument("--root", default=".", help="directory holding the built reports")
     ap.add_argument("--config", default=None, help="governed freshness config (default: the repo's)")
     a = ap.parse_args(argv)
-    cfg = _freshness.load_freshness_config(a.config)
+    cfg = _freshness.load_freshness_config(a.config or FRESHNESS_CONFIG)
     paths = [Path(p) for p in a.files] if a.files else reports(cfg, Path(a.root))
     if not paths:
         print(f"::error::check-fedramp-id: no certification-data report under {a.root}", file=sys.stderr)
         return 2
-    found = violations(paths, fedramp_id())
+    found = violations(paths, fedramp_id(OFFERING))
     for v in found:
         print(f"::error::CDS-CSO-FID: {v}", file=sys.stderr)
     if found:

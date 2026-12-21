@@ -23,6 +23,7 @@ SCHEMA = REPO / "infrastructure" / "schemas" / "freshness-config.schema.json"
 BAD = REPO / "tests" / "trust" / "fixtures" / "freshness" / "freshness-config-invalid.json"
 
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from _freshness import load_freshness_config  # noqa: E402
 
 

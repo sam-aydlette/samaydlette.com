@@ -25,6 +25,7 @@ INPUTS = GOLDEN / "inputs" / "vdr-pipeline"
 EXPECTED = GOLDEN / "expected"
 NOW = datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc)
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 
 import _gates  # noqa: E402
 

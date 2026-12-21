@@ -22,7 +22,7 @@
 #
 # The modes below are governed decision records in
 # infrastructure/schemas/gate-modes.json (REQ-GAT-4), read through
-# scripts/_gates.py: `runtime-divergence.diverged` (G4) and
+# scripts/lib/_gates.py: `runtime-divergence.diverged` (G4) and
 # `runtime-divergence.observer-fault` (G7). What follows is the reasoning behind
 # the recorded modes; changing one is an edit to that register, with a reason
 # and a review date, not an edit here. A detect-and-recover fault is published
@@ -79,6 +79,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
 
 DEFAULT_URL = "https://samaydlette.com/.well-known/ksi-signal-runtime.json"
@@ -95,6 +96,12 @@ PASS = 0
 # be the thing that trusts remote text verbatim.
 _SANITIZE = str.maketrans({"\r": " ", "\n": " ", "\x00": ""})
 _MAX_FIELD = 200
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def clean(value):
@@ -161,7 +168,7 @@ def observer_fault(gates, msg):
 def evaluate(signal, max_age_hours, now=None, gates=None):
     """Return (exit_code, lines_to_print). Pure apart from the gate-mode
     register it reads, so the tests can drive it."""
-    gates = gates or _gates.load_gate_modes()
+    gates = gates or _gates.load_gate_modes(default=GATE_MODES)
     out = []
     div = signal.get("divergence")
     if not isinstance(div, dict):
@@ -254,7 +261,7 @@ def main():
     ap.add_argument("--allow-divergence", metavar="REASON", default=None,
                     help="break-glass: proceed despite divergence, recording REASON")
     a = ap.parse_args()
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
 
     if a.signal:
         signal = json.loads(open(a.signal).read())

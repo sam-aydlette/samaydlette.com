@@ -29,6 +29,7 @@ REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "package" / "fixtures" / "cr26"
 SCRIPT = REPO / "scripts" / "build-cr26-vdr.py"
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _decisions  # noqa: E402
 import _fedramp_schema as fs  # noqa: E402
 
@@ -262,7 +263,7 @@ def test_the_deploy_publishes_and_round_trips_the_reports():
     # The deploy uploads and round-trips what the config lists for it
     # (scripts/published-set.py; tests/trust/test_published_set.py runs both steps).
     import _freshness
-    arts = {a["path"]: a for a in _freshness.load_freshness_config()["artifacts"]}
+    arts = {a["path"]: a for a in _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]}
     for name in (mod.VDT_OUT, mod.AVI_OUT, mod.MRH_OUT):
         a = arts[f".well-known/{name}"]
         assert "deploy" in a["published_by"] and a["signature"] == f".well-known/{name.removesuffix('.json')}.bundle"

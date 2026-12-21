@@ -32,6 +32,10 @@
     "tools/**",
     ".github/workflows/**"
   ],
+  "library": {
+    "glob": "scripts/lib/**",
+    "note": "Shared code (redaction, gate modes, freshness-window validation, the reconciliation helpers, generator helpers). Any layer may import it; it names no repository path and reads only what its caller passes in, so sharing code couples no layer to another (SCN-2026-070, phase 9)."
+  },
   "files": [
     {
       "glob": "layers.json",
@@ -478,14 +482,6 @@
       "layer": "system"
     },
     {
-      "glob": "scripts/_common.py",
-      "layer": "system"
-    },
-    {
-      "glob": "scripts/_gates.py",
-      "layer": "system"
-    },
-    {
       "glob": "scripts/app-hooks.sh",
       "layer": "system"
     },
@@ -600,10 +596,6 @@
     {
       "glob": "scripts/reconcile-trust.py",
       "layer": "trust"
-    },
-    {
-      "glob": "scripts/_reconcile.py",
-      "layer": "system"
     },
     {
       "glob": "scripts/apps/**",
@@ -728,14 +720,6 @@
     {
       "glob": "scripts/validate-ksi-signal.py",
       "layer": "package"
-    },
-    {
-      "glob": "scripts/_freshness.py",
-      "layer": "trust"
-    },
-    {
-      "glob": "scripts/_redact.py",
-      "layer": "trust"
     },
     {
       "glob": "scripts/build-llms-txt.py",
@@ -949,18 +933,6 @@
       "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
-      "path": "scripts/_gates.py",
-      "direction": "to",
-      "until_phase": 9,
-      "reason": "The governed gate modes, applied by gates in every layer (the trust reconciliation gate among them); Phase 9 decides where shared code lives."
-    },
-    {
-      "path": "scripts/_reconcile.py",
-      "direction": "to",
-      "until_phase": 9,
-      "reason": "What the three reconciliation gates share (loaders, ARN normalization, governed modes, the hand-off); Phase 9 decides where shared code lives."
-    },
-    {
       "path": "scripts/build-provenance.py",
       "direction": "from",
       "until_phase": null,
@@ -988,34 +960,22 @@
       "accepted": "Sam Aydlette, 2026-12-19"
     },
     {
-      "path": "scripts/_common.py",
-      "direction": "from",
-      "until_phase": 9,
-      "reason": "The shared generator helpers read the offering's FedRAMP ID; Phase 9 decides where shared code lives."
-    },
-    {
-      "path": "scripts/_common.py",
-      "direction": "to",
-      "until_phase": 9,
-      "reason": "Shared generator helpers used by every layer; Phase 9 decides where shared code lives."
-    },
-    {
-      "path": "scripts/_redact.py",
-      "direction": "to",
-      "until_phase": 9,
-      "reason": "The account-ID redaction every generator applies before writing; Phase 9 decides where shared code lives."
-    },
-    {
-      "path": "scripts/_freshness.py",
-      "direction": "to",
-      "until_phase": 9,
-      "reason": "The freshness windows, read by package rules and gates as well as trust checks; Phase 9 decides where shared code lives."
-    },
-    {
       "path": "infrastructure/schemas/freshness-config.json",
       "direction": "to",
-      "until_phase": 9,
-      "reason": "The published-artifact register, read by the FedRAMP rule records as well as the trust checks; Phase 9 decides where shared code lives."
+      "until_phase": 11,
+      "reason": "The published-artifact register, read by the FedRAMP rule records as well as the trust checks; Phase 11 carries the freshness windows in the signed package bundle, so the trust layer reads them from the bundle."
+    },
+    {
+      "path": "scripts/gate-alerts.py",
+      "direction": "from",
+      "until_phase": 11,
+      "reason": "A system gate's alerts name the offering's FedRAMP ID, which the package holds (data/cds/offering.json); the read was hidden in the shared helpers until Phase 9 made each caller name its registers. Phase 11 decides where the offering's identity lives."
+    },
+    {
+      "path": "scripts/reconcile-trust.py",
+      "direction": "from",
+      "until_phase": 11,
+      "reason": "The trust reconciliation gate reads its governed modes from the system's gate-mode register; Phase 11 carries the trust gate's modes in the signed package bundle."
     }
   ]
 }

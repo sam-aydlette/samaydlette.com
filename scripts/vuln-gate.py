@@ -45,6 +45,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 import _gates  # noqa: E402
 
@@ -62,6 +63,11 @@ VULN_SOURCES = {"grype", "zap", "dependabot", "inspector", "access-analyzer", "g
 # The scanner fix state a vendor dependency needs: no fix yet. "wont-fix" (none
 # coming) is not a vendor dependency. Mirrors policies/triage.rego.
 NO_FIX_STATES = {"not-fixed"}
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+GATE_MODES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def load_register(path):
@@ -143,7 +149,7 @@ def main():
     ap.add_argument("--register", default=str(_decisions.DEFAULT_PATH))
     args = ap.parse_args()
 
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
     register = load_register(args.register)
 
     if args.vdr:

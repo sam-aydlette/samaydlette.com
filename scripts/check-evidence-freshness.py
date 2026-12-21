@@ -37,11 +37,19 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from _freshness import artifact_for, load_freshness_config, timestamp_of  # noqa: E402
 
 DEFAULT_URL = "https://samaydlette.com/.well-known/vdr-report.json"
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 def fetch(url, timeout=30):
@@ -149,7 +157,7 @@ def main(argv=None):
         return datetime.now(timezone.utc)
 
     try:
-        cfg = load_freshness_config(args.config)
+        cfg = load_freshness_config(args.config or FRESHNESS_CONFIG)
     except SystemExit as exc:
         print(exc, file=sys.stderr)
         return 2

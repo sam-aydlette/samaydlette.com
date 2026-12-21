@@ -32,13 +32,22 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import _gates  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 
 LABEL = "gate-alert"
 CONTEXTS = ("deploy", "nightly")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def title_for(context, run):
@@ -84,7 +93,7 @@ def _body(a, context):
     repo, run_id = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_RUN_ID", "")
     run_url = f"{server}/{repo}/actions/runs/{run_id}" if repo and run_id else "(local run)"
     sha = os.environ.get("GITHUB_SHA", "")
-    fid = f"FedRAMP ID: {fedramp_id()}"  # CDS-CSO-FID: every notification names the offering
+    fid = f"FedRAMP ID: {fedramp_id(OFFERING)}"  # CDS-CSO-FID: every notification names the offering
     if a["action"] == "close":
         return f"Passed in the {context} run {run_url} (commit {sha}). Closing.\n\n{fid}"
     lines = [f"Failed in the {context} run {run_url} (commit {sha}).", "", fid, ""]
@@ -146,7 +155,7 @@ def main(argv=None):
     for s in stages:
         if s not in _gates.STAGES:
             raise SystemExit(f"unknown stage {s!r}; one of {list(_gates.STAGES)}")
-    actions = plan(_gates.load_gate_modes(), a.context, stages, a.results, a.run_failed == "true")
+    actions = plan(_gates.load_gate_modes(default=GATE_MODES), a.context, stages, a.results, a.run_failed == "true")
     if a.dry_run:
         for x in actions:
             print(f"{x['action']}: {x['title']} {x['labels']}")

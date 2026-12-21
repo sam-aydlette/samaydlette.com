@@ -18,6 +18,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "tests" / "package"))
 import _common  # noqa: E402
 import _ksi_metrics as km  # noqa: E402
@@ -164,7 +165,7 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
     doc = km.load(out)
     last = doc["daily_metric_data"][-1]
     assert doc["ksi_signal_id"] == "sig-1" and doc["updated_by"]["source"] == "deploy"
-    assert doc["fedramp_id"] == _common.fedramp_id()
+    assert doc["fedramp_id"] == _common.fedramp_id(REPO / "data" / "cds" / "offering.json")
     assert last["source"] == "deploy" and "controls_in_scope" not in last
     assert last["persistent_validation"]["runtime"] == {"fresh": False, "divergence": None}
 

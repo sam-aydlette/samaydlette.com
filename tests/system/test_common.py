@@ -1,4 +1,4 @@
-"""Unit tests for scripts/_common.py — the shared generator helpers.
+"""Unit tests for scripts/lib/_common.py — the shared generator helpers.
 
 These helpers were extracted from verbatim duplicates across the generators. The
 extraction was verified output-neutral by byte-diffing regenerated artifacts, but
@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 
 import _common as c  # noqa: E402
 

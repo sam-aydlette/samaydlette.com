@@ -251,7 +251,7 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   ├── lambda/index.js             # runtime KSI emitter; runs the SAME Rego, compiled to Wasm
 │   └── bootstrap/                  # operator-applied: OIDC, IAM, CloudFront, DNSSEC, tf state
 ├── scripts/                        # the artifact generators — 25 live
-│   ├── _common.py                  # the shared helpers (classify, sha256_file, prop, ...)
+│   ├── lib/                        # the shared library: any layer imports it; it names no repository path
 │   ├── collect-inventory.py        # THE CANONICAL INVENTORY; everything derives from it
 │   ├── build-ksi-signal.py         # the KSI signal, built from the collected inventory
 │   ├── collect-findings.py         # the scanner findings; reads AWS findings only as normalized findings

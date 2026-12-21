@@ -40,6 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from _common import commit as _commit, fedramp_id  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -290,7 +291,7 @@ def build(signal, register, offering, cert, now, commit):
         "metadata": {
             "timestamp": now.isoformat(),
             "component": {"type": "application", "bom-ref": signal.get("system_id", "system"), "name": SITE_HOST},
-            "properties": _props(signal_id=signal["signal_id"], commit=commit, fedramp_id=fedramp_id(),
+            "properties": _props(signal_id=signal["signal_id"], commit=commit, fedramp_id=fedramp_id(OFFERING),
                                  assets=len(assets), quantum_vulnerable_assets=len(vulnerable),
                                  gaps=gaps, not_covered=register["not_covered"]),
         },
