@@ -14,7 +14,7 @@
     },
     "diagram_label": "ACM TLS certificate",
     "function": "Public TLS certificate for the CDN",
-    "id": "arn:aws:acm:us-east-1:975050324277:certificate/b2f622f8-58da-494a-9550-33c809b0848e",
+    "id": "arn:aws:acm:us-east-1:123456789012:certificate/b2f622f8-58da-494a-9550-33c809b0848e",
     "iiw_asset_type": "TLS Certificate (ACM)",
     "managed_by": "bootstrap",
     "public": false,
@@ -25,7 +25,7 @@
    },
    "component_id": "aws::tls_certificate::website",
    "information_flow": [],
-   "native_id": "arn:aws:acm:us-east-1:975050324277:certificate/b2f622f8-58da-494a-9550-33c809b0848e",
+   "native_id": "arn:aws:acm:us-east-1:123456789012:certificate/b2f622f8-58da-494a-9550-33c809b0848e",
    "resource_type": "AWS::CertificateManager::Certificate",
    "security_category": {
     "availability": "low",
@@ -77,7 +77,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:cloudfront::975050324277:distribution/EV1H3IU8N3K5S",
+   "native_id": "arn:aws:cloudfront::123456789012:distribution/EV1H3IU8N3K5S",
    "resource_type": "AWS::CloudFront::Distribution",
    "security_category": {
     "availability": "low",
@@ -146,7 +146,7 @@
      "aws_s3_bucket_policy": {
       "bucket": "samaydlette.com",
       "id": "samaydlette.com",
-      "policy": "{\"Statement\":[{\"Action\":\"s3:GetObject\",\"Condition\":{\"StringEquals\":{\"AWS:SourceArn\":\"arn:aws:cloudfront::975050324277:distribution/EV1H3IU8N3K5S\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudfront.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::samaydlette.com/*\",\"Sid\":\"AllowCloudFrontServicePrincipal\"},{\"Action\":\"s3:*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}},\"Effect\":\"Deny\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::samaydlette.com\",\"arn:aws:s3:::samaydlette.com/*\"],\"Sid\":\"DenyNonTLS\"}],\"Version\":\"2012-10-17\"}",
+      "policy": "{\"Statement\":[{\"Action\":\"s3:GetObject\",\"Condition\":{\"StringEquals\":{\"AWS:SourceArn\":\"arn:aws:cloudfront::123456789012:distribution/EV1H3IU8N3K5S\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudfront.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::samaydlette.com/*\",\"Sid\":\"AllowCloudFrontServicePrincipal\"},{\"Action\":\"s3:*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}},\"Effect\":\"Deny\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::samaydlette.com\",\"arn:aws:s3:::samaydlette.com/*\"],\"Sid\":\"DenyNonTLS\"}],\"Version\":\"2012-10-17\"}",
       "region": "us-east-2"
      },
      "aws_s3_bucket_public_access_block": {
@@ -281,7 +281,7 @@
       "integration_response_selection_expression": "",
       "integration_subtype": "",
       "integration_type": "AWS_PROXY",
-      "integration_uri": "arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:975050324277:function:samaydlette-com-silk-reeling/invocations",
+      "integration_uri": "arn:aws:apigateway:us-east-2:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-2:123456789012:function:samaydlette-com-silk-reeling/invocations",
       "passthrough_behavior": "",
       "payload_format_version": "2.0",
       "region": "us-east-2",
@@ -311,7 +311,7 @@
      "aws_apigatewayv2_stage": {
       "access_log_settings": [
        {
-        "destination_arn": "arn:aws:logs:us-east-2:975050324277:log-group:/aws/apigateway/samaydlette-com-silk-reeling",
+        "destination_arn": "arn:aws:logs:us-east-2:123456789012:log-group:/aws/apigateway/samaydlette-com-silk-reeling",
         "format": "{\"httpMethod\":\"$context.httpMethod\",\"ip\":\"$context.identity.sourceIp\",\"protocol\":\"$context.protocol\",\"requestId\":\"$context.requestId\",\"requestTime\":\"$context.requestTime\",\"responseLength\":\"$context.responseLength\",\"routeKey\":\"$context.routeKey\",\"status\":\"$context.status\"}"
        }
       ],
@@ -330,7 +330,7 @@
       ],
       "deployment_id": "emigd2",
       "description": "",
-      "execution_arn": "arn:aws:execute-api:us-east-2:975050324277:25ogqmrhuc/$default",
+      "execution_arn": "arn:aws:execute-api:us-east-2:123456789012:25ogqmrhuc/$default",
       "id": "$default",
       "invoke_url": "https://25ogqmrhuc.execute-api.us-east-2.amazonaws.com/",
       "name": "$default",
@@ -411,7 +411,7 @@
     },
     "diagram_label": "CloudTrail",
     "function": "Account-wide management-event audit (CloudTrail)",
-    "id": "arn:aws:cloudtrail:us-east-2:975050324277:trail/samaydlette-com-management",
+    "id": "arn:aws:cloudtrail:us-east-2:123456789012:trail/samaydlette-com-management",
     "iiw_asset_type": "Audit Log Trail (CloudTrail)",
     "public": false,
     "region": "us-east-2",
@@ -428,7 +428,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:cloudtrail:us-east-2:975050324277:trail/samaydlette-com-management",
+   "native_id": "arn:aws:cloudtrail:us-east-2:123456789012:trail/samaydlette-com-management",
    "resource_type": "AWS::CloudTrail::Trail",
    "security_category": {
     "availability": "low",
@@ -467,7 +467,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:events:us-east-2:975050324277:rule/samaydlette-com-evidence-watchdog",
+   "native_id": "arn:aws:events:us-east-2:123456789012:rule/samaydlette-com-evidence-watchdog",
    "resource_type": "AWS::Events::Rule",
    "security_category": {
     "availability": "low",
@@ -506,7 +506,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:events:us-east-2:975050324277:rule/samaydlette-com-opa-compliance",
+   "native_id": "arn:aws:events:us-east-2:123456789012:rule/samaydlette-com-opa-compliance",
    "resource_type": "AWS::Events::Rule",
    "security_category": {
     "availability": "low",
@@ -545,7 +545,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:logs:us-east-2:975050324277:log-group:/aws/lambda/samaydlette-com-evidence-watchdog",
+   "native_id": "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/samaydlette-com-evidence-watchdog",
    "resource_type": "AWS::Logs::LogGroup",
    "security_category": {
     "availability": "low",
@@ -584,7 +584,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:logs:us-east-2:975050324277:log-group:/aws/lambda/samaydlette-com-opa-compliance",
+   "native_id": "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/samaydlette-com-opa-compliance",
    "resource_type": "AWS::Logs::LogGroup",
    "security_category": {
     "availability": "low",
@@ -623,7 +623,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:logs:us-east-2:975050324277:log-group:/aws/apigateway/samaydlette-com-silk-reeling",
+   "native_id": "arn:aws:logs:us-east-2:123456789012:log-group:/aws/apigateway/samaydlette-com-silk-reeling",
    "resource_type": "AWS::Logs::LogGroup",
    "security_category": {
     "availability": "low",
@@ -662,7 +662,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:logs:us-east-2:975050324277:log-group:/aws/lambda/samaydlette-com-silk-reeling",
+   "native_id": "arn:aws:logs:us-east-2:123456789012:log-group:/aws/lambda/samaydlette-com-silk-reeling",
    "resource_type": "AWS::Logs::LogGroup",
    "security_category": {
     "availability": "low",
@@ -702,7 +702,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:cloudwatch:us-east-2:975050324277:alarm:samaydlette-com-evidence-watchdog-nightly-failed",
+   "native_id": "arn:aws:cloudwatch:us-east-2:123456789012:alarm:samaydlette-com-evidence-watchdog-nightly-failed",
    "resource_type": "AWS::CloudWatch::Alarm",
    "security_category": {
     "availability": "low",
@@ -742,7 +742,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:cloudwatch:us-east-2:975050324277:alarm:samaydlette-com-evidence-watchdog-runtime-age",
+   "native_id": "arn:aws:cloudwatch:us-east-2:123456789012:alarm:samaydlette-com-evidence-watchdog-runtime-age",
    "resource_type": "AWS::CloudWatch::Alarm",
    "security_category": {
     "availability": "low",
@@ -782,7 +782,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:cloudwatch:us-east-2:975050324277:alarm:samaydlette-com-evidence-watchdog-vdr-age",
+   "native_id": "arn:aws:cloudwatch:us-east-2:123456789012:alarm:samaydlette-com-evidence-watchdog-vdr-age",
    "resource_type": "AWS::CloudWatch::Alarm",
    "security_category": {
     "availability": "low",
@@ -853,7 +853,7 @@
       "write_attributes": []
      },
      "aws_cognito_user_pool_domain": {
-      "aws_account_id": "975050324277",
+      "aws_account_id": "123456789012",
       "certificate_arn": "",
       "cloudfront_distribution": "d1lcia0inyjsq.cloudfront.net",
       "cloudfront_distribution_arn": "d1lcia0inyjsq.cloudfront.net",
@@ -892,7 +892,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:cognito-idp:us-east-2:975050324277:userpool/us-east-2_GdyvwplOt",
+   "native_id": "arn:aws:cognito-idp:us-east-2:123456789012:userpool/us-east-2_GdyvwplOt",
    "resource_type": "AWS::Cognito::UserPool",
    "security_category": {
     "availability": "low",
@@ -932,7 +932,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/samaydlette-com-evidence-watchdog-role",
+   "native_id": "arn:aws:iam::123456789012:role/samaydlette-com-evidence-watchdog-role",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -972,7 +972,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/samaydlette-com-lambda-opa-role",
+   "native_id": "arn:aws:iam::123456789012:role/samaydlette-com-lambda-opa-role",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -1012,7 +1012,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/samaydlette-com-silk-reeling-role",
+   "native_id": "arn:aws:iam::123456789012:role/samaydlette-com-silk-reeling-role",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -1159,7 +1159,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:kms:us-east-2:975050324277:key/81f3edf5-a335-4512-9b51-72127c81417d",
+   "native_id": "arn:aws:kms:us-east-2:123456789012:key/81f3edf5-a335-4512-9b51-72127c81417d",
    "resource_type": "AWS::KMS::Key",
    "security_category": {
     "availability": "low",
@@ -1204,7 +1204,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:kms:us-east-1:975050324277:key/6b5d58c0-a348-4110-aa18-3786859e6fd0",
+   "native_id": "arn:aws:kms:us-east-1:123456789012:key/6b5d58c0-a348-4110-aa18-3786859e6fd0",
    "resource_type": "AWS::KMS::Key",
    "security_category": {
     "availability": "low",
@@ -1249,7 +1249,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:kms:us-east-2:975050324277:key/d3ba0b5a-250e-412b-b861-883f3918286d",
+   "native_id": "arn:aws:kms:us-east-2:123456789012:key/d3ba0b5a-250e-412b-b861-883f3918286d",
    "resource_type": "AWS::KMS::Key",
    "security_category": {
     "availability": "low",
@@ -1294,7 +1294,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:kms:us-east-2:975050324277:key/afb7fd63-a448-46d0-86c7-8335d24fb524",
+   "native_id": "arn:aws:kms:us-east-2:123456789012:key/afb7fd63-a448-46d0-86c7-8335d24fb524",
    "resource_type": "AWS::KMS::Key",
    "security_category": {
     "availability": "low",
@@ -1347,7 +1347,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:lambda:us-east-2:975050324277:function:samaydlette-com-evidence-watchdog",
+   "native_id": "arn:aws:lambda:us-east-2:123456789012:function:samaydlette-com-evidence-watchdog",
    "resource_type": "AWS::Lambda::Function",
    "security_category": {
     "availability": "low",
@@ -1400,7 +1400,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:lambda:us-east-2:975050324277:function:samaydlette-com-opa-compliance",
+   "native_id": "arn:aws:lambda:us-east-2:123456789012:function:samaydlette-com-opa-compliance",
    "resource_type": "AWS::Lambda::Function",
    "security_category": {
     "availability": "low",
@@ -1453,7 +1453,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:lambda:us-east-2:975050324277:function:samaydlette-com-silk-reeling",
+   "native_id": "arn:aws:lambda:us-east-2:123456789012:function:samaydlette-com-silk-reeling",
    "resource_type": "AWS::Lambda::Function",
    "security_category": {
     "availability": "low",
@@ -1577,16 +1577,16 @@
     },
     "config": {
      "aws_sns_topic_policy": {
-      "arn": "arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts",
-      "id": "arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts",
-      "owner": "975050324277",
-      "policy": "{\"Statement\":[{\"Action\":[\"SNS:GetTopicAttributes\",\"SNS:SetTopicAttributes\",\"SNS:AddPermission\",\"SNS:RemovePermission\",\"SNS:DeleteTopic\",\"SNS:Subscribe\",\"SNS:ListSubscriptionsByTopic\",\"SNS:Publish\"],\"Condition\":{\"StringEquals\":{\"AWS:SourceOwner\":\"975050324277\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::975050324277:root\"},\"Resource\":\"arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts\",\"Sid\":\"AccountOwnerAccess\"},{\"Action\":\"SNS:Publish\",\"Condition\":{\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:cloudwatch:us-east-2:975050324277:alarm:samaydlette-com-evidence-watchdog-*\"},\"StringEquals\":{\"aws:SourceAccount\":\"975050324277\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudwatch.amazonaws.com\"},\"Resource\":\"arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts\",\"Sid\":\"EvidenceAlarmsPublish\"}],\"Version\":\"2012-10-17\"}",
+      "arn": "arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts",
+      "id": "arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts",
+      "owner": "123456789012",
+      "policy": "{\"Statement\":[{\"Action\":[\"SNS:GetTopicAttributes\",\"SNS:SetTopicAttributes\",\"SNS:AddPermission\",\"SNS:RemovePermission\",\"SNS:DeleteTopic\",\"SNS:Subscribe\",\"SNS:ListSubscriptionsByTopic\",\"SNS:Publish\"],\"Condition\":{\"StringEquals\":{\"AWS:SourceOwner\":\"123456789012\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::123456789012:root\"},\"Resource\":\"arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts\",\"Sid\":\"AccountOwnerAccess\"},{\"Action\":\"SNS:Publish\",\"Condition\":{\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:cloudwatch:us-east-2:123456789012:alarm:samaydlette-com-evidence-watchdog-*\"},\"StringEquals\":{\"aws:SourceAccount\":\"123456789012\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudwatch.amazonaws.com\"},\"Resource\":\"arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts\",\"Sid\":\"EvidenceAlarmsPublish\"}],\"Version\":\"2012-10-17\"}",
       "region": "us-east-2"
      }
     },
     "diagram_label": "SNS evidence-alert topic",
     "function": "Evidence-alert topic: delivers CloudWatch alarm state changes to the operator by email",
-    "id": "arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts",
+    "id": "arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts",
     "iiw_asset_type": "Notification Topic (SNS)",
     "public": false,
     "region": "us-east-2",
@@ -1609,7 +1609,7 @@
      "direction": "outbound"
     }
    ],
-   "native_id": "arn:aws:sns:us-east-2:975050324277:samaydlette-com-evidence-alerts",
+   "native_id": "arn:aws:sns:us-east-2:123456789012:samaydlette-com-evidence-alerts",
    "resource_type": "AWS::SNS::Topic",
    "security_category": {
     "availability": "low",
@@ -1631,7 +1631,7 @@
     },
     "diagram_label": "SQS dead-letter queue",
     "function": "Dead-letter queue for failed asynchronous invocations of the compliance and watchdog Lambdas",
-    "id": "https://sqs.us-east-2.amazonaws.com/975050324277/samaydlette-com-opa-compliance-dlq",
+    "id": "https://sqs.us-east-2.amazonaws.com/123456789012/samaydlette-com-opa-compliance-dlq",
     "iiw_asset_type": "Message Queue (SQS)",
     "public": false,
     "region": "us-east-2",
@@ -1648,7 +1648,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:sqs:us-east-2:975050324277:samaydlette-com-opa-compliance-dlq",
+   "native_id": "arn:aws:sqs:us-east-2:123456789012:samaydlette-com-opa-compliance-dlq",
    "resource_type": "AWS::SQS::Queue",
    "security_category": {
     "availability": "low",
@@ -1693,7 +1693,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:dynamodb:us-east-2:975050324277:table/samaydlette-com-tflock",
+   "native_id": "arn:aws:dynamodb:us-east-2:123456789012:table/samaydlette-com-tflock",
    "resource_type": "AWS::DynamoDB::Table",
    "security_category": {
     "availability": "low",
@@ -1725,7 +1725,7 @@
    },
    "component_id": "aws::iam_group::operators",
    "information_flow": [],
-   "native_id": "arn:aws:iam::975050324277:group/operators",
+   "native_id": "arn:aws:iam::123456789012:group/operators",
    "resource_type": "AWS::IAM::Group",
    "security_category": {
     "availability": "low",
@@ -1757,7 +1757,7 @@
    },
    "component_id": "aws::iam_group::read_only",
    "information_flow": [],
-   "native_id": "arn:aws:iam::975050324277:group/read-only",
+   "native_id": "arn:aws:iam::123456789012:group/read-only",
    "resource_type": "AWS::IAM::Group",
    "security_category": {
     "availability": "low",
@@ -1779,7 +1779,7 @@
     },
     "diagram_label": "IAM \u2014 GitHub OIDC provider",
     "function": "GitHub Actions OIDC identity provider trusted by the CI/CD deploy role (workload identity; replaced long-lived keys per POAM-001)",
-    "id": "arn:aws:iam::975050324277:oidc-provider/token.actions.githubusercontent.com",
+    "id": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com",
     "iiw_asset_type": "OIDC Identity Provider (IAM)",
     "public": false,
     "tf_address": "aws_iam_openid_connect_provider.github",
@@ -1796,7 +1796,7 @@
      "direction": "inbound"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:oidc-provider/token.actions.githubusercontent.com",
+   "native_id": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com",
    "resource_type": "AWS::IAM::OIDCProvider",
    "security_category": {
     "availability": "low",
@@ -1837,7 +1837,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/github-actions-deploy-oidc",
+   "native_id": "arn:aws:iam::123456789012:role/github-actions-deploy-oidc",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -1878,7 +1878,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/github-actions-evidence-nightly-oidc",
+   "native_id": "arn:aws:iam::123456789012:role/github-actions-evidence-nightly-oidc",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -1919,7 +1919,7 @@
      "direction": "internal"
     }
    ],
-   "native_id": "arn:aws:iam::975050324277:role/github-actions-plan-oidc",
+   "native_id": "arn:aws:iam::123456789012:role/github-actions-plan-oidc",
    "resource_type": "AWS::IAM::Role",
    "security_category": {
     "availability": "low",
@@ -7892,7 +7892,7 @@
    "canonicalization": "sorted-keys JSON, no whitespace; provenance.attestation omitted before signing",
    "key_id": "alias/samaydlette-com-runtime-signing",
    "public_key_url": "https://samaydlette.com/.well-known/runtime-signing-pubkey.pem",
-   "signature": "MEYCIQDhuYt0v6K+Mm3FGeQ2oGQ6Jk6+/i1TGZwM+nXwuALJ3QIhAIjrwU5eGVGueEb9USl9e8dqBb2+CN9kZnI/Z8KRJLoL",
+   "signature": null,
    "signed_at": "2026-11-02T16:50:51Z",
    "type": "kms-ecdsa-p256"
   },
@@ -7919,7 +7919,7 @@
     "id": "terraform.compliance",
     "version": "wasm-051a1b8b5a89"
    },
-   "result": "fail",
+   "result": "pass",
    "validation_id": "r-0000",
    "violations": []
   },

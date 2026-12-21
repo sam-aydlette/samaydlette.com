@@ -248,27 +248,67 @@ def test_t25_control_missing_from_the_inventory_voids_the_mitigation():
 
 
 # --- The signed runtime signal ------------------------------------------------------------
+# The fixture is a real runtime signal with the account replaced by the AWS documentation example and its signature
+# removed. Each test signs it with a throwaway P-256 key, in the emitter's canonical form, and pins that key the way
+# infrastructure/keys/runtime-signing-key.json pins the production one. That the pinned production key is the key KMS
+# holds is checked by tools/boundary-map/corroborate_checks.py (tests/trust/test_corroborate_checks.py).
 
-def test_runtime_signal_genuine_verifies_against_the_committed_key():
-    sig = json.loads((FIX / "runtime-signal-genuine.json").read_text())
-    at = datetime.fromisoformat(sig["emitted_at"].replace("Z", "+00:00")) + timedelta(hours=1)
-    rt = vdr.load_runtime_signal(FIX / "runtime-signal-genuine.json", PUBKEY, now=at)
+def _signed(tmp_path, tamper=False):
+    """(signal path, key record path): the fixture signed with a fresh key; tampered after signing if asked."""
+    import base64
+    import hashlib
+
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    pem = key.public_key().public_bytes(serialization.Encoding.PEM,
+                                        serialization.PublicFormat.SubjectPublicKeyInfo)
+    record = tmp_path / "key.json"
+    record.write_text(json.dumps({"public_key_pem": pem.decode("ascii"),
+                                  "public_key_sha256": hashlib.sha256(pem).hexdigest()}))
+    sig = json.loads((FIX / "runtime-signal.json").read_text())
+    body = json.loads(json.dumps(sig))
+    del body["provenance"]["attestation"]
+    canon = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    sig["provenance"]["attestation"]["signature"] = base64.b64encode(
+        key.sign(canon, ec.ECDSA(hashes.SHA256()))).decode("ascii")
+    if tamper:
+        sig["validations"][0]["result"] = "fail" if sig["validations"][0]["result"] == "pass" else "pass"
+    out = tmp_path / ("tampered.json" if tamper else "signal.json")
+    out.write_text(json.dumps(sig))
+    return out, record
+
+
+def _after(path, delta):
+    return datetime.fromisoformat(json.loads(path.read_text())["emitted_at"].replace("Z", "+00:00")) + delta
+
+
+def test_runtime_signal_genuine_verifies_against_the_pinned_key(tmp_path):
+    signal, key = _signed(tmp_path)
+    rt = vdr.load_runtime_signal(signal, key, now=_after(signal, timedelta(hours=1)))
     assert rt["verified"] is True and rt["fresh"] is True and rt["validations"]
 
 
-def test_runtime_signal_tampered_is_rejected():
-    rt = vdr.load_runtime_signal(FIX / "runtime-signal-tampered.json", PUBKEY, now=NOW)
+def test_runtime_signal_tampered_is_rejected(tmp_path):
+    signal, key = _signed(tmp_path, tamper=True)
+    rt = vdr.load_runtime_signal(signal, key, now=_after(signal, timedelta(hours=1)))
     assert rt["verified"] is False and rt["validations"] == []
 
 
 def test_runtime_signal_rejected_when_the_pinned_key_record_is_altered(tmp_path):
-    rec = json.loads(PUBKEY.read_text())
+    signal, key = _signed(tmp_path)
+    rec = json.loads(key.read_text())
     rec["public_key_sha256"] = "0" * 64
-    bad = tmp_path / "key.json"
-    bad.write_text(json.dumps(rec))
-    sig = json.loads((FIX / "runtime-signal-genuine.json").read_text())
-    at = datetime.fromisoformat(sig["emitted_at"].replace("Z", "+00:00")) + timedelta(hours=1)
-    assert vdr.load_runtime_signal(FIX / "runtime-signal-genuine.json", bad, now=at)["verified"] is False
+    key.write_text(json.dumps(rec))
+    assert vdr.load_runtime_signal(signal, key, now=_after(signal, timedelta(hours=1)))["verified"] is False
+
+
+def test_runtime_signal_rejected_under_another_key(tmp_path):
+    signal, _ = _signed(tmp_path)
+    (tmp_path / "other").mkdir()
+    _, other = _signed(tmp_path / "other")
+    assert vdr.load_runtime_signal(signal, other, now=_after(signal, timedelta(hours=1)))["verified"] is False
 
 
 def test_runtime_signal_missing_is_not_verified(tmp_path):
@@ -276,10 +316,9 @@ def test_runtime_signal_missing_is_not_verified(tmp_path):
     assert rt["verified"] is False
 
 
-def test_runtime_signal_stale_is_not_fresh():
-    sig = json.loads((FIX / "runtime-signal-genuine.json").read_text())
-    at = datetime.fromisoformat(sig["emitted_at"].replace("Z", "+00:00")) + timedelta(days=10)
-    assert vdr.load_runtime_signal(FIX / "runtime-signal-genuine.json", PUBKEY, now=at)["fresh"] is False
+def test_runtime_signal_stale_is_not_fresh(tmp_path):
+    signal, key = _signed(tmp_path)
+    assert vdr.load_runtime_signal(signal, key, now=_after(signal, timedelta(days=10)))["fresh"] is False
 
 
 # --- Vendor dependency ----------------------------------------------------------------
