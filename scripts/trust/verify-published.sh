@@ -184,6 +184,30 @@ else
   bad "cross-artifact reconciliation"
 fi
 
+# The package manifest (signature checked above) must describe exactly the
+# package files served beside it: the same inventory, and every entry's
+# sha256 matching the file fetched here (scripts/package/build-package-manifest.py).
+if python3 -c 'import hashlib, json, sys
+from pathlib import Path
+work = Path(sys.argv[1])
+m = json.loads((work / "package-manifest.json").read_text())
+sig = json.loads((work / "ksi-signal.json").read_text())["signal_id"]
+named = m.get("signal_id")
+errs = [] if named == sig else ["names inventory %s, ksi-signal.json is %s" % (named, sig)]
+for e in m.get("artifacts", []):
+    path = e["path"]
+    f = work / path.split("/", 1)[1]
+    if not f.is_file():
+        errs.append(path + " was not fetched")
+    elif hashlib.sha256(f.read_bytes()).hexdigest() != e["sha256"]:
+        errs.append(path + " does not match its sha256")
+[print("        " + x) for x in errs[:10]]
+sys.exit(1 if errs or not m.get("artifacts") else 0)' "$work"; then
+  ok "package-manifest.json matches every package file served and the published inventory"
+else
+  bad "package-manifest.json does not match the served package"
+fi
+
 echo ""
 echo "== 4. CR26 schema conformance (FedRAMP 2026-06-24 schemas, vendored by sha256) =="
 for pair in vdr-detail-report:vdt vdr-accepted-vulnerabilities:avi vdr-history:mrh; do

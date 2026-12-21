@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://samaydlette.com/.well-known/package-manifest.schema.json",
+  "title": "Package manifest",
+  "description": "One signed index of every package artifact: path, sha256, size, media type, signature, schema and freshness window. Written by scripts/package/build-package-manifest.py; a consumer checks the whole package from this one file (SCN-2026-070, phase 11a). A major schema_version changes when an artifact is removed or renamed, or a field here changes meaning.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "signal_id", "commit", "built_by", "built_at", "freshness_config_sha256", "artifacts"],
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$"},
+    "signal_id": {"type": "string", "minLength": 1, "description": "The inventory every listed artifact is built from."},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The commit of the run that wrote this manifest."},
+    "built_by": {"enum": ["deploy", "nightly"], "description": "The workflow that wrote this manifest. The nightly refreshes the files it republishes and carries the other entries forward."},
+    "built_at": {"type": "string", "format": "date-time"},
+    "freshness_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The freshness register the windows come from."},
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "size", "media_type", "generator", "cadence", "max_age_hours"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^\\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0},
+          "media_type": {"type": "string", "minLength": 1},
+          "generator": {"type": "string", "pattern": "^scripts/package/[A-Za-z0-9_-]+\\.py$"},
+          "cadence": {"enum": ["nightly", "runtime", "deploy", "operator"]},
+          "max_age_hours": {"type": "integer", "minimum": 1},
+          "signature": {"type": "string", "pattern": "^\\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "json_schema": {"type": "string"},
+          "schema_version": {"type": "string"}
+        }
+      }
+    }
+  }
+}

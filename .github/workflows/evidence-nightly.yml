@@ -904,6 +904,7 @@ jobs:
     # (infrastructure/bootstrap/evidence-nightly.tf). The SDR, which carries this
     # history, stays on the reviewed deploy path.
     - name: Daily KSI metrics (SDR-CSX-KMT)
+      id: metrics
       if: ${{ always() && steps.awscreds.outcome == 'success' && steps.pinned.outcome == 'success' && steps.opa.outcome == 'success' }}
       working-directory: infrastructure
       env:
@@ -934,6 +935,50 @@ jobs:
         put ksi-metrics.bundle
         aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" \
           --paths "/.well-known/ksi-metrics*" --query 'Invalidation.Id' --output text
+
+    # The package manifest (scripts/package/build-package-manifest.py) must
+    # describe the package files actually served, so the nightly refreshes the
+    # entries for the files this run published and carries every other entry
+    # forward from the published manifest, after its signature verifies against
+    # the deploy or this workflow. Until a deploy has published one there is
+    # nothing to carry forward, and the step says so. The role writes exactly
+    # .well-known/package-manifest.json and .bundle
+    # (infrastructure/bootstrap/evidence-nightly.tf).
+    - name: Refresh the package manifest
+      if: ${{ always() && (steps.publish.outcome == 'success' || steps.metrics.outcome == 'success') }}
+      working-directory: infrastructure
+      env:
+        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        NIGHTLY_SIGNER_IDENTITY: 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
+        VDR_PUBLISHED: ${{ steps.publish.outcome == 'success' }}
+        METRICS_PUBLISHED: ${{ steps.metrics.outcome == 'success' }}
+      run: |
+        set -euo pipefail
+        bash ../scripts/trust/fetch-verified.sh package-manifest package-manifest-previous.json \
+          "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
+        if [ ! -f package-manifest-previous.json ]; then
+          echo "No package manifest published yet; the next deploy writes the first one."; exit 0
+        fi
+        refreshed=()
+        if [ "$VDR_PUBLISHED" = true ]; then
+          refreshed+=(vdr-report.json vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)
+        fi
+        if [ "$METRICS_PUBLISHED" = true ]; then refreshed+=(ksi-metrics.json); fi
+        python3 ../scripts/package/build-package-manifest.py --by nightly \
+          --previous package-manifest-previous.json --refreshed "${refreshed[@]}" --output package-manifest.json
+        python3 ../scripts/trust/check-published-redaction.py package-manifest.json
+        rm -f package-manifest.bundle
+        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
+        put() {
+          aws s3api put-object --bucket "${SITE_BUCKET}" --key ".well-known/$1" --body "$1" \
+            --content-type application/json --cache-control "public, max-age=300" \
+            --query 'ETag' --output text > /dev/null
+          echo "published .well-known/$1"
+        }
+        put package-manifest.json
+        put package-manifest.bundle
+        aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" \
+          --paths "/.well-known/package-manifest.*" --query 'Invalidation.Id' --output text
 
     - name: Upload the gate results for the alert job
       if: always()

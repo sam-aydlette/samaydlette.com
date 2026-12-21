@@ -16,8 +16,8 @@
 # PutObject under one S3 key prefix". It cannot apply Terraform (it has no
 # Terraform state access and no resource-mutating permission of any kind), it
 # cannot sync the website, and it cannot write a single object outside
-# `.well-known/vdr-*` and `.well-known/ksi-metrics*`. Everything else it can do
-# is read-only.
+# `.well-known/vdr-*`, `.well-known/ksi-metrics*` and the two package manifest
+# keys. Everything else it can do is read-only.
 #
 # The scope below is the whole permission set, and it is short on purpose. If a
 # future change to the nightly workflow needs a permission that is not here,
@@ -73,7 +73,7 @@ data "aws_iam_policy_document" "evidence_nightly_trust" {
 
 resource "aws_iam_role" "evidence_nightly" {
   name                 = "github-actions-evidence-nightly-oidc"
-  description          = "Unattended nightly VDR and KSI metrics refresh. PutObject under .well-known/vdr-* and .well-known/ksi-metrics* plus read-only reconciliation reads. No Terraform, no website sync."
+  description          = "Unattended nightly VDR and KSI metrics refresh. PutObject under .well-known/vdr-*, .well-known/ksi-metrics* and the package manifest, plus read-only reconciliation reads. No Terraform, no website sync."
   assume_role_policy   = data.aws_iam_policy_document.evidence_nightly_trust.json
   max_session_duration = 3600
 
@@ -81,7 +81,7 @@ resource "aws_iam_role" "evidence_nightly" {
 }
 
 # -----------------------------------------------------------------------------
-# WRITE: two prefixes, and nothing else in the bucket
+# WRITE: two prefixes and two exact keys, and nothing else in the bucket
 # -----------------------------------------------------------------------------
 # The published set the nightly refreshes is vdr-report.json, vdr-report.bundle,
 # vdr-report.md, vdr-trend.json and vdr-trend.bundle. The resource pattern is
@@ -98,6 +98,14 @@ resource "aws_iam_role" "evidence_nightly" {
 # the SDR itself stays on the reviewed deploy path. Approved by the operator,
 # 2026-11-19.
 #
+# The two exact keys are the package manifest (SCN-2026-070, phase 11a): one
+# signed index of every package artifact's sha256. The nightly republishes six
+# of those artifacts, so it refreshes their entries and carries the rest
+# forward from the published manifest, after verifying its signature; without
+# this the served manifest would name stale bytes between deploys. Exact keys,
+# not a prefix, so no other object becomes writable. Approved by the operator,
+# 2026-12-21.
+#
 # No s3:DeleteObject: an unattended job should never be able to unpublish
 # evidence. No s3:GetObject either — the workflow verifies its own publish by
 # fetching the public URL through CloudFront, which is both a stronger check
@@ -105,12 +113,14 @@ resource "aws_iam_role" "evidence_nightly" {
 # The bucket default-encrypts with SSE-S3, so no KMS permission is involved.
 data "aws_iam_policy_document" "evidence_nightly_publish" {
   statement {
-    sid     = "PublishVdrAndKsiMetricsOnly"
+    sid     = "PublishNightlyEvidenceOnly"
     effect  = "Allow"
     actions = ["s3:PutObject"]
     resources = [
       "arn:aws:s3:::${var.domain_name}/.well-known/vdr-*",
       "arn:aws:s3:::${var.domain_name}/.well-known/ksi-metrics*",
+      "arn:aws:s3:::${var.domain_name}/.well-known/package-manifest.json",
+      "arn:aws:s3:::${var.domain_name}/.well-known/package-manifest.bundle",
     ]
   }
 }
