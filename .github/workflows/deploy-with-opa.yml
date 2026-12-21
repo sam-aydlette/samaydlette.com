@@ -639,7 +639,7 @@ jobs:
       # GITHUB_TOKEN cannot read them.
       actions: read
     # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
-    # appended here by scripts/_gates.py and published with this run's evidence.
+    # appended here by scripts/lib/_gates.py and published with this run's evidence.
     # Each gate's result (scripts/run-gates.sh) goes to GATE_RESULTS_FILE, for
     # the gate alerts job.
     env:
@@ -1651,7 +1651,7 @@ jobs:
     # Publication redaction gate: no artifact this run is about to publish
     # carries an AWS account ID, or anything the sensitive-information screen
     # (infrastructure/schemas/gitleaks.toml, run with the pinned gitleaks) flags.
-    # The inventory builder redacts the account ID (scripts/_redact.py) and
+    # The inventory builder redacts the account ID (scripts/lib/_redact.py) and
     # everything else derives from the inventory; this
     # fails closed if anything slipped past that, before a byte is uploaded.
     # It scans exactly what the next step uploads (bundles and the compiled

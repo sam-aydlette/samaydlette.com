@@ -19,7 +19,7 @@ Feeds:
   --security-hub     AWS Security Hub CSPM failed controls (NIST SP 800-53 r5), as fetched
   --guardduty        Amazon GuardDuty threat findings, as fetched
 
-Each published field has the AWS account ID masked (scripts/_redact.py). The
+Each published field has the AWS account ID masked (scripts/lib/_redact.py). The
 `source` of each finding is the name the decision register and the gates know it
 by (VULN_SOURCES in build-vdr-report.py and vuln-gate.py).
 
@@ -34,6 +34,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _redact  # noqa: E402
 
 SCHEMA_VERSION = "findings/v1"
@@ -85,7 +86,7 @@ def ingest_inspector(path):
         vid = det.get("vulnerabilityId") or "inspector"
         res = (f.get("resources") or [{}])[0]
         # Published, so the account ID is masked as the inventory masks it
-        # (scripts/_redact.py); resolve_component matches the masked form.
+        # (scripts/lib/_redact.py); resolve_component matches the masked form.
         arn = _redact.redact_text(re.sub(r":(\$LATEST|\d+)$", "", str(res.get("id") or "")))
         function = ((res.get("details") or {}).get("awsLambdaFunction") or {}).get("functionName") \
             or arn.rsplit(":", 1)[-1]

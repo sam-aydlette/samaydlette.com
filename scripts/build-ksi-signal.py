@@ -31,8 +31,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # Shared generator helpers. The insert is __file__-relative, so this script stays
-# runnable standalone from any working directory (see scripts/_common.py).
+# runnable standalone from any working directory (see scripts/lib/_common.py).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from _common import fedramp_id  # noqa: E402
 import _ksi_methods  # noqa: E402
 import _redact  # noqa: E402
@@ -55,6 +56,12 @@ SYSTEM_ID = "urn:samaydlette:website-prod"
 # =============================================================================
 # VALIDATION JOINER
 # =============================================================================
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
 
 
 def build_validations(validations_doc, components):
@@ -363,7 +370,7 @@ def main(argv=None):
         "$schema": schema_id,
         "signal_version": SIGNAL_VERSION,
         "signal_id": str(uuid.uuid4()),
-        "fedramp_id": fedramp_id(),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
         "emitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "emitter": "deploy",
         "csp": CSP,
@@ -408,7 +415,7 @@ def main(argv=None):
         },
     }
 
-    # The account ID never leaves the build (scripts/_redact.py): every ARN and
+    # The account ID never leaves the build (scripts/lib/_redact.py): every ARN and
     # configuration value is published with ACCOUNT in its place, and the
     # publication gate fails the deploy on any twelve-digit number that remains.
     signal = _redact.redact(signal)

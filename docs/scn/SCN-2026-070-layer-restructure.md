@@ -56,7 +56,10 @@ Each phase is one PR, with its own plan approved before work starts.
 6. `reconcile.py` splits into three gates, keeping the invariant letters.
 7. The watchdog is renamed `evidence-sla-watchdog` and labeled trust.
 8. The trend ledger's working copy moves to `build/package/`.
-9. The scripts move into layer folders.
+9. Shared code becomes a library, `scripts/lib/`, that any layer may import
+   and that names no repository path: each caller passes in the registers it
+   reads (9a). The scripts then move into layer folders (9b). The registers
+   that still cross layers travel in the package bundle in phase 11.
 10. A design for a signed package bundle: a manifest of the package
     artifacts, signed by the package layer, so a trust center (or any other
     consumer) only publishes and verifies it. It settles the signer identity,

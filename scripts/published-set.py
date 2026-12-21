@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _freshness  # noqa: E402
 
 ATTESTATION = ".intoto.jsonl"
@@ -44,6 +45,12 @@ NOT_SCANNED = (".bundle", ".tar.gz", ATTESTATION)
 SHORT_CACHE = "public, max-age=300"
 SCHEMA_CACHE = "public, max-age=3600"
 SIGNERS = ("deploy", "nightly")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 def content_type(name):
@@ -128,7 +135,7 @@ def main(argv=None):
     ap.add_argument("--root", default=".", help="directory the artifacts were built in")
     ap.add_argument("--config", default=None, help="governed freshness config")
     args = ap.parse_args(argv)
-    cfg = _freshness.load_freshness_config(args.config)
+    cfg = _freshness.load_freshness_config(args.config or FRESHNESS_CONFIG)
     if args.mode == "signed":
         for art, sig, kind, signers, optional in signed(cfg):
             print(f"{art}\t{sig}\t{kind}\t{','.join(signers)}\t{'optional' if optional else 'required'}")

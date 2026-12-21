@@ -28,6 +28,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _freshness  # noqa: E402
 import _triage  # noqa: E402
 
@@ -41,6 +42,11 @@ OPERATOR = "Sam Aydlette"
 GATE_POLICY_ID = "terraform.compliance"
 OBSERVE_KINDS = ("detection-feed", "runtime-divergence", "beacon", "plan-gate")
 STAGES = ("plan", "live", "deploy", "nightly")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+FRESHNESS_CONFIG = REPO / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 def _fail(msg):
@@ -248,7 +254,7 @@ def check_runs(methods, *, deploy_signal, vdr, beacon, runtime_signal, beacon_fr
 def facts(*, deploy_signal, vdr, beacon, runtime_signal, now=None, cfg=None, methods=None,
           applicability=None, rules=None, ksis=None):
     now = now or datetime.now(timezone.utc)
-    cfg = cfg or _freshness.load_freshness_config()
+    cfg = cfg or _freshness.load_freshness_config(FRESHNESS_CONFIG)
     beacon_fresh = _fresh(beacon, "vdr-status.json", now, cfg)
     runtime_fresh = _fresh(runtime_signal, "ksi-signal-runtime.json", now, cfg)
     known = ksis if ksis is not None else catalog_ksis()

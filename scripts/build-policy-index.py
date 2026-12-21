@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from _common import fedramp_id  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -40,6 +41,11 @@ RELATED = {
     "privacy-threshold-analysis": "PT family",
     "rules-of-behavior": "PL-4, PS family",
 }
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+OFFERING = REPO / "data" / "cds" / "offering.json"
 
 
 def _is_shallow():
@@ -119,7 +125,7 @@ def main():
     entries = [index_file(f) for f in files]
     index = {
         "index_type": "policy-and-procedure-index",
-        "fedramp_id": fedramp_id(),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
         "rule": "CDS-CSO-IRP",
         "count": len(entries),
         "entries": entries,

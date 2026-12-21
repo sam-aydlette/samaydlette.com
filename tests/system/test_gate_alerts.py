@@ -9,6 +9,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _gates  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("gate_alerts", REPO / "scripts" / "gate-alerts.py")
@@ -30,7 +31,7 @@ def _by_title(actions):
 
 
 def test_a_failing_gate_opens_one_issue_for_its_command_with_every_owner(tmp_path):
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     acts = _by_title(ga.plan(reg, "nightly", ["nightly"], _results(tmp_path, **{RECONCILE: "fail"}), True))
     a = acts[ga.title_for("nightly", RECONCILE)]
     assert a["action"] == "open"
@@ -43,7 +44,7 @@ def test_a_failing_gate_opens_one_issue_for_its_command_with_every_owner(tmp_pat
 
 
 def test_a_passing_gate_closes_its_issue_and_unreported_gates_are_left_alone(tmp_path):
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     acts = _by_title(ga.plan(reg, "nightly", ["nightly"], _results(tmp_path, **{VULN: "pass"}), False))
     assert acts[ga.title_for("nightly", VULN)]["action"] == "close"
     # Not run this time (and checks with no run script): no action either way.
@@ -52,7 +53,7 @@ def test_a_passing_gate_closes_its_issue_and_unreported_gates_are_left_alone(tmp
 
 
 def test_a_run_that_failed_outside_any_gate_opens_the_fallback_and_success_closes_it(tmp_path):
-    reg = _gates.load_gate_modes()
+    reg = _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
     failed = _by_title(ga.plan(reg, "deploy", ["pr", "pre-apply"], _results(tmp_path, **{VULN: "pass"}), True))
     assert failed[ga.fallback_title("deploy")]["action"] == "open"
     ok = _by_title(ga.plan(reg, "deploy", ["pr", "pre-apply"], _results(tmp_path), False))

@@ -39,11 +39,13 @@ REPO = Path(__file__).resolve().parent.parent
 # the operator. Loaded at import and fail-closed: no config, no trust center.
 # FRESHNESS_CONFIG names another file (tests); it is validated the same way.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from _freshness import load_freshness_config  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 import _rules  # noqa: E402
 
-FRESHNESS: dict[str, Any] = load_freshness_config(os.environ.get("FRESHNESS_CONFIG") or None)
+FRESHNESS: dict[str, Any] = load_freshness_config(
+    os.environ.get("FRESHNESS_CONFIG") or REPO / "infrastructure" / "schemas" / "freshness-config.json")
 VDR_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/vdr-report.json"]
 RUNTIME_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/ksi-signal-runtime.json"]
 # The independent corroboration (RAMPART on TAP) runs on the operator's machine;
@@ -140,6 +142,11 @@ OPTIONS = {
 # An observed kind whose artifact carries no timestamp falls back to the
 # inventory's emitted_at; with neither, the build fails rather than guess.
 SINCE_BASES = ("recorded", "derived", "observed", "first_observed")
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+OFFERING = REPO / "data" / "cds" / "offering.json"
+
+
 def options(sources: dict[str, str]) -> dict[str, list[str]]:
     """OPTIONS with the registers they name filled in from the package inputs' source paths."""
     return {k: [o.format_map(sources) for o in v] for k, v in OPTIONS.items()}
@@ -880,7 +887,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         "schema": SCHEMA,
         "generated_at": now.isoformat(timespec="seconds"),
         "commit": commit,
-        "fedramp_id": fedramp_id(),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
         "ksi_signal_id": signal_id,
         "system": {"id": inp["signal"].get("system_id"), "impact_level": (inp["signal"].get("categorization") or {}).get("impact_level")},
         "picture": build_picture(inp, now),

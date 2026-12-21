@@ -14,7 +14,7 @@ llms = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(llms)
 import _freshness  # noqa: E402  (on sys.path through the module above)
 
-CFG = _freshness.load_freshness_config()
+CFG = _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
 SITE, GH = "https://example.com", "owner/name"
 TC = {"system": {"id": "urn:x:prod", "impact_level": "Moderate"}, "generated_at": "2026-12-03T00:00:00+00:00",
       "commit": "a" * 40, "ksi_signal_id": "sig-1",
@@ -117,7 +117,7 @@ def test_a_bad_site_or_repository_fails_closed(tmp_path, args):
 
 
 def test_an_artifact_without_a_purpose_fails_the_config(tmp_path):
-    cfg = json.loads(_freshness.DEFAULT_PATH.read_text())
+    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
     del cfg["artifacts"][0]["purpose"]
     with pytest.raises(SystemExit, match="purpose"):
         _freshness.validate_freshness_config(cfg)

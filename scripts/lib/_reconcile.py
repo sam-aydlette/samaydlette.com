@@ -17,11 +17,9 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _gates  # noqa: E402
-import _redact  # noqa: E402
+import _gates
+import _redact
 
-REPO = Path(__file__).resolve().parent.parent
 HANDOFF_SCHEMA = "reconcile-handoff/1"
 
 # The invariants, in report order. (g) and (k) are retired and their letters are not reused: (g) held two copies of
@@ -70,7 +68,7 @@ def arn_key(arn):
     _extends_an_inventoried_one.
 
     The published inventory carries ACCOUNT in place of the account ID
-    (scripts/_redact.py), so both sides are redacted the same way first. Every
+    (scripts/lib/_redact.py), so both sides are redacted the same way first. Every
     live ARN is read with this account's credentials, so the comparison stays
     exact for everything but the twelve digits both sides share.
     """

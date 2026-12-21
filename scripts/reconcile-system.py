@@ -7,7 +7,7 @@
 
 The inventory is the one scripts/collect-inventory.py collects (build/system/inventory-components.json). The
 package gate checks that the KSI signal carries exactly that inventory (the other half of (a)), so the published
-inventory is reconciled with live reality end to end. See scripts/_reconcile.py for the three gates.
+inventory is reconciled with live reality end to end. See scripts/lib/_reconcile.py for the three gates.
 
 Usage:
   reconcile-system.py --live                                  (CI)
@@ -24,9 +24,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
 import _redact  # noqa: E402
-from _reconcile import REPO, arn_key, fail, governed, inventory_native_ids, load_json, write_handoff  # noqa: E402
+from _reconcile import arn_key, fail, governed, inventory_native_ids, load_json, write_handoff  # noqa: E402
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 
 INVENTORY = REPO / "build" / "system" / "inventory-components.json"
 HANDOFF = REPO / "build" / "system" / "reconcile-system.json"
@@ -223,7 +229,7 @@ def main(argv=None):
     ap.add_argument("--live-tags-fixture", default=None, help="JSON object {arn: {tag: value}} of live resource tags (tests)")
     ap.add_argument("--handoff", default=str(HANDOFF), help="where to record what held, for the package gate")
     args = ap.parse_args(argv)
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
 
     live_arns = None
     live_tags = None

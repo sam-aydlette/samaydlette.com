@@ -21,10 +21,13 @@ lapsed review date, a check this module does not know, or a known check with no
 entry. A mode cannot change without a decision record (T53), and a new check
 cannot ship without a mode.
 
-Stdlib only, imported the same way as _freshness:
+Stdlib only, and part of the shared library in scripts/lib/: it names no
+repository path. The caller passes the register (each layer names the one it
+reads), and puts scripts/lib/ on sys.path:
 
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
     import _gates
+    _gates.load_gate_modes(default=REPO / "infrastructure" / "schemas" / "gate-modes.json")
 """
 
 import hashlib
@@ -35,10 +38,7 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import _redact  # noqa: E402
-
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "gate-modes.json"
+import _redact
 
 BLOCK = "block"
 DETECT_AND_RECOVER = "detect-and-recover"
@@ -221,13 +221,19 @@ def _override():
     environment variable that bypasses the reviewed decision record."""
     p = os.environ.get("GATE_MODES_FILE")
     if p and os.environ.get("GITHUB_ACTIONS") == "true":
-        _fail(p, "GATE_MODES_FILE is not honored in CI; edit infrastructure/schemas/gate-modes.json")
+        _fail(p, "GATE_MODES_FILE is not honored in CI; change the committed register instead")
     return p
 
 
-def load_gate_modes(path=None, today=None):
-    """Load and validate the register. Returns {version, sha256, checks: {check: entry}}."""
-    p = Path(path or _override() or DEFAULT_PATH)
+def load_gate_modes(path=None, today=None, default=None):
+    """Load and validate the register. Returns {version, sha256, checks: {check: entry}}.
+
+    `path` is an explicit register; otherwise GATE_MODES_FILE (tests only), then
+    `default`, the caller's committed register."""
+    p = path or _override() or default
+    if p is None:
+        _fail("(none)", "no register given")
+    p = Path(p)
     if not p.is_file():
         _fail(p, "not found")
     raw = p.read_bytes()
@@ -344,10 +350,13 @@ def stage_results(register, stage, path):
 
 
 if __name__ == "__main__":
-    # `python3 scripts/_gates.py` validates the register; `... stage STAGE`
-    # lists the scripts that stage runs; `... status EVENTS [RESULTS STAGE]`
-    # prints {gates, gate_events, gate_results} for the nightly status beacon.
-    reg = load_gate_modes()
+    # `python3 scripts/lib/_gates.py REGISTER` validates the register;
+    # `... REGISTER stage STAGE` lists the scripts that stage runs;
+    # `... REGISTER status EVENTS [RESULTS STAGE]` prints {gates, gate_events,
+    # gate_results} for the nightly status beacon.
+    if len(sys.argv) < 2:
+        _fail("(none)", "usage: _gates.py REGISTER [stage STAGE | status EVENTS [RESULTS STAGE]]")
+    reg = load_gate_modes(default=sys.argv.pop(1))
     if len(sys.argv) == 3 and sys.argv[1] == "stage":
         # For scripts/run-gates.sh: the scripts to run, one per line; the rest to stderr.
         runs, missing, covered = stage_runs(reg, sys.argv[2])

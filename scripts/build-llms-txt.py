@@ -29,6 +29,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _freshness  # noqa: E402
 
 ISSUER = "https://token.actions.githubusercontent.com"
@@ -38,6 +39,12 @@ SCHEMA_ID = re.compile(r"^(https://[\w.-]+/[\w./#-]{0,200}|[\w.:/#-]{1,120})$")
 WORKFLOW = {"deploy": "deploy-with-opa.yml", "nightly": "evidence-nightly.yml"}
 CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every deploy",
            "runtime": "daily, by the runtime emitter", "operator": "when the operator runs it"}
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 def _fail(msg):
@@ -207,7 +214,7 @@ def main(argv=None):
         _fail("--repo must be owner/name")
     if not a.site.startswith("https://"):
         _fail("--site must be an https:// origin")
-    cfg = _freshness.load_freshness_config(a.config)
+    cfg = _freshness.load_freshness_config(a.config or FRESHNESS_CONFIG)
     tc = _json(Path(a.root) / "trust-center.json")
     text = build(cfg, tc, a.root, a.site, a.repo)
     Path(a.output).write_text(text, encoding="utf-8")

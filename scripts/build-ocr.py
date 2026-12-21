@@ -29,12 +29,19 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 import _fedramp_schema as fs  # noqa: E402
 import _ocr_calendar  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 
 QUARTER_DAYS = 91
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
 
 
 def _load_json(path):
@@ -108,7 +115,7 @@ def build_ocr(vdr, decisions, scn_rows, signal_id, now, cal, issued=()):
         "activeAgencies": [],
         "reportableIncidents": {"incidents": []},
         # This repository's fields, beside the schema's.
-        "fedramp_id": fedramp_id(),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
         "class": "C",
         "emitted_at": now.isoformat(),
         "ksi_signal_id": signal_id,

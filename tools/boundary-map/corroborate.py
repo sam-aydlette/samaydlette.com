@@ -52,6 +52,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "lib"))
 import _redact  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -401,7 +402,7 @@ def fetch_json(src: str) -> Any:
 
 def normalize_id(tap_type: str, value: Any) -> str:
     """TAP's identifier in the inventory's native_id form. The published
-    inventory carries ACCOUNT in place of the account ID (scripts/_redact.py),
+    inventory carries ACCOUNT in place of the account ID (scripts/lib/_redact.py),
     so TAP's identifiers are redacted the same way before they are matched."""
     v = _redact.redact_text(str(value or ""))
     if tap_type == "cloudwatch_log_group":

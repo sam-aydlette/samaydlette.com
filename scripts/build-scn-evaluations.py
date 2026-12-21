@@ -39,6 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import sia  # noqa: E402
 from _redact import redact_text  # noqa: E402
 from _common import commit as _commit, fedramp_id  # noqa: E402
@@ -60,6 +61,11 @@ METHOD = ("Each pull request merged into main since the first SCN in the registe
           "analysis existed when the change merged, it is run again over the merged diff with the questions as "
           "they stood then (method: analysis). Earlier changes record only the SCN-Type they declared (method: "
           "declaration); a missing SCN-Type meant routine-recurring under the change management policy.")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+OFFERING = REPO / "data" / "cds" / "offering.json"
 
 
 def _fail(msg):
@@ -180,7 +186,7 @@ def build(prs, since, head, signal_id, now, commit):
         _fail(f"no merged pull requests since {since}")
     entries.sort(key=lambda x: (x["merged_at"], x["pr"]), reverse=True)
     return {
-        "fedramp_id": fedramp_id(),
+        "fedramp_id": fedramp_id(OFFERING),
         "signal_id": signal_id,
         "emitted_at": now.isoformat(),
         "commit": commit,

@@ -14,9 +14,10 @@ governed. Stdlib only, so every caller stays standalone-runnable; the JSON
 schema beside the config is enforced in tests, and the checks below are the
 subset that matters at run time.
 
-Imported the same way as _common:
+Part of the shared library in scripts/lib/, so it names no repository path:
+the caller passes the config it reads.
 
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
     from _freshness import load_freshness_config
 """
 
@@ -24,8 +25,6 @@ import hashlib
 import json
 import re
 from pathlib import Path
-
-DEFAULT_PATH = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "freshness-config.json"
 
 # Artifacts a consumer reads a window for. Each must be listed, or the config is
 # invalid: a reader that silently found no window would have nothing to enforce.
@@ -125,11 +124,11 @@ def validate_freshness_config(cfg, where="(in memory)"):
         _fail(where, f"required artifacts not listed: {absent}")
 
 
-def load_freshness_config(path=None):
-    """Load and validate the governed config. Returns the parsed config plus
-    `sha256` (of the file's bytes, for recording which version an output used)
-    and `windows` ({path: max_age_hours})."""
-    p = Path(path) if path else DEFAULT_PATH
+def load_freshness_config(path):
+    """Load and validate the governed config at `path`, which the caller names.
+    Returns the parsed config plus `sha256` (of the file's bytes, for recording
+    which version an output used) and `windows` ({path: max_age_hours})."""
+    p = Path(path)
     if not p.is_file():
         _fail(p, "not found")
     raw = p.read_bytes()

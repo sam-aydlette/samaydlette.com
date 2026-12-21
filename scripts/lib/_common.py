@@ -8,11 +8,11 @@
 # invokes them as plain scripts from varying working directories (the KSI signal
 # builder runs as `python3 ../scripts/build-ksi-signal.py` from infrastructure/),
 # and there is no package, no install step, and no PYTHONPATH to depend on. That
-# constraint is worth keeping, so this module is imported the same way
-# tools/essay/paths.py already is:
+# constraint is worth keeping. This module is part of the shared library in
+# scripts/lib/, which names no repository path: a caller puts the library on
+# sys.path and passes in any file it should read.
 #
-#     import os, sys
-#     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+#     sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 #     from _common import sha256_file
 #
 # The insert is __file__-relative, so it resolves from any cwd.
@@ -69,7 +69,7 @@ def commit():
         return os.environ["GITHUB_SHA"]
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                              check=True, cwd=Path(__file__).resolve().parent).stdout.strip() or None
+                              check=True).stdout.strip() or None
     except (OSError, subprocess.CalledProcessError):
         return None
 
@@ -85,10 +85,7 @@ def run_url():
 # =============================================================================
 # the FedRAMP ID (CDS-CSO-FID)
 # =============================================================================
-OFFERING = Path(__file__).resolve().parent.parent / "data" / "cds" / "offering.json"
-
-
-def fedramp_id(path=OFFERING):
+def fedramp_id(path):
     """The offering's FedRAMP ID, which every FedRAMP report carries. One source:
     data/cds/offering.json, where the operator's decision to use a placeholder is
     recorded beside it (fedramp_id_decision: decision, by, on). Fail-closed: no

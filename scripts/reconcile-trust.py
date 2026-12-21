@@ -14,7 +14,7 @@ Usage:
 
 It reads the package gate's hand-off (build/package/reconcile-package.json), which carries the system gate's, and
 fails closed without it. Exit 0 only if every invariant it checks holds; only then does it write the report, so a
-published report is itself evidence that every listed invariant held. See scripts/_reconcile.py for the three gates.
+published report is itself evidence that every listed invariant held. See scripts/lib/_reconcile.py for the three gates.
 """
 
 import argparse
@@ -26,8 +26,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _gates  # noqa: E402
-from _reconcile import INVARIANT_TITLES, REPO, fail, governed, load_json, read_handoff  # noqa: E402
+from _reconcile import INVARIANT_TITLES, fail, governed, load_json, read_handoff  # noqa: E402
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 
 PACKAGE_HANDOFF = REPO / "build" / "package" / "reconcile-package.json"
 
@@ -123,7 +129,7 @@ def main(argv=None):
     ap.add_argument("--report", default=None,
                     help="on success, write the invariants that held (and any deferred) as JSON for the trust center")
     args = ap.parse_args(argv)
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
     earlier = read_handoff(args.package_handoff, "package")
 
     d = Path(args.artifacts_dir)

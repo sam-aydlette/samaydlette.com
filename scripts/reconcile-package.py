@@ -24,7 +24,7 @@ Usage:
 
 Exit 0 only if every invariant it checks holds; it then writes its hand-off (build/package/reconcile-package.json),
 carrying the system gate's forward. Each check is a pure function so the unit tests can drive it with fixtures.
-See scripts/_reconcile.py for the three gates.
+See scripts/lib/_reconcile.py for the three gates.
 """
 
 import argparse
@@ -34,11 +34,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 import _gates  # noqa: E402
 import _redact  # noqa: E402
-from _reconcile import (REPO, arn_key, fail, governed, inventory_component_ids, inventory_native_ids,  # noqa: E402
+from _reconcile import (arn_key, fail, governed, inventory_component_ids, inventory_native_ids,  # noqa: E402
                         load_json, normalize_impact, read_handoff, write_handoff)
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO = Path(__file__).resolve().parent.parent
+GATE_MODES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 
 HANDOFF = REPO / "build" / "package" / "reconcile-package.json"
 
@@ -257,7 +263,7 @@ def main(argv=None):
                     help="the inventory the system gate compared with live AWS; required when it checked (a)")
     ap.add_argument("--handoff", default=str(HANDOFF), help="where to record what held, for the trust gate")
     args = ap.parse_args(argv)
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
 
     earlier = (read_handoff(args.system_handoff, "system") if args.system_handoff
                else {"held": [], "deferred": ["a", "i"]})

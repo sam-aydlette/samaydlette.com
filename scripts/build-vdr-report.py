@@ -49,6 +49,7 @@ from pathlib import Path
 
 # Shared helpers live next to this script; keep it runnable from any cwd.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _decisions  # noqa: E402
 from _common import fedramp_id  # noqa: E402
 import _gates  # noqa: E402
@@ -75,6 +76,13 @@ import _triage  # noqa: E402
 # mapping (REQ-PAI-1).
 DEFAULT_PAIN_CONFIG = (Path(__file__).resolve().parent.parent
                        / "infrastructure" / "schemas" / "vdr-pain-config.json")
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
 def _validate_pain_config(cfg, where):
@@ -1493,7 +1501,7 @@ def resolve_component(finding, index, tf_components=()):
         if c and str(c) in index:
             return index[str(c)]
         # The inventory publishes ARNs with ACCOUNT in place of the account ID
-        # (scripts/_redact.py); a finding that names a full ARN matches it so.
+        # (scripts/lib/_redact.py); a finding that names a full ARN matches it so.
         if c and _redact.redact_text(str(c)) in index:
             return index[_redact.redact_text(str(c))]
     res = _redact.redact_text(str(finding.get("resource") or ""))
@@ -2232,7 +2240,7 @@ def main():
     # so the knobs are always present and auditable (memo s14). assign_pain
     # consumes them; the methodology block records which version was used.
     pain_config, pain_config_sha256 = load_pain_config(args.pain_config)
-    gates = _gates.load_gate_modes()
+    gates = _gates.load_gate_modes(default=GATE_MODES)
 
     ksi_signal_id = None
     _sig_path = Path(args.ksi_signal)
@@ -2269,7 +2277,7 @@ def main():
                                     inventory=inventory,
                                     mitigations=load_mitigations(args.mitigations),
                                     runtime=load_runtime_signal(args.runtime_signal, args.runtime_pubkey))
-    report["fedramp_id"] = fedramp_id()  # CDS-CSO-FID
+    report["fedramp_id"] = fedramp_id(OFFERING)  # CDS-CSO-FID
     report["ksi_signal_id"] = ksi_signal_id
     report["false_positives"] = false_positives
     # REQ-PAI-8: components rated at a neighbour's criticality until someone

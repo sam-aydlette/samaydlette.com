@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _redact  # noqa: E402
 
 SCHEMA = "samaydlette-boundary-map/1"
@@ -238,7 +239,7 @@ def build(
 ) -> dict[str, Any]:
     groups = classification["groups"]
     # The published inventory carries ACCOUNT in place of the account ID
-    # (scripts/_redact.py). Terraform state and the plan carry the real one, so
+    # (scripts/lib/_redact.py). Terraform state and the plan carry the real one, so
     # they are redacted the same way before any ARN is matched against it.
     signal = _redact.redact(signal)
     states = [_redact.redact(st) for st in states]

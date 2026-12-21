@@ -24,7 +24,7 @@ never printed: the message names the file, the count, and the text before each
 match with digits masked. No file to scan at all is a misconfiguration and also
 fails (exit 2), so a wrong --root cannot pass silently.
 
-The redaction it enforces is applied by scripts/_redact.py in the inventory
+The redaction it enforces is applied by scripts/lib/_redact.py in the inventory
 builder; everything else published derives from that inventory.
 
 Then the same files go through gitleaks with the governed screen in
@@ -47,11 +47,18 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _freshness  # noqa: E402
 import _redact  # noqa: E402
 
 NOT_SCANNED = (".intoto.jsonl", ".bundle", ".tar.gz")
 GITLEAKS_CONFIG = Path(__file__).resolve().parent.parent / "infrastructure" / "schemas" / "gitleaks.toml"
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
 
 
 class ScreenError(Exception):
@@ -123,14 +130,14 @@ def main(argv=None):
             print(f"::error::publication redaction gate: not found: {missing}", file=sys.stderr)
             return 2
     else:
-        paths = candidates(_freshness.load_freshness_config(args.freshness_config), Path(args.root))
+        paths = candidates(_freshness.load_freshness_config(args.freshness_config or FRESHNESS_CONFIG), Path(args.root))
     if not paths:
         print(f"::error::publication redaction gate: nothing to scan under {args.root}", file=sys.stderr)
         return 2
     bad = violations(paths)
     if bad:
         print(f"::error::publication redaction gate: {len(bad)} artifact(s) carry an AWS account ID; "
-              "nothing is published (scripts/_redact.py)", file=sys.stderr)
+              "nothing is published (scripts/lib/_redact.py)", file=sys.stderr)
         for b in bad:
             print(f"  ✗ {b}", file=sys.stderr)
         return 1

@@ -1,4 +1,4 @@
-"""The AWS account ID is kept out of everything published (scripts/_redact.py).
+"""The AWS account ID is kept out of everything published (scripts/lib/_redact.py).
 
 The inventory builder writes ACCOUNT in place of the account ID; every consumer
 that compares the published inventory with what AWS or Terraform reports
@@ -22,6 +22,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "trust" / "fixtures" / "redaction"
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 sys.path.insert(0, str(REPO / "tests" / "package"))
 import _gates  # noqa: E402
 import _redact  # noqa: E402

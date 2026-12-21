@@ -13,6 +13,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _common  # noqa: E402
 import _freshness  # noqa: E402
 
@@ -52,7 +53,7 @@ CERTIFICATION_DATA = {
 # --- one source ------------------------------------------------------------------------
 
 def test_the_id_comes_from_the_offering_and_says_it_is_not_a_real_one():
-    assert _common.fedramp_id() == FID
+    assert _common.fedramp_id(REPO / "data" / "cds" / "offering.json") == FID
     assert FID.endswith("PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID")
 
 
@@ -80,7 +81,7 @@ def test_no_report_is_built_without_an_id_and_its_decision(tmp_path, offering):
 # --- every report ----------------------------------------------------------------------
 
 def test_the_governed_config_marks_exactly_the_certification_data():
-    cfg = _freshness.load_freshness_config()
+    cfg = _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
     marked = {Path(a["path"]).name: a["generator"] for a in cfg["artifacts"] if a.get("certification_data")}
     assert marked == CERTIFICATION_DATA
 
@@ -94,7 +95,7 @@ def test_each_certification_data_generator_writes_the_offerings_id(generator):
     elif generator == "scripts/build-cpo.py":
         assert '"fedramp_id": off["fedramp_id"]' in src
     else:
-        assert '"fedramp_id": fedramp_id()' in src or 'report["fedramp_id"] = fedramp_id()' in src
+        assert '"fedramp_id": fedramp_id(OFFERING)' in src or 'report["fedramp_id"] = fedramp_id(OFFERING)' in src
 
 
 def test_the_availability_feed_carries_the_id(tmp_path):

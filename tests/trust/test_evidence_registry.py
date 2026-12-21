@@ -17,6 +17,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _freshness  # noqa: E402
 
 FRR = REPO / "data" / "frr-records.json"
@@ -77,7 +78,7 @@ def problems(cfg, frr=None):
 
 @pytest.fixture(scope="module")
 def cfg():
-    return _freshness.load_freshness_config()
+    return _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
 
 
 def test_the_registry_agrees_with_the_code_and_the_rule_register(cfg):
@@ -119,14 +120,14 @@ def test_unregistered_rule_evidence_is_caught(cfg):
 
 @pytest.mark.parametrize("gen", ["", "../outside.py", "scripts/../x.py", "website/x.js", "/abs/scripts/x.py", None])
 def test_a_malformed_generator_is_refused(cfg, gen):
-    raw = json.loads(_freshness.DEFAULT_PATH.read_text())
+    raw = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
     raw["artifacts"][0]["generator"] = gen
     with pytest.raises(SystemExit, match="generator"):
         _freshness.validate_freshness_config(raw)
 
 
 def test_an_entry_without_a_generator_is_refused():
-    raw = json.loads(_freshness.DEFAULT_PATH.read_text())
+    raw = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
     del raw["artifacts"][0]["generator"]
     with pytest.raises(SystemExit, match="missing keys \\['generator'\\]"):
         _freshness.validate_freshness_config(raw)

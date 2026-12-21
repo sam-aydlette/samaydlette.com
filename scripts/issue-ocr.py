@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import _ocr_calendar  # noqa: E402
 from _common import commit as _commit, fedramp_id, sha256_file  # noqa: E402
 
@@ -43,6 +44,12 @@ BASE = "https://samaydlette.com/.well-known/"
 INDEX = "ocr-issues.json"
 ALWAYS = ["certification-package-overview.json", "certification-package-overview.md",
           "ongoing-certification-report.md"]
+
+
+# The registers this script reads. The shared library (scripts/lib/) names no
+# repository path, so the caller passes them in.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
 
 
 def _fail(msg):
@@ -74,7 +81,7 @@ def plan(index, cal, now, commit=None):
         if any(i["id"] == new["id"] for i in issues):
             _fail(f"issue {new['id']} is already in the index")
         issues.append(new)
-    index.update({"fedramp_id": fedramp_id(), "emitted_at": now.isoformat(),
+    index.update({"fedramp_id": fedramp_id(OFFERING), "emitted_at": now.isoformat(),
                   "calendar": {k: cal[k] for k in ("issue_dates", "review_business_days", "decided_by",
                                                    "decided_on")},
                   "issues": issues})
