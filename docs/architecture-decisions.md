@@ -180,10 +180,10 @@ the manifest and every hash, then publishes the files and nothing else.
 **D1. One signer.** A reusable `package-build.yml`, called by both the
 reviewed deploy and the unattended evidence refresh, signs all package output.
 The evidence refresh keeps its own narrow role. Only the workflow holding that
-role changes. The certificate also records which workflow called the signer,
-so a verifier can tell a reviewed deploy from an unattended refresh. Before
-relying on that, phase 11 must show that the verification tooling can check
-the caller.
+role changes. The certificate also records which workflow called the signer
+(Fulcio's Build Config URI), so a verifier can tell a reviewed deploy from an
+unattended refresh. cosign's identity flags check only the signer, so the
+verifiers read the caller from the certificate themselves.
 
 **D2. History is re-signed, after it is verified.** Nearly everything
 published is rebuilt and re-signed on every run already. The only frozen
@@ -199,13 +199,19 @@ The step is then deleted. The JSON bytes never change, the original
 signatures stay in Sigstore's public transparency log, and the cutover date is
 recorded in SCN-2026-070. From then on every verifier pins one identity.
 
-**D3. One approval per deploy.** `deploy.yml`, dispatched on `main`, is the
-only workflow that names the `prod` environment. It calls the system, package
-and trust workflows. Each AWS role's trust requires both the calling workflow
-and the called one. This changes the bootstrap trust policies, which the
-operator applies by hand. Before the first deploy relies on one approval,
-phase 11 must show that the reviewer approval on the caller covers the jobs
-it calls.
+**D3. One approval per deploy.** `deploy.yml`, dispatched on `main`, calls
+the system, package and trust workflows. GitHub applies an environment's
+reviewers to each job that names it, and a calling job cannot name one
+([reusing workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)).
+So only the system deploy's job names `prod`, and its approval is the one
+approval per deploy. The publish role's trust names no environment. Instead it
+requires both the calling workflow (`deploy.yml` on `main`) and the called one
+(`trust-publish.yml` on `main`). The publish job depends on the approved
+system deploy, so it cannot run first, and `deploy.yml` changes only through
+a reviewed merge. The cost: the publish role no longer requires the `prod`
+environment. The operator accepted that trust boundary change on 2026-12-21.
+The bootstrap trust policies change with it, and the operator applies them
+by hand.
 
 **D4. The evidence refresh** calls `package-build.yml` for the vulnerability
 reports only, then a trust publish limited to the keys its role may write.
