@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("reconcile_l", REPO / "scripts" / "reconcile.py")
+spec = importlib.util.spec_from_file_location("reconcile_l", REPO / "scripts" / "reconcile-trust.py")
 rec = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rec)
 
@@ -61,7 +61,7 @@ def test_identifiers_fail_the_gate():
 
 
 def test_report_lists_held_and_deferred_invariants():
-    r = rec.build_report(SIGNAL, "abc", deferred={"a": True, "i": True, "l": False})
+    r = rec.build_report(SIGNAL, "abc", deferred={"a", "i"})
     status = {i["id"]: i["status"] for i in r["invariants"]}
     assert r["result"] == "pass" and r["ksi_signal_id"] == "sig-1"
     assert status["a"] == "deferred" and status["l"] == "held" and status["e"] == "held"

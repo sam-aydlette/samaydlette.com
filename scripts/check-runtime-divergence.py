@@ -13,8 +13,8 @@
 # mutated production system.
 #
 # POSITION IN THE PIPELINE: this runs BEFORE `terraform apply`. The
-# reconciliation gate (scripts/reconcile.py) runs after apply and before
-# publish, and checks a different thing — that the generated artifacts agree
+# reconciliation gates (scripts/reconcile-*.py) run after apply and before
+# publish, and check a different thing — that the generated artifacts agree
 # with each other and with live reality. Stopping the line has to happen before
 # anything is mutated, so it cannot live in reconcile.
 #

@@ -193,14 +193,17 @@ python-test:
 	@echo "Running Python test suite..."
 	cd .. && python3 -m pytest tests/ -q
 
-# Reconciliation gate (assessment keystone): fails closed if any cross-artifact
-# invariant breaks (completeness, referential, suppressions, impact level,
-# inventory binding, publish freshness). Run from infrastructure/ after the
-# signal, VDR, SDR and CPO are built. RECONCILE_FLAGS="--live" enumerates live AWS
-# for the completeness invariant in CI.
+# Reconciliation gates (assessment keystone), one per layer: fail closed if any
+# cross-artifact invariant breaks (completeness, referential, suppressions, impact
+# level, inventory binding, publish freshness). Run after the inventory, signal,
+# VDR, SDR and CPO are built. RECONCILE_FLAGS="--live" enumerates live AWS for
+# the system gate's invariants (a) and (i).
 reconcile:
-	@echo "Running reconciliation gate..."
-	cd .. && python3 scripts/reconcile.py --artifacts-dir infrastructure $(RECONCILE_FLAGS)
+	@echo "Running reconciliation gates..."
+	cd .. && python3 scripts/reconcile-system.py $(RECONCILE_FLAGS) \
+	  && python3 scripts/reconcile-package.py --artifacts-dir infrastructure \
+	       --system-handoff build/system/reconcile-system.json --collected build/system/inventory-components.json \
+	  && python3 scripts/reconcile-trust.py --artifacts-dir infrastructure
 
 # Independent verification: fetch the LIVE published evidence and reproduce the
 # verdict from the public internet — cosign signature/provenance (Sigstore +

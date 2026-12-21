@@ -19,10 +19,10 @@
 #   2. Provenance claims — dependency-free. verify-attestation.py reads the
 #      in-toto predicate and checks it binds each artifact to the canonical
 #      inventory (sha256 + signal_id), the generator, and a commit.
-#   3. Cross-artifact consistency — AWS-free. reconcile.py (without --live) checks
-#      the published set is internally consistent and bound to one inventory and
-#      one commit, and every VDR finding resolves to the decision register at
-#      that commit (invariants b–j).
+#   3. Cross-artifact consistency — AWS-free. The package and trust
+#      reconciliation gates check the published set is internally consistent and
+#      bound to one inventory and one commit, and every VDR finding resolves to
+#      the decision register at that commit (invariants b–f, h, j, l).
 #
 # Honest scope: the live-state invariants — (a) live-resource completeness and
 # (i) live-tag reconciliation — require AWS credentials and CANNOT be reproduced
@@ -175,7 +175,10 @@ if ! printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$'; then
 elif ! git -C "$SCRIPTS/.." show "$commit:data/system/decisions.json" > "$work/decisions.json" 2>/dev/null \
      && ! git -C "$SCRIPTS/.." show "$commit:data/decisions.json" > "$work/decisions.json" 2>/dev/null; then
   bad "decision register at the published commit $commit is not in this clone (git fetch origin main)"
-elif python3 "$SCRIPTS/reconcile.py" --artifacts-dir "$work" --decisions "$work/decisions.json" >/dev/null 2>&1; then
+elif python3 "$SCRIPTS/reconcile-package.py" --artifacts-dir "$work" --decisions "$work/decisions.json" \
+       --handoff "$work/reconcile-package.json" >/dev/null 2>&1 \
+     && python3 "$SCRIPTS/reconcile-trust.py" --artifacts-dir "$work" \
+       --package-handoff "$work/reconcile-package.json" >/dev/null 2>&1; then
   ok "published set reconciles: one inventory, one commit, VDR, SDR, CPO and decision register coherent"
 else
   bad "cross-artifact reconciliation"

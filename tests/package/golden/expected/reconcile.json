@@ -1,0 +1,118 @@
+{
+  "a": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(a) live resource not in inventory: arn:aws:lambda:us-east-2:ACCOUNT:function:not-in-the-inventory"
+    ]
+  },
+  "broken": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(b) VDR finding 'CKV_AWS_18-ghost' names component 'aws::function::ghost', which is not in the inventory",
+      "(c) CKV_AWS_68 -> DEC-007 but DEC-007 has no non-null decision_id in the VDR",
+      "(d) sdr impact level is 'low', expected 'moderate'",
+      "(e) vdr signal_id '00000000-0000-4000-8000-000000000000' != inventory signal_id '11111111-1111-4111-8111-111111111111'"
+    ]
+  },
+  "clean": {
+    "exit_code": 0,
+    "report": {
+      "commit": "abc123",
+      "invariants": [
+        {
+          "id": "a",
+          "status": "held",
+          "title": "Every live in-boundary resource is in the inventory"
+        },
+        {
+          "id": "b",
+          "status": "held",
+          "title": "Every component a VDR finding names is in the inventory"
+        },
+        {
+          "id": "c",
+          "status": "held",
+          "title": "Every suppressed scanner finding is categorized consistently"
+        },
+        {
+          "id": "d",
+          "status": "held",
+          "title": "One identical impact level everywhere"
+        },
+        {
+          "id": "e",
+          "status": "held",
+          "title": "Every artifact is built from one inventory"
+        },
+        {
+          "id": "f",
+          "status": "held",
+          "title": "Staged artifacts carry this build's commit"
+        },
+        {
+          "id": "h",
+          "status": "held",
+          "title": "Every VDR finding resolves to an in-force decision record"
+        },
+        {
+          "id": "i",
+          "status": "deferred",
+          "title": "Live resource tags match the inventory's classification"
+        },
+        {
+          "id": "j",
+          "status": "held",
+          "title": "Every decision reference resolves"
+        },
+        {
+          "id": "l",
+          "status": "deferred",
+          "title": "The boundary map describes exactly this build's inventory"
+        }
+      ],
+      "ksi_signal_id": "11111111-1111-4111-8111-111111111111",
+      "result": "pass",
+      "schema": "reconcile-report/1"
+    },
+    "violations": []
+  },
+  "f": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(f) signal commit 'def456' != current 'abc123'"
+    ]
+  },
+  "h": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(h) VDR finding 'CVE-2099-0001' (disposition open) has no decision_id"
+    ]
+  },
+  "i": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(i) aws::function::app: live tag ExposureIntent=None != inventory exposure_intent='None'",
+      "(i) aws::function::app: live tag InternetReachable='true' != inventory internet_reachable='false'"
+    ]
+  },
+  "j": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(j) sdr references DEC-999, which is neither a decision record nor a retired ID"
+    ]
+  },
+  "l": {
+    "exit_code": 1,
+    "report": null,
+    "violations": [
+      "(l) aws::function::app is unclassified: add a rule for it to the boundary classification",
+      "(l) boundary map contains an AWS account ID"
+    ]
+  }
+}

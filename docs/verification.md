@@ -82,10 +82,12 @@ the in-toto predicate (no cosign, no third-party libraries) and checks it binds
 each artifact's sha256 to the canonical inventory (`signal_id` + hash), the
 generator, and a commit.
 
-**3. Cross-artifact consistency — AWS-free.** `scripts/reconcile.py` (without
-`--live`) checks the published set is internally coherent: every artifact carries
-the same inventory `signal_id` and commit, the POA&M matches, and every VDR
-finding resolves to a remediation item (invariants **b–h**).
+**3. Cross-artifact consistency — AWS-free.** The package and trust reconciliation
+gates (`scripts/reconcile-package.py`, `scripts/reconcile-trust.py`) check the
+published set is internally coherent: every artifact carries the same inventory
+`signal_id` and commit, and every VDR finding resolves to an in-force record in
+the decision register at that commit (invariants **b–f, h, j, l**). The system
+gate's live invariants need AWS and are deferred here.
 
 ## Honest scope
 
