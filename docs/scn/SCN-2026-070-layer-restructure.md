@@ -55,17 +55,35 @@ Each phase is one PR, with its own plan approved before work starts.
    report, which applies the decisions (package).
 6. `reconcile.py` splits into three gates, keeping the invariant letters.
 7. The watchdog is renamed `evidence-sla-watchdog` and labeled trust.
-8. The deploy workflow splits into reusable system, package and trust
-   workflows. This needs an operator apply of the bootstrap OIDC trust policies.
+8. The trend ledger's working copy moves to `build/package/`.
 9. The scripts move into layer folders.
+10. A design for a signed package bundle: a manifest of the package
+    artifacts, signed by the package layer, so a trust center (or any other
+    consumer) only publishes and verifies it. It settles the signer identity,
+    how artifacts signed under the old identity keep verifying, and the
+    approval model.
+11. The deploy and evidence workflows split into system, package and trust
+    workflows around that bundle. This needs an operator apply of the bootstrap
+    OIDC trust policies.
+12. A second, minimal trust-publish target consumes the same bundle, as the
+    proof that a trust center can be swapped without touching the package
+    layer.
+
+The operator re-sequenced phases 8 onward on 2026-12-21: splitting the
+workflows before the bundle exists would change every signing identity for
+file-level separation alone, while the goal is that a trust center and other
+plugins can be swapped with minimal impact.
 
 ### Verification plan (post-implementation)
 
 1. Each phase: `make check` passes, and the layer test passes with a shorter
    transitional list.
-2. Phases 3–8: the published artifacts match the committed goldens, apart from
-   the time and commit fields.
-3. Phase 8: a signing run verifies under the updated identity pins, including
-   the corroboration's signature check.
-4. After the last phase, the transitional list in `layers.json` holds only
+2. Phases 3–8 and 11: the published artifacts match the committed goldens,
+   apart from the time and commit fields.
+3. Phase 11: a signing run verifies under the updated identity pins, including
+   the corroboration's signature check, and artifacts signed before the cutover
+   still verify.
+4. Phase 12: the second trust-publish target publishes a bundle that verifies,
+   with no change to the package layer.
+5. After the last phase, the transitional list in `layers.json` holds only
    entries that the operator has accepted as permanent.

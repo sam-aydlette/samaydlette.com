@@ -100,7 +100,7 @@
     {
       "glob": ".github/workflows/deploy-with-opa.yml",
       "layer": "system",
-      "note": "Holds all three layers until Phase 8 splits it; see transitional."
+      "note": "Holds all three layers until Phase 11 splits it; see transitional."
     },
     {
       "glob": ".github/workflows/evidence-nightly.yml",
@@ -932,20 +932,14 @@
     {
       "path": ".github/workflows/deploy-with-opa.yml",
       "direction": "from",
-      "until_phase": 8,
-      "reason": "Runs all three layers in one workflow; Phase 8 splits it into system-deploy, package-build and trust-publish."
+      "until_phase": 11,
+      "reason": "Orchestrates all three layers in one workflow; Phase 11 splits it into system-deploy, package-build and trust-publish around the signed package bundle that Phase 10 designs."
     },
     {
       "path": ".github/workflows/evidence-nightly.yml",
       "direction": "from",
-      "until_phase": 8,
-      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 8 splits it alongside the deploy workflow."
-    },
-    {
-      "path": "scripts/build-vdr-trend.py",
-      "direction": "from",
-      "until_phase": 8,
-      "reason": "Writes the trend ledger inside the published tree; Phase 8 moves package output to build/package/."
+      "until_phase": 11,
+      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 11 splits it alongside the deploy workflow."
     },
     {
       "path": "scripts/verify-published.sh",
