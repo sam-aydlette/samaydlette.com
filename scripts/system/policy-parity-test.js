@@ -29,7 +29,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { loadPolicy } = require('@open-policy-agent/opa-wasm');
 
-const REPO = path.resolve(__dirname, '..');
+const REPO = path.resolve(__dirname, '..', '..');
 
 function arg(name, fallback) {
     const i = process.argv.indexOf(`--${name}`);
