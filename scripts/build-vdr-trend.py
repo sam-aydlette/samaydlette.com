@@ -10,8 +10,10 @@
 # of ~6 months. The point tracks the CVE-keyed ledger (unique/open CVEs), the
 # blocking + KEV counts, the PAIN histogram, and risk-accepted config findings.
 #
-# Run after build-vdr-report.py in CI:
-#   build-vdr-trend.py --report website/.well-known/vdr-report.json
+# Run after build-vdr-report.py, with the published ledger fetched first:
+#   build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
+# The ledger is package output: by default it is written under build/package/,
+# and the publish step copies it into the published tree.
 # =============================================================================
 
 import argparse
@@ -73,10 +75,13 @@ def merge_points(existing, incoming, keep_days):
     return points[-keep_days:]
 
 
+TREND = Path(__file__).resolve().parent.parent / "build" / "package" / "vdr-trend.json"
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--report", default="website/.well-known/vdr-report.json")
-    ap.add_argument("--trend", default="website/.well-known/vdr-trend.json")
+    ap.add_argument("--report", default="vdr-report.json", help="the VDR report (build-vdr-report.py's output)")
+    ap.add_argument("--trend", default=str(TREND), help="the ledger to extend, fetched from the published one")
     ap.add_argument("--keep-days", type=int, default=190)
     a = ap.parse_args()
 
@@ -97,6 +102,7 @@ def main():
     # REQ-GOV-2: the profile and conformance results of the report this point came from.
     trend["profile"] = (rpt.get("methodology") or {}).get("profile")
     trend["points"] = points
+    tp.parent.mkdir(parents=True, exist_ok=True)
     tp.write_text(json.dumps(trend, indent=2) + "\n")
     print(f"vdr-trend: {len(points)} point(s); latest {date} "
           f"open_cves={point['open_cves']} blocking={point['blocking']} kev={point['kev']}")
