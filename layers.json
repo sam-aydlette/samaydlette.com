@@ -180,16 +180,16 @@
       "layer": "system"
     },
     {
-      "glob": "infrastructure/watchdog.tf",
+      "glob": "infrastructure/evidence-sla-watchdog.tf",
       "layer": "trust",
       "hosted_on": "system",
-      "note": "Watches the age of published evidence; runs on system infrastructure. Phase 7 renames it evidence-sla-watchdog."
+      "note": "Watches the age of published evidence; runs on system infrastructure."
     },
     {
-      "glob": "infrastructure/watchdog/**",
+      "glob": "infrastructure/evidence-sla-watchdog/**",
       "layer": "trust",
       "hosted_on": "system",
-      "note": "Watches the age of published evidence; runs on system infrastructure. Phase 7 renames it evidence-sla-watchdog."
+      "note": "Watches the age of published evidence; runs on system infrastructure."
     },
     {
       "glob": "infrastructure/schemas/fedramp-2026-06-24/**",

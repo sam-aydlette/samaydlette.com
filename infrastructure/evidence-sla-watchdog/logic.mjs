@@ -4,7 +4,7 @@
 // The freshness windows are not set here. They come from the governed config
 // (infrastructure/schemas/freshness-config.json, packaged beside this file as
 // freshness-config.json), which the trust center, the published-evidence check
-// and the alarm thresholds in watchdog.tf also read. parseConfig() applies the
+// and the alarm thresholds in evidence-sla-watchdog.tf also read. parseConfig() applies the
 // same rules as scripts/_freshness.py and throws on anything invalid: a
 // watchdog without valid windows fails its run, publishes nothing, and the
 // alarms (missing data = breaching) page.

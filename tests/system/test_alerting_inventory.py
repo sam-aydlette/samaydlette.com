@@ -81,7 +81,7 @@ def test_the_topic_policy_folds_into_the_topic():
 
 
 def test_derived_classification_equals_the_terraform_tags():
-    """watchdog.tf tags the topic and alarms local.cls.security_tooling; main.tf
+    """evidence-sla-watchdog.tf tags the topic and alarms local.cls.security_tooling; main.tf
     tags the DLQ local.cls.security_tooling_internal. Invariant (i) fails the
     deploy if the derived classification disagrees with those live tags."""
     tooling, tooling_internal = _profile("security_tooling"), _profile("security_tooling_internal")
@@ -91,7 +91,7 @@ def test_derived_classification_equals_the_terraform_tags():
             assert _matches(cls, tooling), (c["component_id"], cls)
         if c["type"] == "message_queue":
             assert _matches(cls, tooling_internal), (c["component_id"], cls)
-    tf = (REPO / "infrastructure" / "watchdog.tf").read_text()
+    tf = (REPO / "infrastructure" / "evidence-sla-watchdog.tf").read_text()
     for block in ('resource "aws_sns_topic" "evidence_alerts"', 'resource "aws_cloudwatch_metric_alarm" "evidence"'):
         body = tf[tf.index(block):]
         assert "merge(local.cls.security_tooling," in body[:body.index("\n}\n")]

@@ -1,7 +1,7 @@
 """The evidence SLA watchdog must page on every way the evidence can go stale.
 
 From 2026-09-09 to 2026-09-24 the nightly VDR refresh failed every night and
-nothing reached the operator. The watchdog (infrastructure/watchdog/) turns
+nothing reached the operator. The watchdog (infrastructure/evidence-sla-watchdog/) turns
 facts into CloudWatch metrics that alarms page on: the VDR's age, the runtime
 signal's age, whether the nightly last succeeded, and how many published
 artifacts are past their governed freshness window (REQ-PUB-2). The windows come
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-WATCHDOG = REPO / "infrastructure" / "watchdog"
+WATCHDOG = REPO / "infrastructure" / "evidence-sla-watchdog"
 NOW = "2026-09-25T12:00:00Z"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
@@ -216,7 +216,7 @@ def test_the_watchdog_rejects_an_invalid_config():
 def _fake_sdk(tmp_path, objects, cfg=None, reg=None):
     """Copy the watchdog next to stand-in @aws-sdk packages that serve `objects`
     from S3 and record every PutMetricData call. The governed config and the
-    gate register are packaged beside the handler, as watchdog.tf packages them."""
+    gate register are packaged beside the handler, as evidence-sla-watchdog.tf packages them."""
     for f in ("index.mjs", "logic.mjs"):
         shutil.copy(WATCHDOG / f, tmp_path / f)
     if cfg is not False:
@@ -299,7 +299,7 @@ def test_handler_with_a_missing_or_invalid_config_publishes_nothing(tmp_path, cf
 def test_alarm_thresholds_and_reads_come_from_the_governed_config():
     """The alarms page on the governed windows, the role reads exactly the
     listed objects, and the config ships with the function."""
-    tf = (REPO / "infrastructure" / "watchdog.tf").read_text()
+    tf = (REPO / "infrastructure" / "evidence-sla-watchdog.tf").read_text()
     logic = (WATCHDOG / "logic.mjs").read_text()
     assert 'jsondecode(file("${path.module}/schemas/freshness-config.json"))' in tf
     assert 'threshold = local.freshness_windows[".well-known/vdr-report.json"]' in tf
@@ -388,6 +388,6 @@ def test_handler_with_a_missing_or_invalid_register_publishes_nothing(tmp_path, 
 
 
 def test_the_failing_gates_alarm_and_the_packaged_register():
-    tf = (REPO / "infrastructure" / "watchdog.tf").read_text()
+    tf = (REPO / "infrastructure" / "evidence-sla-watchdog.tf").read_text()
     assert 'metric    = "FailingGates"\n      threshold = 0' in tf
     assert 'content  = file("${path.module}/schemas/gate-modes.json")\n    filename = "gate-modes.json"' in tf

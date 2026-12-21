@@ -4,7 +4,7 @@
 infrastructure/schemas/freshness-config.json sets the maximum age of every
 output published under /.well-known/. This loader is the one Python reader of
 it: scripts/build-trust-center.py and scripts/check-evidence-freshness.py both
-use it, and the watchdog (infrastructure/watchdog/logic.mjs) applies the same
+use it, and the watchdog (infrastructure/evidence-sla-watchdog/logic.mjs) applies the same
 rules in node. Terraform reads the file with jsondecode(), so a missing entry
 fails the plan.
 

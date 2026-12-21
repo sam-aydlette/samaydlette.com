@@ -19,7 +19,7 @@
 # `.well-known/vdr-*`, except the daily KSI metric history
 # (`.well-known/ksi-metrics*`, SDR-CSX-KMT; see its step). One more object in that prefix, vdr-status.json, is a
 # status beacon written on every run, pass or fail, for the evidence SLA
-# watchdog (infrastructure/watchdog.tf). It carries outcomes, not evidence.
+# watchdog (infrastructure/evidence-sla-watchdog.tf). It carries outcomes, not evidence.
 #
 # THE TRADE, STATED PLAINLY: this replaces an unattended Terraform apply over
 # the whole stack with an unattended write to one S3 prefix. Narrower, but still
@@ -823,7 +823,7 @@ jobs:
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
     # -------------------------------------------------------------------------
-    # The evidence SLA watchdog (infrastructure/watchdog.tf) reads this hourly
+    # The evidence SLA watchdog (infrastructure/evidence-sla-watchdog.tf) reads this hourly
     # from the bucket and pages the operator when the last run failed, or when
     # no run has reported in 26 hours (a disabled or stuck cron). It records
     # outcomes only: no finding ids, no scanner output. The watchdog reads it, and
@@ -966,7 +966,7 @@ jobs:
   # scheduled workflow it is alerting about. If GitHub disables the cron — which
   # it does after 60 days with no repository activity — neither the refresh nor
   # this alert runs, and the silence looks identical to success. The evidence
-  # watchdog (infrastructure/watchdog.tf) pages on that from outside.
+  # watchdog (infrastructure/evidence-sla-watchdog.tf) pages on that from outside.
   # ===========================================================================
   alert:
     name: Gate alerts

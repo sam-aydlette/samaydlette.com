@@ -56,11 +56,11 @@ def test_two_lambdas_get_distinct_reachability():
 
 
 def test_evidence_watchdog_classification_matches_its_terraform_tags():
-    """watchdog.tf tags the function with local.cls.security_tooling. Reconcile
+    """evidence-sla-watchdog.tf tags the function with local.cls.security_tooling. Reconcile
     invariant (i) compares live tags to the derived classification, so the two
     must agree, or the first deploy that creates the watchdog fails the gate."""
     import re
-    tf = (REPO / "infrastructure" / "watchdog.tf").read_text()
+    tf = (REPO / "infrastructure" / "evidence-sla-watchdog.tf").read_text()
     fn = tf[tf.index('resource "aws_lambda_function" "evidence_watchdog"'):]
     assert "tags = merge(local.cls.security_tooling," in fn[:fn.index("\n}\n")]
     main = (REPO / "infrastructure" / "main.tf").read_text()

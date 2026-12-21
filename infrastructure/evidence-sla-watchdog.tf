@@ -94,11 +94,11 @@ data "archive_file" "evidence_watchdog" {
   output_path = "${path.module}/evidence-watchdog.zip"
 
   source {
-    content  = file("${path.module}/watchdog/index.mjs")
+    content  = file("${path.module}/evidence-sla-watchdog/index.mjs")
     filename = "index.mjs"
   }
   source {
-    content  = file("${path.module}/watchdog/logic.mjs")
+    content  = file("${path.module}/evidence-sla-watchdog/logic.mjs")
     filename = "logic.mjs"
   }
   # The governed windows ship with the function, so it reads the same file the
