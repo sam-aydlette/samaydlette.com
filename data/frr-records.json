@@ -572,7 +572,7 @@
     {
       "frr_id": "CDS-CSO-FID",
       "status": "Implemented",
-      "implementation": "Every FedRAMP report this system publishes carries the offering's FedRAMP ID, a placeholder since none is assigned (the operator's decision is recorded beside it in data/cds/offering.json): the SDR, the CPO (also in FedRAMP's own field), the OCR, the four VDR reports, the nightly status, the deploy KSI signal, availability, the policy index and the trust center, and the runtime KSI signal, which carries the deploy signal's. Every alert issue names it. A gate fails the deploy's and the nightly's publish when a report lacks it, and the build fails when the ID or its decision is missing. No incident report has been produced; there is no incident workflow yet (a gap of the incident rules, not of this one).",
+      "implementation": "Every FedRAMP report this system publishes carries the offering's FedRAMP ID, a placeholder since none is assigned (the operator's decision is recorded beside it in data/system-profile.json): the SDR, the CPO (also in FedRAMP's own field), the OCR, the four VDR reports, the nightly status, the deploy KSI signal, availability, the policy index and the trust center, and the runtime KSI signal, which carries the deploy signal's. Every alert issue names it. A gate fails the deploy's and the nightly's publish when a report lacks it, and the build fails when the ID or its decision is missing. No incident report has been produced; there is no incident workflow yet (a gap of the incident rules, not of this one).",
       "evidence": [
         {
           "kind": "step",

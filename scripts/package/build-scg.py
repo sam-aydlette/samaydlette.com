@@ -33,6 +33,7 @@ from _common import fedramp_id  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "data" / "secure-configuration.json"
 OFFERING = REPO / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
 GATES = REPO / "infrastructure" / "schemas" / "gate-modes.json"
 POLICY_DIR = REPO / "infrastructure" / "policy"
 BASE = "https://samaydlette.com/.well-known/"
@@ -198,7 +199,7 @@ def build(reg, modules, history):
         for s in reg["customer"]["settings"]])
     return {
         "guide_type": "secure-configuration-guide",
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),  # CDS-CSO-FID
         "rules": ["SCG-CSO-RSC", "SCG-CSO-PUB", "SCG-CSO-AUP", "SCG-ENH-MRG", "SCG-ENH-EXP", "CMU-CSO-CMD"],
         "version": reg["version"],
         "last_changed": history[0]["date"],

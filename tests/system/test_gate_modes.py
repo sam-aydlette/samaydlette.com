@@ -16,6 +16,7 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import freshness_registers
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -479,14 +480,16 @@ def _pipeline(check, tmp_path, e, monkeypatch, capsys):
     if check == "frr.claims":
         return _claims(tmp_path, e)
     if check == "redaction.published":
-        return _script(tmp_path, [str(s / "trust/check-published-redaction.py"), "--root", fx])
+        return _script(tmp_path, [str(s / "trust/check-published-redaction.py"), "--root", fx,
+                                  "--manifest", str(freshness_registers.write_manifest(tmp_path / "windows.json"))])
     if check == "fedramp-id.published":
         return _script(tmp_path, [str(s / "package/check-fedramp-id.py"), "--root", fx])
     if check == "a11y.rendered":
         return _accessibility(tmp_path, _fixture(e))
     if check == "freshness.published":
         return _script(tmp_path, [str(s / "trust/check-evidence-freshness.py"), "--url",
-                                  (_fixture(e) / "vdr-report.json").as_uri()])
+                                  (_fixture(e) / "vdr-report.json").as_uri(),
+                                  "--manifest", str(freshness_registers.write_manifest(tmp_path / "windows.json"))])
     if check == "pages.hash":
         return _script(tmp_path, [str(s / "system/check-page-hashes.py"), "--inventory", str(_fixture(e) / "ksi-signal.json"),
                                   "--origin", (_fixture(e) / "site").as_uri()])

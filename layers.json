@@ -276,7 +276,15 @@
       "layer": "system"
     },
     {
-      "glob": "infrastructure/schemas/freshness-config.json",
+      "glob": "infrastructure/schemas/freshness-system.json",
+      "layer": "system"
+    },
+    {
+      "glob": "infrastructure/schemas/freshness-package.json",
+      "layer": "package"
+    },
+    {
+      "glob": "infrastructure/schemas/freshness-trust.json",
       "layer": "trust"
     },
     {
@@ -896,6 +904,11 @@
       "note": "Marks each test with the layer of its folder."
     },
     {
+      "glob": "tests/freshness_registers.py",
+      "layer": "system",
+      "note": "Test helper: reads the three freshness registers."
+    },
+    {
       "glob": "tests/system/**",
       "layer": "system"
     },
@@ -921,6 +934,13 @@
     }
   ],
   "transitional": [
+    {
+      "path": "scripts/package/_frr.py",
+      "direction": "from",
+      "until_phase": "permanent",
+      "reason": "The rule records cite any published artifact as evidence, the Trust Center included, so the citation check reads every layer's freshness register to know what is published.",
+      "accepted": "Sam Aydlette, 2026-12-22"
+    },
     {
       "path": ".github/workflows/deploy-with-opa.yml",
       "direction": "from",
@@ -966,18 +986,6 @@
       "until_phase": "permanent",
       "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly.",
       "accepted": "Sam Aydlette, 2026-12-19"
-    },
-    {
-      "path": "infrastructure/schemas/freshness-config.json",
-      "direction": "to",
-      "until_phase": 11,
-      "reason": "The published-artifact register, read by the FedRAMP rule records as well as the trust checks; Phase 11 carries the freshness windows in the signed package bundle, so the trust layer reads them from the bundle."
-    },
-    {
-      "path": "scripts/system/gate-alerts.py",
-      "direction": "from",
-      "until_phase": 11,
-      "reason": "A system gate's alerts name the offering's FedRAMP ID, which the package holds (data/cds/offering.json); the read was hidden in the shared helpers until Phase 9 made each caller name its registers. Phase 11 decides where the offering's identity lives."
     },
     {
       "path": "scripts/trust/reconcile-trust.py",

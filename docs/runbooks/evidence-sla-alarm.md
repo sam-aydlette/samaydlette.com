@@ -7,10 +7,10 @@ The evidence SLA watchdog (`infrastructure/evidence-sla-watchdog.tf`) emails the
 | `nightly-failed` | the evidence nightly's last run failed, or no run has reported in 26h | a gate failed; or the cron is disabled or stuck |
 | `vdr-age` | the published VDR is more than 24h old | the reporting policy is breached; nightly runs have failed or stopped |
 | `runtime-age` | the runtime signal is more than 26h old | the daily runtime-check Lambda has failed or stopped |
-| `artifact-stale` | any artifact listed in `infrastructure/schemas/freshness-config.json` is past its window, missing, or has no readable timestamp | no deploy within the deploy-cadence window; the corroboration was not re-run; or one of the above |
+| `artifact-stale` | any artifact listed in the freshness registers (`infrastructure/schemas/freshness-{system,package,trust}.json`) is past its window, missing, or has no readable timestamp | no deploy within the deploy-cadence window; the corroboration was not re-run; or one of the above |
 | `failing-gates` | a nightly check in the gate register (`infrastructure/schemas/gate-modes.json`) with a run script did not pass in the beacon's `gate_results`, or is missing from it | a gate failed, including a detect-and-recover gate the run continued past; or the nightly did not reach it |
 
-The windows are governed values in `infrastructure/schemas/freshness-config.json`; the thresholds above are read from it. Change a window there, through review, never in the alarm.
+The windows are governed values in three registers, one per layer: `infrastructure/schemas/freshness-system.json`, `freshness-package.json` and `freshness-trust.json`. The thresholds above are read from them. Change a window there, through review, never in the alarm.
 
 Any alarm also fires if the watchdog stops publishing metrics, because missing data counts as a breach. If all four fire together, check the watchdog itself first (a missing or invalid freshness config stops it before it publishes anything).
 

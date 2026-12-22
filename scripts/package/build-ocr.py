@@ -42,7 +42,7 @@ QUARTER_DAYS = 91
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def _load_json(path):
@@ -116,7 +116,7 @@ def build_ocr(vdr, decisions, scn_rows, signal_id, now, cal, issued=()):
         "activeAgencies": [],
         "reportableIncidents": {"incidents": []},
         # This repository's fields, beside the schema's.
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),  # CDS-CSO-FID
         "class": "C",
         "emitted_at": now.isoformat(),
         "ksi_signal_id": signal_id,

@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """The governed freshness windows (REQ-PUB-2, REQ-GOV-1).
 
-infrastructure/schemas/freshness-config.json sets the maximum age of every
-output published under /.well-known/. This loader is the one Python reader of
-it: scripts/trust/build-trust-center.py and scripts/trust/check-evidence-freshness.py both
-use it, and the watchdog (infrastructure/evidence-sla-watchdog/logic.mjs) applies the same
-rules in node. Terraform reads the file with jsondecode(), so a missing entry
-fails the plan.
+Each layer sets the maximum age of what it publishes under /.well-known/, in its
+own register: infrastructure/schemas/freshness-system.json, freshness-package.json
+and freshness-trust.json. The signed package manifest carries the system and
+package registers whole (its `freshness` list), so the trust layer reads its own
+register and the manifest, never a file of another layer.
 
-It fails closed. A missing, unparseable or invalid file stops the caller; there
-is no built-in default to fall back to, which is what keeps the windows
-governed. Stdlib only, so every caller stays standalone-runnable; the JSON
-schema beside the config is enforced in tests, and the checks below are the
-subset that matters at run time.
-
-Part of the shared library in scripts/lib/, so it names no repository path:
-the caller passes the config it reads.
+This loader is the one Python reader of both forms. A caller names its sources,
+register files or manifests, and the layers it expects from them:
 
     sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
     from _freshness import load_freshness_config
+    cfg = load_freshness_config(manifest, trust_register)
+
+The watchdog (infrastructure/evidence-sla-watchdog/logic.mjs) applies the same
+rules in node; Terraform reads the registers with jsondecode(), so a missing
+entry fails the plan.
+
+It fails closed. A missing, unparseable or invalid source, or a layer that is
+absent or given twice, stops the caller; there is no built-in default to fall
+back to, which is what keeps the windows governed. Stdlib only, so every caller
+stays standalone-runnable; the JSON schema beside the registers is enforced in
+tests, and the checks below are the subset that matters at run time.
+
+Part of the shared library in scripts/lib/, so it names no repository path.
 """
 
 import hashlib
@@ -26,8 +32,11 @@ import json
 import re
 from pathlib import Path
 
-# Artifacts a consumer reads a window for. Each must be listed, or the config is
-# invalid: a reader that silently found no window would have nothing to enforce.
+LAYERS = ("system", "package", "trust")
+
+# Artifacts a consumer reads a window for. Each must be listed when all three
+# registers are read: a reader that silently found no window would have nothing
+# to enforce.
 REQUIRED = (
     ".well-known/vdr-report.json",
     ".well-known/ksi-signal-runtime.json",
@@ -35,7 +44,7 @@ REQUIRED = (
     ".well-known/boundary-corroboration.json",
 )
 
-TOP_KEYS = {"$schema", "version", "description", "decided_by", "decided_on", "review_by", "rationale", "artifacts"}
+TOP_KEYS = {"$schema", "version", "layer", "description", "decided_by", "decided_on", "review_by", "rationale", "artifacts"}
 ARTIFACT_KEYS = {"path", "purpose", "generator", "cadence", "max_age_hours", "timestamp", "signed", "signature", "published_by",
                  "markdown", "json_schema", "optional", "note", "certification_data"}
 CADENCES = {"nightly", "runtime", "deploy", "operator"}
@@ -46,6 +55,7 @@ PATH_RE = re.compile(r"^\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$")
 # workflow whose own step writes it.
 GENERATOR_RE = re.compile(r"^(scripts/(system|package|trust)/[A-Za-z0-9_-]+\.(py|sh)|tools/[a-z0-9-]+/[A-Za-z0-9_-]+\.py|infrastructure/lambda/[A-Za-z0-9_-]+\.js|\.github/workflows/[A-Za-z0-9_-]+\.yml)$")
 FIELD_RE = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$")
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAX_WINDOW_HOURS = 8760
 
@@ -104,6 +114,8 @@ def validate_freshness_config(cfg, where="(in memory)"):
     unknown = set(cfg) - TOP_KEYS
     if unknown:
         _fail(where, f"unknown keys {sorted(unknown)}")
+    if cfg.get("layer") not in LAYERS:
+        _fail(where, f"layer must be one of {list(LAYERS)}, got {cfg.get('layer')!r}")
     for key in ("version", "decided_by", "rationale"):
         if not isinstance(cfg.get(key), str) or not cfg[key].strip():
             _fail(where, f"{key} must be a non-empty string")
@@ -119,27 +131,74 @@ def validate_freshness_config(cfg, where="(in memory)"):
         if a["path"] in seen:
             _fail(where, f"{a['path']} is listed twice")
         seen.add(a["path"])
-    absent = [p for p in REQUIRED if p not in seen]
-    if absent:
-        _fail(where, f"required artifacts not listed: {absent}")
 
 
-def load_freshness_config(path):
-    """Load and validate the governed config at `path`, which the caller names.
-    Returns the parsed config plus `sha256` (of the file's bytes, for recording
-    which version an output used) and `windows` ({path: max_age_hours})."""
+def _registers(path):
+    """[(where, register, sha256, source)] in the file at `path`: the register itself, or each one a manifest carries."""
     p = Path(path)
     if not p.is_file():
         _fail(p, "not found")
     raw = p.read_bytes()
     try:
-        cfg = json.loads(raw)
+        doc = json.loads(raw)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         _fail(p, f"not valid JSON: {exc}")
-    validate_freshness_config(cfg, p)
-    cfg["sha256"] = hashlib.sha256(raw).hexdigest()
-    cfg["windows"] = {a["path"]: a["max_age_hours"] for a in cfg["artifacts"]}
-    return cfg
+    if not isinstance(doc, dict) or "freshness" not in doc:
+        return [(p, doc, hashlib.sha256(raw).hexdigest(), None)]
+    carried = doc["freshness"]
+    if not isinstance(carried, list) or not carried:
+        _fail(p, "freshness must be a non-empty list of registers")
+    out = []
+    for i, c in enumerate(carried):
+        if (not isinstance(c, dict) or set(c) != {"source", "sha256", "register"} or not isinstance(c["source"], str)
+                or not isinstance(c["sha256"], str) or not SHA_RE.match(c["sha256"])):
+            _fail(p, f"freshness[{i}] must be {{source, sha256, register}}")
+        out.append((f"{p} freshness[{i}]", c["register"], c["sha256"], c["source"]))
+    return out
+
+
+def load_freshness_config(*sources, layers=LAYERS):
+    """Load and validate the registers in `sources`, which must hold exactly one register for each of `layers`.
+
+    Returns `artifacts` (every listed artifact, each with the `layer` that owns it, in layer order), `windows`
+    ({path: max_age_hours}), `registers` (each one's layer, version, sha256, source and decision), and a `version`
+    and `sha256` for the set."""
+    found = {}
+    for path in sources:
+        for where, reg, sha, source in _registers(path):
+            validate_freshness_config(reg, where)
+            if reg["layer"] in found:
+                _fail(where, f"a second {reg['layer']} register")
+            found[reg["layer"]] = (reg, sha, source)
+    if set(found) != set(layers):
+        _fail(", ".join(map(str, sources)) or "(none)", f"expected the registers of {list(layers)}, got {sorted(found)}")
+    ordered = [found[name] for name in LAYERS if name in found]
+    artifacts = [dict(a, layer=reg["layer"]) for reg, _, _ in ordered for a in reg["artifacts"]]
+    windows = {a["path"]: a["max_age_hours"] for a in artifacts}
+    where = ", ".join(map(str, sources))
+    if len(windows) != len(artifacts):
+        paths = [a["path"] for a in artifacts]
+        _fail(where, f"listed in two registers: {sorted({p for p in paths if paths.count(p) > 1})}")
+    absent = [p for p in REQUIRED if p not in windows] if set(layers) == set(LAYERS) else []
+    if absent:
+        _fail(where, f"required artifacts not listed: {absent}")
+    return {
+        "artifacts": artifacts,
+        "windows": windows,
+        "registers": [{"layer": reg["layer"], "version": reg["version"], "sha256": sha, "source": source,
+                       "decided_by": reg["decided_by"], "decided_on": reg["decided_on"], "review_by": reg["review_by"]}
+                      for reg, sha, source in ordered],
+        "version": ", ".join(f"{reg['layer']} {reg['version']}" for reg, _, _ in ordered),
+        "sha256": hashlib.sha256("".join(f"{reg['layer']} {sha}\n" for reg, sha, _ in ordered).encode()).hexdigest(),
+    }
+
+
+def carry(path, source):
+    """The register at `path` as a manifest carries it; `source` is the path to cite for it."""
+    p = Path(path)
+    load_freshness_config(p, layers=(json.loads(p.read_text()).get("layer"),))
+    raw = p.read_bytes()
+    return {"source": source, "sha256": hashlib.sha256(raw).hexdigest(), "register": json.loads(raw)}
 
 
 def artifact_for(cfg, name):

@@ -113,9 +113,9 @@ env:
   # terraform.tfvars as `existing_s3_bucket_name`.
   SITE_BUCKET: samaydlette.com
   SITE_ORIGIN: https://samaydlette.com
-  # The published-freshness windows live in one governed place,
-  # infrastructure/schemas/freshness-config.json (REQ-PUB-2); the freshness
-  # check below reads its window from there, not from this workflow.
+  # The published-freshness windows live in governed registers, one per layer
+  # (infrastructure/schemas/freshness-{system,package,trust}.json, REQ-PUB-2);
+  # the freshness check below reads its window from there, not from this workflow.
   # The identity that signs the published inventory. The nightly binds its VDR to
   # an artifact it fetched over the public internet, so it verifies that artifact
   # against this pinned identity before trusting a single byte of it.
@@ -762,7 +762,7 @@ jobs:
     # Everything above verifies the build. This verifies the CLAIM: fetch the
     # artifact over the public URL exactly as a third party would, assert the
     # served bytes are the bytes just built, and assert its emitted_at is inside
-    # its governed window (infrastructure/schemas/freshness-config.json). Retries ride out CDN propagation.
+    # its governed window (infrastructure/schemas/freshness-package.json). Retries ride out CDN propagation.
     #
     # Deliberately not `aws cloudfront wait invalidation-completed`: polling the
     # public edge is a stronger check than asking the CDN's control plane
@@ -854,7 +854,7 @@ jobs:
         [ -s detection.json ] || echo 'null' > detection.json
         if [ -s conformance-results.json ]; then cp conformance-results.json conformance-status.json; else echo 'null' > conformance-status.json; fi
         # CDS-CSO-FID: the beacon names the offering. An assignment, so set -e stops on a missing ID.
-        FEDRAMP_ID="$(jq -er '.fedramp_id' ../data/cds/offering.json)"
+        FEDRAMP_ID="$(jq -er '.fedramp_id' ../data/system-profile.json)"
         jq -n \
           --slurpfile gs gate-status.json \
           --slurpfile det detection.json \

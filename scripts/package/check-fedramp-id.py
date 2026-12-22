@@ -3,7 +3,7 @@
 
 The reports are the artifacts the governed freshness config marks
 `certification_data`. Each one present under --root must be JSON with a
-top-level `fedramp_id` equal to the ID in data/cds/offering.json; the
+top-level `fedramp_id` equal to the ID in data/system-profile.json; the
 Certification Package Overview must also carry it in
 serviceIdentification.fedRampPackageId, FedRAMP's own field. Run immediately
 before a workflow uploads, over the directory the artifacts were built in:
@@ -35,8 +35,9 @@ from _common import fedramp_id  # noqa: E402
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
+FRESHNESS_REGISTERS = tuple(REPO_ROOT / "infrastructure" / "schemas" / n
+                            for n in ("freshness-system.json", "freshness-package.json"))
 
 
 def reports(cfg, root):
@@ -65,16 +66,17 @@ def violations(paths, expected):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("files", nargs="*", help="exactly these reports (default: every listed report under --root)")
+    ap.add_argument("files", nargs="*", help="exactly these reports (default: every system and package report under --root)")
     ap.add_argument("--root", default=".", help="directory holding the built reports")
-    ap.add_argument("--config", default=None, help="governed freshness config (default: the repo's)")
     a = ap.parse_args(argv)
-    cfg = _freshness.load_freshness_config(a.config or FRESHNESS_CONFIG)
-    paths = [Path(p) for p in a.files] if a.files else reports(cfg, Path(a.root))
+    if a.files:
+        paths = [Path(p) for p in a.files]
+    else:
+        paths = reports(_freshness.load_freshness_config(*FRESHNESS_REGISTERS, layers=("system", "package")), Path(a.root))
     if not paths:
         print(f"::error::check-fedramp-id: no certification-data report under {a.root}", file=sys.stderr)
         return 2
-    found = violations(paths, fedramp_id(OFFERING))
+    found = violations(paths, fedramp_id(SYSTEM_PROFILE))
     for v in found:
         print(f"::error::CDS-CSO-FID: {v}", file=sys.stderr)
     if found:

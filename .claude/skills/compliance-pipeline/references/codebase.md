@@ -29,7 +29,7 @@ Confirm against the working tree on first use, and correct this file in the same
 ## Published artifacts (`/.well-known/`)
 
 - `website/.well-known/` is the publish root. In git it tracks only `security.txt` and `vdr-trend.json`. Everything else there is gitignored build output that the deploy signs and uploads, and the website sync excludes `.well-known/*`.
-- Every freshness window is a governed value in `infrastructure/schemas/freshness-config.json`: one entry per published artifact, schema-validated, with who decided it and a review date. The trust center, the watchdog (Lambda and alarm thresholds) and `scripts/trust/check-evidence-freshness.py` all read it and fail closed without it.
+- Every freshness window is a governed value in one of three registers, one per layer (`infrastructure/schemas/freshness-system.json`, `freshness-package.json`, `freshness-trust.json`): one entry per published artifact, schema-validated, with who decided it and a review date. The trust center, the watchdog (Lambda and alarm thresholds) and `scripts/trust/check-evidence-freshness.py` all read them and fail closed without them. The trust layer reads the first two from the package manifest, which carries them whole; `scripts/package/build-package-manifest.py --registers-only` writes just the registers.
 - Published reporting must be under 24 hours old.
 
 ## Boundary map

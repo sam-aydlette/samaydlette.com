@@ -61,7 +61,7 @@ SYSTEM_ID = "urn:samaydlette:website-prod"
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def build_validations(validations_doc, components):
@@ -370,7 +370,7 @@ def main(argv=None):
         "$schema": schema_id,
         "signal_version": SIGNAL_VERSION,
         "signal_id": str(uuid.uuid4()),
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),  # CDS-CSO-FID
         "emitted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "emitter": "deploy",
         "csp": CSP,

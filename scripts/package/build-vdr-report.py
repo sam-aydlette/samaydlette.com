@@ -82,7 +82,7 @@ DEFAULT_PAIN_CONFIG = (Path(__file__).resolve().parents[2]
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
@@ -2278,7 +2278,7 @@ def main():
                                     inventory=inventory,
                                     mitigations=load_mitigations(args.mitigations),
                                     runtime=load_runtime_signal(args.runtime_signal, args.runtime_pubkey))
-    report["fedramp_id"] = fedramp_id(OFFERING)  # CDS-CSO-FID
+    report["fedramp_id"] = fedramp_id(SYSTEM_PROFILE)  # CDS-CSO-FID
     report["ksi_signal_id"] = ksi_signal_id
     report["false_positives"] = false_positives
     # REQ-PAI-8: components rated at a neighbour's criticality until someone

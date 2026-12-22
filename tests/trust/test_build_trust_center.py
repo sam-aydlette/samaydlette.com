@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 _ti_spec = importlib.util.spec_from_file_location("tc_inputs", REPO / "scripts" / "package" / "build-trust-center-inputs.py")
@@ -21,6 +23,8 @@ spec = importlib.util.spec_from_file_location("btc", REPO / "scripts" / "trust" 
 assert spec and spec.loader
 btc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(btc)
+with tempfile.TemporaryDirectory() as _d:
+    btc.use_freshness(freshness_registers.write_manifest(Path(_d) / "package-manifest.json"))
 
 NOW = datetime(2026, 9, 29, 12, 0, tzinfo=timezone.utc)
 SIG = "sig-1"
@@ -40,7 +44,7 @@ def dec(did: str, status: str, disposition: str, planned: str | None = None, *, 
 
 def inputs(**overrides):
     inp = {
-        "signal": {"signal_id": SIG, "system_id": "sys", "categorization": {"impact_level": "moderate"},
+        "signal": {"signal_id": SIG, "fedramp_id": "FID", "system_id": "sys", "categorization": {"impact_level": "moderate"},
                    "emitted_at": "2026-09-29T11:00:00Z", "components": [{}, {}],
                    "ksis": [{"id": "KSI-A", "status": "pass"}, {"id": "KSI-B", "status": "fail"}]},
         "vdr": {"summary": {"dispositioned_findings": 9}, "findings": [
@@ -445,12 +449,21 @@ def test_the_output_records_the_governed_freshness_config():
     # REQ-GOV-1: every output records the version of the configuration it used.
     doc = build()
     fc = doc["freshness_config"]
-    assert fc["version"] == btc.FRESHNESS["version"] and len(fc["sha256"]) == 64
-    assert fc["source"] == "infrastructure/schemas/freshness-config.json"
+    assert [r["layer"] for r in fc["registers"]] == ["system", "package", "trust"] and len(fc["sha256"]) == 64
+    assert all(r["version"] and len(r["sha256"]) == 64 and r["decided_by"] for r in fc["registers"])
     assert fc["windows_hours"][".well-known/vdr-report.json"] == doc["freshness_windows_hours"]["vulnerability_scan"]
     assert doc["freshness_windows_hours"]["corroboration"] == fc["windows_hours"][".well-known/boundary-corroboration.json"]
     sources = {t["name"]: t["source"] for t in doc["policy_catalog"]["thresholds"]["items"]}
-    assert sources["Vulnerability evidence freshness"] == fc["source"]
+    assert sources["Vulnerability evidence freshness"] == "infrastructure/schemas/freshness-package.json"
+    assert sources["Runtime evidence freshness"] == "infrastructure/schemas/freshness-system.json"
+    assert sources["Independent corroboration freshness"] == "infrastructure/schemas/freshness-trust.json"
+
+
+def test_a_signal_without_the_fedramp_id_stops_the_build():
+    inp = inputs()
+    del inp["signal"]["fedramp_id"]
+    with pytest.raises(SystemExit, match="no FedRAMP ID"):
+        btc.build(inp, "c", NOW)
 
 
 # --- 20x only: no Rev5 or other-framework view --------------------------------------

@@ -58,7 +58,9 @@ GITLEAKS_CONFIG = Path(__file__).resolve().parents[2] / "infrastructure" / "sche
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
+# Every other layer's windows, as the signed package manifest carries them.
+MANIFEST = "package-manifest.json"
 
 
 class ScreenError(Exception):
@@ -119,7 +121,7 @@ def sensitive(paths, config=GITLEAKS_CONFIG):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".", help="directory the artifacts were built in")
-    ap.add_argument("--freshness-config", default=None, help="governed list of published artifacts")
+    ap.add_argument("--manifest", default=None, help="the package manifest, which carries the system and package freshness registers (default: package-manifest.json under --root)")
     ap.add_argument("files", nargs="*", help="scan exactly these files instead (each must exist)")
     args = ap.parse_args(argv)
 
@@ -130,7 +132,7 @@ def main(argv=None):
             print(f"::error::publication redaction gate: not found: {missing}", file=sys.stderr)
             return 2
     else:
-        paths = candidates(_freshness.load_freshness_config(args.freshness_config or FRESHNESS_CONFIG), Path(args.root))
+        paths = candidates(_freshness.load_freshness_config(args.manifest or Path(args.root) / MANIFEST, TRUST_REGISTER), Path(args.root))
     if not paths:
         print(f"::error::publication redaction gate: nothing to scan under {args.root}", file=sys.stderr)
         return 2

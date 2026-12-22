@@ -46,7 +46,8 @@ STAGES = ("plan", "live", "deploy", "nightly")
 
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
-FRESHNESS_CONFIG = REPO / "infrastructure" / "schemas" / "freshness-config.json"
+# The runtime signal and the nightly beacon are the system's.
+FRESHNESS_REGISTER = REPO / "infrastructure" / "schemas" / "freshness-system.json"
 
 
 def _fail(msg):
@@ -254,7 +255,7 @@ def check_runs(methods, *, deploy_signal, vdr, beacon, runtime_signal, beacon_fr
 def facts(*, deploy_signal, vdr, beacon, runtime_signal, now=None, cfg=None, methods=None,
           applicability=None, rules=None, ksis=None):
     now = now or datetime.now(timezone.utc)
-    cfg = cfg or _freshness.load_freshness_config(FRESHNESS_CONFIG)
+    cfg = cfg or _freshness.load_freshness_config(FRESHNESS_REGISTER, layers=("system",))
     beacon_fresh = _fresh(beacon, "vdr-status.json", now, cfg)
     runtime_fresh = _fresh(runtime_signal, "ksi-signal-runtime.json", now, cfg)
     known = ksis if ksis is not None else catalog_ksis()

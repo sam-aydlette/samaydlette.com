@@ -1,0 +1,132 @@
+{
+  "$schema": "./freshness-config.schema.json",
+  "version": "1.0",
+  "layer": "trust",
+  "description": "Governed freshness windows for what the trust layer publishes under /.well-known/: attestations, the reconciliation report, the trust center and its history, the corroboration and the plain-text map (REQ-PUB-2, REQ-GOV-1). One of three registers, one per layer: each layer sets the windows of what it publishes (freshness-system.json, freshness-package.json, freshness-trust.json; SCN-2026-070). scripts/package/build-package-manifest.py carries the system and package registers in the signed package manifest, where the trust layer reads them. It is also the publish list: published_by names the workflow that uploads each artifact, and scripts/trust/published-set.py derives from it what the deploy scans, uploads and checks after upload. generator names the code that writes each artifact. Signatures (.bundle), schemas and .md renderings are covered through the artifact they accompany. Each artifact's purpose is the one description of it that the plain-text map publishes.",
+  "decided_by": "Operator",
+  "decided_on": "2026-11-03",
+  "review_by": "2027-11-03",
+  "rationale": "An attestation gets the window of the artifact it attests: 24 hours for the VDR's, the certification package's 14 days for the package files' (Sam Aydlette, 2026-11-18). Artifacts regenerated only on a deploy, which is human-initiated and human-approved, get 30 days, the monthly continuous-monitoring cadence. The operator-run independent corroboration gets the same 30 days. The trust center's status history (the ledger behind its trends) gets the trust center's 30 days: one point per deploy (Sam Aydlette, 2026-12-02, review 2027-06-02). The plain-text map of the package (llms.txt), rebuilt on every deploy, gets the same 30 days (Sam Aydlette, 2026-12-03).",
+  "artifacts": [
+    {
+      "path": ".well-known/vdr-report.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the VDR report: which workflow run built it from which commit.",
+      "cadence": "nightly",
+      "max_age_hours": 24,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy",
+        "nightly"
+      ],
+      "note": "Provenance attestation; a DSSE envelope with no timestamp of its own, so the object's last-modified time is used."
+    },
+    {
+      "path": ".well-known/ksi-signal.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the canonical inventory.",
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/security-decision-record.json.intoto.jsonl", "generator": "scripts/trust/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the Security Decision Record.",
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/reconcile-report.json", "generator": "scripts/trust/reconcile-trust.py",
+      "purpose": "The reconciliation gate's report: whether the inventory matches what Terraform and live AWS say exists.",
+      "cadence": "deploy",
+      "max_age_hours": 720,
+      "timestamp": {
+        "source": "json",
+        "field": "generated_at"
+      },
+      "signed": true,
+      "signature": ".well-known/reconcile-report.bundle",
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/trust-center.json", "generator": "scripts/trust/build-trust-center.py",
+      "purpose": "The Trust Center's data: checks, decision queue and log, policy catalog, per-app view and the page's framing.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 720,
+      "timestamp": {
+        "source": "json",
+        "field": "generated_at"
+      },
+      "signed": true,
+      "signature": ".well-known/trust-center.bundle",
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/trust-center-history.json", "generator": "scripts/trust/build-trust-center-history.py",
+      "purpose": "The append-only status history behind the Trust Center's trends: one point per day.",
+      "cadence": "deploy",
+      "max_age_hours": 720,
+      "timestamp": {
+        "source": "json",
+        "field": "updated_at"
+      },
+      "signed": true,
+      "signature": ".well-known/trust-center-history.bundle",
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/boundary-corroboration.json", "generator": "tools/boundary-map/corroborate.py",
+      "purpose": "The outside rebuild of the boundary by an independent tool (RAMPART on TAP), run by the operator; it names the inventory it was compared against, which may be older than the current build.",
+      "cadence": "operator",
+      "max_age_hours": 720,
+      "timestamp": {
+        "source": "json",
+        "field": "checked_at"
+      },
+      "signed": true,
+      "signature": ".well-known/boundary-corroboration.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "optional": true,
+      "note": "Run by the operator (tools/boundary-map/corroborate.py), committed, and signed and published by the deploy."
+    },
+    {
+      "path": ".well-known/llms.txt",
+      "purpose": "A plain-text map of this package for a person or an LLM: what each artifact is, how they join, and how to check the signatures.",
+      "generator": "scripts/trust/build-llms-txt.py",
+      "cadence": "deploy",
+      "max_age_hours": 720,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "signature": ".well-known/llms.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "note": "Plain text, so the object's last-modified time is used."
+    }
+  ]
+}

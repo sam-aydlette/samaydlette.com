@@ -56,14 +56,14 @@ def test_every_registered_change_is_a_valid_notification():
     notified = [r for r in rows if r["scn_type"].lower() in ("adaptive", "transformative")]
     assert len(doc["notifications"]) == len(notified) > 0
     assert all(fs.validate(n, "scn") == [] for n in doc["notifications"])
-    assert doc["signal_id"] == "sig-1" and doc["fedramp_id"] == scn.fedramp_id(scn.OFFERING)
+    assert doc["signal_id"] == "sig-1" and doc["fedramp_id"] == scn.fedramp_id(scn.SYSTEM_PROFILE)
 
 
 def test_a_notification_carries_the_information_the_rule_lists(scn_dir):
     """SCN-CSO-INF's list, and SCN-ADP-NTF's new risks; SCN-CSO-ARI: the full record is linked."""
     [n] = build([row()], scn_dir)["notifications"]
     x = n["providerExtensions"]
-    assert (x["fedrampId"], n["assessorName"], n["relatedVulnerability"]) == (scn.fedramp_id(scn.OFFERING), "N/A (no assessor)", "None")
+    assert (x["fedrampId"], n["assessorName"], n["relatedVulnerability"]) == (scn.fedramp_id(scn.SYSTEM_PROFILE), "N/A (no assessor)", "None")
     assert (n["changeType"], n["changeTypeExplanation"], n["changeDescription"]) == ("Adaptive", "why", "a change")
     assert (n["reason"], n["customerImpact"], n["planAndTimeline"]["summary"]) == ("because", "none", "one PR")
     assert x["approver"] == {"name": "Operator", "title": "Owner"} and x["newRisksSummary"] == "none"

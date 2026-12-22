@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "system"))
@@ -17,7 +18,6 @@ sys.path.insert(0, str(REPO / "scripts" / "package"))
 sys.path.insert(0, str(REPO / "scripts" / "trust"))
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _common  # noqa: E402
-import _freshness  # noqa: E402
 
 
 def _load(name, file):
@@ -30,7 +30,8 @@ def _load(name, file):
 gate = _load("check_fedramp_id", "package/check-fedramp-id.py")
 alerts = _load("gate_alerts", "system/gate-alerts.py")
 OFFERING = json.loads((REPO / "data" / "cds" / "offering.json").read_text())
-FID = OFFERING["fedramp_id"]
+PROFILE = json.loads((REPO / "data" / "system-profile.json").read_text())
+FID = PROFILE["fedramp_id"]
 CERTIFICATION_DATA = {
     "vdr-report.json": "scripts/package/build-vdr-report.py",
     "vdr-detail-report.json": "scripts/package/build-cr26-vdr.py",
@@ -55,12 +56,12 @@ CERTIFICATION_DATA = {
 # --- one source ------------------------------------------------------------------------
 
 def test_the_id_comes_from_the_offering_and_says_it_is_not_a_real_one():
-    assert _common.fedramp_id(REPO / "data" / "cds" / "offering.json") == FID
+    assert _common.fedramp_id(REPO / "data" / "system-profile.json") == FID
     assert FID.endswith("PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID")
 
 
 def test_the_placeholder_is_a_recorded_operator_decision():
-    dec = OFFERING["fedramp_id_decision"]
+    dec = PROFILE["fedramp_id_decision"]
     assert dec["by"] == "Sam Aydlette" and dec["on"] == "2026-11-17" and "placeholder" in dec["decision"]
 
 
@@ -83,7 +84,7 @@ def test_no_report_is_built_without_an_id_and_its_decision(tmp_path, offering):
 # --- every report ----------------------------------------------------------------------
 
 def test_the_governed_config_marks_exactly_the_certification_data():
-    cfg = _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
+    cfg = freshness_registers.merged()
     marked = {Path(a["path"]).name: a["generator"] for a in cfg["artifacts"] if a.get("certification_data")}
     assert marked == CERTIFICATION_DATA
 
@@ -92,12 +93,14 @@ def test_the_governed_config_marks_exactly_the_certification_data():
 def test_each_certification_data_generator_writes_the_offerings_id(generator):
     src = (REPO / generator).read_text()
     if generator.endswith(".yml"):
-        assert "FEDRAMP_ID=\"$(jq -er '.fedramp_id' ../data/cds/offering.json)\"" in src
+        assert "FEDRAMP_ID=\"$(jq -er '.fedramp_id' ../data/system-profile.json)\"" in src
         assert "fedramp_id: $fedramp_id" in src
+    elif generator == "scripts/trust/build-trust-center.py":
+        assert '"fedramp_id": offering_id(inp["signal"])' in src  # from the signed inventory
     elif generator == "scripts/package/build-cpo.py":
-        assert '"fedramp_id": off["fedramp_id"]' in src
+        assert '"fedramp_id": prof["fedramp_id"]' in src
     else:
-        assert '"fedramp_id": fedramp_id(OFFERING)' in src or 'report["fedramp_id"] = fedramp_id(OFFERING)' in src
+        assert '"fedramp_id": fedramp_id(SYSTEM_PROFILE)' in src or 'report["fedramp_id"] = fedramp_id(SYSTEM_PROFILE)' in src
 
 
 def test_the_availability_feed_carries_the_id(tmp_path):

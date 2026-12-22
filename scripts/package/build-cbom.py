@@ -46,6 +46,7 @@ from _common import commit as _commit, fedramp_id  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "data" / "crypto-assets.json"
 OFFERING = REPO / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
 SITE_HOST = "samaydlette.com"
 NS = "samaydlette:"
 
@@ -291,7 +292,7 @@ def build(signal, register, offering, cert, now, commit):
         "metadata": {
             "timestamp": now.isoformat(),
             "component": {"type": "application", "bom-ref": signal.get("system_id", "system"), "name": SITE_HOST},
-            "properties": _props(signal_id=signal["signal_id"], commit=commit, fedramp_id=fedramp_id(OFFERING),
+            "properties": _props(signal_id=signal["signal_id"], commit=commit, fedramp_id=fedramp_id(SYSTEM_PROFILE),
                                  assets=len(assets), quantum_vulnerable_assets=len(vulnerable),
                                  gaps=gaps, not_covered=register["not_covered"]),
         },

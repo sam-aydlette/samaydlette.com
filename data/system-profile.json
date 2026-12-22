@@ -1,6 +1,12 @@
 {
   "_note": "Single source of truth for system-wide categorization. Every generator (KSI signal, VDR, SDR, CPO, dashboard) reads impact_level from here and emits the identical canonical string. The reconciliation gate (scripts/reconcile.py, invariant d) fails closed if they ever disagree. Changing the system's impact level is a one-line edit here, not a hunt across generators.",
   "system_id": "urn:samaydlette:website-prod",
+  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
+  "fedramp_id_decision": {
+    "decision": "Use FedRAMP's fallback (provider name and acronym) suffixed PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID as the placeholder FedRAMP ID. None will be assigned: there is no FedRAMP engagement.",
+    "by": "Sam Aydlette",
+    "on": "2026-11-17"
+  },
   "impact_level": "Moderate",
   "fedramp_class": "Class C",
   "impact_level_canonical": "FIPS 199 Moderate impact; FedRAMP 20x Class C certification requirements",

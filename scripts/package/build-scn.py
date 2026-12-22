@@ -52,7 +52,7 @@ RETENTION = ("Every notification since the first is kept; register rows are neve
 
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
-OFFERING = REPO / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
 
 
 def _fail(msg):
@@ -137,7 +137,7 @@ def _sort_key(n):
 
 
 def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
-    fid = fedramp_id(OFFERING)
+    fid = fedramp_id(SYSTEM_PROFILE)
     notes = [n for n in (notification(r, fid, scn_dir) for r in rows) if n]
     notes.sort(key=_sort_key, reverse=True)
     ids = [n["providerExtensions"]["scnId"] for n in notes]
@@ -145,7 +145,7 @@ def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
     if dupes:
         _fail(f"duplicate SCN ids: {dupes}")
     return {
-        "fedramp_id": fedramp_id(OFFERING),
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),
         "signal_id": signal_id,
         "emitted_at": now.isoformat(),
         "commit": commit,

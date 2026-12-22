@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("llms", REPO / "scripts" / "trust" / "build-llms-txt.py")
@@ -14,7 +15,7 @@ llms = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(llms)
 import _freshness  # noqa: E402  (on sys.path through the module above)
 
-CFG = _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
+CFG = freshness_registers.merged()
 SITE, GH = "https://example.com", "owner/name"
 TC = {"system": {"id": "urn:x:prod", "impact_level": "Moderate"}, "generated_at": "2026-12-03T00:00:00+00:00",
       "commit": "a" * 40, "ksi_signal_id": "sig-1",
@@ -117,7 +118,7 @@ def test_a_bad_site_or_repository_fails_closed(tmp_path, args):
 
 
 def test_an_artifact_without_a_purpose_fails_the_config(tmp_path):
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    cfg = freshness_registers.raw("trust")
     del cfg["artifacts"][0]["purpose"]
     with pytest.raises(SystemExit, match="purpose"):
         _freshness.validate_freshness_config(cfg)

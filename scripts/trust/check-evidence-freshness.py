@@ -10,7 +10,7 @@ stayed green — twelve days of rot, silently.
 
 This reads the artifact a third party would read, over the public URL, and fails
 loudly if its timestamp is older than the governed freshness window for that
-artifact (infrastructure/schemas/freshness-config.json, REQ-PUB-2). The window
+artifact (the three freshness registers, REQ-PUB-2). The window
 and the timestamp field come from that config, never from a flag: an artifact
 the config does not list cannot be checked, and a missing or invalid config is a
 failure. `--all` checks every listed artifact under a site's /.well-known/. It is deliberately
@@ -49,7 +49,9 @@ DEFAULT_URL = "https://samaydlette.com/.well-known/vdr-report.json"
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
+# Every other layer's windows, as the signed package manifest carries them.
+MANIFEST = "package-manifest.json"
 
 
 def fetch(url, timeout=30):
@@ -141,8 +143,10 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default=DEFAULT_URL,
                     help=f"published artifact to check (default: {DEFAULT_URL})")
-    ap.add_argument("--config", default=None,
-                    help="governed freshness config (default: infrastructure/schemas/freshness-config.json)")
+    ap.add_argument("--manifest", default=MANIFEST,
+                    help="the package manifest, or the registers-only hand-off "
+                         "(scripts/package/build-package-manifest.py --registers-only), which carries the "
+                         "system and package freshness registers (default: package-manifest.json)")
     ap.add_argument("--all", metavar="SITE", default=None,
                     help="check every listed artifact under SITE (e.g. https://samaydlette.com) instead of --url")
     ap.add_argument("--expect-sha256", default=None,
@@ -157,7 +161,7 @@ def main(argv=None):
         return datetime.now(timezone.utc)
 
     try:
-        cfg = load_freshness_config(args.config or FRESHNESS_CONFIG)
+        cfg = load_freshness_config(args.manifest, TRUST_REGISTER)
     except SystemExit as exc:
         print(exc, file=sys.stderr)
         return 2

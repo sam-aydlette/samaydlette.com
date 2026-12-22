@@ -3,7 +3,7 @@
 
 A reader can point any LLM at this one URL and question the signed package
 directly. The file says what the system is, what each published artifact is
-(its `purpose` in infrastructure/schemas/freshness-config.json, the one
+(its `purpose` in its layer's freshness register, the one
 description of it), the FedRAMP schema it declares, its signature, how the
 artifacts join, what each status value means (data/trust-center-framing.json,
 through trust-center.json) and how to check the signatures.
@@ -44,7 +44,9 @@ CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every dep
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
+# Every other layer's windows, as the signed package manifest carries them.
+MANIFEST = "package-manifest.json"
 
 
 def _fail(msg):
@@ -207,14 +209,14 @@ def main(argv=None):
     ap.add_argument("--root", default=".", help="the directory the artifacts were built in")
     ap.add_argument("--site", required=True, help="the site's origin, e.g. https://example.com")
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"), help="owner/name of the source repository")
-    ap.add_argument("--config", default=None, help="the governed freshness config")
+    ap.add_argument("--manifest", default=None, help="the package manifest, which carries the system and package freshness registers (default: package-manifest.json under --root)")
     ap.add_argument("--output", default="llms.txt")
     a = ap.parse_args(argv)
     if not a.repo or a.repo.count("/") != 1:
         _fail("--repo must be owner/name")
     if not a.site.startswith("https://"):
         _fail("--site must be an https:// origin")
-    cfg = _freshness.load_freshness_config(a.config or FRESHNESS_CONFIG)
+    cfg = _freshness.load_freshness_config(a.manifest or Path(a.root) / MANIFEST, TRUST_REGISTER)
     tc = _json(Path(a.root) / "trust-center.json")
     text = build(cfg, tc, a.root, a.site, a.repo)
     Path(a.output).write_text(text, encoding="utf-8")

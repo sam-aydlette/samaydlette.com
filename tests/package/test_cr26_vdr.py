@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+import freshness_registers
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
@@ -264,8 +265,7 @@ def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forwa
 def test_the_deploy_publishes_and_round_trips_the_reports():
     # The deploy uploads and round-trips what the config lists for it
     # (scripts/trust/published-set.py; tests/trust/test_published_set.py runs both steps).
-    import _freshness
-    arts = {a["path"]: a for a in _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]}
+    arts = {a["path"]: a for a in freshness_registers.merged()["artifacts"]}
     for name in (mod.VDT_OUT, mod.AVI_OUT, mod.MRH_OUT):
         a = arts[f".well-known/{name}"]
         assert "deploy" in a["published_by"] and a["signature"] == f".well-known/{name.removesuffix('.json')}.bundle"

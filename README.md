@@ -221,7 +221,7 @@ Two early items this README used to track as open are now closed:
                                                        (continuously updated)
 ```
 
-The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI signal (deploy-time + runtime), its Sigstore bundle, the schema both signals conform to, and the Security Decision Record derived from them (the full list is in `infrastructure/schemas/freshness-config.json`):
+The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI signal (deploy-time + runtime), its Sigstore bundle, the schema both signals conform to, and the Security Decision Record derived from them (the full list is in the freshness registers, `infrastructure/schemas/freshness-{system,package,trust}.json`):
 
 | Path | Producer | Cadence | Signed |
 |------|----------|---------|--------|

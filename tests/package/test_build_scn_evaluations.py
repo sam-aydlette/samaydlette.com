@@ -139,7 +139,7 @@ def test_a_malformed_input_line_fails(tmp_path):
 def test_json_and_markdown_carry_every_evaluation(history):
     """SCN-CSO-HRM: machine-readable and human-readable."""
     doc = build(history, prs(history, infra_body="SCN-Type: routine-recurring\n\nSIA:\n- access: yes\n"))
-    assert doc["fedramp_id"] == ev.fedramp_id(ev.OFFERING) and doc["signal_id"] == "sig-1" and doc["availability"]
+    assert doc["fedramp_id"] == ev.fedramp_id(ev.SYSTEM_PROFILE) and doc["signal_id"] == "sig-1" and doc["availability"]
     md = ev.render_markdown(doc)
     for n in (1, 2, 3, 4):
         assert f"| #{n} |" in md

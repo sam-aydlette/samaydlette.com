@@ -2,8 +2,8 @@
 // it is testable anywhere node runs; see tests/test_evidence_watchdog.py.
 //
 // The freshness windows are not set here. They come from the governed config
-// (infrastructure/schemas/freshness-config.json, packaged beside this file as
-// freshness-config.json), which the trust center, the published-evidence check
+// (infrastructure/schemas/freshness-{system,package,trust}.json, merged and packaged beside
+// this file as freshness-config.json), which the trust center, the published-evidence check
 // and the alarm thresholds in evidence-sla-watchdog.tf also read. parseConfig() applies the
 // same rules as scripts/_freshness.py and throws on anything invalid: a
 // watchdog without valid windows fails its run, publishes nothing, and the

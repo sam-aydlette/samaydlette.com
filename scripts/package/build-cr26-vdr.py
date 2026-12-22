@@ -74,7 +74,7 @@ MRH_OUT = "vdr-history.json"
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def _fail(msg):
@@ -262,7 +262,7 @@ def build(vdr, register, previous_vdt, previous_avi, previous_mrh, now):
             [a["vulnerabilityDetail"]["detection"]["detectedAt"] for a in accepted]
     earliest = min(times) if times else now.isoformat()
     to = now.isoformat()
-    cpo = {"certificationPackageOverviewUri": fs.CPO_URI, "fedramp_id": fedramp_id(OFFERING)}  # CDS-CSO-FID
+    cpo = {"certificationPackageOverviewUri": fs.CPO_URI, "fedramp_id": fedramp_id(SYSTEM_PROFILE)}  # CDS-CSO-FID
     # REQ-GOV-2: like every VDR-family output, each names the method profile and
     # conformance results of the VDR report it came from.
     ext = {"source": "vdr-report.json", "vdrReportId": vdr.get("report_id"),

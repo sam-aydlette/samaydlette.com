@@ -11,11 +11,11 @@ age limit, inside the strictest cadence.
 """
 
 import copy
-import json
 from pathlib import Path
 
+import freshness_registers
+
 REPO = Path(__file__).resolve().parents[2]
-CONFIG = REPO / "infrastructure" / "schemas" / "freshness-config.json"
 WORKFLOWS = REPO / ".github" / "workflows"
 
 # The strictest cadence among the rules above (VDR-TFR-PSD: every 3 days).
@@ -32,11 +32,11 @@ def too_slow(config):
 
 
 def test_every_detection_artifact_must_be_fresher_than_the_strictest_cadence():
-    assert too_slow(json.loads(CONFIG.read_text())) == []
+    assert too_slow(freshness_registers.merged()) == []
 
 
 def test_a_window_longer_than_three_days_or_no_window_is_caught():
-    config = json.loads(CONFIG.read_text())
+    config = freshness_registers.merged()
     slow = copy.deepcopy(config)
     for a in slow["artifacts"]:
         if a["path"] == ".well-known/vdr-report.json":
