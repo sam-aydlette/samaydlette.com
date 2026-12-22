@@ -115,3 +115,8 @@ plugins can be swapped with minimal impact.
    with no change to the package layer.
 5. After the last phase, the transitional list in `layers.json` holds only
    entries that the operator has accepted as permanent.
+
+**As of 2026-12-22:** all twelve phases are done, and every item is met except
+one part of item 3. The published set verifies under the new signers, but the
+independent corroboration last ran on 2026-12-04, before they existed. This
+record closes when a corroboration refresh passes its signature check.
