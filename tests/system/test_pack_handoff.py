@@ -94,6 +94,9 @@ def test_the_only_artifacts_a_deploy_uploads_are_screened_or_named_here():
         for s in deploy_workflows.steps(wf):
             if (s.get("uses") or "").startswith("actions/upload-artifact"):
                 uploads[s["with"]["name"]] = s["with"]["path"]
+    nightly = {s["with"]["name"] for job in deploy_workflows.jobs(deploy_workflows.NIGHTLY).values()
+               for s in job.get("steps", []) if (s.get("uses") or "").startswith("actions/upload-artifact")}
+    assert nightly == {"nightly-sast-results", "pinned-inventory", "system-handoff", "gate-results-nightly"}
     packed = {"system-handoff", "package"}
     assert packed <= set(uploads)
     # The policy decisions and each job's gate results, which carry check ids and counts.
@@ -121,6 +124,31 @@ def test_the_checks_job_screens_what_it_hands_the_system_job():
     assert pack < up and steps[up]["with"]["path"] == "plan-results/"
 
 
-@pytest.mark.parametrize("args", [[], ["--plan"], ["--other"], ["a", "b"]])
+NIGHTLY_TREE = {"infrastructure/ksi-signal__json": "{}", "infrastructure/ksi-signal__bundle": "sig"}
+
+
+def test_the_nightly_hands_on_what_its_checks_reached_masked(tmp_path, gitleaks, monkeypatch):
+    raw = json.dumps({"arn": f"arn:aws:iam::{ACCOUNT}:role/x"})
+    root = tree(tmp_path, **NIGHTLY_TREE, **{"build/system/findings__json": raw, "infrastructure/tfplan__json": raw})
+    monkeypatch.setattr(mod, "REPO", root)
+    assert mod.main(["--nightly", str(tmp_path / "out")]) == 0
+    got = {str(p.relative_to(tmp_path / "out")) for p in (tmp_path / "out").rglob("*") if p.is_file()}
+    assert got == {"infrastructure/ksi-signal.json", "infrastructure/ksi-signal.bundle", "build/system/findings.json"}
+    assert ACCOUNT not in (tmp_path / "out" / "build" / "system" / "findings.json").read_text()
+
+
+def test_the_nightly_hands_on_nothing_without_the_signed_inventory(tmp_path, gitleaks, monkeypatch):
+    monkeypatch.setattr(mod, "REPO", tree(tmp_path, **{"infrastructure/ksi-signal__json": "{}"}))
+    with pytest.raises(SystemExit, match="ksi-signal.bundle"):
+        mod.main(["--nightly", str(tmp_path / "out")])
+
+
+def test_what_the_nightly_masks_and_leaves_unscreened_matches_the_deploy():
+    assert set(mod.PUBLIC) <= set(mod.NIGHTLY_COLLECTED)
+    for f in ("build/system/findings.json", "build/system/reconcile-system.json", "infrastructure/detection.json"):
+        assert f in mod.REDACT and f in mod.NIGHTLY_COLLECTED
+
+
+@pytest.mark.parametrize("args", [[], ["--plan"], ["--nightly"], ["--other"], ["a", "b"]])
 def test_the_usage_is_checked(args):
     assert mod.main(args) == 2

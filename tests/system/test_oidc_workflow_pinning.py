@@ -98,8 +98,9 @@ def test_only_one_workflow_carries_each_trusted_caller_name(var, file):
 
 def test_only_the_deploy_and_the_nightly_call_the_privileged_workflows():
     allowed = {"system-deploy.yml": {"deploy.yml"}, "trust-publish.yml": {"deploy.yml", "evidence-nightly.yml"},
-               # It signs the package: whoever calls it gets a package signature.
-               "package-build.yml": {"deploy.yml"}}
+               # It signs the package: whoever calls it gets a package signature. The certificate also names the
+               # calling workflow, so a verifier can tell a refresh from a reviewed deploy.
+               "package-build.yml": {"deploy.yml", "evidence-nightly.yml"}}
     for called, callers in allowed.items():
         using = {p.name for p in WORKFLOWS.glob("*.y*ml") if re.search(rf"uses:.*/{re.escape(called)}\b", p.read_text())}
         assert using <= callers, called

@@ -13,11 +13,17 @@
 #
 # So this workflow does the one thing that genuinely needs a daily cadence and
 # needs no infrastructure change at all: re-run the dependency scan against a
-# freshly-pulled Grype database, rebuild the VDR and its trend ledger, put them
-# through the same vulnerability and reconciliation gates, and republish exactly
-# those five objects. No Terraform apply. No website sync. No write outside
+# freshly-pulled Grype database, rebuild the vulnerability reports, put them
+# through the same vulnerability and reconciliation gates, and republish them.
+#
+# It is split the way the deploy is, one job per layer (layers.json):
+#   collect   this file            scans, feeds, live AWS, pages and settings
+#   package   package-build.yml    rebuild, gate and sign; no AWS access
+#   publish   trust-publish.yml    verify the package, then upload it
+#   status    this file            the status beacon, pass or fail
+# No Terraform apply. No website sync. No write outside
 # `.well-known/vdr-*`, except the daily KSI metric history
-# (`.well-known/ksi-metrics*`, SDR-CSX-KMT; see its step). One more object in that prefix, vdr-status.json, is a
+# (`.well-known/ksi-metrics*`, SDR-CSX-KMT) and the package manifest. One more object in that prefix, vdr-status.json, is a
 # status beacon written on every run, pass or fail, for the evidence SLA
 # watchdog (infrastructure/evidence-sla-watchdog.tf). It carries outcomes, not evidence.
 #
@@ -83,7 +89,7 @@ on:
     types: [completed]
     branches: [main]
 
-# Never let two refreshes race for the same five objects.
+# Never let two refreshes race for the same objects.
 concurrency:
   group: evidence-nightly
   cancel-in-progress: false
@@ -95,11 +101,6 @@ permissions:
 env:
   AWS_REGION: us-east-2
   NODE_VERSION: 22
-  # The VDR's decisions are made by policies/triage.rego, so the nightly runs the
-  # same OPA as the deploy. Refresh together with deploy-with-opa.yml;
-  # tests/system/test_triage_policy.py fails if the two pins differ.
-  OPA_VERSION: 1.18.2
-  OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
   # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
   # below. Refresh together; source: the release's checksums.txt on
   # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
@@ -162,7 +163,7 @@ jobs:
 
     # Copies the SARIF to a predictable path. A scanner that produced nothing
     # leaves no file: no empty stand-in is written, so the detection gate (G7)
-    # in the refresh job fails the run rather than publishing "no findings".
+    # in the collect job fails the run rather than publishing "no findings".
     - name: Locate the Checkov SARIF
       if: always()
       run: |
@@ -183,15 +184,12 @@ jobs:
         retention-days: 5
 
   # ===========================================================================
-  # JOB 2: REFRESH — rebuild, gate, and republish the VDR + trend
-  # ===========================================================================
-  # ===========================================================================
   # PIN: which inventory, and so which app versions, this run is about
   # ===========================================================================
   # Public reads and a signature check only, so no credentials: the published
   # inventory is fetched, verified against the package build's identity and
   # checked to descend from main. Its commit decides which manifest the apps
-  # job builds and the refresh job gates on.
+  # job builds and the collect job gates on.
   pin:
     name: Pin the published inventory
     runs-on: ubuntu-latest
@@ -276,7 +274,7 @@ jobs:
         fi
         echo "✅ published inventory commit is on main"
 
-    - name: Hand the verified inventory to the refresh job
+    - name: Hand the verified inventory to the collect job
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: pinned-inventory
@@ -291,8 +289,8 @@ jobs:
   # ===========================================================================
   # npm install scripts and the scanners' installers are third-party code, so
   # they run in a job with no AWS credentials, no OIDC token and no environment
-  # (app-build.yml); the refresh job, which holds the nightly role and the
-  # signing token, only downloads the scans.
+  # (app-build.yml); the collect job, which holds the nightly role, only
+  # downloads the scans.
   apps:
     name: Apps
     needs: [pin]
@@ -305,29 +303,33 @@ jobs:
     secrets:
       app-repo-token: ${{ secrets.SILK_REELING_REPO_TOKEN }}
 
-  refresh:
-    name: Refresh published VDR
+  collect:
+    name: Collect and check
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     needs: [sast, pin, apps]
     # Its own GitHub Environment, with NO required reviewer, because it must run
     # unattended. This is the trade named at the top of this file. The `prod`
     # environment and its reviewer requirement are untouched, and the role this
     # environment's OIDC subject can assume cannot apply Terraform, cannot sync
-    # the website, and cannot write outside `.well-known/vdr-*` and the daily KSI
-    # metric history (`.well-known/ksi-metrics*`).
+    # the website, and cannot write outside the keys its policy lists
+    # (infrastructure/bootstrap/evidence-nightly.tf).
     environment: evidence-nightly
+    outputs:
+      # Whether the vulnerability reports may be rebuilt from what this job
+      # collected. A changed page or setting fails this job, and its alert, but
+      # does not hold the reports back.
+      evidence: ${{ steps.evidence.outputs.ready }}
     # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
     # appended here by scripts/lib/_gates.py and published with this run's evidence.
     # Each gate's result (scripts/system/run-gates.sh) is appended to GATE_RESULTS_FILE;
-    # the status beacon reports every nightly check in the register from it.
+    # the package's KSI metrics and the status beacon read it.
     env:
       GATE_EVENTS_FILE: /tmp/gate-events.jsonl
       GATE_RESULTS_FILE: /tmp/gate-results.jsonl
     permissions:
       contents: read
-      # Sigstore keyless signing via the GitHub Actions OIDC provider, and the
-      # AWS role assumption. No AWS long-lived key.
+      # The AWS role assumption. This job signs nothing.
       id-token: write
       # Lets GITHUB_TOKEN download the weekly ZAP DAST artifact. Dependabot
       # alerts are read with the DEPENDABOT_ALERTS_TOKEN secret: GITHUB_TOKEN
@@ -450,329 +452,27 @@ jobs:
         APPS_MANIFEST: deployed-apps.json
       run: bash ../scripts/system/run-gates.sh detection
 
-    # -------------------------------------------------------------------------
-    # GATE INPUTS — built, never signed, never published
-    # -------------------------------------------------------------------------
-    # The reconciliation gates load the signal, VDR, SDR and CPO and read the
-    # decision register from the checkout. The SDR and CPO are the ones the last
-    # reviewed deploy published with this inventory; they arrive over the public
-    # internet, so each is verified against the package build's pinned identity
-    # before use, exactly like the inventory above. Fail closed: an unverifiable
-    # artifact is not evidence. They are not re-signed or re-published here.
-    - name: Fetch and verify the published SDR and CPO (reconciliation inputs)
+    # The scanners' output as one normalized file. No OPA results exist here (see
+    # the header); the collector reads their absence as an empty finding set.
+    - name: Collect the scanner findings
+      id: findings
       working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        for art in security-decision-record certification-package-overview; do
-          curl -sfL --retry 3 --retry-delay 5 -o "$art.json" "${SITE_ORIGIN}/.well-known/$art.json"
-          curl -sfL --retry 3 --retry-delay 5 -o "$art.bundle" "${SITE_ORIGIN}/.well-known/$art.bundle"
-          bash ../scripts/package/verify-signed.sh "$art.json" "$art.bundle" \
-            "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
-        done
+      run: bash ../scripts/system/run-gates.sh findings
 
-    # The signed runtime signal is the only live read a mitigation can cite
-    # (rule 1: a mitigation verified by a live read makes a finding fully
-    # mitigated). The builder verifies its signature against
-    # infrastructure/keys/runtime-signing-key.json and its age; anything short
-    # of verified and fresh voids every mitigation that needs a live read, so a
-    # failed fetch can only keep findings open, never close them.
-    - name: Fetch the signed runtime signal (live read for mitigations)
-      working-directory: infrastructure
-      run: |
-        if curl -sfL --retry 3 --retry-delay 2 -o ksi-signal-runtime.json \
-            "https://samaydlette.com/.well-known/ksi-signal-runtime.json"; then
-          echo "Runtime signal fetched: emitted $(jq -r '.emitted_at' ksi-signal-runtime.json 2>/dev/null || echo 'unreadable; the builder will reject it')"
-        else
-          echo "::warning::Could not fetch the runtime signal; mitigations that need a live read are void this run."
-          rm -f ksi-signal-runtime.json
-        fi
-
-    # REQ-GOV-2: the VDR names the conformance results of the profile it was
-    # built under: the ones the last deploy signed and published, verified
-    # against the deploy's identity like the inventory above.
-    - name: Fetch and verify the published conformance results
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        curl -sfL --retry 3 --retry-delay 5 -o conformance-results.json "${SITE_ORIGIN}/.well-known/conformance-results.json"
-        curl -sfL --retry 3 --retry-delay 5 -o conformance-results.bundle "${SITE_ORIGIN}/.well-known/conformance-results.bundle"
-        bash ../scripts/package/verify-signed.sh conformance-results.json conformance-results.bundle \
-          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
-        jq -c '{profile_version, summary}' conformance-results.json
-
-    # The builder evaluates policies/triage.rego for every decision and fails
-    # closed without opa. Same version and SHA pin as the deploy job.
-    - name: Setup OPA (triage policy)
-      id: opa
-      run: |
-        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
-          -o opa "https://openpolicyagent.org/downloads/v${{ env.OPA_VERSION }}/opa_linux_amd64_static"
-        echo "${{ env.OPA_SHA256 }}  opa" | sha256sum -c -
-        chmod 755 ./opa
-        sudo mv opa /usr/local/bin
-        opa version
-
-    # -------------------------------------------------------------------------
-    # BUILD THE VDR
-    # -------------------------------------------------------------------------
-    # --ksi-signal binds the report to the published inventory (invariant e).
-    # No OPA results exist here; see the header. run-gates.sh points the
-    # collector (scripts/system/collect-findings.py) at validations.json, which this
-    # workflow never writes, and ingest_opa reads that as an empty finding set.
-    - name: Build VDR Report (FedRAMP 20x Class C)
-      id: vdr
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        # The inputs both workflows share are in run-gates.sh; the nightly binds to the published inventory.
-        bash ../scripts/system/run-gates.sh vdr --ksi-signal ksi-signal.json
-        jq '{summary, risk_accepted_count: (.risk_accepted | length)}' vdr-report.json
-
-    # Unchanged gate, new schedule. Fails the build on any scanner-reported
-    # vulnerability that is not remediated or dispositioned false-positive /
-    # operational-requirement in data/system/decisions.json. When a newly
-    # disclosed CVE lands, THIS is what stops it publishing, and the alert job
-    # is what tells a human to disposition it: its issue links this run, whose
-    # log names each finding.
-    - name: Vulnerability gate (fix or categorize every vuln)
-      id: vulngate
-      working-directory: infrastructure
-      run: bash ../scripts/system/run-gates.sh vuln
-
-    - name: Build VDR vuln trend ledger (RA-5(6))
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        if curl -sfL -o vdr-trend.json "${SITE_ORIGIN}/.well-known/vdr-trend.json"; then
-          echo "Previous trend ledger fetched ($(jq '.points | length' vdr-trend.json) points)."
-        else
-          echo "::warning::No previous VDR trend ledger; starting a fresh one."
-          rm -f vdr-trend.json
-        fi
-        python3 ../scripts/package/backfill-vdr-trend.py \
-          --points ../data/vdr-trend-backfill.json --trend vdr-trend.json
-        python3 ../scripts/package/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
-
-    # -------------------------------------------------------------------------
-    # THE GATE — unchanged assertions, fail closed
-    # -------------------------------------------------------------------------
-    # --expect-commit is the PUBLISHED inventory's commit, not this run's HEAD.
-    # Invariant (f) asks whether the artifacts under evaluation agree on one
-    # commit; for a refresh that deliberately adopts the deployed inventory, that
-    # commit is the deployed one. HEAD is asserted separately, and more strongly,
-    # by the ancestry check above. Freshness — the thing (f) never measured — is
-    # asserted against the live edge after publish.
-    #
-    # --live enumerates live AWS for invariants (a) completeness and (i)
-    # classification tags. Those are the only AWS reads this workflow's role can
-    # perform, and they are read-only.
-    #
-    # Runs even when the vulnerability gate above has failed. The two gates
-    # answer different questions, and this one used to sit behind the other: from
-    # 2026-09-09 to 2026-09-24 an undispositioned CVE failed the vulnerability
-    # gate every night, so the live drift check never ran and nothing said so.
-    # Running it anyway does not weaken either gate. The job still fails, and
-    # every sign and publish step below keeps its default success() condition, so
-    # nothing is published unless BOTH gates pass. It only needs its inputs: the
-    # VDR (which exists whenever the VDR step succeeded) and the verified SDR and
-    # CPO fetched above.
-    - name: Reconciliation gate (fail closed on drift)
+    # Live AWS against the verified published inventory: invariants (a)
+    # completeness and (i) classification tags. The only AWS reads besides the
+    # finding feeds, and read-only. Runs even when the detection gate failed:
+    # from 2026-09-09 to 2026-09-24 this check sat behind a failing gate and
+    # nothing said the live drift check had stopped.
+    - name: Reconciliation gate, system layer (live AWS)
       id: reconcile
-      if: ${{ !cancelled() && steps.vdr.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' && steps.awscreds.outcome == 'success' }}
       working-directory: infrastructure
-      # No inventory is collected here: the system gate compares live AWS with
-      # the verified published signal.
-      run: EXPECT_COMMIT="${SIGNAL_COMMIT}" RECONCILE_INVENTORY=ksi-signal.json bash ../scripts/system/run-gates.sh reconcile
-
-    # -------------------------------------------------------------------------
-    # SIGN — only the artifacts this workflow publishes
-    # -------------------------------------------------------------------------
-    # Sigstore keyless via the GitHub Actions OIDC provider. Note that these
-    # bundles carry THIS workflow's identity, not the deploy workflow's, so a
-    # verifier must accept both. scripts/trust/verify-published.sh and the README's
-    # verification instructions need the evidence-nightly identity added.
-    - name: Sign VDR report and trend ledger
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        cosign sign-blob --yes --new-bundle-format --bundle vdr-report.bundle vdr-report.json
-        cosign sign-blob --yes --new-bundle-format --bundle vdr-trend.bundle vdr-trend.json
-        ls -la vdr-report.bundle vdr-trend.bundle
-
-    # CR26 vulnerability reports (VER-RPT-VDT, VER-RPT-AVI, VER-TFR-MRH), rebuilt
-    # from the refreshed VDR report so they never describe a different moment
-    # from it. Same step as the deploy's: the previous published copies are read
-    # only if they verify against the deploy or this workflow; validated against
-    # the vendored FedRAMP schemas before they are written.
-    - name: Build and sign CR26 vulnerability reports (VDT, AVI, history)
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        prev=()
-        for kind in detail-report:vdt accepted-vulnerabilities:avi history:mrh; do
-          name="vdr-${kind%%:*}"; flag="--previous-${kind##*:}"
-          if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "${SITE_ORIGIN}/.well-known/$name.json"; then
-            curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "${SITE_ORIGIN}/.well-known/$name.bundle"
-            bash ../scripts/package/verify-signed.sh "previous-$name.json" "previous-$name.bundle" \
-              "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
-              || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
-            prev+=("$flag" "previous-$name.json")
-          else
-            echo "No previous $name.json published; its period starts at the earliest detection."
-          fi
-        done
-        python3 ../scripts/package/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
-        for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
-          cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
-        done
-
-    # The published VDR carries a SLSA/in-toto provenance attestation, and that
-    # attestation binds to the artifact's sha256. Republishing vdr-report.json
-    # without re-attesting it would leave the served
-    # `vdr-report.json.intoto.jsonl` bound to bytes that are no longer there —
-    # so scripts/trust/verify-published.sh, and any third party following the README,
-    # would get a verification FAILURE on the published evidence between
-    # deploys. Publishing evidence that does not verify is the exact defect this
-    # project exists to argue against, so the attestation is refreshed with the
-    # report rather than left behind.
-    #
-    # The predicate takes its commit from the bound inventory's provenance, not
-    # from this run's GITHUB_SHA, so it names the deployed commit and stays
-    # consistent with everything else in the published set.
-    - name: Attest VDR provenance (SLSA/in-toto)
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        python3 ../scripts/package/build-provenance.py \
-          --ksi-signal ksi-signal.json --generator ../scripts/package/build-vdr-report.py \
-          --output vdr-report.json.predicate.json
-        cosign attest-blob --yes --new-bundle-format \
-          --predicate vdr-report.json.predicate.json --type slsaprovenance1 \
-          --bundle vdr-report.json.intoto.jsonl vdr-report.json
-        # 1) signature + identity (trust), against THIS workflow's identity.
-        cosign verify-blob-attestation --new-bundle-format \
-          --bundle vdr-report.json.intoto.jsonl --type slsaprovenance1 \
-          --certificate-identity "${NIGHTLY_SIGNER_IDENTITY}" \
-          --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
-          vdr-report.json
-        # 2) the dependency-free consumer checks the bindings (subject==artifact,
-        #    inventory sha256, generator, commit) — fail closed.
-        python3 ../scripts/package/verify-attestation.py \
-          --bundle vdr-report.json.intoto.jsonl --artifact vdr-report.json \
-          --ksi-signal ksi-signal.json
-
-    # -------------------------------------------------------------------------
-    # PUBLISH — one prefix (.well-known/vdr-*)
-    # -------------------------------------------------------------------------
-    # `s3api put-object` rather than `s3 cp`: a single unambiguous PutObject call
-    # per object, so the role needs exactly s3:PutObject on
-    # `.well-known/vdr-*` and nothing else. The bucket default-encrypts with
-    # SSE-S3 (AES256), so no KMS grant is involved.
-
-    # CDS-CSO-FID: every report this run publishes carries the offering's FedRAMP
-    # ID (scripts/package/check-fedramp-id.py over the certification-data reports built here).
-    - name: FedRAMP ID gate (every report carries it)
-      working-directory: infrastructure
-      run: >-
-        bash ../scripts/system/run-gates.sh fedrampid
-        vdr-report.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json
-
-    - name: Setup gitleaks
-      run: |
-        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
-          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
-        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
-        tar xzf gitleaks.tar.gz gitleaks
-        chmod 755 ./gitleaks
-        sudo mv gitleaks /usr/local/bin
-        rm gitleaks.tar.gz
-        gitleaks version
-
-    # Publication redaction gate over exactly the files the next step uploads
-    # (scripts/lib/_redact.py): fails closed on any AWS account ID, then on anything
-    # the sensitive-information screen flags (scripts/lib/gitleaks.toml).
-    - name: Publication redaction gate (no AWS account ID)
-      working-directory: infrastructure
-      run: >-
-        bash ../scripts/system/run-gates.sh redaction
-        vdr-report.json vdr-report.md vdr-trend.json
-        vdr-detail-report.json vdr-detail-report.md vdr-accepted-vulnerabilities.json
-        vdr-accepted-vulnerabilities.md vdr-history.json
-
-    - name: Publish VDR + trend to /.well-known/
-      id: publish
-      working-directory: infrastructure
-      run: |
-        set -euo pipefail
-        put() {
-          aws s3api put-object \
-            --bucket "${SITE_BUCKET}" \
-            --key ".well-known/$1" \
-            --body "$1" \
-            --content-type "$2" \
-            --cache-control "public, max-age=300" \
-            --query 'ETag' --output text > /dev/null
-          echo "published .well-known/$1"
-        }
-        put vdr-report.json  "application/json"
-        put vdr-report.bundle "application/json"
-        put vdr-report.md    "text/markdown; charset=utf-8"
-        put vdr-trend.json   "application/json"
-        put vdr-trend.bundle "application/json"
-        # CR26 vulnerability reports, rebuilt with the VDR report above.
-        for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
-          put "$a.json"   "application/json"
-          put "$a.bundle" "application/json"
-        done
-        put vdr-detail-report.md            "text/markdown; charset=utf-8"
-        put vdr-accepted-vulnerabilities.md "text/markdown; charset=utf-8"
-        # The refreshed provenance attestation. Its key matches the same
-        # `.well-known/vdr-*` prefix, so it needs no extra IAM grant.
-        put vdr-report.json.intoto.jsonl "application/json"
-
-    # Scoped to exactly the paths this workflow wrote. The deploy path
-    # invalidates `/*`; that is a whole-site operation and is not this
-    # workflow's business.
-    - name: Invalidate CloudFront cache (vdr paths only)
-      # The distribution id reaches the shell through the environment rather
-      # than being interpolated into the command line: an interpolated secret
-      # is expanded into the script text before the runner ever executes it, so
-      # it can surface in a trace or an error echo. Actions masks known secrets
-      # in log output, but not putting it there is the stronger habit.
-      env:
-        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-      run: |
-        set -euo pipefail
-        aws cloudfront create-invalidation \
-          --distribution-id "${DISTRIBUTION_ID}" \
-          --paths "/.well-known/vdr-*" \
-          --query 'Invalidation.Id' --output text
-        echo "invalidation created for /.well-known/vdr-*"
-
-    # -------------------------------------------------------------------------
-    # THE CHECK THAT DID NOT EXIST
-    # -------------------------------------------------------------------------
-    # Everything above verifies the build. This verifies the CLAIM: fetch the
-    # artifact over the public URL exactly as a third party would, assert the
-    # served bytes are the bytes just built, and assert its emitted_at is inside
-    # its governed window (infrastructure/schemas/freshness-package.json). Retries ride out CDN propagation.
-    #
-    # Deliberately not `aws cloudfront wait invalidation-completed`: polling the
-    # public edge is a stronger check than asking the CDN's control plane
-    # whether it thinks it is finished, and it keeps cloudfront:GetInvalidation
-    # off the role.
-    #
-    # If this fails, the refresh did not achieve its purpose, the job fails, and
-    # the alert job raises it with a human.
-    - name: Assert published evidence is fresh at the edge
-      working-directory: infrastructure
-      run: |
-        # The served VDR is the one this run built (scripts/system/run-gates.sh freshness).
-        bash ../scripts/system/run-gates.sh freshness
+      run: RECONCILE_INVENTORY=ksi-signal.json bash ../scripts/system/run-gates.sh reconcile system
 
     # VDR-TFR-MVX: every page the verified inventory lists is still served with
-    # the hash the deploy recorded. After publishing, so a changed page fails
-    # the run (and opens its alert) without holding back the VDR refresh.
+    # the hash the deploy recorded. A changed page fails the run (and opens its
+    # alert) without holding back the VDR refresh.
     - name: Published pages match the inventory (VDR-TFR-MVX)
       if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
       working-directory: infrastructure
@@ -781,8 +481,8 @@ jobs:
     # VDR-TFR-MVX: the GitHub settings (the prod environment's required
     # reviewer, the nightly environment's main-only branch policy, main's
     # required checks for everyone) are verified here at least every 3 days,
-    # not only when something deploys. After publishing, so drift fails the run
-    # and opens its alert without holding back the VDR refresh. GITHUB_TOKEN
+    # not only when something deploys. Drift fails the run and opens its alert
+    # without holding back the VDR refresh. GITHUB_TOKEN
     # reads them with this job's contents: read; Actions permissions and the
     # other branch-protection fields need admin access and are not observed.
     - name: GitHub settings match their expected values (VDR-TFR-MVX)
@@ -795,9 +495,8 @@ jobs:
     # SCG-ENH-CMP: every setting in the published Secure Configuration Guide
     # (verified against the deploy's signature) compared with its live value:
     # the runtime emitter's signed export for AWS settings, the GitHub API for
-    # the repository settings. After publishing, so drift, a value not read or a
-    # stale export fails the run and opens its alert without holding back the
-    # VDR refresh.
+    # the repository settings. Drift, a value not read or a stale export fails
+    # the run and opens its alert without holding back the VDR refresh.
     - name: Live settings match the secure configuration guide (SCG-ENH-CMP)
       if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
       working-directory: infrastructure
@@ -813,6 +512,162 @@ jobs:
           || echo '{}' > security-settings.json
         bash ../scripts/system/run-gates.sh scg scg-guide.json security-settings.json
 
+    # The reports need every input the detection gate checks, the findings and a
+    # live reconciliation that passed.
+    - name: Decide whether the reports may be rebuilt
+      id: evidence
+      if: always()
+      env:
+        READY: ${{ steps.detection.outcome == 'success' && steps.findings.outcome == 'success' && steps.reconcile.outcome == 'success' }}
+      run: echo "ready=$READY" >> "$GITHUB_OUTPUT"
+
+    - name: Setup gitleaks
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
+
+    # Anyone signed in to GitHub can download a workflow artifact, so the files
+    # are masked and screened first. A run whose checks failed still hands on the
+    # inventory and what it has: its day of KSI metrics is recorded either way.
+    - name: Pack and screen the hand-off for the package build
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      run: |
+        set -euo pipefail
+        if [ -s "$GATE_EVENTS_FILE" ]; then cp "$GATE_EVENTS_FILE" infrastructure/gate-events.jsonl; fi
+        python3 scripts/system/pack-handoff.py --nightly handoff
+
+    - name: Hand the system's results to the package build
+      if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: system-handoff
+        path: handoff/
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Upload the gate results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: gate-results-nightly
+        path: /tmp/gate-results.jsonl
+        if-no-files-found: ignore
+        retention-days: 7
+
+  # ===========================================================================
+  # PACKAGE: rebuild and sign the vulnerability reports, no cloud credentials
+  # ===========================================================================
+  # Runs after a failed check too: the reports are then left alone, and the
+  # day's KSI metrics still record the failure.
+  package:
+    name: Package
+    needs: [pin, collect]
+    if: ${{ !cancelled() && needs.collect.result != 'skipped' }}
+    permissions:
+      contents: read
+      id-token: write
+      # Only the deploy's job in that file uses it; GitHub checks the whole file.
+      pull-requests: read
+    uses: ./.github/workflows/package-build.yml
+    with:
+      refresh: true
+      evidence: ${{ needs.collect.outputs.evidence == 'true' }}
+      signal-commit: ${{ needs.pin.outputs.commit }}
+
+  # ===========================================================================
+  # PUBLISH: verify the package and upload it, with the nightly's own role
+  # ===========================================================================
+  publish:
+    name: Publish
+    needs: [collect, package]
+    if: ${{ !cancelled() && needs.collect.result != 'skipped' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/trust-publish.yml
+    with:
+      refresh: true
+    secrets:
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+
+  # ===========================================================================
+  # STATUS: what this run did, pass or fail
+  # ===========================================================================
+  status:
+    name: Write the status file
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [sast, pin, apps, collect, package, publish]
+    if: ${{ always() && !cancelled() && needs.collect.result != 'skipped' }}
+    environment: evidence-nightly
+    env:
+      GATE_EVENTS_FILE: /tmp/gate-events.jsonl
+      GATE_RESULTS_FILE: /tmp/gate-results.jsonl
+    permissions:
+      contents: read
+      # The status file's keyless signature and the AWS role assumption.
+      id-token: write
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
+
+    - name: Download the gate results
+      continue-on-error: true
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        pattern: gate-results-*
+        path: gate-results
+
+    # What the detection gate found about each input. Data only: read, never run.
+    - name: Download the system's results
+      continue-on-error: true
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: system-handoff
+        path: handoff
+
+    # REQ-GOV-2: the status file names the profile version the reports were built
+    # under, from the conformance results the last deploy signed.
+    - name: Fetch and verify the published conformance results
+      continue-on-error: true
+      working-directory: infrastructure
+      run: |
+        set -euo pipefail
+        curl -sfL --retry 3 --retry-delay 5 -o conformance-results.json "${SITE_ORIGIN}/.well-known/conformance-results.json"
+        curl -sfL --retry 3 --retry-delay 5 -o conformance-results.bundle "${SITE_ORIGIN}/.well-known/conformance-results.bundle"
+        bash ../scripts/package/verify-signed.sh conformance-results.json conformance-results.bundle \
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+        jq -c '{profile_version, summary}' conformance-results.json
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      # The OIDC AssumeRoleWithWebIdentity call to regional STS intermittently
+      # times out from GitHub runners; cap it and retry rather than hanging.
+      timeout-minutes: 6
+      with:
+        # A dedicated least-privilege role, NOT the deploy role. Its ARN is a
+        # repo variable so the account id stays out of this file.
+        # Defined in infrastructure/bootstrap/evidence-nightly.tf.
+        role-to-assume: ${{ vars.AWS_EVIDENCE_NIGHTLY_ROLE_ARN }}
+        aws-region: ${{ env.AWS_REGION }}
+        retry-max-attempts: 5
+
     # -------------------------------------------------------------------------
     # STATUS BEACON — written on every run, pass or fail
     # -------------------------------------------------------------------------
@@ -825,19 +680,36 @@ jobs:
     # bundle: the old one no longer matches and the nightly earns no credit.
     #
     # Written under .well-known/vdr-*, inside the scope this workflow's role
-    # already has, so the beacon needs no new permission. If credentials were
-    # never obtained there is nothing to write with, and the watchdog pages on
-    # the beacon's age instead.
+    # already has, so the beacon needs no new permission. If credentials cannot
+    # be obtained there is nothing to write with, and the watchdog pages on the
+    # beacon's age instead.
     - name: Write status beacon for the evidence watchdog
-      if: ${{ always() && steps.awscreds.outcome == 'success' }}
-      working-directory: infrastructure
       env:
-        RUN_RESULT: ${{ job.status }}
-        VULN_GATE: ${{ steps.vulngate.outcome }}
-        RECONCILE: ${{ steps.reconcile.outcome }}
-        PUBLISHED: ${{ steps.publish.outcome }}
+        RESULTS: ${{ needs.sast.result }} ${{ needs.pin.result }} ${{ needs.apps.result }} ${{ needs.collect.result }} ${{ needs.package.result }} ${{ needs.publish.result }}
+        SIGNAL_COMMIT: ${{ needs.pin.outputs.commit }}
+      working-directory: infrastructure
       run: |
         set -euo pipefail
+        RUN_RESULT=success
+        for r in $RESULTS; do [ "$r" = success ] || RUN_RESULT=failure; done
+        # Every job's gate results, in time order.
+        find ../gate-results -name gate-results.jsonl -exec cat {} + 2>/dev/null \
+          | jq -sc 'sort_by(.at)[]' > "${GATE_RESULTS_FILE}" || true
+        touch "${GATE_RESULTS_FILE}"
+        # A gate's outcome over the run: failed if it ever failed, passed once it
+        # has reported as often as it should (reconciliation: once per layer).
+        outcome() {
+          jq -rs --arg run "scripts/system/run-gates.sh $1" --argjson n "$2" '
+            map(select(.run == $run) | .result)
+            | if any(. == "fail") then "failure" elif length >= $n then "success" else "not reached" end' "${GATE_RESULTS_FILE}"
+        }
+        VULN_GATE=$(outcome vuln 1); RECONCILE=$(outcome reconcile 3)
+        # Published means the public site serves the report this run built.
+        PUBLISHED=$(outcome freshness 1)
+        for f in detection.json gate-events.jsonl; do
+          if [ -s "../handoff/infrastructure/$f" ]; then cp "../handoff/infrastructure/$f" .; fi
+        done
+        if [ -s gate-events.jsonl ]; then cp gate-events.jsonl "${GATE_EVENTS_FILE}"; fi
         # The gate-mode register version and every detect-and-recover event this
         # run recorded (REQ-GAT-1: a mode that does not block still publishes).
         # And each nightly check's result and owner, from the register and the runner.
@@ -854,9 +726,9 @@ jobs:
           --slurpfile prof conformance-status.json \
           --arg profsha "$(sha256sum conformance-results.json 2>/dev/null | cut -d' ' -f1)" \
           --arg result "${RUN_RESULT}" \
-          --arg vuln_gate "${VULN_GATE:-not reached}" \
-          --arg reconcile "${RECONCILE:-not reached}" \
-          --arg published "${PUBLISHED:-not reached}" \
+          --arg vuln_gate "${VULN_GATE}" \
+          --arg reconcile "${RECONCILE}" \
+          --arg published "${PUBLISHED}" \
           --arg finished_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
           --arg run_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
           --arg commit "${SIGNAL_COMMIT:-unknown}" \
@@ -881,107 +753,8 @@ jobs:
             --content-type application/json --cache-control "no-cache"
         fi
 
-    # -------------------------------------------------------------------------
-    # DAILY KSI METRICS (SDR-CSX-KMT): after the beacon, pass or fail
-    # -------------------------------------------------------------------------
-    # Class C needs daily metric data for each KSI, including the status of
-    # persistent validation, and only this workflow runs every day. It decides
-    # each KSI's status with the deploy's evaluator (scripts/package/_ksi_metrics.py:
-    # scripts/package/_ksi_methods.py and policies/compliance/ksi.rego) from inputs this
-    # run verified: the pinned inventory, this run's VDR, this run's beacon (only
-    # when it was signed) and the runtime signal (checked against its key). A
-    # failed run still records its day: that is the persistent-validation status.
-    # It appends to the published history only after the history's signature
-    # verifies against the deploy or this workflow (scripts/package/fetch-verified.sh).
-    # The role writes `.well-known/ksi-metrics*`, its second prefix
-    # (infrastructure/bootstrap/evidence-nightly.tf). The SDR, which carries this
-    # history, stays on the reviewed deploy path.
-    - name: Daily KSI metrics (SDR-CSX-KMT)
-      id: metrics
-      if: ${{ always() && steps.awscreds.outcome == 'success' && steps.pinned.outcome == 'success' && steps.opa.outcome == 'success' }}
-      working-directory: infrastructure
-      env:
-        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-      run: |
-        set -euo pipefail
-        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
-          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
-        args=(--source nightly --ksi-signal ksi-signal.json --vdr vdr-report.json
-              --runtime-signal ksi-signal-runtime.json)
-        if [ -f vdr-status.bundle ]; then args+=(--vdr-status vdr-status.json); fi
-        if [ -f ksi-metrics-previous.json ]; then args+=(--previous ksi-metrics-previous.json); fi
-        if [ -f security-decision-record.json ]; then args+=(--sdr security-decision-record.json); fi
-        python3 ../scripts/package/build-ksi-metrics.py "${args[@]}"
-        # The publication gates over exactly this file (the run's gate results are already in the beacon).
-        python3 ../scripts/package/check-fedramp-id.py ksi-metrics.json
-        python3 ../scripts/trust/check-published-redaction.py ksi-metrics.json
-        rm -f ksi-metrics.bundle
-        cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
-        put() {
-          aws s3api put-object --bucket "${SITE_BUCKET}" --key ".well-known/$1" --body "$1" \
-            --content-type application/json --cache-control "public, max-age=300" \
-            --query 'ETag' --output text > /dev/null
-          echo "published .well-known/$1"
-        }
-        put ksi-metrics.json
-        put ksi-metrics.bundle
-        aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" \
-          --paths "/.well-known/ksi-metrics*" --query 'Invalidation.Id' --output text
-
-    # The package manifest (scripts/package/build-package-manifest.py) must
-    # describe the package files actually served, so the nightly refreshes the
-    # entries for the files this run published and carries every other entry
-    # forward from the published manifest, after its signature verifies against
-    # the deploy or this workflow. Until a deploy has published one there is
-    # nothing to carry forward, and the step says so. The role writes exactly
-    # .well-known/package-manifest.json and .bundle
-    # (infrastructure/bootstrap/evidence-nightly.tf).
-    - name: Refresh the package manifest
-      if: ${{ always() && (steps.publish.outcome == 'success' || steps.metrics.outcome == 'success') }}
-      working-directory: infrastructure
-      env:
-        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-        VDR_PUBLISHED: ${{ steps.publish.outcome == 'success' }}
-        METRICS_PUBLISHED: ${{ steps.metrics.outcome == 'success' }}
-      run: |
-        set -euo pipefail
-        bash ../scripts/package/fetch-verified.sh package-manifest package-manifest-previous.json \
-          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
-        if [ ! -f package-manifest-previous.json ]; then
-          echo "No package manifest published yet; the next deploy writes the first one."; exit 0
-        fi
-        refreshed=()
-        if [ "$VDR_PUBLISHED" = true ]; then
-          refreshed+=(vdr-report.json vdr-report.json.intoto.jsonl vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)
-        fi
-        if [ "$METRICS_PUBLISHED" = true ]; then refreshed+=(ksi-metrics.json); fi
-        python3 ../scripts/package/build-package-manifest.py --by nightly \
-          --previous package-manifest-previous.json --refreshed "${refreshed[@]}" --output package-manifest.json
-        python3 ../scripts/trust/check-published-redaction.py package-manifest.json
-        rm -f package-manifest.bundle
-        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
-        put() {
-          aws s3api put-object --bucket "${SITE_BUCKET}" --key ".well-known/$1" --body "$1" \
-            --content-type application/json --cache-control "public, max-age=300" \
-            --query 'ETag' --output text > /dev/null
-          echo "published .well-known/$1"
-        }
-        put package-manifest.json
-        put package-manifest.bundle
-        aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" \
-          --paths "/.well-known/package-manifest.*" --query 'Invalidation.Id' --output text
-
-    - name: Upload the gate results for the alert job
-      if: always()
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: gate-results-nightly
-        path: /tmp/gate-results.jsonl
-        if-no-files-found: ignore
-        retention-days: 7
-
   # ===========================================================================
-  # JOB 3: ALERT — the job that has to work
+  # ALERT — the job that has to work
   # ===========================================================================
   # The deploy workflow's `notify` job reported SUCCESS through twelve
   # consecutive nightly failures. Its condition to run was right; its only step
@@ -1007,7 +780,7 @@ jobs:
   alert:
     name: Gate alerts
     runs-on: ubuntu-latest
-    needs: [sast, pin, apps, refresh]
+    needs: [sast, pin, apps, collect, package, publish, status]
     # The one exclusion: a skipped `sast` means the run was deliberately dropped
     # (a post-deploy trigger for a deploy that did not qualify), not that it failed.
     if: always() && !cancelled() && needs.sast.result != 'skipped'
@@ -1029,19 +802,20 @@ jobs:
         path: gate-results
 
     # Job results reach the step through the environment, not by `${{ }}`
-    # interpolation into the script. A failed pin or apps job skips refresh,
-    # which is not success, so the run counts as failed.
+    # interpolation into the script. A failed pin or apps job skips the
+    # rest, which is not success, so the run counts as failed.
     - name: Open, update or close the gate alert issues
       env:
         GH_TOKEN: ${{ github.token }}
-        SAST_RESULT: ${{ needs.sast.result }}
-        REFRESH_RESULT: ${{ needs.refresh.result }}
+        RESULTS: ${{ needs.sast.result }} ${{ needs.pin.result }} ${{ needs.apps.result }} ${{ needs.collect.result }} ${{ needs.package.result }} ${{ needs.publish.result }} ${{ needs.status.result }}
       run: |
         failed=false
-        if [ "$SAST_RESULT" != success ] || [ "$REFRESH_RESULT" != success ]; then failed=true; fi
+        for r in $RESULTS; do [ "$r" = success ] || failed=true; done
         # One artifact downloads straight into gate-results/, several into a
-        # directory each; find reads either layout.
-        find gate-results -name gate-results.jsonl -exec cat {} + > /tmp/gate-results.jsonl 2>/dev/null || true
+        # directory each; find reads either layout. In time order: a gate that
+        # reported twice counts its last result (reconciliation reports per layer).
+        find gate-results -name gate-results.jsonl -exec cat {} + 2>/dev/null \
+          | jq -sc 'sort_by(.at)[]' > /tmp/gate-results.jsonl || true
         python3 scripts/system/gate-alerts.py nightly /tmp/gate-results.jsonl nightly --run-failed "$failed"
 
     # Independent of why the run failed, report how stale the published evidence

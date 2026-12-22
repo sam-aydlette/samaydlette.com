@@ -64,23 +64,25 @@ files. `data/package/signers.json` lists the identities, and `llms.txt` names th
 signer of each published file. A verifier of the package alone pins only the
 package signer.
 
-**The nightly signs too.** `vdr-report.json`, its Sigstore bundle,
-its in-toto attestation, and the `vdr-trend.json` ledger are refreshed nightly
-so the published vulnerability report stays inside its 24-hour freshness policy.
-The deploy cannot do that (it applies Terraform and waits for a reviewer), so the
-refresh runs as its own workflow and signs with its own identity:
+**The nightly refresh uses the same package signer.** The vulnerability reports,
+their attestation, the KSI metrics and the manifest are refreshed twice a day so
+they stay inside their 24-hour window. The refresh has no reviewer. It calls the
+same `package-build.yml` as a deploy, so one pin covers both. The certificate also
+records the workflow that called it: `deploy.yml` for a reviewed deploy,
+`evidence-nightly.yml` for the refresh.
+
+The nightly's own identity signs its status file, `vdr-status.json`:
 
 ```
 NIGHTLY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
 ```
 
-Verifying the VDR means accepting **either** identity, which is what
-`scripts/trust/verify-published.sh` does. All are pinned workflows in this public
-repository running on `main`, so the claim being made is unchanged: the evidence
-came from this repo's CI, not from someone holding a key. If you prefer one
-expression, `--certificate-identity-regexp` over
+Until SCN-2026-078's cleanup, `scripts/trust/verify-published.sh` also accepts that
+identity on the refreshed files, because the nightly signed them before the
+change. All are pinned workflows in this public repository running on `main`. If
+you prefer one expression, `--certificate-identity-regexp` over
 `https://github.com/sam-aydlette/samaydlette.com/.github/workflows/.+` covers
-all of them — that is the form the README uses.
+all of them; that is the form the README uses.
 
 **2. Provenance claims — dependency-free.** `scripts/package/verify-attestation.py` reads
 the in-toto predicate (no cosign, no third-party libraries) and checks it binds

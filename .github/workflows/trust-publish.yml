@@ -4,9 +4,14 @@
 # The third of the deploy's three layers (layers.json). It verifies the package
 # against its signed manifest, builds and signs this site's Trust Center from it,
 # and publishes both. Another trust center would replace this file and keep the
-# package. Called only by deploy.yml.
+# package.
 #
-# Its role (infrastructure/bootstrap/publish-role.tf) can write the published
+# Two callers. The deploy publishes everything (`publish`). The unattended refresh
+# (`refresh`) uploads only the package files it rebuilt, with the nightly's
+# narrower role (infrastructure/bootstrap/evidence-nightly.tf); it builds and
+# signs nothing here, and the Trust Center stays as the last deploy left it.
+#
+# The deploy's role (infrastructure/bootstrap/publish-role.tf) can write the published
 # evidence, refresh the CDN and invoke the runtime emitter, and nothing else.
 # =============================================================================
 name: Trust publish
@@ -15,9 +20,13 @@ on:
   workflow_call:
     inputs:
       lambda-function:
-        description: "The runtime emitter's function name"
-        required: true
+        description: "Deploy only: the runtime emitter's function name"
         type: string
+        default: ""
+      refresh:
+        description: "Publish only what the unattended refresh rebuilt (evidence-nightly.yml)"
+        type: boolean
+        default: false
     secrets:
       CLOUDFRONT_DISTRIBUTION_ID:
         required: true
@@ -44,6 +53,7 @@ permissions:
 jobs:
   publish:
     name: Publish the evidence
+    if: ${{ !inputs.refresh }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -372,6 +382,142 @@ jobs:
           infrastructure/ksi-signal.json
           infrastructure/ksi-signal.bundle
         retention-days: 30
+
+    - name: Upload the results for the alert job
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: gate-results-trust
+        path: /tmp/gate-results.jsonl
+        if-no-files-found: ignore
+        retention-days: 7
+
+  refresh:
+    name: Publish the refreshed files
+    if: ${{ inputs.refresh }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The nightly role trusts only this environment (no reviewer: the refresh is
+    # unattended), this file and the nightly as its caller.
+    environment: evidence-nightly
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GATE_RESULTS_FILE: /tmp/gate-results.jsonl
+      SITE_ORIGIN: https://samaydlette.com
+
+    steps:
+    # Full history: the trust gate reads the published inventory's commit.
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
+
+    - name: Take the signed package
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: package
+        path: package-in/
+
+    # As data only: it cannot replace anything this job runs.
+    - name: Take the package's files
+      run: bash scripts/trust/take-package.sh package-in
+
+    # The manifest must carry the package build's identity and this commit, and
+    # every file taken that it lists must have the hash it records. Only files the
+    # freshness registers name for the refresh are uploaded below.
+    - name: Verify the refreshed files against the signed manifest
+      id: verified
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        bash ../scripts/package/verify-signed.sh package-manifest.json package-manifest.bundle "${PACKAGE_SIGNER_IDENTITY}"
+        [ "$(jq -r .commit package-manifest.json)" = "$GITHUB_SHA" ] \
+          || { echo "::error::the package was built from another commit"; exit 1; }
+        sums=$(jq -er '.artifacts[] | "\(.sha256)  \(.path | ltrimstr(".well-known/"))"' package-manifest.json)
+        sha256sum --check --strict --quiet --ignore-missing <<< "$sums"
+        echo "Package verified: every file this run rebuilt matches the signed manifest."
+        if [ -f vdr-report.json ]; then echo "reports=true" >> "$GITHUB_OUTPUT"; fi
+
+    # Only when this run rebuilt the reports: after a failed check the package
+    # holds the KSI metrics and the manifest alone.
+    - name: Reconciliation gate, trust layer
+      if: ${{ steps.verified.outputs.reports == 'true' }}
+      working-directory: infrastructure
+      run: EXPECT_COMMIT="$(jq -er .provenance.source.commit ksi-signal.json)" bash ../scripts/system/run-gates.sh reconcile trust
+
+    # CDS-CSO-FID, then the publication redaction gate, over exactly the files the
+    # upload step publishes.
+    - name: Gates over the files to publish (FedRAMP ID, redaction)
+      working-directory: infrastructure
+      run: |
+        set -euo pipefail
+        reports=$(python3 ../scripts/trust/published-set.py reports --by nightly --present)
+        files=$(python3 ../scripts/trust/published-set.py scan --by nightly --present)
+        # shellcheck disable=SC2086  # word lists by design
+        bash ../scripts/system/run-gates.sh fedrampid $reports
+        # shellcheck disable=SC2086
+        bash ../scripts/system/run-gates.sh redaction $files
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      # Cap the intermittent OIDC/STS hang and retry through a brief blip.
+      timeout-minutes: 6
+      with:
+        role-to-assume: ${{ vars.AWS_EVIDENCE_NIGHTLY_ROLE_ARN }}
+        aws-region: ${{ env.AWS_REGION }}
+        retry-max-attempts: 5
+
+    # One PutObject per file: the role has s3:PutObject on these keys and nothing
+    # else. A deploy may have published a newer inventory since this run started;
+    # its evidence is then the current one, and this run must not overwrite it.
+    - name: Publish the refreshed files
+      working-directory: infrastructure
+      env:
+        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+      run: |
+        set -euo pipefail
+        served=$(curl -fsS --retry 3 --retry-delay 5 "${SITE_ORIGIN}/.well-known/package-manifest.json" | jq -er .signal_id)
+        [ "$served" = "$(jq -er .signal_id package-manifest.json)" ] \
+          || { echo "::error::a deploy published a newer inventory during this run; nothing uploaded"; exit 1; }
+        objects=$(python3 ../scripts/trust/published-set.py upload --by nightly --present)
+        while IFS=$'\t' read -r file key type cache; do
+          aws s3api put-object --bucket "$BUCKET_NAME" --key "$key" --body "$file" \
+            --content-type "$type" --cache-control "$cache" --query 'ETag' --output text </dev/null > /dev/null
+          echo "published $key"
+        done <<< "$objects"
+        aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+          --paths "/.well-known/vdr-*" "/.well-known/ksi-metrics*" "/.well-known/package-manifest.*" \
+          --query 'Invalidation.Id' --output text
+
+    # The claim, not the build: the public URL serves the report this run built,
+    # and it is inside its governed window. Polling the edge needs no permission
+    # and is stronger than asking the CDN whether it has finished.
+    - name: Assert published evidence is fresh at the edge
+      if: ${{ steps.verified.outputs.reports == 'true' }}
+      working-directory: infrastructure
+      run: bash ../scripts/system/run-gates.sh freshness
 
     - name: Upload the results for the alert job
       if: always()

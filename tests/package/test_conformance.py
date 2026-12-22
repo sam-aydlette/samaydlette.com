@@ -128,8 +128,7 @@ def test_the_vdr_names_the_conformance_results_and_refuses_a_missing_file(tmp_pa
 
 
 def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the_vdr():
-    deploy = deploy_workflows.text()
-    nightly = (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text()
+    deploy, nightly = deploy_workflows.text(), deploy_workflows.nightly_text()
     assert "scripts/package/build-conformance.py" in deploy
     assert "--bundle conformance-results.bundle conformance-results.json" in deploy
     # The suite runs in the credential-less test job, never in the deploy job,

@@ -218,5 +218,5 @@ def test_every_workflow_pins_the_same_opa():
         text = (REPO / ".github" / "workflows" / name).read_text()
         return {k: re.search(rf"^  {k}: (\S+)", text, re.M).group(1) for k in ("OPA_VERSION", "OPA_SHA256")}
     want = pins("deploy-with-opa.yml")
-    for wf in ("evidence-nightly.yml", "system-deploy.yml", "package-build.yml", "trust-publish.yml"):
+    for wf in ("system-deploy.yml", "package-build.yml", "trust-publish.yml"):
         assert pins(wf) == want, wf

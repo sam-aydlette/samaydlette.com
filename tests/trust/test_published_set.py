@@ -191,6 +191,55 @@ def test_attestations_the_deploy_makes_are_the_ones_listed():
     assert attested == listed and len(listed) == 3
 
 
+# --- the refresh: only what it rebuilt ---------------------------------------------
+
+REPORTS = {"vdr-report.json", "vdr-report.json.intoto.jsonl", "vdr-trend.json", "vdr-detail-report.json",
+           "vdr-accepted-vulnerabilities.json", "vdr-history.json"}
+
+
+def _refresh(tmp_path, served_signal="sig-1", drop=()):
+    """The refresh's own upload step over a full build directory less `drop`, with the served manifest's signal."""
+    infra = _build(tmp_path, skip=drop)
+    m = json.loads((infra / "package-manifest.json").read_text())
+    (infra / "package-manifest.json").write_text(json.dumps({**m, "signal_id": "sig-1"}))
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "curl").write_text(f"#!/bin/bash\necho '{{\"signal_id\": \"{served_signal}\"}}'\n")
+    (b / "aws").write_text(f'#!/bin/bash\nif [ "$2" = put-object ]; then echo "$6" >> "{tmp_path}/uploads"; else echo "$@" >> "{tmp_path}/cdn"; fi\n')
+    for f in b.iterdir():
+        f.chmod(0o755)
+    script = next(s["run"] for s in deploy_workflows.refresh_steps(WORKFLOW) if s["name"] == "Publish the refreshed files")
+    env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "BUCKET_NAME": "B", "DISTRIBUTION_ID": "D", "SITE_ORIGIN": "https://x"}
+    r = subprocess.run(["bash", "-c", script], cwd=infra, env=env, capture_output=True, text=True, check=False)
+    up = tmp_path / "uploads"
+    return r, {k.removeprefix(".well-known/") for k in up.read_text().split()} if up.exists() else set()
+
+
+def test_the_refresh_uploads_only_what_its_role_may_write(tmp_path):
+    r, up = _refresh(tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert REPORTS | {"ksi-metrics.json", "ksi-metrics.bundle", "package-manifest.json", "package-manifest.bundle",
+                      "vdr-report.md", "vdr-report.bundle"} <= up
+    tf = (REPO / "infrastructure" / "bootstrap" / "evidence-nightly.tf").read_text()
+    grants = re.findall(r'/\.well-known/([\w.*-]+)"', tf)
+    assert len(grants) == 4
+    for key in up:
+        assert any(key.startswith(g[:-1]) if g.endswith("*") else key == g for g in grants), key
+
+
+def test_after_a_failed_check_the_refresh_uploads_the_metrics_and_the_manifest_alone(tmp_path):
+    r, up = _refresh(tmp_path, drop=REPORTS)
+    assert r.returncode == 0, r.stderr
+    assert up == {"ksi-metrics.json", "ksi-metrics.bundle", "package-manifest.json", "package-manifest.bundle"}
+
+
+@pytest.mark.parametrize("why, kw", [("a report without its signature", {"drop": {"vdr-history.bundle"}}),
+                                     ("a deploy published meanwhile", {"served_signal": "sig-2"})])
+def test_the_refresh_uploads_nothing_when(tmp_path, why, kw):
+    r, up = _refresh(tmp_path, **kw)
+    assert r.returncode != 0 and not up, why
+
+
 # --- the config fields -----------------------------------------------------------
 
 @pytest.mark.parametrize("field, value", [

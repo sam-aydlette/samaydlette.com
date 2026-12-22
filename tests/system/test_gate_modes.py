@@ -639,8 +639,9 @@ def test_each_checks_stages_match_the_workflows():
     it. The checks workflow runs on every pull request and again before the system deploy, which waits for all of it.
     The SCN workflow runs on pull requests."""
     checks = _jobs(deploy_workflows.CHECKS.read_text())
-    deploy = _code(line for wf in deploy_workflows.LAYERS for lines in _jobs(wf.read_text()).values() for line in lines)
-    nightly = (WORKFLOWS / "evidence-nightly.yml").read_text()
+    deploy = _code(line for wf in deploy_workflows.LAYERS for name, lines in _jobs(wf.read_text()).items() if name != "refresh"
+                   for line in lines)
+    nightly = "\n".join(_code(deploy_workflows.nightly_text().splitlines()))
     scn = (WORKFLOWS / "scn-tag.yml").read_text()
     apply_at = next(i for i, line in enumerate(deploy) if "terraform apply" in line and "run:" in line)
     order = deploy_workflows.jobs(deploy_workflows.DEPLOY)

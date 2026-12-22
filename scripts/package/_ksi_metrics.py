@@ -8,7 +8,9 @@ validation, up to the past year.
 One module owns that history, and both workflows write it through one CLI,
 scripts/package/build-ksi-metrics.py: the deploy just before it builds the SDR (which
 carries the history, scripts/package/build-sdr.py), and the nightly every day between
-deploys.
+deploys. The deploy reads the last nightly's result from its signed beacon; the
+nightly reads its own from its gate results (`run_status`), because its beacon is
+written last, after the publish step.
 
 Each KSI's status comes from one evaluator, `evaluate()`: the facts in
 scripts/package/_ksi_methods.py, decided by policies/compliance/ksi.rego. A day
@@ -30,6 +32,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+import _gates  # noqa: E402
 import _ksi_methods  # noqa: E402
 
 SCHEMA = "ksi-metrics/1"
@@ -65,6 +69,27 @@ def evaluate(*, deploy_signal, vdr, beacon, runtime_signal, now, methods=None):
     facts = _ksi_methods.facts(deploy_signal=deploy_signal, vdr=vdr, beacon=beacon,
                                runtime_signal=runtime_signal, now=now, methods=methods)
     return _ksi_methods.decide(facts), facts
+
+
+# The checks that need the files published, or about to be: they run after the day's point is made.
+PUBLISH_CHECKS = ("redaction.published", "fedramp-id.published", "freshness.published")
+RECONCILE_RUN = "scripts/system/run-gates.sh reconcile"
+
+
+def run_status(register, results, detection, run_failed, now):
+    """This nightly's result so far, in its beacon's shape, read from its gate results.
+
+    The point is made before the publish step, so it covers every check up to there: `success` needs each of the
+    register's other nightly checks to have passed and no step to have failed. `reconcile` needs both layers that ran
+    before it (system and package) to have passed; the trust layer's gate runs on what this builds."""
+    checks = _gates.stage_results(_gates.load_gate_modes(default=register), "nightly", results)
+    layers = [r.get("result") for r in map(json.loads, filter(str.strip, Path(results).read_text().splitlines()))
+              if r.get("run") == RECONCILE_RUN]
+    passed = all(c["result"] in ("pass", "not on the runner") for c in checks if c["check"] not in PUBLISH_CHECKS)
+    return {"finished_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "result": "success" if passed and not run_failed else "failure",
+            "reconcile": "failure" if "fail" in layers else "success" if len(layers) >= 2 else "not reached",
+            "detection": detection, "gate_results": checks}
 
 
 # --- one day's point -------------------------------------------------------------------

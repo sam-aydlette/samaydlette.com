@@ -26,13 +26,13 @@ import _freshness  # noqa: E402
 
 FRR = REPO / "data" / "frr-records.json"
 WORKFLOWS = {"deploy": deploy_workflows.LAYERS + (deploy_workflows.CHECKS,),
-             "nightly": (REPO / ".github" / "workflows" / "evidence-nightly.yml",)}
+             "nightly": (deploy_workflows.NIGHTLY,)}
 
 
 def _reach(workflows):
     """The workflows' text plus every repository shell script it runs (run-gates.sh
     calls build-vdr-report.py, for example)."""
-    text = "\n".join(p.read_text() for p in workflows)
+    text = deploy_workflows.nightly_text() if workflows == WORKFLOWS["nightly"] else deploy_workflows.text()
     for sh in sorted(set(re.findall(r"scripts/((?:system|package|trust)/[A-Za-z0-9_-]+\.sh)", text))):
         if (REPO / "scripts" / sh).is_file():
             text += (REPO / "scripts" / sh).read_text()

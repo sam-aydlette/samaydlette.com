@@ -16,6 +16,9 @@ the redaction gate, the upload and the round-trip check cannot drift apart:
     published-set.py listed               # every listed artifact's object name
     published-set.py signed               # artifact, signature, kind, signers, required|optional
 
+With --present, an artifact this run did not build is left out instead of failing it: the unattended refresh publishes
+only the KSI metrics when a check failed. Its companions stay required, and the schemas stay the deploy's to publish.
+
 Columns are tab-separated. `scan` leaves out signatures, attestations and
 the compiled policy archive, which are not our text (see
 check-published-redaction.py).
@@ -111,11 +114,13 @@ def signed(cfg, doc):
     return out
 
 
-def select(cfg, by, mode, root):
+def select(cfg, by, mode, root, present=False):
     rows, missing = [], []
     for a, f, key in objects(cfg, by):
         name = a["path"].rsplit("/", 1)[-1]
-        if a.get("optional") and not (root / name).is_file():
+        if (present or a.get("optional")) and not (root / name).is_file():
+            continue
+        if present and f == a.get("json_schema"):
             continue
         if mode == "scan" and f.endswith(NOT_SCANNED):
             continue
@@ -138,6 +143,7 @@ def main(argv=None):
     ap.add_argument("--by", choices=sorted(_freshness.PUBLISHERS))
     ap.add_argument("--root", default=".", help="directory the artifacts were built in")
     ap.add_argument("--manifest", default=None, help="the package manifest, which carries the system and package freshness registers (default: package-manifest.json under --root)")
+    ap.add_argument("--present", action="store_true", help="only the artifacts this run built, without their schemas")
     args = ap.parse_args(argv)
     cfg = _freshness.load_freshness_config(args.manifest or Path(args.root) / MANIFEST, TRUST_REGISTER)
     if args.mode == "signed":
@@ -150,7 +156,7 @@ def main(argv=None):
         return 0
     if not args.by:
         ap.error(f"{args.mode} needs --by")
-    rows = select(cfg, args.by, args.mode, Path(args.root))
+    rows = select(cfg, args.by, args.mode, Path(args.root), args.present)
     for f, key in rows:
         if args.mode in ("scan", "reports"):
             print(f)

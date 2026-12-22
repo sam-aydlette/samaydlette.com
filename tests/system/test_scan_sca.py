@@ -153,7 +153,7 @@ def test_the_loader_refuses_a_malformed_manifest(tmp_path, mutate, msg):
         _apps.load(p)
 
 
-@pytest.mark.parametrize("wf, text", [("the deploy", deploy_workflows.text()), ("the nightly", NIGHTLY.read_text())])
+@pytest.mark.parametrize("wf, text", [("the deploy", deploy_workflows.text()), ("the nightly", deploy_workflows.nightly_text())])
 def test_the_workflows_scan_and_gate_only_through_the_shared_scripts(wf, text):
     # Both scan in the credential-free app-build workflow they call.
     assert "run: bash ../scripts/system/scan-sca.sh" in (REPO / ".github" / "workflows" / "app-build.yml").read_text()

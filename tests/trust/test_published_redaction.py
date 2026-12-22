@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import freshness_registers
 import pytest
 
@@ -173,21 +174,15 @@ def test_an_input_the_deploy_downloaded_does_not_block_it(tmp_path):
 
 
 def test_nightly_gates_exactly_what_it_publishes_and_redacts_the_beacon():
-    names, text = _steps("evidence-nightly.yml")
-    i = names.index("Publication redaction gate (no AWS account ID)")
-    assert names[i + 1] == "Publish VDR + trend to /.well-known/"
-    gate_step = text[text.index("- name: Publication redaction gate"):]
-    gate_step = gate_step[:gate_step.find("\n    - name:")]
-    gated = set(gate_step.split("run-gates.sh redaction", 1)[1].split())
-    step = text[text.index("- name: Publish VDR + trend to /.well-known/"):]
-    step = step[:step.find("\n    - name:")]
-    published = set(re.findall(r"^\s*put ([\w.-]+)\s", step, re.M))
-    # Expand `for a in x y; do put "$a.json" ...; done` loops.
-    for items, body in re.findall(r"for (?:\w+) in ([^;\n]+); do(.*?)\n\s*done", step, re.S):
-        for suffix in re.findall(r'put "\$\w+(\.[\w.]+)"', body):
-            published |= {i + suffix for i in items.split()}
-    assert "vdr-history.json" in published, "loop expansion must see the CR26 reports"
-    assert gated == {p for p in published if not p.endswith((".bundle", ".intoto.jsonl"))}
+    steps = deploy_workflows.refresh_steps(deploy_workflows.TRUST)
+    names = [st["name"] for st in steps]
+    gate_at, up = names.index("Gates over the files to publish (FedRAMP ID, redaction)"), names.index("Publish the refreshed files")
+    assert gate_at < up
+    # One list for the gate and the upload (scripts/trust/published-set.py; tests/trust/test_published_set.py).
+    assert "files=$(python3 ../scripts/trust/published-set.py scan --by nightly --present)" in steps[gate_at]["run"]
+    assert "run-gates.sh redaction $files" in steps[gate_at]["run"]
+    assert "published-set.py upload --by nightly --present" in steps[up]["run"]
+    text = deploy_workflows.NIGHTLY.read_text()
     beacon = text[text.index("- name: Write status beacon"):]
     assert beacon.index("_redact.py vdr-status.json") < beacon.index("cat vdr-status.json")
 

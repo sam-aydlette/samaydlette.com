@@ -181,8 +181,8 @@ system and package registers whole, so the trust layer reads the upstream
 windows from the bundle (operator, 2026-12-22). Two readers need all three
 registers and stay as accepted exceptions: the evidence watchdog, which
 watches the whole published set, and the rule-citation check, which confirms
-that every cited artifact is published. The nightly refreshes the
-manifest entries for the files it republishes and carries the rest forward
+that every cited artifact is published. The nightly, through the
+same package build, refreshes the manifest entries for the files it republishes and carries the rest forward
 after verifying the published manifest, so the served manifest always matches
 the served files; the nightly role writes the manifest's two exact keys for
 this (operator, 2026-12-21).

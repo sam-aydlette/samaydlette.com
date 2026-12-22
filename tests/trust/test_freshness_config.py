@@ -189,26 +189,22 @@ def test_every_artifact_the_pipelines_publish_has_a_governed_window():
         body = deploy_text[deploy_text.index(f"- name: {step}"):]
         body = body[:body.find("\n    - name:")]
         assert "published-set.py" in body and "--by deploy" in body, step
-    nightly = _published("evidence-nightly.yml", "Publish VDR + trend to /.well-known/") \
-        | _published("evidence-nightly.yml", "Write status beacon for the evidence watchdog") \
-        | _published("evidence-nightly.yml", "Daily KSI metrics (SDR-CSX-KMT)") \
-        | _published("evidence-nightly.yml", "Refresh the package manifest")
-    assert "vdr-report.json" in nightly and "vdr-status.json" in nightly
-    assert not nightly - listed, f"published without a governed freshness window: {sorted(nightly - listed)}"
+    # The refreshed reports go up from the same list; the status beacon has its own step.
+    assert "published-set.py upload --by nightly --present" in deploy_text
+    beacon = _published("evidence-nightly.yml", "Write status beacon for the evidence watchdog")
+    assert beacon == {"vdr-status.json"}
+    assert beacon <= listed
     by_nightly = {a["path"].removeprefix(".well-known/") for a in cfg["artifacts"] if "nightly" in a["published_by"]}
-    assert nightly == by_nightly, "the nightly's put list and the config's published_by disagree"
+    prefixes = ("vdr-", "ksi-metrics", "package-manifest.json")  # the role's grant (evidence-nightly.tf)
+    assert all(n.startswith(prefixes) for n in by_nightly), "the nightly's role cannot write one of its files"
 
 
 def test_every_listed_signature_is_published():
-    nightly = _published("evidence-nightly.yml", "Publish VDR + trend to /.well-known/", signatures=True) \
-        | _published("evidence-nightly.yml", "Write status beacon for the evidence watchdog", signatures=True) \
-        | _published("evidence-nightly.yml", "Daily KSI metrics (SDR-CSX-KMT)", signatures=True) \
-        | _published("evidence-nightly.yml", "Refresh the package manifest", signatures=True)
+    # published-set.py uploads each listed signature with its artifact; the beacon's is uploaded by its own step.
+    assert _published("evidence-nightly.yml", "Write status beacon for the evidence watchdog", signatures=True) == {"vdr-status.bundle"}
     for a in good()["artifacts"]:
         if "signature" in a:
             assert a["signed"], a["path"]
-            if "nightly" in a["published_by"]:
-                assert a["signature"].removeprefix(".well-known/") in nightly, a["path"]
 
 
 def _btc():
