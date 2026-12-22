@@ -155,6 +155,49 @@ data "aws_iam_policy_document" "trust" {
       values   = ["${var.github_repo}/.github/workflows/deploy-with-opa.yml@refs/heads/main"]
     }
   }
+
+  # The same approved job once it moves to system-deploy.yml, called by the deploy
+  # workflow (SCN-2026-070, phase 11b). Phase 11c removes the statement above.
+  statement {
+    sid     = "CalledSystemDeploy"
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repo}:environment:${var.deploy_environment}"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:repository_id"
+      values   = [var.github_repository_id]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:job_workflow_ref"
+      values   = ["${var.github_repo}/.github/workflows/system-deploy.yml@refs/heads/main"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:workflow"
+      values   = [var.deploy_workflow_name]
+    }
+  }
 }
 
 resource "aws_iam_role" "deploy" {
@@ -929,6 +972,7 @@ locals {
     "${local.iam_arn}:role/github-actions-deploy-oidc",
     "${local.iam_arn}:role/github-actions-plan-oidc",
     "${local.iam_arn}:role/github-actions-evidence-nightly-oidc",
+    "${local.iam_arn}:role/github-actions-publish-oidc",
     "${local.iam_arn}:role/operator-admin",
   ]
   bootstrap_group_arns = [aws_iam_group.operators.arn, aws_iam_group.read_only.arn, aws_iam_group.corroboration.arn]

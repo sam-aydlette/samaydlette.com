@@ -95,10 +95,10 @@
     {
       "id": "ci-roles",
       "kind": "privileged",
-      "name": "GitHub Actions roles (deploy, plan, evidence nightly)",
-      "named": "github-actions-deploy-oidc, github-actions-plan-oidc and github-actions-evidence-nightly-oidc (aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly).",
+      "name": "GitHub Actions roles (deploy, plan, evidence nightly, publish)",
+      "named": "github-actions-deploy-oidc, github-actions-plan-oidc, github-actions-evidence-nightly-oidc and github-actions-publish-oidc (aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly, aws_iam_role.publish).",
       "access": "Assumed only through GitHub OIDC by this repository's workflows; the deploy role only from the prod environment after a reviewer approves.",
-      "configure": "Trust and permission policies in the bootstrap stack; the nightly's role may write only the object keys it publishes.",
+      "configure": "Trust and permission policies in the bootstrap stack; the nightly's role may write only the object keys it publishes, and the publish role only the published evidence.",
       "operate": "No person uses them; each workflow run gets short-lived credentials.",
       "decommission": "Remove the role and the OIDC provider from the bootstrap stack and apply."
     },
@@ -390,7 +390,7 @@
       "setting": "CI roles' trust and permission policies",
       "recommended": "As declared in the bootstrap stack: OIDC from this repository only, with the deploy role bound to the prod environment.",
       "implication": "A changed trust or policy lets another repository or branch act in production.",
-      "set_by": "aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly (bootstrap)",
+      "set_by": "aws_iam_role.deploy, aws_iam_role.plan, aws_iam_role.evidence_nightly, aws_iam_role.publish (bootstrap)",
       "checked_by": [
         "iam_trust_policy_drift",
         "iam_policy_drift",
@@ -405,7 +405,8 @@
           "in": [
             "github-actions-deploy-oidc",
             "github-actions-plan-oidc",
-            "github-actions-evidence-nightly-oidc"
+            "github-actions-evidence-nightly-oidc",
+            "github-actions-publish-oidc"
           ]
         },
         "assert": [
