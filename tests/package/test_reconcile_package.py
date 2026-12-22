@@ -296,8 +296,14 @@ def test_committed_clean_fixture_passes_and_hands_on_what_held(tmp_path):
     assert rc.main(["--artifacts-dir", str(clean), "--checkov", str(clean / ".checkov.yaml"),
                     "--decisions", str(clean / "decisions.json"), "--handoff", str(out)]) == 0
     # Without the system gate's hand-off (an outside verifier has no live AWS), (a) and (i) are deferred.
-    assert json.loads(out.read_text()) == {"schema": "reconcile-handoff/1", "layer": "package",
-                                           "held": ["b", "c", "d", "e", "h", "j"], "deferred": ["a", "i"]}
+    doc = json.loads(out.read_text())
+    modes = doc.pop("modes")
+    assert doc == {"schema": "reconcile-handoff/1", "layer": "package",
+                   "held": ["b", "c", "d", "e", "h", "j"], "deferred": ["a", "i"]}
+    # It hands on every reconciliation check's mode exactly as the register records it.
+    register = json.loads((REPO / "infrastructure" / "schemas" / "gate-modes.json").read_text())
+    assert modes == {e["check"]: {"gate": e["gate"], "mode": e["mode"]} for e in register["checks"]
+                     if e["check"].startswith("reconcile.")}
 
 
 def test_g_and_k_are_retired():
