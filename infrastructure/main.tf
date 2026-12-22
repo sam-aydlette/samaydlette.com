@@ -705,7 +705,7 @@ locals {
   # which this stack cannot reference. A principal missing here is unreadable,
   # and the runtime signal reports it as resource_read_error.
   bootstrap_iam = {
-    roles    = ["github-actions-deploy-oidc", "github-actions-evidence-nightly-oidc", "github-actions-plan-oidc", "operator-admin"]
+    roles    = ["github-actions-deploy-oidc", "github-actions-evidence-nightly-oidc", "github-actions-plan-oidc", "github-actions-publish-oidc", "operator-admin"]
     users    = ["saydlette-dev", "readonly", "tap-samsite-collector"]
     groups   = ["operators", "read-only", "corroboration-collector"]
     policies = ["${local.status_prefix}-deploy-security-services"]
