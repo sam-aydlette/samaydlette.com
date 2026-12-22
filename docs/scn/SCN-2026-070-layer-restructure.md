@@ -76,6 +76,10 @@ Each phase is one PR, with its own plan approved before work starts.
     `data/system-profile.json`.
     The gate-mode register stays one system register; the package gate hands
     the reconciliation checks' modes to the trust gate.
+    Before the split, inside the current workflows: only the system layer reads
+    Terraform state, and hands the package which component references which;
+    the signer identities move to one register, `data/package/signers.json`;
+    and reconciliation can run one layer at a time.
     Then the bootstrap stack gains a publish role that can write only the
     published evidence, and the deploy and nightly roles also accept the new
     called workflows, each pinned to its caller. The operator applies this

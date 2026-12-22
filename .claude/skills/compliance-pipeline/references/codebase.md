@@ -7,7 +7,7 @@ Confirm against the working tree on first use, and correct this file in the same
 - `scripts/system/collect-inventory.py` collects **the canonical inventory** (system layer) into `build/system/inventory-components.json`; `scripts/package/build-ksi-signal.py` joins it with the validations, KSI statuses and provenance into the KSI signal (package layer). `build_html_components()` hashes every `*.html` under `website/` into it as an `html_artifact`.
 - `scripts/system/collect-findings.py` collects the scanner findings (OPA, Checkov, Dependabot, Grype, normalized findings, ZAP; system layer) into `build/system/findings.json` and checks the ZAP report's age. The VDR builder (`scripts/package/build-vdr-report.py`, package layer) evaluates them, and it and the CR26 record builders derive from the inventory:
   - `build-sdr.py`: the Security Decision Record (the 20x record: per rule and per KSI; no Rev5 per-control view).
-  - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies.
+  - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies. The identities to verify against are pinned once, in `data/package/signers.json`, read through `scripts/lib/_signers.py`.
   - `build-cpo.py`: the Certification Package Overview.
   - `build-cr26-vdr.py`: turns the VDR report into FedRAMP's VDT, AVI and history reports.
 - The CR26 reports are validated against FedRAMP's 2026-06-24 JSON schemas by `scripts/package/_fedramp_schema.py` before they are written; a report that does not validate is never written. The schemas are vendored verbatim, with their sha256s, in `infrastructure/schemas/fedramp-2026-06-24/`.
@@ -34,7 +34,7 @@ Confirm against the working tree on first use, and correct this file in the same
 
 ## Boundary map
 
-- `scripts/package/build-boundary-graph.py` generates the map **on every deploy** from the inventory and Terraform state, and publishes it signed at `/.well-known/boundary-map.json`.
+- `scripts/package/build-boundary-graph.py` generates the map **on every deploy** from the inventory and the resource references that `scripts/system/collect-references.py` reduces Terraform state to (`build/system/resource-references.json`). Only that collector reads state, which can hold secrets. The map is published signed at `/.well-known/boundary-map.json`.
 - `docs/boundary/boundary-classification.json` is the operator-owned meaning: zones, groups, declared nodes and the data-flow table.
 - `tools/boundary-map/corroborate.py` (local only) corroborates the map independently with RAMPART on TAP, which collects the account from the AWS APIs. The operator runs it and commits `docs/boundary/corroboration.json`. The deploy signs and publishes it as `/.well-known/boundary-corroboration.json`, and the trust center reports its result and age (30-day window). Resources only TAP sees go to the decision queue.
 

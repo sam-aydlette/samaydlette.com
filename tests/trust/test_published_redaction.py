@@ -241,7 +241,7 @@ def test_reconcile_i_finds_live_tags_for_a_redacted_native_id():
 
 def test_boundary_map_is_unchanged_by_redacting_the_inventory():
     import copy
-    from test_build_boundary_graph import CLASSIFICATION, SIGNAL, STATE
+    from test_build_boundary_graph import CLASSIFICATION, SIGNAL, STATE, handoff
     # The role is identified only by its ARN (no Terraform address), so the
     # function->role edge exists only if the inventory's ARN matches the one the
     # function's state names.
@@ -250,8 +250,9 @@ def test_boundary_map_is_unchanged_by_redacting_the_inventory():
         if c["component_id"] == "aws::iam_role::app":
             c["attributes"] = {}
     now = "2026-11-05T00:00:00+00:00"
-    plain = bbg.build(signal, CLASSIFICATION, [STATE], {}, None, None, "c", now)
-    redacted = bbg.build(_redact.redact(signal), CLASSIFICATION, [STATE], {}, None, None, "c", now)
+    clean = _redact.redact(signal)
+    plain = bbg.build(signal, CLASSIFICATION, handoff(signal, [STATE]), {}, None, None, "c", now)
+    redacted = bbg.build(clean, CLASSIFICATION, handoff(clean, [STATE]), {}, None, None, "c", now)
     assert any({e.get("source"), e.get("target")} == {"aws::function::app", "aws::iam_role::app"}
                for e in plain["edges"]), plain["edges"]
     assert redacted == plain

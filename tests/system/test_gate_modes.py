@@ -875,3 +875,37 @@ def test_every_nightly_gate_run_through_run_gates_records_its_result():
                and (c.get("run") or c.get("reported_by") or "").startswith("scripts/system/run-gates.sh ")}
     assert "vdr" in nightly
     assert nightly and nightly <= recorded, nightly - recorded
+
+
+# ---- reconciliation, one layer at a time --------------------------------------------
+
+@pytest.mark.parametrize("args,layers", [((), ["system", "package", "trust"]), (("system",), ["system"]),
+                                         (("package",), ["package"]), (("trust",), ["trust"])])
+def test_reconcile_runs_every_layer_in_order_or_the_one_named(tmp_path, args, layers):
+    stub, log, results = tmp_path / "py", tmp_path / "log", tmp_path / "results.jsonl"
+    stub.write_text(f'#!/bin/sh\nbasename "$1" >> {log}\n')
+    stub.chmod(0o755)
+    env = {**os.environ, "PYTHON": str(stub), "EXPECT_COMMIT": "c", "GATE_RESULTS_FILE": str(results)}
+    r = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "reconcile", *args], env=env,
+                       cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert log.read_text().split() == [f"reconcile-{layer}.py" for layer in layers]
+    # Whichever layer runs, it reports the one gate the register names; a failing layer stops the ones after it.
+    assert json.loads(results.read_text())["run"] == "scripts/system/run-gates.sh reconcile"
+
+
+@pytest.mark.parametrize("args", [("nowhere",), ("system", "trust")])
+def test_reconcile_refuses_an_unknown_layer(tmp_path, args):
+    r = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "reconcile", *args],
+                       env={**os.environ, "PYTHON": "/bin/true", "EXPECT_COMMIT": "c"}, capture_output=True, text=True)
+    assert r.returncode == 2
+
+
+def test_a_failing_layer_stops_the_layers_after_it(tmp_path):
+    stub, log = tmp_path / "py", tmp_path / "log"
+    stub.write_text(f'#!/bin/sh\nbasename "$1" >> {log}\ncase "$1" in *reconcile-package.py) exit 1;; esac\n')
+    stub.chmod(0o755)
+    r = subprocess.run(["bash", str(REPO / "scripts" / "system" / "run-gates.sh"), "reconcile"],
+                       env={**os.environ, "PYTHON": str(stub), "EXPECT_COMMIT": "c"}, capture_output=True, text=True)
+    assert r.returncode != 0
+    assert log.read_text().split() == ["reconcile-system.py", "reconcile-package.py"]
