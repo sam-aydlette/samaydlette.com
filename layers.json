@@ -1003,8 +1003,8 @@
     {
       "path": ".github/workflows/trust-publish.yml",
       "direction": "from",
-      "until_phase": 12,
-      "reason": "Runs its gates through the shared gate runner and the accessibility scanner, which are system files; it reads no system data. Phase 12, the second trust target, decides whether the trust layer carries its own runner."
+      "until_phase": null,
+      "reason": "Runs its gates through the shared gate runner and the accessibility scanner, which are system files; it reads no system data. The second trust center (phase 12) used neither, so a swapped one does not depend on them."
     },
     {
       "path": ".github/workflows/evidence-nightly.yml",
