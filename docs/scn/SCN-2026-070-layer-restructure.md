@@ -76,6 +76,10 @@ Each phase is one PR, with its own plan approved before work starts.
     `data/system-profile.json`.
     The gate-mode register stays one system register; the package gate hands
     the reconciliation checks' modes to the trust gate.
+    Before the split, inside the current workflows: only the system layer reads
+    Terraform state, and hands the package which component references which;
+    the signer identities move to one register, `data/package/signers.json`;
+    and reconciliation can run one layer at a time.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.
