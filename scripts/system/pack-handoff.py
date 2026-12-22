@@ -2,6 +2,7 @@
 """The system layer's hand-off to the package build: a fixed list of files, masked and screened (SCN-2026-078).
 
     pack-handoff.py OUT        (after the system job has collected and gated everything)
+    pack-handoff.py --plan OUT (the checks job, for the system job: what the plan was judged to be, never the plan)
 
 Anyone signed in to GitHub can download a public repository's workflow artifacts, and this one is uploaded before any
 publication gate runs. So the list below is the whole hand-off: no Terraform state, no plan, no raw AWS or Dependabot
@@ -38,14 +39,20 @@ FILES = REDACT + PUBLIC + OPTIONAL + (
     "infrastructure/opa-policy-bundle.tar.gz",
     "infrastructure/opa-policy-bundle.tar.gz.bundle",
 )
+# The checks job's results. A saved plan embeds the whole Terraform state, so the system job plans again instead.
+PLAN_FILES = ("infrastructure/validations.json", "infrastructure/trust-root-plan.json")
 
 
 def main(argv):
-    if len(argv) != 1:
-        print("usage: pack-handoff.py OUT", file=sys.stderr)
+    plan = argv[:1] == ["--plan"]
+    if len(argv) != 1 + plan or argv[-1].startswith("-"):
+        print("usage: pack-handoff.py [--plan] OUT", file=sys.stderr)
         return 2
-    n = _screen.pack(REPO, argv[0], FILES, SCREEN, optional=OPTIONAL, redact=REDACT, public=PUBLIC)
-    print(f"system hand-off: {n} files, screened")
+    if plan:
+        n = _screen.pack(REPO, argv[-1], PLAN_FILES, SCREEN, redact=PLAN_FILES)
+    else:
+        n = _screen.pack(REPO, argv[0], FILES, SCREEN, optional=OPTIONAL, redact=REDACT, public=PUBLIC)
+    print(f"{'plan results' if plan else 'system hand-off'}: {n} files, screened")
     return 0
 
 
