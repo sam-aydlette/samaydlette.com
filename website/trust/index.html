@@ -809,7 +809,7 @@ curl -sO $BASE/trust-center.json -sO $BASE/trust-center.bundle
 cosign verify-blob trust-center.json --bundle trust-center.bundle \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity \
-  https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main</code></pre>
+  https://github.com/sam-aydlette/samaydlette.com/.github/workflows/trust-publish.yml@refs/heads/main</code></pre>
                         <div class="cmdbar"><strong>Verify everything, and that it all binds to one inventory</strong><button type="button" class="copy" data-for="cmd2">Copy</button></div>
 <pre class="tc-code"><code id="cmd2">git clone https://github.com/sam-aydlette/samaydlette.com &amp;&amp; cd samaydlette.com
 scripts/trust/verify-published.sh https://samaydlette.com</code></pre>

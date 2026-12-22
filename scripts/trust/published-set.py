@@ -16,17 +16,15 @@ the redaction gate, the upload and the round-trip check cannot drift apart:
     published-set.py listed               # every listed artifact's object name
     published-set.py signed               # artifact, signature, kind, signers, required|optional
 
-Columns are tab-separated. `upload` leaves out the in-toto attestations, which
-the attest step publishes after the upload; `served` includes them, because the
-round-trip check runs after both. `scan` leaves out signatures, attestations and
+Columns are tab-separated. `scan` leaves out signatures, attestations and
 the compiled policy archive, which are not our text (see
 check-published-redaction.py).
 
 `signed` is for a verifier rather than a publisher: every artifact a workflow
 signs, with its Sigstore bundle (kind `bundle`) or in-toto attestation (kind
-`dsse`), and the workflows whose identity may have signed it, from
-`published_by`. An artifact both workflows publish carries whichever signed it
-last. The runtime signal is left out: the runtime Lambda signs it with a KMS
+`dsse`), and the signers (data/package/signers.json) whose identity may be on it:
+the layer that owns it, the nightly when it refreshes it. An artifact both
+publish carries whichever signed it last. The runtime signal is left out: the runtime Lambda signs it with a KMS
 key, which is checked separately.
 
 Paths are relative to --root (default: the working directory), where the
@@ -42,17 +40,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import _freshness  # noqa: E402
+import _signers  # noqa: E402
 
 ATTESTATION = ".intoto.jsonl"
 NOT_SCANNED = (".bundle", ".tar.gz", ATTESTATION)
 SHORT_CACHE = "public, max-age=300"
 SCHEMA_CACHE = "public, max-age=3600"
-SIGNERS = ("deploy", "nightly")
 
 
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
+SIGNER_REGISTER = REPO_ROOT / "data" / "package" / "signers.json"
 TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
 # Every other layer's windows, as the signed package manifest carries them.
 MANIFEST = "package-manifest.json"
@@ -95,11 +94,11 @@ def objects(cfg, by):
     return out
 
 
-def signed(cfg):
+def signed(cfg, doc):
     """[(artifact, signature, kind, signers, optional)] for every workflow-signed artifact."""
     out = []
     for a in cfg["artifacts"]:
-        signers = [s for s in SIGNERS if s in a["published_by"]]
+        signers = _signers.accepted(doc, a)
         if not a["signed"] or not signers:
             continue
         name = a["path"].rsplit("/", 1)[-1]
@@ -117,8 +116,6 @@ def select(cfg, by, mode, root):
     for a, f, key in objects(cfg, by):
         name = a["path"].rsplit("/", 1)[-1]
         if a.get("optional") and not (root / name).is_file():
-            continue
-        if mode == "upload" and name.endswith(ATTESTATION):
             continue
         if mode == "scan" and f.endswith(NOT_SCANNED):
             continue
@@ -144,7 +141,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     cfg = _freshness.load_freshness_config(args.manifest or Path(args.root) / MANIFEST, TRUST_REGISTER)
     if args.mode == "signed":
-        for art, sig, kind, signers, optional in signed(cfg):
+        for art, sig, kind, signers, optional in signed(cfg, _signers.load(SIGNER_REGISTER)):
             print(f"{art}\t{sig}\t{kind}\t{','.join(signers)}\t{'optional' if optional else 'required'}")
         return 0
     if args.mode == "listed":

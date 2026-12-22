@@ -39,6 +39,22 @@ def identity(doc, name):
     return doc["signers"][name]
 
 
+def accepted(doc, artifact):
+    """The signers whose identity may be on a published artifact's signature (`artifact` is a freshness-register entry
+    with its layer): the layer that owns it when a deploy publishes it, the nightly when it refreshes it. An artifact
+    both publish carries whichever signed it last. None for one no workflow publishes."""
+    by = artifact["published_by"]
+    names = [artifact["layer"]] if "deploy" in by else []
+    if "nightly" in by:
+        names.append("nightly")
+    # Until the cutover deploy (SCN-2026-078), what is live still carries the retired signer.
+    if "deploy" in by and "retired" in doc["signers"]:
+        names.append("retired")
+    for n in names:
+        identity(doc, n)
+    return names
+
+
 def main(argv):
     if len(argv) < 2 or argv[1] not in ("identity", "issuer", "env") or (argv[1] == "identity") != (len(argv) > 2):
         print("usage: _signers.py REGISTER identity NAME... | issuer | env", file=sys.stderr)

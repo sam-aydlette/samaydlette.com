@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
@@ -78,7 +79,7 @@ def test_each_entry_says_where_it_names_the_inventory_and_what_its_age_is_measur
 
 
 def test_the_signer_identity_names_the_repository_given(tmp_path):
-    assert "https://github.com/owner/name/.github/workflows/deploy-with-opa.yml@refs/heads/main" in text(tmp_path)
+    assert "https://github.com/owner/name/.github/workflows/package-build.yml@refs/heads/main" in text(tmp_path)
 
 
 # It describes and never directs: the provider's file gives the reader's tools no orders.
@@ -125,7 +126,7 @@ def test_an_artifact_without_a_purpose_fails_the_config(tmp_path):
 
 
 def test_the_deploy_builds_and_signs_it():
-    wf = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
+    wf = deploy_workflows.TRUST.read_text()
     assert "scripts/trust/build-llms-txt.py" in wf
     assert "--bundle llms.bundle llms.txt" in wf
 

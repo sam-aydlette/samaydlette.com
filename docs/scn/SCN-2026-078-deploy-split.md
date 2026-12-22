@@ -1,0 +1,89 @@
+# SCN-2026-078 — Significant Change Notification & Security Impact Analysis
+## The deploy splits into system, package and trust workflows, each signing what it builds
+
+| | |
+| --- | --- |
+| **SCN ID** | SCN-2026-078 |
+| **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
+| **SCN type** | **Adaptive** (`SCN-ADP`) |
+| **Status** | **Open.** |
+| **Date initiated** | 2026-12-22 |
+| **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
+
+## 1. Categorization (SCN-CSO-EVA)
+
+This is Phase 11 of the layer restructure (SCN-2026-070). It gets its own SCN
+because it changes published output: a new signed package manifest, new signer
+identities on every signed file, and a new AWS role that publishes them.
+
+It is Adaptive. It is not Transformative:
+- no new external party;
+- no federal data;
+- no customer-responsibility or class change;
+- no role gains a permission; the new role holds a subset of what the deploy
+  role already had.
+
+## 2. Required information (SCN-CSO-INF)
+
+- **Short description:**
+  - **The package manifest.** `package-manifest.json`, signed, lists every
+    package file by sha256 and carries the system and package freshness
+    registers. The freshness register is one file per layer, with every window
+    unchanged.
+  - **The workflows.** `deploy.yml`, started by a person on `main`, runs the
+    checks and then three workflows in order:
+    - `system-deploy.yml` applies the infrastructure, collects the inventory
+      and findings, and uploads the site. It is the only job that names the
+      `prod` environment, so one approval covers one deploy.
+    - `package-build.yml` builds, gates and signs the FedRAMP package. It has
+      no AWS credentials.
+    - `trust-publish.yml` verifies the package against its manifest, builds
+      the Trust Center, and publishes both.
+  - **Signers.** Each workflow signs what it builds. Before, one deploy
+    identity signed everything. `data/package/signers.json` lists the
+    identities, and `llms.txt` names the signer of each published file.
+  - **The publish role.** `trust-publish.yml` uses a role that can write only
+    the published evidence keys and cannot delete.
+  - **Issued reports.** The first deploy verifies each issued Ongoing
+    Certification Report under the retired deploy identity and signs it again
+    under the package signer. The report files do not change.
+- **Reason:** the system, the package and the trust surface can each change or
+  be replaced without breaking the others (design principle 1).
+- **Customer impact:** none; there are no agency customers. Anyone who pinned
+  the old deploy identity must pin the new ones.
+
+## 3. Security impact analysis
+
+- **Less privilege where the evidence is built and published:** the package
+  build cannot reach AWS, and the publish step cannot change infrastructure,
+  the site or the nightly's status files.
+- **What passes between workflows is public:** anyone signed in to GitHub can
+  download a public repository's workflow artifacts. Each hand-off is a fixed
+  list of files. A resource property marked sensitive is masked, and any file
+  holding an account number outside an ARN, a policy document or a credential
+  pattern stops the deploy. The Terraform state never leaves the system job.
+  The package reaches GitHub shortly before the Trust Center's own gates run,
+  so its files can be read there before they are published.
+- **Integrity between workflows:** the publish step verifies the manifest's
+  signature under the package identity, then every file's sha256, before it
+  holds AWS credentials.
+  It takes the package as data: a file that would replace anything in its own
+  checkout stops the run.
+- **Order of publication:** the site's pages go live at the end of the system
+  job, before the package is built. If a later job fails, the new pages are
+  live with the previous evidence until the deploy is run again.
+- **Earlier signatures:** the retired deploy identity stays accepted only
+  until every published file carries a new signature; it is then removed.
+- **Between the merge and the deploy:** the evidence refresh can fail, because
+  the published set does not yet have the manifest it refreshes. The failure
+  is reported as an alert and publishes nothing.
+
+### Verification plan (post-implementation)
+
+1. One approval starts the system job, and the package and publish jobs run
+   without another.
+2. `make -C infrastructure verify-published` passes under the new identities.
+3. The issued report verifies under the package signer.
+4. The evidence refresh after the deploy passes and publishes.
+5. The published inventory lists the publish role, and live reconciliation
+   passes.

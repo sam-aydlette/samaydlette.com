@@ -13,12 +13,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "trust" / "build-trust-center-history.py"
 BACKFILL = REPO / "data" / "trust-center-history-backfill.json"
-WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
+WORKFLOW = deploy_workflows.TRUST
 
 _spec = importlib.util.spec_from_file_location("tch", SCRIPT)
 tch = importlib.util.module_from_spec(_spec)
@@ -99,7 +100,7 @@ def test_the_deploy_builds_the_ledger_from_the_published_one_and_signs_it():
     # The published ledger is carried forward only once its signature verifies;
     # only a 404 starts afresh, and any other read failure stops the build.
     assert '"$SITE/trust-center-history.json"' in text
-    assert "--bundle trust-center-history-previous.bundle" in text
+    assert "verify-signed.sh trust-center-history.json trust-center-history-previous.bundle" in text
     assert "refusing to carry it forward" in text and '[ "$code" = 404 ]' in text
     assert "build-trust-center-history.py build" in text
     assert "--points ../data/trust-center-history-backfill.json" in text

@@ -28,7 +28,8 @@ import _signers  # noqa: E402
 
 REPOSITORY = "sam-aydlette/samaydlette.com"
 ISSUER = _signers.ISSUER
-SIGNERS = _signers.load(Path(__file__).resolve().parents[2] / "data" / "package" / "signers.json")["signers"]
+REGISTER = _signers.load(Path(__file__).resolve().parents[2] / "data" / "package" / "signers.json")
+SIGNERS = REGISTER["signers"]
 
 
 def expected_identity(signer: str) -> str:
@@ -64,14 +65,14 @@ def not_checked(source: str, why: str) -> dict[str, Any]:
 def signed_artifacts(freshness: dict[str, Any]) -> list[dict[str, Any]]:
     """Every artifact the governed freshness config says is signed with a Sigstore
     bundle or an in-toto attestation, with the workflows that may have signed it:
-    those its `published_by` names. An artifact both workflows publish carries
-    whichever signed it last. The operator-run report is left out (it would be
+    the layer that owns it, and the nightly when it refreshes it. An artifact both
+    publish carries whichever signed it last. The operator-run report is left out (it would be
     checking itself), and so is the runtime signal (a KMS signature, checked in
     runtime_signing_key)."""
     out = []
     for a in freshness.get("artifacts", []):
-        signers = [s for s in SIGNERS if s in a.get("published_by", [])]
-        if not a.get("signed") or a.get("cadence") not in SIGNERS or not signers:
+        signers = _signers.accepted(REGISTER, a)
+        if not a.get("signed") or a.get("cadence") not in ("deploy", "nightly") or not signers:
             continue
         p = a["path"]
         if p.endswith(".intoto.jsonl"):

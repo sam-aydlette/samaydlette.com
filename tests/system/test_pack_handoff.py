@@ -1,0 +1,100 @@
+"""What one deploy job hands the next as a workflow artifact, which anyone signed in to GitHub can download
+(SCN-2026-078): a fixed list, the account ID masked, every file screened, and nothing handed on when the screen fails."""
+
+import importlib.util
+import json
+import re
+import stat
+import sys
+from pathlib import Path
+
+import deploy_workflows
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
+import _screen  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("pack_handoff", REPO / "scripts" / "system" / "pack-handoff.py")
+mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(mod)
+
+ACCOUNT = "1234" + "56789012"
+CONFIG = REPO / "scripts" / "lib" / "gitleaks.toml"
+
+
+@pytest.fixture
+def gitleaks(tmp_path, monkeypatch):
+    """A gitleaks that flags any file holding the word LEAK, in the real report format."""
+    exe = tmp_path / "gitleaks"
+    exe.write_text(f"#!{sys.executable}\n" + '''import json, pathlib, sys
+a = sys.argv
+hits = [{"File": str(p), "RuleID": "test-rule", "StartLine": 1} for p in sorted(pathlib.Path(a[2]).iterdir())
+        if b"LEAK" in p.read_bytes()]
+pathlib.Path(a[a.index("--report-path") + 1]).write_text(json.dumps(hits))
+''')
+    exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
+    monkeypatch.setenv("GITLEAKS", str(exe))
+
+
+def tree(tmp_path, **files):
+    root = tmp_path / "root"
+    for name, body in files.items():
+        p = root / name.replace("__", ".")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body)
+    return root
+
+
+def test_the_account_id_is_masked_in_the_copy_and_kept_in_the_original(tmp_path, gitleaks):
+    root = tree(tmp_path, a__json=json.dumps({"arn": f"arn:aws:iam::{ACCOUNT}:role/x"}))
+    assert _screen.pack(root, tmp_path / "out", ("a.json",), CONFIG, redact=("a.json",)) == 1
+    assert ACCOUNT not in (tmp_path / "out" / "a.json").read_text()
+    assert ACCOUNT in (root / "a.json").read_text()
+
+
+@pytest.mark.parametrize("body", [f'{{"arn": "arn:aws:iam::{ACCOUNT}:role/x"}}', '{"k": "LEAK"}'])
+def test_a_file_that_fails_the_screen_is_not_handed_on(tmp_path, gitleaks, body):
+    root = tree(tmp_path, a__json="{}", b__json=body)
+    with pytest.raises(SystemExit, match="b.json") as e:
+        _screen.pack(root, tmp_path / "out", ("a.json", "b.json"), CONFIG)
+    assert ACCOUNT not in str(e.value)
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_screen_that_cannot_run_hands_on_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITLEAKS", str(tmp_path / "absent"))
+    with pytest.raises(SystemExit, match="did not run"):
+        _screen.pack(tree(tmp_path, a__json="{}"), tmp_path / "out", ("a.json",), CONFIG)
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_missing_file_fails_unless_it_is_optional(tmp_path, gitleaks):
+    root = tree(tmp_path, a__json="{}")
+    with pytest.raises(SystemExit, match="b.json"):
+        _screen.pack(root, tmp_path / "out", ("a.json", "b.json"), CONFIG)
+    assert _screen.pack(root, tmp_path / "out", ("a.json", "b.json"), CONFIG, optional=("b.json",)) == 1
+
+
+def test_an_output_directory_that_holds_files_is_refused(tmp_path, gitleaks):
+    root = tree(tmp_path, a__json="{}")
+    with pytest.raises(SystemExit, match="already holds files"):
+        _screen.pack(root, root, ("a.json",), CONFIG)
+
+
+def test_the_hand_off_names_no_state_plan_or_raw_response():
+    assert not [f for f in mod.FILES if re.search(r"tfstate|tfplan|outputs|dependabot", f)]
+
+
+def test_the_only_artifacts_a_deploy_uploads_are_screened_or_named_here():
+    """A new upload is a new public file: it goes through a pack script, or is added here on purpose."""
+    uploads = {}
+    for wf in deploy_workflows.LAYERS:
+        for s in deploy_workflows.steps(wf):
+            if (s.get("uses") or "").startswith("actions/upload-artifact"):
+                uploads[s["with"]["name"]] = s["with"]["path"]
+    packed = {"system-handoff", "package"}
+    assert packed <= set(uploads)
+    # The policy decisions and each job's gate results, which carry check ids and counts.
+    assert set(uploads) - packed == {"compliance-report", "gate-results-system", "gate-results-package",
+                                     "gate-results-trust"}, uploads

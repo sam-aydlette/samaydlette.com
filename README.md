@@ -47,8 +47,8 @@ Every deployment goes through this gate, in CI:
     → external verifier smoke test (the reciprocity handshake)
 ```
 
-The gate and the publish step live in `.github/workflows/deploy-with-opa.yml` and
-run nowhere else. **`make` never publishes** — see Deployment Options below.
+The deploy is `.github/workflows/deploy.yml`, which runs the checks, then one workflow
+per layer: system, package, trust. The gates and the publish step run nowhere else. **`make` never publishes** — see Deployment Options below.
 
 **What's Different:** Compliance is not just a gate. It is also an output. Every deploy emits a structured, signed KSI signal naming what was deployed, what was validated, and how to verify it. The signal is informed by a canonical inventory of components — names that are global by construction (PURL, ARN, sha256) — so a consumer can curl the document from any machine, validate it against the schema, verify the cosign bundle against the public Sigstore transparency log, and join validations to components by reference. The canonical inventory layer is what makes the signal compose across CSPs and across systems within a portfolio without a separate inventory deliverable; the signal is one report on top of it.
 
@@ -285,7 +285,12 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 │   ├── system/fixtures/clean/ plans/ # hermetic inputs
 │   └── system/golden/              # frozen pre-refactor baseline + current OPA goldens
 └── .github/workflows/
-    ├── deploy-with-opa.yml         # the pipeline: gates, generation, signing, publish
+    ├── deploy.yml                  # the deploy: one approval, then the workflows below in order
+    ├── deploy-with-opa.yml         # the checks: tests, plan, policy gate, app build
+    ├── system-deploy.yml           # apply, collect, hand off
+    ├── package-build.yml           # build, gate and sign the FedRAMP package; no AWS access
+    ├── trust-publish.yml           # the Trust Center; publish and verify
+    ├── evidence-nightly.yml        # the unattended VDR refresh
     ├── zap-dast.yml scn-tag.yml
 ```
 
@@ -398,7 +403,7 @@ make python-test test-policies a11y
 make reconcile     # add RECONCILE_FLAGS=--live to reconcile against live AWS
 ```
 
-Content and the `/.well-known/` artifacts are published only by the CI deploy job.
+Content and the `/.well-known/` artifacts are published only by the CI deploy.
 That is deliberate: a local publish would put an unsigned, unreconciled, partial
 artifact set over the published one, breaking the cross-artifact `signal_id`
 binding on the live site — with the gate that exists to catch exactly that never

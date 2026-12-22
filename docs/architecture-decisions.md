@@ -189,8 +189,16 @@ this (operator, 2026-12-21).
 
 **Who signs.** The package layer signs the manifest, which covers every
 artifact by hash. Each artifact keeps its own signature, so existing
-verifiers keep working. A trust target holds no signing identity. It verifies
-the manifest and every hash, then publishes the files and nothing else.
+verifiers keep working. A trust target verifies the manifest and every hash,
+and never signs a package file.
+
+Corrected 2026-12-22 (operator): each layer signs what it builds, with its own
+workflow identity. This record first said a trust target holds no signing
+identity, but a trust target with output of its own (here the Trust Center,
+its history, the reconciliation report and `llms.txt`) has to sign it, and the
+system layer signs the policy bundle it compiled. A consumer of the package
+still pins one identity, the package signer. `data/package/signers.json` lists
+them all. The package layer also makes the provenance attestations.
 
 **D1. One signer.** A reusable `package-build.yml`, called by both the
 reviewed deploy and the unattended evidence refresh, signs all package output.
@@ -203,7 +211,8 @@ the caller.
 **D2. History is re-signed, after it is verified.** Nearly everything
 published is rebuilt and re-signed on every run already. The only frozen
 history is the issued OCR. A one-time step in the first run under the new
-signer does three things:
+signer (built as `scripts/package/resign-issued.sh`, for the issued reports;
+the build steps verify the histories they carry forward) does three things:
 
 - verifies every published signed file under its current identity, and stops
   if any file does not verify;
@@ -212,7 +221,7 @@ signer does three things:
 
 The step is then deleted. The JSON bytes never change, the original
 signatures stay in Sigstore's public transparency log, and the cutover date is
-recorded in SCN-2026-070. From then on every verifier pins one identity.
+recorded in SCN-2026-070. From then on the retired identity verifies nothing published.
 
 **D3. One approval per deploy.** `deploy.yml`, dispatched on `main`, is the
 only workflow that names the `prod` environment. It calls the system, package

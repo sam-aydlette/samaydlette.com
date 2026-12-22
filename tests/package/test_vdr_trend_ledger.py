@@ -20,13 +20,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
-yaml = pytest.importorskip("yaml")
 
 REPO = Path(__file__).resolve().parents[2]
 BUILDER = REPO / "scripts" / "package" / "build-vdr-trend.py"
-WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 LEDGER_KEY = ".well-known/vdr-trend.json"
 
 
@@ -116,11 +115,9 @@ def test_starting_from_a_seed_preserves_the_seed(tmp_path):
 # --- the deploy must not overwrite the published ledger ---------------------
 
 def sync_step_body():
-    wf = yaml.safe_load(WORKFLOW.read_text())
-    for job in wf["jobs"].values():
-        for step in job.get("steps", []):
-            if "aws s3 sync website/" in (step.get("run") or ""):
-                return step["run"]
+    for step in deploy_workflows.steps():
+        if "aws s3 sync website/" in (step.get("run") or ""):
+            return step["run"]
     pytest.fail("no step running `aws s3 sync website/` was found")
 
 

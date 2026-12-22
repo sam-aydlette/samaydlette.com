@@ -2,7 +2,8 @@
 #
 # THIS MAKEFILE NEVER PUBLISHES. Nothing here writes to the website bucket or to
 # /.well-known/. Artifact generation, cosign signing, the reconciliation gate and
-# the publish step all live in .github/workflows/deploy-with-opa.yml, where the
+# the publish step all live in .github/workflows/deploy.yml and the
+# workflows it calls, where the
 # `deploy` job is bound to the `prod` GitHub Environment and halts for a human
 # reviewer before `terraform apply`.
 #
@@ -262,6 +263,6 @@ security-scan:
 # This is NOT the full compliance pipeline and never was — it does not build the
 # VDR, SDR, CPO or CDS artifacts, does not sign
 # anything with cosign, and does not run the reconciliation gate. That whole
-# sequence is .github/workflows/deploy-with-opa.yml. Run `make reconcile` and
+# sequence is .github/workflows/deploy.yml. Run `make reconcile` and
 # `make gate` locally for the offline half.
 pipeline: dev-setup validate plan apply-infra

@@ -213,8 +213,10 @@ def test_nanosecond_round_trip_is_exact():
     assert _triage.from_ns(_triage.to_ns(dt)) == dt.isoformat()
 
 
-def test_nightly_and_deploy_pin_the_same_opa():
+def test_every_workflow_pins_the_same_opa():
     def pins(name):
         text = (REPO / ".github" / "workflows" / name).read_text()
         return {k: re.search(rf"^  {k}: (\S+)", text, re.M).group(1) for k in ("OPA_VERSION", "OPA_SHA256")}
-    assert pins("evidence-nightly.yml") == pins("deploy-with-opa.yml")
+    want = pins("deploy-with-opa.yml")
+    for wf in ("evidence-nightly.yml", "system-deploy.yml", "package-build.yml", "trust-publish.yml"):
+        assert pins(wf) == want, wf

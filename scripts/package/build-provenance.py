@@ -11,7 +11,7 @@ It binds the artifact to:
 
 The builder.id and commit are taken from build-ksi-signal.py's build_provenance()
 so there is ONE source of truth for the pinned identity (derived from
-GITHUB_WORKFLOW_REF, the Fulcio SAN - never the spaced display name); that logic
+SIGNER_IDENTITY or GITHUB_WORKFLOW_REF, the Fulcio SAN - never the spaced display name); that logic
 is covered by tests/system/test_provenance.py.
 
 cosign attest-blob --type slsaprovenance1 --predicate <this output> <artifact>
@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from _common import sha256_file  # noqa: E402
 
 # Reuse the signal builder's provenance logic so builder.id is single-sourced.
-_KSI_PATH = Path(__file__).resolve().parent.parent / "package" / "build-ksi-signal.py"
+_KSI_PATH = Path(__file__).resolve().parent / "build-ksi-signal.py"
 _spec = importlib.util.spec_from_file_location("ksi_builder", _KSI_PATH)
 assert _spec is not None and _spec.loader is not None
 _ksi = importlib.util.module_from_spec(_spec)
@@ -47,7 +47,7 @@ _spec.loader.exec_module(_ksi)
 # Fallback identity if GITHUB_WORKFLOW_REF is absent (e.g. local dry-run).
 BUILDER_ID_FALLBACK = (
     "https://github.com/sam-aydlette/samaydlette.com/"
-    ".github/workflows/deploy-with-opa.yml@refs/heads/main"
+    ".github/workflows/package-build.yml@refs/heads/main"
 )
 BUILD_TYPE = "https://samaydlette.com/buildtypes/compliance-artifact/v1"
 
@@ -77,7 +77,7 @@ def build_predicate(ksi_signal_path, generator_path):
                 "workflow": {
                     "ref": ref,
                     "repository": repo_url,
-                    "path": ".github/workflows/deploy-with-opa.yml",
+                    "path": ".github/" + builder_id.split("/.github/", 1)[-1].split("@", 1)[0],
                 }
             },
             "internalParameters": {

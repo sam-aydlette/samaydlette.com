@@ -6,7 +6,7 @@
   "decided_by": "Operator",
   "decided_on": "2026-11-03",
   "review_by": "2027-11-03",
-  "rationale": "Nightly evidence (the VDR and its trend) must be under 24 hours old, the reporting policy. Artifacts regenerated only on a deploy, which is human-initiated and human-approved, get 30 days, the monthly continuous-monitoring cadence. The certification package (the CPO and the files it lists) gets 14 days: Class C must keep the package up to date at least every 2 weeks (CPO-CSX-CPM), and the watchdog's stale-artifact alarm pages when a package file passes it (Sam Aydlette, 2026-11-18). The daily KSI metric history gets 26 hours, like the nightly's beacon: Class C needs a point for every day (SDR-CSX-KMT), and the nightly adds one twice a day (Sam Aydlette, 2026-11-19). The package manifest gets the VDR's 24 hours: the nightly refreshes it with the vulnerability reports (Sam Aydlette, 2026-12-21).",
+  "rationale": "Nightly evidence (the VDR and its trend) must be under 24 hours old, the reporting policy. Artifacts regenerated only on a deploy, which is human-initiated and human-approved, get 30 days, the monthly continuous-monitoring cadence. The certification package (the CPO and the files it lists) gets 14 days: Class C must keep the package up to date at least every 2 weeks (CPO-CSX-CPM), and the watchdog's stale-artifact alarm pages when a package file passes it (Sam Aydlette, 2026-11-18). The daily KSI metric history gets 26 hours, like the nightly's beacon: Class C needs a point for every day (SDR-CSX-KMT), and the nightly adds one twice a day (Sam Aydlette, 2026-11-19). The package manifest gets the VDR's 24 hours: the nightly refreshes it with the vulnerability reports (Sam Aydlette, 2026-12-21). An attestation gets the window of the artifact it attests: 24 hours for the VDR's, the certification package's 14 days for the package files' (Sam Aydlette, 2026-11-18).",
   "artifacts": [
     {
       "path": ".well-known/vdr-report.json", "generator": "scripts/package/build-vdr-report.py",
@@ -363,6 +363,47 @@
         "nightly"
       ],
       "note": "The deploy lists every package artifact it built. The nightly refreshes the entries for the files it republishes and carries the rest forward from the published manifest after verifying its signature. The window matches the VDR's, which the nightly refreshes with it (Sam Aydlette, 2026-12-21)."
+    },
+    {
+      "path": ".well-known/vdr-report.json.intoto.jsonl", "generator": "scripts/package/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the VDR report: which workflow run built it from which commit.",
+      "cadence": "nightly",
+      "max_age_hours": 24,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy",
+        "nightly"
+      ],
+      "note": "Provenance attestation; a DSSE envelope with no timestamp of its own, so the object's last-modified time is used."
+    },
+    {
+      "path": ".well-known/ksi-signal.json.intoto.jsonl", "generator": "scripts/package/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the canonical inventory.",
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy"
+      ]
+    },
+    {
+      "path": ".well-known/security-decision-record.json.intoto.jsonl", "generator": "scripts/package/build-provenance.py",
+      "purpose": "Provenance attestation (in-toto) for the Security Decision Record.",
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "last_modified"
+      },
+      "signed": true,
+      "published_by": [
+        "deploy"
+      ]
     }
   ]
 }

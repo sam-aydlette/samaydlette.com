@@ -122,7 +122,7 @@
     "T17": {
       "status": "partial",
       "pytest": [
-        "tests/trust/test_verify_attestation.py::test_fails_on_tampered_inventory_digest",
+        "tests/package/test_verify_attestation.py::test_fails_on_tampered_inventory_digest",
         "tests/system/test_reconcile.py::test_e_binding_catches_mismatched_signal_id",
         "tests/trust/test_build_trust_center.py::test_artifacts_bound_to_another_inventory_fail_closed",
         "tests/system/test_reconcile_boundary_map.py::test_binding_and_freshness",

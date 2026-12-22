@@ -1,0 +1,383 @@
+# =============================================================================
+# TRUST PUBLISH: the Trust Center, from the signed package
+# =============================================================================
+# The third of the deploy's three layers (layers.json). It verifies the package
+# against its signed manifest, builds and signs this site's Trust Center from it,
+# and publishes both. Another trust center would replace this file and keep the
+# package. Called only by deploy.yml.
+#
+# Its role (infrastructure/bootstrap/publish-role.tf) can write the published
+# evidence, refresh the CDN and invoke the runtime emitter, and nothing else.
+# =============================================================================
+name: Trust publish
+
+on:
+  workflow_call:
+    inputs:
+      lambda-function:
+        description: "The runtime emitter's function name"
+        required: true
+        type: string
+    secrets:
+      CLOUDFRONT_DISTRIBUTION_ID:
+        required: true
+
+env:
+  AWS_REGION: us-east-2
+  NODE_VERSION: 22
+  # A literal, as in evidence-nightly.yml: this role cannot read Terraform state.
+  BUCKET_NAME: samaydlette.com
+  # Refresh with deploy-with-opa.yml; tests/system/test_triage_policy.py fails if
+  # any workflow's pins differ.
+  OPA_VERSION: 1.18.2
+  OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
+  # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
+  # below. Refresh together; source: the release's checksums.txt on
+  # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
+  # screen (scripts/lib/gitleaks.toml).
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish the evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      # The publish role (OIDC) and the trust layer's keyless signatures.
+      id-token: write
+    # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
+    # appended to GATE_EVENTS_FILE by scripts/lib/_gates.py; each gate's result goes to
+    # GATE_RESULTS_FILE, for the alert job.
+    env:
+      GATE_EVENTS_FILE: /tmp/gate-events.jsonl
+      GATE_RESULTS_FILE: /tmp/gate-results.jsonl
+
+    steps:
+    # Full history: the external verifier reads the registers at the published commit.
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Setup OPA
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o opa "https://openpolicyagent.org/downloads/v${{ env.OPA_VERSION }}/opa_linux_amd64_static"
+        echo "${{ env.OPA_SHA256 }}  opa" | sha256sum -c -
+        chmod 755 ./opa
+        sudo mv opa /usr/local/bin
+        opa version
+
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: tools/a11y/package-lock.json
+
+    # Verifies the package's signatures and signs the trust layer's own files.
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The pinned signer identities and issuer, from the one register that holds
+    # them (data/package/signers.json).
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
+
+    - name: Take the signed package
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: package
+        path: package-in/
+
+    # As data only: it cannot replace anything this job runs.
+    - name: Take the package's files
+      run: bash scripts/trust/take-package.sh package-in
+
+    # The package is trusted for its signature, not for where it came from: the
+    # manifest must carry the package build's identity and this commit, and every
+    # file it lists must have the hash it records.
+    - name: Verify the package against its signed manifest
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        bash ../scripts/package/verify-signed.sh package-manifest.json package-manifest.bundle "${PACKAGE_SIGNER_IDENTITY}"
+        [ "$(jq -r .commit package-manifest.json)" = "$GITHUB_SHA" ] \
+          || { echo "::error::the package was built from another commit"; exit 1; }
+        sums=$(jq -er '.artifacts[] | "\(.sha256)  \(.path | ltrimstr(".well-known/"))"' package-manifest.json)
+        sha256sum --check --strict --quiet <<< "$sums"
+        echo "Package verified: $(wc -l <<< "$sums") files match the signed manifest."
+        # The policy bundle is the system's, published with the package.
+        bash ../scripts/package/verify-signed.sh opa-policy-bundle.tar.gz opa-policy-bundle.tar.gz.bundle \
+          "${SYSTEM_SIGNER_IDENTITY}"
+
+    # The trust layer's reconciliation gate. It carries the system's and package's
+    # results forward and writes the published report, which lists every invariant.
+    - name: Reconciliation gate, trust layer
+      working-directory: infrastructure
+      env:
+        EXPECT_COMMIT: ${{ github.sha }}
+      run: bash ../scripts/system/run-gates.sh reconcile trust
+
+    # The trust center's data (the Authorizing Official's entry point): what needs
+    # a decision, how decisions are made, and the record of those made. Built
+    # after the gate so it summarizes the artifacts about to be published; it
+    # fails closed if they are not bound to this build's inventory. The runtime
+    # signal, the nightly beacon and the previous trust center are read from the
+    # live site (the last carries the escalation-rate history forward); any that
+    # cannot be read is reported as not observed, never assumed. The hand-applied
+    # settings were checked live by the system job and arrive with the package.
+    - name: Build the trust center
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+        DOMAIN_NAME: ${{ vars.DOMAIN_NAME || 'samaydlette.com' }}
+        SITE: https://${{ vars.DOMAIN_NAME || 'samaydlette.com' }}/.well-known
+      run: |
+        set -euo pipefail
+        fetch() { curl -fsS --max-time 20 -o "$2" "$SITE/$1" || { rm -f "$2"; echo "note: could not read $1"; }; }
+        fetch ksi-signal-runtime.json runtime-observed.json
+        fetch vdr-status.json vdr-status-observed.json
+        fetch trust-center.json trust-center-previous.json
+        # The independent corroboration (RAMPART on TAP) is run by the operator and
+        # committed; it is published as committed, signed with everything else.
+        if [ -f ../docs/boundary/corroboration.json ]; then cp ../docs/boundary/corroboration.json boundary-corroboration.json; fi
+        python3 ../scripts/trust/build-trust-center.py \
+          --runtime runtime-observed.json --vdr-status vdr-status-observed.json \
+          --previous trust-center-previous.json --manual-settings manual-settings.json \
+          --corroboration boundary-corroboration.json --sdr security-decision-record.json \
+          --commit "$GITHUB_SHA" --output trust-center.json
+        # The status history behind the trust center's trends: append this
+        # build's point to the published ledger. The committed reconstruction
+        # fills days the ledger lacks and never overwrites one it holds. The
+        # published ledger is carried forward only if its signature verifies
+        # against this workflow; only a 404 (the first run) starts it afresh,
+        # and any other failure to read it stops the build.
+        code=$(curl -sL --retry 3 --retry-delay 5 -o trust-center-history.json -w '%{http_code}' "$SITE/trust-center-history.json" || true)
+        if [ "$code" = 200 ]; then
+          curl -sfL --retry 3 --retry-delay 5 -o trust-center-history-previous.bundle "$SITE/trust-center-history.bundle"
+          bash ../scripts/package/verify-signed.sh trust-center-history.json trust-center-history-previous.bundle \
+            "${TRUST_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+            || { echo "::error::the published trust-center-history.json does not verify; refusing to carry it forward"; exit 1; }
+        elif [ "$code" = 404 ]; then
+          rm -f trust-center-history.json
+          echo "No trust-center-history.json published yet; starting from the committed reconstruction."
+        else
+          echo "::error::could not read the published trust-center-history.json (HTTP $code)"; exit 1
+        fi
+        python3 ../scripts/trust/build-trust-center-history.py build --trust-center trust-center.json \
+          --ksi-signal ksi-signal.json --history trust-center-history.json \
+          --points ../data/trust-center-history-backfill.json
+        # The package's plain-text map for a person or an LLM, from the governed
+        # artifact list and this build's trust center (scripts/trust/build-llms-txt.py).
+        python3 ../scripts/trust/build-llms-txt.py --site "https://$DOMAIN_NAME" --output llms.txt
+
+    - name: Sign trust-center artifacts (gate report, trust center, history, map, corroboration)
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle reconcile-report.bundle reconcile-report.json
+        cosign sign-blob --yes --new-bundle-format --bundle trust-center.bundle trust-center.json
+        cosign sign-blob --yes --new-bundle-format --bundle trust-center-history.bundle trust-center-history.json
+        cosign sign-blob --yes --new-bundle-format --bundle llms.bundle llms.txt
+        if [ -f boundary-corroboration.json ]; then
+          cosign sign-blob --yes --new-bundle-format --bundle boundary-corroboration.bundle boundary-corroboration.json
+        fi
+
+    # Publication redaction gate: no artifact this run is about to publish
+    # carries an AWS account ID, or anything the sensitive-information screen
+    # (scripts/lib/gitleaks.toml, run with the pinned gitleaks) flags.
+    # The inventory builder redacts the account ID (scripts/lib/_redact.py) and
+    # everything else derives from the inventory; this
+    # fails closed if anything slipped past that, before a byte is uploaded.
+    # It scans exactly what the next step uploads (bundles and the compiled
+    # policy archive aside), never inputs this run downloaded: the live runtime
+    # signal is read here but published by the runtime Lambda.
+    # The list comes from the governed config (scripts/trust/published-set.py), the
+    # same one the upload step reads, so the two cannot drift apart.
+    # Run through `make gates STAGE=pre-publish` (scripts/system/run-gates.sh redaction).
+    # The same stage scans the rendered Trust Center (scripts/system/run-gates.sh
+    # accessibility), which needs the accessibility scanner installed here too,
+    # as in the compliance-check job: the runner's system Chrome, no dependency
+    # lifecycle scripts in this credentialed job.
+    - name: Install accessibility scanner
+      working-directory: tools/a11y
+      env:
+        PUPPETEER_SKIP_DOWNLOAD: "1"
+      run: npm ci --no-audit --no-fund --ignore-scripts
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
+
+    - name: Gates for the pre-publish stage (make gates STAGE=pre-publish)
+      run: make gates STAGE=pre-publish
+
+    # Credentials only now: everything above ran without them, and nothing is
+    # uploaded unless every gate passed. The role writes .well-known/ objects,
+    # refreshes the CDN and invokes the runtime emitter; it cannot delete.
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      # Cap the intermittent OIDC/STS hang and retry through a brief blip.
+      timeout-minutes: 6
+      with:
+        # GitHub OIDC role assumption — no long-lived access key.
+        # Role ARN is a repo variable so the account ID stays out of the YAML.
+        role-to-assume: ${{ vars.AWS_PUBLISH_ROLE_ARN }}
+        aws-region: ${{ env.AWS_REGION }}
+        retry-max-attempts: 5
+
+    # PUBLISH PHASE — every artifact was built and signed before the gate; this
+    # uploads them as one block so the served /.well-known/ set is always
+    # internally consistent. Nothing here runs unless the gate above passed.
+    - name: Publish all signed artifacts to /.well-known/
+      working-directory: infrastructure
+      run: |
+        # Every artifact the freshness registers (the package manifest carries
+        # the upstream ones) say the deploy publishes, with its signature,
+        # Markdown rendering and schema. published-set.py fails if one was not
+        # built; the operator-run corroboration is the only optional one.
+        objects=$(python3 ../scripts/trust/published-set.py upload --by deploy)
+
+        # An issued quarterly snapshot is published once and never replaced: the
+        # run fails if anything is already under its prefix. It goes up before
+        # the index that lists it.
+        for dir in ocr/*/; do
+          [ -d "$dir" ] || continue
+          id=$(basename "$dir")
+          existing=$(aws s3api list-objects-v2 --bucket "$BUCKET_NAME" --prefix ".well-known/ocr/$id/" \
+            --max-keys 1 --query 'KeyCount' --output text)
+          if [ "$existing" != 0 ]; then
+            echo "::error::.well-known/ocr/$id/ is already published; an issued report is never replaced"; exit 1
+          fi
+          for f in "$dir"*; do
+            case "$f" in *.md) type="text/markdown; charset=utf-8" ;; *) type="application/json" ;; esac
+            aws s3 cp "$f" "s3://$BUCKET_NAME/.well-known/ocr/$id/$(basename "$f")" \
+              --content-type "$type" --cache-control "public, max-age=86400" </dev/null
+          done
+          echo "Published the $id issue snapshot."
+        done
+        while IFS=$'\t' read -r file key type cache; do
+          aws s3 cp "$file" "s3://$BUCKET_NAME/$key" --content-type "$type" --cache-control "$cache" </dev/null
+        done <<< "$objects"
+
+        # One time: the signatures of reports issued before the split, re-signed by
+        # the package build. Only .bundle files; the reports themselves never change.
+        for f in ocr-resigned/*/*.bundle; do
+          [ -f "$f" ] || continue
+          aws s3 cp "$f" "s3://$BUCKET_NAME/.well-known/ocr/${f#ocr-resigned/}" \
+            --content-type "application/json" --cache-control "public, max-age=86400" </dev/null
+        done
+        echo "✅ All signed artifacts published to /.well-known/ (post-gate)"
+
+    # Post-publish round-trip (Task 1.5 / reconciliation invariant f, live half):
+    # read each artifact back from the S3 origin and confirm the served bytes
+    # match what was just built and signed. Reads the origin (not CloudFront) so
+    # the check is not confused by CDN caching; propagation is handled by the
+    # invalidation below. Fails closed on any mismatch.
+    - name: Post-publish round-trip verify
+      working-directory: infrastructure
+      run: |
+        fail=0
+        check() {
+          want=$(sha256sum "$1" | awk '{print $1}')
+          got=$(aws s3 cp "s3://$BUCKET_NAME/$2" - | sha256sum | awk '{print $1}')
+          if [ "$want" != "$got" ]; then
+            echo "::error::round-trip mismatch for $2 (built $want, served $got)"; fail=1
+          else
+            echo "ok: $2"
+          fi
+        }
+        # Every object the upload step published, from the same list.
+        served=$(python3 ../scripts/trust/published-set.py served --by deploy)
+        while IFS=$'\t' read -r file key; do
+          check "$file" "$key" </dev/null
+        done <<< "$served"
+        if [ "$fail" -ne 0 ]; then
+          echo "Post-publish round-trip FAILED — served artifacts do not match the build."; exit 1
+        fi
+        echo "✅ Round-trip verified: served origin matches the just-built artifacts"
+
+    # The runtime emitter re-emits its signal from the inventory just published,
+    # so this runs BEFORE the cache invalidation and the external verifier: a
+    # runtime signal emitted from the previous inventory is not this deploy's
+    # evidence. A violation it finds is a warning here; the published signal
+    # carries it, and the next deploy's divergence gate stops on it.
+    - name: Run Post-Deployment Compliance Check
+      env:
+        LAMBDA_FUNCTION: ${{ inputs.lambda-function }}
+      run: |
+        set -euo pipefail
+        aws lambda invoke --function-name "$LAMBDA_FUNCTION" --payload '{}' compliance-result.json > invoke.json
+        jq -e 'has("FunctionError") | not' invoke.json > /dev/null \
+          || { echo "::error::the runtime emitter failed"; cat compliance-result.json; exit 1; }
+        if [ "$(jq -r '.body | fromjson | .compliant // false' compliance-result.json)" = true ]; then
+          echo "✅ Post-deployment compliance check passed"
+        else
+          echo "::warning::Compliance violations detected in deployed infrastructure"
+        fi
+
+    - name: Refresh the published evidence at the edge
+      env:
+        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+      run: |
+        set -euo pipefail
+        id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
+          --paths "/.well-known/*" --query 'Invalidation.Id' --output text)
+        echo "CLOUDFRONT_INVALIDATION_ID=$id" >> "$GITHUB_ENV"
+
+    # -------------------------------------------------------------------------
+    # RECIPROCITY HANDSHAKE: prove the EXTERNAL verification path still works
+    # -------------------------------------------------------------------------
+    # Run the same verifier a third party would (scripts/trust/verify-published.sh)
+    # against the LIVE public URL: fetch the artifacts, check the Sigstore
+    # signatures + SLSA provenance against the pinned identity, and reconcile
+    # them (AWS-free, invariants b–h). Waits for the invalidation above so the
+    # edge is serving this deploy's artifacts. Fails closed: if an outsider could
+    # not reproduce our verdict, the deploy is not done.
+    - name: External verifier smoke test (reciprocity handshake)
+      env:
+        DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+      run: |
+        echo "Waiting for CloudFront invalidation $CLOUDFRONT_INVALIDATION_ID to complete..."
+        aws cloudfront wait invalidation-completed \
+          --distribution-id "$DISTRIBUTION_ID" \
+          --id "$CLOUDFRONT_INVALIDATION_ID"
+        echo "Reproducing third-party verification against the live site:"
+        bash scripts/trust/verify-published.sh
+
+    
+    # Keep compliance results for audit records
+    - name: Upload Compliance Report
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: compliance-report
+        path: |
+          compliance-result.json
+          infrastructure/ksi-signal.json
+          infrastructure/ksi-signal.bundle
+        retention-days: 30
+
+    - name: Upload the results for the alert job
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: gate-results-trust
+        path: /tmp/gate-results.jsonl
+        if-no-files-found: ignore
+        retention-days: 7

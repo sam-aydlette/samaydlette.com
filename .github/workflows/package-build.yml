@@ -1,0 +1,584 @@
+# =============================================================================
+# PACKAGE BUILD: the signed FedRAMP package, from the system's hand-off
+# =============================================================================
+# The second of the deploy's three layers (layers.json). It holds no cloud
+# credentials and no deployment environment: it reads the system's hand-off, this
+# repository and the public site, builds every FedRAMP file, gates them, and
+# signs them with its own identity (data/package/signers.json).
+#
+# Its output is one artifact, `package`: the signed files and a signed manifest
+# that lists each with its sha256. Any trust center can consume it; ours is
+# trust-publish.yml.
+# =============================================================================
+name: Package build
+
+on:
+  workflow_call:
+
+env:
+  # Refresh with deploy-with-opa.yml; tests/system/test_triage_policy.py fails if
+  # any workflow's pins differ.
+  OPA_VERSION: 1.18.2
+  OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
+  # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
+  # below. Refresh together; source: the release's checksums.txt on
+  # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
+  # screen (scripts/lib/gitleaks.toml).
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and sign the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Sigstore keyless signing. No AWS role trusts this workflow.
+      id-token: write
+      # The change evaluation log reads merged pull requests.
+      pull-requests: read
+    # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
+    # appended to GATE_EVENTS_FILE by scripts/lib/_gates.py; each gate's result goes to
+    # GATE_RESULTS_FILE, for the alert job.
+    env:
+      GATE_EVENTS_FILE: /tmp/gate-events.jsonl
+      GATE_RESULTS_FILE: /tmp/gate-results.jsonl
+
+    steps:
+    # Full history: the policy index dates each policy by the last commit that
+    # changed it, and a shallow clone makes every file look changed today.
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Setup OPA
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o opa "https://openpolicyagent.org/downloads/v${{ env.OPA_VERSION }}/opa_linux_amd64_static"
+        echo "${{ env.OPA_SHA256 }}  opa" | sha256sum -c -
+        chmod 755 ./opa
+        sudo mv opa /usr/local/bin
+        opa version
+
+    # The system's results, laid out where the builders read them: build/system/
+    # and infrastructure/.
+    - name: Take the system's hand-off
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: system-handoff
+        path: .
+
+    # Conformance results from the checks (REQ-GOV-2): signed and published
+    # below, and named by the VDR.
+    - name: Download the conformance results
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: conformance-results
+        path: infrastructure/
+
+    # -------------------------------------------------------------------------
+    # SIGN THE KSI SIGNAL (Sigstore keyless via GitHub OIDC)
+    # -------------------------------------------------------------------------
+    # Produces a Sigstore bundle (cert + signature + Rekor inclusion proof) as
+    # ksi-signal.bundle. Verifiers fetch both files and run:
+    #   cosign verify-blob --bundle ksi-signal.bundle \
+    #     --certificate-identity <the signer in data/package/signers.json> \
+    #     --certificate-oidc-issuer <its issuer> \
+    #     ksi-signal.json
+    # -------------------------------------------------------------------------
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The pinned signer identities and issuer, from the one register that holds
+    # them (data/package/signers.json).
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
+
+    # Same run, same commit: GitHub checks the artifact's digest on download, and
+    # the one signed file in it must carry the system workflow's identity.
+    - name: Verify the policy bundle the system signed
+      working-directory: infrastructure
+      run: |
+        bash ../scripts/package/verify-signed.sh opa-policy-bundle.tar.gz opa-policy-bundle.tar.gz.bundle \
+          "${SYSTEM_SIGNER_IDENTITY}"
+        # The gate events the system recorded, which the VDR publishes.
+        if [ -s gate-events.jsonl ]; then cp gate-events.jsonl "$GATE_EVENTS_FILE"; fi
+
+    - name: Build deploy-time KSI signal
+      working-directory: infrastructure
+      env:
+        # Tells the emitter to pre-populate provenance.attestation with the
+        # sidecar bundle URL before signing. The URL is well-known.
+        KSI_SIGN: "1"
+        # The signer the signal names: this workflow, not the one that called it.
+        SIGNER_IDENTITY: ${{ env.PACKAGE_SIGNER_IDENTITY }}
+      run: |
+        echo "Building deploy-time KSI signal..."
+        # Derived from the inventory the system handed over (layers.json).
+        python3 ../scripts/package/build-ksi-signal.py
+        echo "Signal contents (truncated):"
+        jq '{signal_id, emitted_at, csp, system_id,
+             component_count: (.components | length),
+             validation_count: (.validations | length),
+             attestation: .provenance.attestation,
+             validation_results: [.validations[].result] | group_by(.) | map({(.[0]): length}) | add}' \
+          ksi-signal.json
+
+    - name: Sign KSI signal
+      working-directory: infrastructure
+      run: |
+        echo "Signing ksi-signal.json with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle ksi-signal.bundle ksi-signal.json
+        echo "Bundle written:"
+        ls -la ksi-signal.bundle
+
+    # The OSCAL SSP that used to be built here is retired (CR26): the SDR carries
+    # the per-rule and per-KSI record and the CPO the package overview.
+
+    # -------------------------------------------------------------------------
+    # BUILD THE VDR REPORT  (published after the reconciliation gate) (FedRAMP 20x VDR-RPT-PER, VDR-TFR-MHR)
+    # -------------------------------------------------------------------------
+    # Aggregates SAST/SCA findings (currently OPA gate; Checkov and
+    # Dependabot are wired in via optional --flags as those tools are added
+    # to the workflow), classifies each per VDR-EVA-* (PAIN N1-N5, IRV, LEV),
+    # and emits a Class C-tiered report. The build is the report. If any
+    # finding exceeds the Class C tolerance per VDR-TFR-PVR, this step exits
+    # non-zero and the build fails — the report becomes the block.
+    # -------------------------------------------------------------------------
+    # The detection inputs (previous VDR, Dependabot, KEV, EPSS, DAST) were
+    # fetched and checked by the detection gate (G7) before apply.
+    # The signed runtime signal is the only live read a mitigation can cite
+    # (rule 1: a mitigation verified by a live read makes a finding fully
+    # mitigated). The builder verifies its signature against
+    # infrastructure/keys/runtime-signing-key.json and its age; anything short
+    # of verified and fresh voids every mitigation that needs a live read, so a
+    # failed fetch can only keep findings open, never close them.
+    - name: Fetch the signed runtime signal (live read for mitigations)
+      working-directory: infrastructure
+      run: |
+        if curl -sfL --retry 3 --retry-delay 2 -o ksi-signal-runtime.json \
+            "https://samaydlette.com/.well-known/ksi-signal-runtime.json"; then
+          echo "Runtime signal fetched: emitted $(jq -r '.emitted_at' ksi-signal-runtime.json 2>/dev/null || echo 'unreadable; the builder will reject it')"
+        else
+          echo "::warning::Could not fetch the runtime signal; mitigations that need a live read are void this run."
+          rm -f ksi-signal-runtime.json
+        fi
+
+    - name: Build VDR Report (FedRAMP 20x Class C)
+      working-directory: infrastructure
+      run: |
+        set -euo pipefail
+        # The system collected the findings; this evaluates them. The inputs both
+        # workflows share are in run-gates.sh.
+        bash ../scripts/system/run-gates.sh vdr-report
+        echo "VDR summary:"
+        jq '{summary, rules_reference, risk_accepted_count: (.risk_accepted | length)}' vdr-report.json
+
+    # Append this run's CVE-keyed summary to the rolling vuln trend ledger
+    # (RA-5(6)). Fetch the published ledger first so history persists across
+    # deploys; the dashboard renders the trend from it.
+    - name: Build VDR vuln trend ledger (RA-5(6))
+      working-directory: infrastructure
+      run: |
+        if curl -sfL -o vdr-trend.json "https://samaydlette.com/.well-known/vdr-trend.json"; then
+          echo "Previous VDR trend ledger fetched ($(jq '.points | length' vdr-trend.json) points)."
+        else
+          echo "::warning::No previous VDR trend ledger; starting a fresh one."
+          rm -f vdr-trend.json
+        fi
+        # Merge the reconstructed history (data/vdr-trend-backfill.json) before
+        # appending today. Those points were rebuilt from stored vdr-report.json
+        # object versions after the sync bug reset the ledger, and they are
+        # committed so the reconstruction is reviewable in a diff rather than
+        # materialising from an S3 listing nobody sees. Merging here means the
+        # repaired ledger is signed by the same run that builds it; uploading a
+        # rebuilt ledger by hand would publish an object that disagreed with its
+        # signature until the next deploy.
+        #
+        # Reads no AWS API, so it needs no credentials, and
+        # existing points always win — idempotent, a no-op once absorbed, and it
+        # re-heals the ledger if it is ever reset again.
+        python3 ../scripts/package/backfill-vdr-trend.py \
+          --points ../data/vdr-trend-backfill.json --trend vdr-trend.json
+        python3 ../scripts/package/build-vdr-trend.py --report vdr-report.json --trend vdr-trend.json
+        cosign sign-blob --yes --new-bundle-format --bundle vdr-trend.bundle vdr-trend.json
+
+    - name: Sign VDR Report
+      working-directory: infrastructure
+      run: |
+        echo "Signing vdr-report.json with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle vdr-report.bundle vdr-report.json
+
+    # CR26 vulnerability reports in FedRAMP's 2026-06-24 shapes, from the VDR
+    # report just built: VDT (VER-RPT-VDT), AVI (VER-RPT-AVI) and the history
+    # (VER-TFR-MRH). Each is validated against its vendored schema before it is
+    # written. The previous published copies set each report's period start and
+    # carry the history forward, so they are read only if their signature
+    # verifies against this workflow or the nightly (either may have published
+    # them last). Absent on the first run: the period starts at the earliest
+    # detection. Present but unverifiable: the build stops.
+    - name: Build CR26 vulnerability reports (VDT, AVI, history)
+      working-directory: infrastructure
+      env:
+        SITE: https://${{ vars.DOMAIN_NAME || 'samaydlette.com' }}/.well-known
+      run: |
+        set -euo pipefail
+        prev=()
+        for kind in detail-report:vdt accepted-vulnerabilities:avi history:mrh; do
+          name="vdr-${kind%%:*}"; flag="--previous-${kind##*:}"
+          if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "$SITE/$name.json"; then
+            curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "$SITE/$name.bundle"
+            bash ../scripts/package/verify-signed.sh "previous-$name.json" "previous-$name.bundle" \
+              "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+              || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
+            prev+=("$flag" "previous-$name.json")
+          else
+            echo "No previous $name.json published; its period starts at the earliest detection."
+          fi
+        done
+        python3 ../scripts/package/build-cr26-vdr.py --vdr vdr-report.json --decisions ../data/system/decisions.json "${prev[@]}"
+        for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do
+          cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
+        done
+
+    # The quarterly issue (CCM-OCR-AVL, CDS-CSO-HAD). The published index of
+    # issued reports is fetched and its signature verified against this
+    # workflow's pinned identity: a published index that does not verify fails
+    # the run, and no index (404) means nothing has been issued yet. When a due
+    # date on data/ocr-calendar.json has passed with no issue, this run issues
+    # it: the OCR and CPO below are built from the updated index, and the
+    # package is frozen after it is signed.
+    - name: Plan the quarterly OCR issue (verified published index)
+      working-directory: infrastructure
+      run: |
+        rm -f ocr-issues.json ocr-issues-published.bundle
+        code=$(curl -sS -o ocr-issues.json -w '%{http_code}' "https://samaydlette.com/.well-known/ocr-issues.json")
+        if [ "$code" = 200 ]; then
+          curl -fsS -o ocr-issues-published.bundle "https://samaydlette.com/.well-known/ocr-issues.bundle"
+          bash ../scripts/package/verify-signed.sh ocr-issues.json ocr-issues-published.bundle \
+            "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+          echo "Published OCR issue index verified ($(jq '.issues | length' ocr-issues.json) issues)."
+        elif [ "$code" = 404 ]; then
+          rm -f ocr-issues.json
+          echo "No published OCR issue index yet."
+        else
+          echo "::error::fetching the published OCR issue index returned HTTP $code"; exit 1
+        fi
+        rm -f ocr-issues-published.bundle
+        python3 ../scripts/package/issue-ocr.py plan --index ocr-issues.json
+
+    # One time (SCN-2026-078): the reports issued before the split carry the
+    # retired workflow's signatures. Each file is checked against the signed
+    # index and the retired identity, signed again by this workflow, and the
+    # index records the new signature's hash. The reports themselves do not
+    # change. It does nothing once every signature is this workflow's.
+    - name: Re-sign the reports issued before the split
+      working-directory: infrastructure
+      run: bash ../scripts/package/resign-issued.sh ocr-issues.json ocr-resigned
+
+    - name: Build Ongoing Certification Report (CCM)
+      working-directory: infrastructure
+      run: |
+        echo "Building Ongoing Certification Report (CCM-OCR-AVL: quarterly human-readable summary)..."
+        python3 ../scripts/package/build-ocr.py \
+          --vdr vdr-report.json \
+          --decisions ../data/system/decisions.json \
+          --ksi-signal ksi-signal.json \
+          --scn-register ../docs/scn/scn-register.csv \
+          --issues ocr-issues.json \
+          --output ongoing-certification-report.json \
+          --md-output ongoing-certification-report.md
+        jq '{next_ongoing_certification_report_date, next_quarterly_review_date}' ongoing-certification-report.json
+
+    # Every Adaptive and Transformative change in the SCN register, as a
+    # notification in FedRAMP's schema (SCN-CSO-INF), in JSON, Markdown and an
+    # Atom feed (SCN-CSO-HRM, SCN-CSO-NOM). Fails on a malformed register row.
+    # Then the evaluation log (SCN-CSO-MAR): every pull request merged into
+    # main since the first SCN, evaluated again with the rules in force when it
+    # merged. The descriptions are read through the job's existing
+    # pull-requests permission and written to a file, never interpolated.
+    - name: Build Significant Change Notifications and the evaluation log
+      working-directory: infrastructure
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        python3 ../scripts/package/build-scn.py \
+          --scn-register ../docs/scn/scn-register.csv \
+          --ksi-signal ksi-signal.json \
+          --output significant-change-notifications.json \
+          --md-output significant-change-notifications.md \
+          --atom-output significant-change-notifications.atom
+        gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=closed&base=main&per_page=100" \
+          --jq '.[] | select(.merged_at != null) | {number, title, body, merged_at, merge_commit_sha, author: .user.login}' \
+          > merged-prs.jsonl
+        python3 ../scripts/package/build-scn-evaluations.py \
+          --prs merged-prs.jsonl \
+          --scn-register ../docs/scn/scn-register.csv \
+          --ksi-signal ksi-signal.json \
+          --output scn-evaluations.json \
+          --md-output scn-evaluations.md
+
+    # The Cryptographic Bill of Materials (CycloneDX 1.6): the keys, certificate,
+    # TLS protocols and signing algorithms the system holds or relies on, from
+    # the inventory, the served certificate and data/crypto-assets.json, each
+    # marked for quantum vulnerability. Metadata only; fails on an unknown.
+    - name: Build the Cryptographic Bill of Materials
+      working-directory: infrastructure
+      run: python3 ../scripts/package/build-cbom.py --ksi-signal ksi-signal.json --output cbom.json
+
+    - name: Build CDS certification-data artifacts (availability, policy index)
+      working-directory: infrastructure
+      run: |
+        echo "Building the availability feed and policy index..."
+        # availability history: fetch the previously-published feed (best-effort)
+        curl -sfL -o previous-availability.json "https://samaydlette.com/.well-known/availability.json" \
+          || echo '{"history":[]}' > previous-availability.json
+        python3 ../scripts/package/build-availability.py \
+          --previous previous-availability.json --ksi-signal ksi-signal.json
+        python3 ../scripts/package/build-policy-index.py --output policy-index.json --md-output policy-index.md
+
+    - name: Build the secure configuration guide (SCG, cryptographic modules)
+      working-directory: infrastructure
+      run: |
+        python3 ../scripts/package/build-scg.py --output secure-configuration-guide.json --md-output secure-configuration-guide.md
+
+    - name: Build Security Decision Record (SDR — 20x SSP replacement)
+      working-directory: infrastructure
+      run: |
+        echo "Building Security Decision Record (SDR-CSO-FRR per rule, SDR-CSX-KSI per KSI)..."
+        # The published SDR (regressions; the first metric history) and the
+        # published daily KSI metric history (SDR-CSX-KMT) are read only when
+        # their signatures verify: the SDR against this workflow, the history
+        # against this workflow or the nightly, whichever wrote it last. Only a
+        # 404 means there is none yet; anything else stops the build.
+        bash ../scripts/package/fetch-verified.sh security-decision-record previous-sdr.json "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+        [ -f previous-sdr.json ] || echo '{}' > previous-sdr.json
+        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "${PACKAGE_SIGNER_IDENTITY}" \
+          "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+        # The nightly beacon: a nightly-stage KSI method counts only while it is
+        # inside its freshness window and its signature verifies against the
+        # nightly workflow. The runtime signal fetched above counts only when its
+        # signature verifies. Anything else earns no credit.
+        rm -f vdr-status-nightly.json vdr-status-nightly.bundle
+        if curl -fsS --max-time 20 -o vdr-status-nightly.json "https://samaydlette.com/.well-known/vdr-status.json" \
+          && curl -fsS --max-time 20 -o vdr-status-nightly.bundle "https://samaydlette.com/.well-known/vdr-status.bundle" \
+          && cosign verify-blob --bundle vdr-status-nightly.bundle \
+            --certificate-identity "${NIGHTLY_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" vdr-status-nightly.json; then
+          echo "Nightly beacon signature verified"
+        else
+          rm -f vdr-status-nightly.json
+          echo "note: no verified nightly beacon; nightly methods earn no credit"
+        fi
+        # SDR-CSX-KMT: today's point on the daily KSI metric history, with the
+        # nightly's evaluator and format; the SDR carries the history and checks
+        # that today's statuses are its own.
+        args=(--source deploy --ksi-signal ksi-signal.json --vdr vdr-report.json
+              --runtime-signal ksi-signal-runtime.json --sdr previous-sdr.json)
+        if [ -f vdr-status-nightly.json ]; then args+=(--vdr-status vdr-status-nightly.json); fi
+        if [ -f ksi-metrics-previous.json ]; then args+=(--previous ksi-metrics-previous.json); fi
+        python3 ../scripts/package/build-ksi-metrics.py "${args[@]}"
+        python3 ../scripts/package/build-sdr.py \
+          --catalog schemas/ksi-catalog.json --ksi-signal ksi-signal.json \
+          --vdr vdr-report.json --profile ../data/system-profile.json --previous-sdr previous-sdr.json \
+          --runtime-signal ksi-signal-runtime.json --vdr-status vdr-status-nightly.json \
+          --ksi-metrics ksi-metrics.json --ksi-short-output ksi-short.json
+        # REQ-ASR-1 / T74: re-read the written SDR and fail if any assessor text
+        # differs from the assessor's signed record, or a signed record is missing.
+        python3 ../scripts/package/_assessor.py --sdr security-decision-record.json
+
+    - name: Build Certification Package Overview (CPO)
+      working-directory: infrastructure
+      run: |
+        echo "Building Certification Package Overview (CPO-CSO-OVR); with the SDR, the SSP replacement..."
+        python3 ../scripts/package/build-cpo.py \
+          --offering ../data/cds/offering.json --profile ../data/system-profile.json \
+          --ksi-signal ksi-signal.json --issues ocr-issues.json
+
+    - name: Build the boundary map
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        python3 ../scripts/package/build-boundary-graph.py \
+          --ksi-signal ksi-signal.json --classification ../docs/boundary/boundary-classification.json \
+          --references ../build/system/resource-references.json --offering ../data/cds/offering.json --vdr vdr-report.json \
+          --trust-root-plan trust-root-plan.json --commit "$GITHUB_SHA" --output boundary-map.json
+
+    # The package's gates, with the arguments every workflow shares
+    # (scripts/system/run-gates.sh): the inventory gate (the KSI signal is well
+    # formed), the vulnerability gate (every vulnerability fixed or categorized in
+    # data/system/decisions.json), the rule claims gate (the register claims only
+    # what its fields support) and the package's reconciliation gate, which
+    # carries the system gate's result forward. All run; nothing is signed or
+    # published unless they all pass. The VDR's own checks run inside its build.
+    - name: Gates for the package (signal, vulnerability, rule claims, reconciliation)
+      working-directory: infrastructure
+      env:
+        EXPECT_COMMIT: ${{ github.sha }}
+      run: |
+        rc=0
+        bash ../scripts/system/run-gates.sh ksi || rc=1
+        bash ../scripts/system/run-gates.sh vuln || rc=1
+        bash ../scripts/system/run-gates.sh claims || rc=1
+        bash ../scripts/system/run-gates.sh reconcile package || rc=1
+        exit "$rc"
+
+    - name: Sign Ongoing Certification Report
+      working-directory: infrastructure
+      run: |
+        echo "Signing ongoing-certification-report.json with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle ongoing-certification-report.bundle ongoing-certification-report.json
+
+    - name: Sign Significant Change Notifications
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
+        cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
+
+    - name: Sign the Cryptographic Bill of Materials
+      working-directory: infrastructure
+      run: cosign sign-blob --yes --new-bundle-format --bundle cbom.bundle cbom.json
+
+    - name: Sign CDS certification-data artifacts
+      working-directory: infrastructure
+      run: |
+        echo "Signing CDS artifacts with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle availability.bundle availability.json
+        cosign sign-blob --yes --new-bundle-format --bundle policy-index.bundle policy-index.json
+        cosign sign-blob --yes --new-bundle-format --bundle secure-configuration-guide.bundle secure-configuration-guide.json
+        cosign sign-blob --yes --new-bundle-format --bundle security-decision-record.bundle security-decision-record.json
+        cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
+        cosign sign-blob --yes --new-bundle-format --bundle certification-package-overview.bundle certification-package-overview.json
+
+    - name: Sign the boundary map and the conformance results
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle boundary-map.bundle boundary-map.json
+        cosign sign-blob --yes --new-bundle-format --bundle conformance-results.bundle conformance-results.json
+
+    # Freeze this run's issue, if it made one: the signed package files the CPO
+    # lists are copied into ocr/<id>/ and their SHA-256s recorded in the index,
+    # which is then signed. The copies are the same bytes the redaction gate
+    # scans below.
+    - name: Freeze the quarterly OCR issue and sign the index
+      working-directory: infrastructure
+      run: |
+        rm -rf ocr
+        issued=$(python3 ../scripts/package/issue-ocr.py freeze --index ocr-issues.json --root . --out ocr)
+        if [ -n "$issued" ]; then
+          echo "Issued $issued: $(ls ocr/"$issued" | wc -l) files frozen."
+        fi
+        cosign sign-blob --yes --new-bundle-format --bundle ocr-issues.bundle ocr-issues.json
+
+    # -------------------------------------------------------------------------
+    # ATTEST ARTIFACT PROVENANCE (SLSA v1 / in-toto, DSSE — Task 14 / S2)
+    # -------------------------------------------------------------------------
+    # Each core compliance artifact gets a DSSE-signed SLSA provenance
+    # attestation binding it to the canonical inventory (ksi-signal.json sha256 +
+    # signal_id), the generator that produced it, this commit, and this run. This
+    # is the cryptographic form of reconciliation invariant (e) + the publish-
+    # freshness commit check: instead of string-matching the signal_id/commit, the
+    # binding is a signed attestation any in-toto-aware verifier can consume. Each
+    # attestation is verified here against the pinned identity, fail-closed.
+    # Additive only — the artifacts and their existing .bundle signatures are
+    # unchanged. The manifest below lists each attestation with its sha256.
+    - name: Attest artifact provenance (SLSA/in-toto)
+      working-directory: infrastructure
+      env:
+        SIGNER_IDENTITY: ${{ env.PACKAGE_SIGNER_IDENTITY }}
+      run: |
+        attest() {
+          art="$1"; gen="$2"
+          python3 ../scripts/package/build-provenance.py \
+            --ksi-signal ksi-signal.json --generator "../$gen" \
+            --output "$art.predicate.json"
+          # --new-bundle-format emits a Sigstore bundle with the DSSE envelope
+          # INLINE (S3), so the in-toto Statement is decodable by any DSSE/in-toto
+          # tool, not only by cosign.
+          cosign attest-blob --yes --new-bundle-format \
+            --predicate "$art.predicate.json" --type slsaprovenance1 \
+            --bundle "$art.intoto.jsonl" "$art"
+          # 1) cosign verifies the signature + identity (trust).
+          cosign verify-blob-attestation --new-bundle-format \
+            --bundle "$art.intoto.jsonl" --type slsaprovenance1 \
+            --certificate-identity "${PACKAGE_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
+            "$art"
+          # 2) a dependency-free, non-cosign consumer reads the predicate and
+          #    checks the bindings (subject==artifact, inventory sha256, generator,
+          #    commit) - the reciprocity claim, exercised in CI, fail-closed.
+          python3 ../scripts/package/verify-attestation.py \
+            --bundle "$art.intoto.jsonl" --artifact "$art" --ksi-signal ksi-signal.json
+          echo "  attested (inline-DSSE) + consumed: $art.intoto.jsonl"
+        }
+        # Core canonical evidence set (the SDR took the retired SSP's place). Extending
+        # to the remaining CDS/CPO artifacts is one attest() line each (tracked follow-on).
+        attest ksi-signal.json scripts/package/build-ksi-signal.py
+        attest security-decision-record.json scripts/package/build-sdr.py
+        attest vdr-report.json scripts/package/build-vdr-report.py
+        echo "✅ SLSA/in-toto provenance attestations built for the core compliance artifacts"
+
+    # The package manifest: one signed index of every package artifact this
+    # deploy built, with its sha256 and freshness window, so a consumer checks
+    # the whole package from one file (scripts/package/build-package-manifest.py).
+    # Built after the OCR index is frozen, so every hash is of the bytes the
+    # publish step uploads. It fails if a package artifact was not built. It
+    # also carries the system and package freshness registers, which the trust
+    # steps below read from it instead of from another layer's files.
+    - name: Build and sign the package manifest
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        python3 ../scripts/package/build-package-manifest.py --by deploy --output package-manifest.json
+        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
+
+    # The system registers the trust center shows, as package output: the trust
+    # layer reads no system register directly (layers.json).
+    - name: Build the trust layer's inputs
+      working-directory: infrastructure
+      run: python3 ../scripts/package/build-trust-center-inputs.py
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
+
+    # Exactly the signed package, its manifest and the inputs above. Anyone signed
+    # in to GitHub can download it, so it passes the publication screen first.
+    - name: Pack and screen the package
+      working-directory: infrastructure
+      run: python3 ../scripts/package/pack-package.py ../package-out
+
+    - name: Hand the package to the trust layer
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: package
+        path: package-out/
+        if-no-files-found: error
+        retention-days: 30
+
+    - name: Upload the results for the alert job
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: gate-results-package
+        path: /tmp/gate-results.jsonl
+        if-no-files-found: ignore
+        retention-days: 7

@@ -1,0 +1,856 @@
+# =============================================================================
+# SYSTEM DEPLOY: apply the infrastructure, then collect what is true about it
+# =============================================================================
+# The first of the deploy's three layers (layers.json): system, package, trust.
+# Called only by deploy.yml. The only job in the repository that names the
+# `prod` environment, so one reviewer approval covers a deploy, and the only one
+# that holds the deploy role.
+#
+# It gates the change, applies it, publishes the website, and collects the
+# inventory, the findings and the live checks. It writes no FedRAMP file: it
+# hands the package build a fixed list of redacted files (`system-handoff`).
+# =============================================================================
+name: System deploy
+
+on:
+  workflow_call:
+    secrets:
+      SSL_CERTIFICATE_ARN:
+        required: true
+      CLOUDFRONT_DISTRIBUTION_ID:
+        required: true
+      DEPENDABOT_ALERTS_TOKEN:
+        required: true
+    outputs:
+      lambda-function:
+        description: "The runtime emitter's function name, which the publish job invokes"
+        value: ${{ jobs.deploy.outputs.lambda-function }}
+
+env:
+  AWS_REGION: us-east-2
+  # Terraform state is remote, so the import steps are a disaster-recovery path
+  # only: set to true to re-adopt every live resource into an empty state.
+  REBUILD_STATE: "false"
+  TERRAFORM_VERSION: 1.5.0
+  NODE_VERSION: 22
+  # Refresh with deploy-with-opa.yml; tests/system/test_triage_policy.py fails if
+  # any workflow's pins differ.
+  OPA_VERSION: 1.18.2
+  OPA_SHA256: 9903e5125ac281104f2c4b7371d10cc3b74a98933743fcbfc174f9bf0ab20de8
+  # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
+  # below. Refresh together; source: the release's checksums.txt on
+  # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
+  # screen (scripts/lib/gitleaks.toml).
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy infrastructure
+    runs-on: ubuntu-latest
+    # Cap the job so a stuck step (notably the intermittent OIDC/STS credential
+    # hang) fails in minutes instead of GitHub's 6-hour default.
+    timeout-minutes: 30
+    environment: prod
+    permissions:
+      contents: read
+      # The deploy role (OIDC) and the policy bundle's keyless signature.
+      id-token: write
+      # Lets GITHUB_TOKEN download the weekly ZAP DAST artifact. Dependabot
+      # alerts are read with the DEPENDABOT_ALERTS_TOKEN secret: GITHUB_TOKEN
+      # cannot read them.
+      actions: read
+    outputs:
+      lambda-function: ${{ steps.outputs.outputs.lambda-function }}
+    # Detect-and-recover gate events (infrastructure/schemas/gate-modes.json) are
+    # appended to GATE_EVENTS_FILE by scripts/lib/_gates.py; each gate's result goes to
+    # GATE_RESULTS_FILE, for the alert job.
+    env:
+      GATE_EVENTS_FILE: /tmp/gate-events.jsonl
+      GATE_RESULTS_FILE: /tmp/gate-results.jsonl
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_version: ${{ env.TERRAFORM_VERSION }}
+        terraform_wrapper: false
+
+    # OPA is required here so the deploy job can compile the policy packages to Wasm
+    # for bundling into the Lambda zip. Same version + same SHA pin as the
+    # compliance-check job, so the deploy-time gate and the runtime emitter
+    # evaluate identical compiled bytes.
+    - name: Setup OPA
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o opa "https://openpolicyagent.org/downloads/v${{ env.OPA_VERSION }}/opa_linux_amd64_static"
+        echo "${{ env.OPA_SHA256 }}  opa" | sha256sum -c -
+        chmod 755 ./opa
+        sudo mv opa /usr/local/bin
+        opa version
+
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: 'npm'
+        cache-dependency-path: infrastructure/lambda/package-lock.json
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      # See the compliance-check job: cap the intermittent OIDC/STS hang and
+      # retry the assume-role call to ride through a brief blip.
+      timeout-minutes: 6
+      with:
+        # GitHub OIDC role assumption — no long-lived access key.
+        # Role ARN is a repo variable so the account ID stays out of the YAML.
+        role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+        aws-region: ${{ env.AWS_REGION }}
+        retry-max-attempts: 5
+
+    # -------------------------------------------------------------------------
+    # RE-RENDER tfvars FROM SECRETS (not persisted as an artifact)
+    # -------------------------------------------------------------------------
+    - name: Create terraform.tfvars
+      working-directory: infrastructure
+      run: |
+        cat > terraform.tfvars << EOF
+        domain_name     = "${{ vars.DOMAIN_NAME || 'samaydlette.com' }}"
+        aws_region      = "${{ env.AWS_REGION }}"
+        environment     = "prod"
+        cost_center     = "${{ vars.COST_CENTER || 'website-ops' }}"
+        owner           = "${{ vars.OWNER || 'sam-aydlette' }}"
+        existing_ssl_certificate_arn = "${{ secrets.SSL_CERTIFICATE_ARN }}"
+        existing_cloudfront_distribution_id = "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}"
+        existing_s3_bucket_name = "samaydlette.com"
+        cloudfront_price_class = "${{ vars.CLOUDFRONT_PRICE_CLASS || 'PriceClass_100' }}"
+        manage_dns = ${{ vars.MANAGE_DNS || 'true' }}
+        compliance_check_schedule = "${{ vars.COMPLIANCE_SCHEDULE || 'rate(1 day)' }}"
+        section_508_compliance_level = "${{ vars.SECTION_508_LEVEL || 'AA' }}"
+        create_silk_reeling = true
+        silk_reeling_package_path = "./silk-reeling.zip"
+        EOF
+
+    - name: Download Terraform Plan Artifact
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: terraform-plan
+        path: infrastructure/
+
+    # SAST results from the security-scan job (Checkov SARIF).
+    # Consumed by the detection gate and the findings collector.
+    - name: Download SAST Results Artifact
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: sast-results
+        path: infrastructure/
+
+    # -------------------------------------------------------------------------
+    # REBUILD MONITORING FUNCTION
+    # -------------------------------------------------------------------------
+    - name: Install Lambda dependencies
+      working-directory: infrastructure/lambda
+      run: npm ci --omit=dev
+
+    - name: Create Lambda deployment package
+      working-directory: infrastructure
+      run: |
+        # The runtime Lambda evaluates the same Rego policies the deploy gate
+        # uses, compiled to Wasm. One source of truth, one trust chain, no
+        # hand-port drift. The Wasm build is byte-stable for a fixed OPA
+        # version + policy sources, so terraform's source_code_hash from the
+        # compliance-check job matches the bytes deployed here.
+        echo "Compiling the policy packages to Wasm for the runtime emitter..."
+        opa build -t wasm -e terraform/compliance/compliance_report \
+          -o /tmp/opa-bundle.tar.gz policy/
+        tar -xzf /tmp/opa-bundle.tar.gz -C lambda /policy.wasm
+        # Parameters-as-data: the bundle's data document (built from
+        # infrastructure/policy/config/data.json) ships alongside the wasm;
+        # the Lambda loads it via setData at cold start.
+        tar -xzOf /tmp/opa-bundle.tar.gz /data.json > lambda/policy-data.json
+        ls -la lambda/policy.wasm lambda/policy-data.json
+
+        echo "Creating Lambda deployment package..."
+        ../scripts/system/zip-deterministic.sh lambda opa-compliance.zip
+        echo "Lambda package created:"
+        ls -la opa-compliance.zip
+
+    - name: Terraform Init
+      working-directory: infrastructure
+      run: terraform init -input=false
+
+    
+    # -------------------------------------------------------------------------
+    # BUILD THE INFRASTRUCTURE  
+    # -------------------------------------------------------------------------
+    - name: Import Existing Resources (if needed)
+      if: ${{ env.REBUILD_STATE == 'true' }}
+      working-directory: infrastructure
+      run: |
+        echo "Checking for existing AWS resources to import..."
+        
+        # Import IAM role if it exists
+        if aws iam get-role --role-name "samaydlette-com-lambda-opa-role" >/dev/null 2>&1; then
+          echo "IAM role exists in AWS"
+          if ! terraform state show aws_iam_role.lambda_opa >/dev/null 2>&1; then
+            echo "Importing IAM role..."
+            terraform import aws_iam_role.lambda_opa "samaydlette-com-lambda-opa-role"
+            echo "✅ IAM role imported"
+          else
+            echo "IAM role already in Terraform state"
+          fi
+        else
+          echo "No existing IAM role found - will be created"
+        fi
+        
+        # Import IAM role policy if it exists
+        if aws iam get-role-policy --role-name "samaydlette-com-lambda-opa-role" --policy-name "samaydlette-com-lambda-opa-policy" >/dev/null 2>&1; then
+          echo "IAM role policy exists in AWS"
+          if ! terraform state show aws_iam_role_policy.lambda_opa >/dev/null 2>&1; then
+            echo "Importing IAM role policy..."
+            terraform import aws_iam_role_policy.lambda_opa "samaydlette-com-lambda-opa-role:samaydlette-com-lambda-opa-policy"
+            echo "✅ IAM role policy imported"
+          else
+            echo "IAM role policy already in Terraform state"
+          fi
+        else
+          echo "No existing IAM role policy found - will be created"
+        fi
+        
+        # Import the at-rest CMK + its alias if they exist.
+        # State is ephemeral per run, so the unconditional aws_kms_key.at_rest would
+        # otherwise be created fresh every run — orphaning keys and colliding on the
+        # alias. Resolve the key by its stable alias and adopt both into state.
+        if aws kms describe-key --key-id alias/samaydlette-com-at-rest >/dev/null 2>&1; then
+          AT_REST_KEY_ID=$(aws kms describe-key --key-id alias/samaydlette-com-at-rest --query 'KeyMetadata.KeyId' --output text)
+          echo "At-rest CMK exists in AWS ($AT_REST_KEY_ID)"
+          if ! terraform state show aws_kms_key.at_rest >/dev/null 2>&1; then
+            echo "Importing at-rest CMK..."
+            terraform import aws_kms_key.at_rest "$AT_REST_KEY_ID"
+            echo "✅ At-rest CMK imported"
+          else
+            echo "At-rest CMK already in Terraform state"
+          fi
+          if ! terraform state show aws_kms_alias.at_rest >/dev/null 2>&1; then
+            echo "Importing at-rest CMK alias..."
+            terraform import aws_kms_alias.at_rest "alias/samaydlette-com-at-rest"
+            echo "✅ At-rest CMK alias imported"
+          else
+            echo "At-rest CMK alias already in Terraform state"
+          fi
+        else
+          echo "No existing at-rest CMK found - will be created"
+        fi
+
+        # Import the compliance Lambda's dead-letter queue if it exists.
+        # Ephemeral state: adopt it so it isn't recreated each run.
+        DLQ_URL=$(aws sqs get-queue-url --queue-name samaydlette-com-opa-compliance-dlq --query 'QueueUrl' --output text 2>/dev/null || true)
+        if [ -n "$DLQ_URL" ] && [ "$DLQ_URL" != "None" ]; then
+          if ! terraform state show 'aws_sqs_queue.compliance_dlq[0]' >/dev/null 2>&1; then
+            echo "Importing compliance DLQ..."
+            terraform import 'aws_sqs_queue.compliance_dlq[0]' "$DLQ_URL"
+            echo "✅ compliance DLQ imported"
+          else
+            echo "Compliance DLQ already in Terraform state"
+          fi
+        else
+          echo "No existing compliance DLQ found - will be created"
+        fi
+
+        # Import the runtime-signal signing CMK + alias if they exist.
+        # Ephemeral state: resolve the key by its stable alias and
+        # adopt both so the asymmetric signing key is not recreated each run.
+        if aws kms describe-key --key-id alias/samaydlette-com-runtime-signing >/dev/null 2>&1; then
+          SIGNING_KEY_ID=$(aws kms describe-key --key-id alias/samaydlette-com-runtime-signing --query 'KeyMetadata.KeyId' --output text)
+          echo "Runtime-signing CMK exists in AWS ($SIGNING_KEY_ID)"
+          if ! terraform state show aws_kms_key.runtime_signing >/dev/null 2>&1; then
+            echo "Importing runtime-signing CMK..."
+            terraform import aws_kms_key.runtime_signing "$SIGNING_KEY_ID"
+            echo "✅ Runtime-signing CMK imported"
+          else
+            echo "Runtime-signing CMK already in Terraform state"
+          fi
+          if ! terraform state show aws_kms_alias.runtime_signing >/dev/null 2>&1; then
+            echo "Importing runtime-signing CMK alias..."
+            terraform import aws_kms_alias.runtime_signing "alias/samaydlette-com-runtime-signing"
+            echo "✅ Runtime-signing CMK alias imported"
+          else
+            echo "Runtime-signing CMK alias already in Terraform state"
+          fi
+        else
+          echo "No existing runtime-signing CMK found - will be created"
+        fi
+
+        # Import DNSSEC resources if they exist (Task 5 PR B, D-3). Ephemeral
+        # state: the KSK (us-east-1 KMS key), its alias, the Route 53 key-signing
+        # key, and the hosted-zone-dnssec association are adopted so they are not
+        # recreated each run. All are no-ops on the first deploy (created then).
+        if aws kms describe-key --region us-east-1 --key-id alias/samaydlette-com-dnssec-ksk >/dev/null 2>&1; then
+          DNSSEC_KEY_ID=$(aws kms describe-key --region us-east-1 --key-id alias/samaydlette-com-dnssec-ksk --query 'KeyMetadata.KeyId' --output text)
+          # Resolve the zone via list-hosted-zones (the deploy role has this; it
+          # does not have ListHostedZonesByName).
+          ZONE_ID=$(aws route53 list-hosted-zones --query "HostedZones[?Name=='samaydlette.com.'].Id | [0]" --output text | sed 's#/hostedzone/##')
+          echo "DNSSEC KSK exists ($DNSSEC_KEY_ID), zone $ZONE_ID"
+          terraform state show 'aws_kms_key.dnssec_ksk[0]' >/dev/null 2>&1 || terraform import 'aws_kms_key.dnssec_ksk[0]' "$DNSSEC_KEY_ID"
+          terraform state show 'aws_kms_alias.dnssec_ksk[0]' >/dev/null 2>&1 || terraform import 'aws_kms_alias.dnssec_ksk[0]' "alias/samaydlette-com-dnssec-ksk"
+          # The KSK and zone-signing association may not exist yet (created on the
+          # run that first enables signing), so tolerate a failed import.
+          if [ -n "$ZONE_ID" ] && [ "$ZONE_ID" != "None" ]; then
+            terraform state show 'aws_route53_key_signing_key.this[0]' >/dev/null 2>&1 || terraform import 'aws_route53_key_signing_key.this[0]' "${ZONE_ID},samaydlette_com_ksk" || echo "KSK not created yet - will be created"
+            terraform state show 'aws_route53_hosted_zone_dnssec.this[0]' >/dev/null 2>&1 || terraform import 'aws_route53_hosted_zone_dnssec.this[0]' "$ZONE_ID" || echo "zone signing not enabled yet - will be enabled"
+          fi
+          echo "✅ DNSSEC resources imported (where present)"
+        else
+          echo "No existing DNSSEC KSK found - will be created"
+        fi
+
+        # Import the access-log bucket if it exists. Ephemeral
+        # state: the bucket would otherwise be recreated each run (and fail as a
+        # name collision), so adopt it when present.
+        if aws s3api head-bucket --bucket samaydlette-com-logs >/dev/null 2>&1; then
+          if ! terraform state show aws_s3_bucket.logs >/dev/null 2>&1; then
+            echo "Importing access-log bucket..."
+            terraform import aws_s3_bucket.logs samaydlette-com-logs
+            echo "✅ access-log bucket imported"
+          else
+            echo "Access-log bucket already in Terraform state"
+          fi
+        else
+          echo "No existing access-log bucket found - will be created"
+        fi
+
+        # Import the compliance Lambda's log group if it exists (auto-created by
+        # Lambda; now managed for customer-CMK encryption + retention).
+        # Must precede the Lambda import since the function depends_on it.
+        if aws logs describe-log-groups --log-group-name-prefix "/aws/lambda/samaydlette-com-opa-compliance" --query 'logGroups[?logGroupName==`/aws/lambda/samaydlette-com-opa-compliance`]' --output text | grep -q .; then
+          echo "Compliance Lambda log group exists in AWS"
+          if ! terraform state show 'aws_cloudwatch_log_group.opa_compliance[0]' >/dev/null 2>&1; then
+            echo "Importing compliance Lambda log group..."
+            terraform import 'aws_cloudwatch_log_group.opa_compliance[0]' "/aws/lambda/samaydlette-com-opa-compliance"
+            echo "✅ Compliance Lambda log group imported"
+          else
+            echo "Compliance Lambda log group already in Terraform state"
+          fi
+        else
+          echo "No existing compliance Lambda log group found - will be created"
+        fi
+
+        # Import Lambda function if it exists
+        if aws lambda get-function --function-name "samaydlette-com-opa-compliance" >/dev/null 2>&1; then
+          echo "Lambda function exists in AWS"
+          if ! terraform state show 'aws_lambda_function.opa_compliance[0]' >/dev/null 2>&1; then
+            echo "Importing Lambda function..."
+            terraform import 'aws_lambda_function.opa_compliance[0]' "samaydlette-com-opa-compliance"
+            echo "✅ Lambda function imported"
+          else
+            echo "Lambda function already in Terraform state"
+          fi
+        else
+          echo "No existing Lambda function found - will be created"
+        fi
+        
+        # Import EventBridge rule if it exists
+        if aws events describe-rule --name "samaydlette-com-opa-compliance" >/dev/null 2>&1; then
+          echo "EventBridge rule exists in AWS"
+          if ! terraform state show 'aws_cloudwatch_event_rule.opa_compliance[0]' >/dev/null 2>&1; then
+            echo "Importing EventBridge rule..."
+            terraform import 'aws_cloudwatch_event_rule.opa_compliance[0]' "samaydlette-com-opa-compliance"
+            echo "✅ EventBridge rule imported"
+          else
+            echo "EventBridge rule already in Terraform state"
+          fi
+        else
+          echo "No existing EventBridge rule found - will be created"
+        fi
+        
+        # Import EventBridge target if it exists (targets are part of the rule, check if targets exist)
+        if aws events list-targets-by-rule --rule "samaydlette-com-opa-compliance" --query 'Targets[?Id==`TriggerLambdaTarget`]' --output text >/dev/null 2>&1; then
+          echo "EventBridge target exists in AWS"
+          if ! terraform state show 'aws_cloudwatch_event_target.lambda[0]' >/dev/null 2>&1; then
+            echo "Importing EventBridge target..."
+            terraform import 'aws_cloudwatch_event_target.lambda[0]' "samaydlette-com-opa-compliance/TriggerLambdaTarget"
+            echo "✅ EventBridge target imported"
+          else
+            echo "EventBridge target already in Terraform state"
+          fi
+        else
+          echo "No existing EventBridge target found - will be created"
+        fi
+        
+        # Import Lambda permission if it exists
+        if aws lambda get-policy --function-name "samaydlette-com-opa-compliance" >/dev/null 2>&1; then
+          echo "Lambda function has permissions configured"
+          if ! terraform state show 'aws_lambda_permission.allow_eventbridge[0]' >/dev/null 2>&1; then
+            echo "Importing Lambda permission..."
+            terraform import 'aws_lambda_permission.allow_eventbridge[0]' "samaydlette-com-opa-compliance/AllowExecutionFromEventBridge"
+            echo "✅ Lambda permission imported"
+          else
+            echo "Lambda permission already in Terraform state"
+          fi
+        else
+          echo "No existing Lambda permissions found - will be created"
+        fi
+
+    
+    # -------------------------------------------------------------------------
+    # THE APP PACKAGES AND THEIR DEPENDENCY SCANS, from the apps job
+    # -------------------------------------------------------------------------
+    # Built and scanned without credentials (app-build.yml): each app's package
+    # (silk-reeling.zip, which Terraform picks up via silk_reeling_package_path)
+    # and, for every tree in data/apps.json, its SBOM and Grype result. The
+    # Grype results feed the detection gate (G7) and the VDR, the app SBOMs the
+    # inventory. A missing scan stays missing, and the detection gate fails on it.
+    #
+    # The artifact comes from a job that ran third-party code, so it lands in its
+    # own directory and only the file names this repository expects are taken:
+    # the package Terraform deploys and each manifest tree's SBOM and Grype result.
+    # Nothing else in it can replace a file this job built or reads.
+    - name: Download the app packages and scans
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: app-build
+        path: infrastructure/_app-build
+
+    - name: Take the expected app files
+      working-directory: infrastructure
+      run: bash ../scripts/system/take-app-build.sh full _app-build
+
+    # -------------------------------------------------------------------------
+    # IMPORT APP RESOURCES (disaster recovery) — each app's import hook adopts
+    # its live resources into an empty state (mirrors "Import Existing
+    # Resources" above). The hooks are named in data/apps.json.
+    # -------------------------------------------------------------------------
+    - name: Import app resources (if needed)
+      if: ${{ env.REBUILD_STATE == 'true' }}
+      working-directory: infrastructure
+      run: bash ../scripts/system/app-hooks.sh import
+
+    # -------------------------------------------------------------------------
+    # STOP THE LINE — refuse to deploy over a system already in drift.
+    #
+    # The runtime Lambda compares its daily live evaluation against the published
+    # deploy-time verdict and records the result in the signed runtime signal.
+    # This reads that verdict and blocks BEFORE anything is mutated: after
+    # `terraform apply` it would be too late to stop, and the reconciliation gate
+    # (which runs post-apply, pre-publish) answers a different question.
+    #
+    # It blocks on status=diverged with a fresh signal. An unreadable, missing,
+    # stale, or degraded signal is an observer fault, recorded in
+    # infrastructure/schemas/gate-modes.json as detect-and-recover: a gate that
+    # can only be cleared by deploying must not be wedgeable by the absence of
+    # its own input. See the script header for the full rationale.
+    #
+    # Break glass when the deploy IS the fix:
+    #   --allow-divergence "reason"
+    # -------------------------------------------------------------------------
+    # It runs in the pre-apply gates step below, after the detection feeds are fetched.
+
+    # -------------------------------------------------------------------------
+    # DETECTION INPUTS AND G7 — before anything is applied
+    # -------------------------------------------------------------------------
+    # The previous VDR, Dependabot alerts, the CISA KEV catalog, FIRST EPSS and
+    # the latest weekly DAST report, fetched here (not after apply) so that a
+    # detection failure stops the deploy before it mutates anything (T52: G7
+    # blocks every team). A failed fetch leaves <file>.error, never an empty
+    # stand-in. The SAST files come from the security-scan job, Grype from above.
+    - name: Fetch detection feeds
+      working-directory: infrastructure
+      env:
+        SITE_ORIGIN: https://samaydlette.com
+        DEPENDABOT_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
+        ACTIONS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Cloud-agnostic feeds, then the AWS-native ones (Inspector, Access Analyzer).
+      run: |
+        bash ../scripts/system/fetch-detection-feeds.sh
+        bash ../scripts/system/fetch-aws-feeds.sh
+
+    # The pre-apply gates the gate register (infrastructure/schemas/gate-modes.json)
+    # lists, through the same runner as `make gates` locally: the runtime
+    # divergence pre-flight (G4/G7) and the detection gate (G7). Checks also listed
+    # for pr already ran in the jobs this one needs, on this commit, and are not
+    # run again. Break glass for a divergence (--allow-divergence "reason") is a
+    # reviewed edit to this step.
+    - name: Gates for the pre-apply stage (make gates STAGE=pre-apply)
+      run: make gates STAGE=pre-apply
+
+    - name: Generate fresh Terraform plan
+      working-directory: infrastructure
+      run: terraform plan -lock-timeout=300s -out=tfplan
+
+    - name: Terraform Apply
+      working-directory: infrastructure
+      run: terraform apply -lock-timeout=300s -auto-approve tfplan
+
+    # Each app's runtime check asks the running app what it actually sees and
+    # stops before publishing if that differs from Terraform. (Silk Reeling's
+    # Lambda once ran a stale environment for four months while every apply
+    # reported it updated.) The checks are named in data/apps.json.
+    - name: App runtime checks
+      working-directory: infrastructure
+      run: bash ../scripts/system/app-hooks.sh runtime-check
+
+    # -------------------------------------------------------------------------
+    # CACHE-BUST WEBSITE ASSETS
+    # -------------------------------------------------------------------------
+    # Bumps the ?v=<timestamp> query string on every CSS/JS reference in
+    # website/**.html so browsers refetch assets rather than serving stale
+    # cached copies. Runs in-place; the next step uploads the rewritten files.
+    # -------------------------------------------------------------------------
+    - name: Cache-bust website assets
+      run: node update-cache-version.js
+
+    # The app's public auth config has to match the settings Terraform just
+    # applied, so it publishes here even if a later gate fails. The website sync
+    # skips .well-known/, so it never removes this file.
+    - name: Publish Silk Reeling auth config
+      working-directory: infrastructure
+      run: |
+        BUCKET_NAME=$(terraform output -raw s3_bucket_name)
+        AUTH_CFG=$(terraform output -raw silk_reeling_auth_config_json 2>/dev/null || echo "")
+        # The SPA fetches /.well-known/silk-reeling-auth.json
+        # to resolve the live client_id at runtime. Written via cp (the deploy role
+        # has PutObject; an aws_s3_object resource fails on GetObjectTagging).
+        if [ -n "$AUTH_CFG" ]; then
+          printf '%s' "$AUTH_CFG" > /tmp/silk-reeling-auth.json
+          aws s3 cp /tmp/silk-reeling-auth.json "s3://$BUCKET_NAME/.well-known/silk-reeling-auth.json" \
+            --content-type application/json --cache-control no-cache
+          echo "✅ Published /.well-known/silk-reeling-auth.json"
+        fi
+
+    # -------------------------------------------------------------------------
+    # BUILD AND PUBLISH THE DEPLOY-TIME KSI SIGNAL
+    # -------------------------------------------------------------------------
+    # The signal joins terraform state, the Lambda's package-lock, the website
+    # HTML hashes, the CI provenance from GITHUB_* env vars, and the OPA
+    # validations from the compliance-check job into a single signed JSON
+    # document at /.well-known/ksi-signal.json.
+    # -------------------------------------------------------------------------
+    # The canonical inventory includes the CI/CD trust root (the bootstrap
+    # stack's OIDC provider, CI roles and state backend) by reading that stack's
+    # state. It is operator-applied and its state is remote and read-only to this
+    # role, so initialize it here. An unreadable state fails the deploy: the
+    # alternative is publishing an inventory without the highest-privilege
+    # identities, and reconciliation leaves the bootstrap stack out of scope, so
+    # nothing downstream would notice. A transient read failure clears on re-run.
+    #
+    # The state is read ONCE, here, into tfstate-bootstrap.json, and both the
+    # inventory (BOOTSTRAP_STATE_JSON) and the boundary map read that file, so
+    # the two cannot describe different moments. The same moment's state
+    # version is checked against the one the trust-root plan read back in
+    # compliance-check: if the operator applied the trust root while this run
+    # waited at the approval gate, the plan is marked superseded rather than
+    # published as pending changes that have already been applied. The file can
+    # hold secret values: owner-only, never uploaded, deleted by the last step.
+    - name: Read the trust-root state (bootstrap stack, read-only)
+      working-directory: infrastructure/bootstrap
+      run: |
+        umask 077
+        if terraform init -input=false > /dev/null 2>&1 && terraform show -json > ../tfstate-bootstrap.json 2>/dev/null \
+            && [ -s ../tfstate-bootstrap.json ]; then
+          echo "Trust-root state readable: the inventory will include the bootstrap identities."
+          ver=$(terraform state pull 2>/dev/null | jq -r '"\(.serial) \(.lineage)"' 2>/dev/null) || ver=""
+          read -r serial lineage <<< "$ver" || true
+          if [[ "${serial:-}" =~ ^[0-9]+$ && -n "${lineage:-}" && -s ../trust-root-plan.json ]]; then
+            python3 ../../scripts/system/summarize-trust-root-plan.py --reconcile-state "$serial" "$lineage" --in ../trust-root-plan.json
+          fi
+        else
+          rm -f ../tfstate-bootstrap.json
+          echo "::error::Trust-root state not readable; refusing to publish an inventory without the bootstrap identities. Re-run once the state is readable."
+          exit 1
+        fi
+
+    # The canonical inventory: Terraform state, the Lambda's package lock, the app
+    # SBOMs and the website's page hashes. The package derives the KSI signal
+    # from it (package-build.yml).
+    - name: Collect the inventory
+      working-directory: infrastructure
+      env:
+        # The bootstrap state snapshot taken by the step above. The collector
+        # fails if it is missing or empty.
+        BOOTSTRAP_STATE_JSON: tfstate-bootstrap.json
+      run: python3 ../scripts/system/collect-inventory.py
+
+    # The authorization-boundary map the trust center draws: the inventory's
+    # components placed by docs/boundary/boundary-classification.json, connected
+    # by what Terraform state says references what, with the data-flow table
+    # resolved against real nodes. Generated, never drawn. Terraform state holds
+    # secret values, so only the system's collector reads it: written owner-only,
+    # deleted on exit, whatever happens, and reduced to which component references
+    # which. The map is built from that hand-off; both carry no ARN, account ID or
+    # email address (each builder, and invariant (l), fail closed on one).
+    - name: Collect the resource references (from Terraform state)
+      working-directory: infrastructure
+      run: |
+        set -euo pipefail
+        umask 077
+        trap 'rm -f tfstate-main.json' EXIT
+        terraform show -json > tfstate-main.json
+        # The bootstrap snapshot is the one the inventory was built from; the
+        # collector fails if it is missing.
+        python3 ../scripts/system/collect-references.py \
+          --state tfstate-main.json --state tfstate-bootstrap.json
+
+    # The scanner findings, normalized: this run's OPA results and SAST, the
+    # dependency scans, and the feeds fetched before apply. The package
+    # evaluates them (the VDR). The live AWS findings stop here in raw form.
+    - name: Collect the scanner findings
+      working-directory: infrastructure
+      run: bash ../scripts/system/run-gates.sh findings
+
+    # The system's reconciliation gate, live: every in-boundary resource AWS
+    # reports is in the inventory, and its tags match. The package and trust
+    # gates carry its result forward.
+    - name: Reconciliation gate, system layer (live AWS)
+      working-directory: infrastructure
+      env:
+        EXPECT_COMMIT: ${{ github.sha }}
+      run: bash ../scripts/system/run-gates.sh reconcile system
+
+    # The hand-applied settings (GitHub, DNSSEC, the alarm subscription),
+    # observed and compared with their expected values. Never fails the build.
+    - name: Check the hand-applied settings
+      working-directory: infrastructure
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        DOMAIN_NAME: ${{ vars.DOMAIN_NAME || 'samaydlette.com' }}
+      run: python3 ../scripts/system/check-manual-settings.py --output manual-settings.json
+
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The Wasm policy bundle the Lambda ships is signed here, by the job that
+    # compiled and deployed it, so the policy that gates the deploy and re-runs
+    # at runtime is tamper-evident. The package build verifies it on arrival.
+    - name: Sign the OPA policy bundle
+      working-directory: infrastructure
+      run: |
+        cp /tmp/opa-bundle.tar.gz opa-policy-bundle.tar.gz
+        cosign sign-blob --yes --new-bundle-format --bundle opa-policy-bundle.tar.gz.bundle opa-policy-bundle.tar.gz
+
+    - name: Setup gitleaks
+      run: |
+        curl -fL --retry 5 --retry-delay 5 --connect-timeout 10 --max-time 120 \
+          -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${{ env.GITLEAKS_VERSION }}/gitleaks_${{ env.GITLEAKS_VERSION }}_linux_x64.tar.gz"
+        echo "${{ env.GITLEAKS_SHA256 }}  gitleaks.tar.gz" | sha256sum -c -
+        tar xzf gitleaks.tar.gz gitleaks
+        chmod 755 ./gitleaks
+        sudo mv gitleaks /usr/local/bin
+        rm gitleaks.tar.gz
+        gitleaks version
+
+    # Everything the package build gets, by name. Anyone signed in to GitHub can
+    # download a public repository's workflow artifacts, before any
+    # publication gate runs, so this never holds Terraform state, a plan or a
+    # raw AWS finding; account IDs are masked; and it passes the publication
+    # screen before it is uploaded (scripts/system/pack-handoff.py).
+    - name: Pack and screen the hand-off for the package build
+      working-directory: infrastructure
+      run: |
+        if [ -s "$GATE_EVENTS_FILE" ]; then cp "$GATE_EVENTS_FILE" gate-events.jsonl; fi
+        python3 ../scripts/system/pack-handoff.py ../handoff
+
+    - name: Hand the system's results to the package build
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: system-handoff
+        path: handoff/
+        if-no-files-found: error
+        retention-days: 7
+
+    # The OSCAL files this site no longer publishes are deleted with the deploy
+    # role; the publish role cannot delete. Only a 404 counts as gone.
+    - name: Remove retired artifacts
+      working-directory: infrastructure
+      run: |
+        BUCKET_NAME=$(terraform output -raw s3_bucket_name)
+        fail=0
+        # Retired artifacts (CR26): the OSCAL POA&M was replaced by the decision
+        # register (data/system/decisions.json) on 2026-11-04, and the OSCAL SSP by the
+        # SDR (per-KSI and per-Rev5-control records) and CPO on 2026-11-05. Their
+        # published copies are deleted rather than left to go stale unwatched.
+        for retired in oscal-poam.json oscal-poam.bundle oscal-poam.json.intoto.jsonl oscal-ssp.json oscal-ssp.bundle oscal-ssp.json.intoto.jsonl; do
+          aws s3 rm "s3://$BUCKET_NAME/.well-known/$retired"
+        done
+        # Retired artifacts must be gone from the origin. Only a 404 counts as
+        # gone: any other error (e.g. AccessDenied) fails rather than passing.
+        for retired in oscal-poam.json oscal-poam.bundle oscal-poam.json.intoto.jsonl oscal-ssp.json oscal-ssp.bundle oscal-ssp.json.intoto.jsonl; do
+          if head_err=$(aws s3api head-object --bucket "$BUCKET_NAME" --key ".well-known/$retired" 2>&1 >/dev/null); then
+            echo "::error::retired artifact still published: .well-known/$retired"; fail=1
+          elif printf '%s' "$head_err" | grep -q '(404)'; then
+            echo "gone: .well-known/$retired"
+          else
+            echo "::error::could not confirm .well-known/$retired is gone"; fail=1
+          fi
+        done
+        if [ "$fail" -ne 0 ]; then
+          echo "Retired artifacts are still published."; exit 1
+        fi
+
+    # -------------------------------------------------------------------------
+    # UPLOAD WEBSITE FILES
+    # -------------------------------------------------------------------------
+    # Put the actual website files on the internet. This runs after every
+    # system gate. The evidence follows from the package and publish jobs; if one
+    # of those fails, rerunning the failed jobs publishes it.
+    # -------------------------------------------------------------------------
+    - name: Sync Website Content
+      run: |
+        echo "Getting S3 bucket name from Terraform outputs..."
+        cd infrastructure
+        
+        BUCKET_NAME=$(terraform output -raw s3_bucket_name 2>/dev/null || echo "")
+
+        if [ -z "$BUCKET_NAME" ]; then
+          echo "❌ Could not get S3 bucket name from Terraform outputs"
+          echo "Available outputs:"
+          terraform output 2>/dev/null || echo "No outputs available"
+          exit 1
+        fi
+        
+        echo "✅ S3 bucket name: $BUCKET_NAME"
+        echo "Syncing website content..."
+        
+        cd ..
+        
+        # Upload website files, skip infrastructure code.
+        #
+        # ALL of .well-known/ is EXCLUDED. Everything served from there is a
+        # generated, signed artifact published by the publish job; none of it is in
+        # website/, because .gitignore keeps generated artifacts out of the tree. That meant `--delete` removed 48
+        # published objects on every deploy and the later steps put them back
+        # roughly three minutes afterwards, so a third party fetching during a
+        # deploy got a 404 for the compliance artifacts and, worse, for
+        # runtime-signing-pubkey.pem — the key needed to verify the runtime
+        # signal. A verifiable-by-anyone system should not be unverifiable for
+        # several minutes a day.
+        #
+        # It also subsumes the vdr-trend.json exclusion: that ledger accumulates
+        # in the published object, and syncing the committed seed over it reset
+        # the history on every deploy.
+        #
+        # Consequence: any file genuinely served from .well-known/ must be
+        # published explicitly (see security.txt), exactly as
+        # silk-reeling-auth.json already is. tests/trust/test_wellknown_publish.py
+        # fails if a tracked file under website/.well-known/ has no publish
+        # step, so this cannot silently drop content.
+        # Each app's static bundle is published under its own path by the next
+        # step; the sync must not delete it (data/apps.json `static`).
+        # A manifest that cannot be read stops the step (set -e) before the sync.
+        statics=$(python3 -I scripts/system/_apps.py statics)
+        static_excludes=()
+        while IFS=$'\t' read -r _app _bundle path; do
+          if [ -n "$path" ]; then static_excludes+=(--exclude "$path/*"); fi
+        done <<< "$statics"
+
+        aws s3 sync website/ s3://$BUCKET_NAME/ \
+          "${static_excludes[@]}" \
+          --exclude "*.tf" \
+          --exclude "*.tfvars*" \
+          --exclude "*.tfstate*" \
+          --exclude ".terraform/*" \
+          --exclude "infrastructure/*" \
+          --exclude "scripts/*" \
+          --exclude ".git/*" \
+          --exclude "README.md" \
+          --exclude "Makefile" \
+          --exclude ".gitignore" \
+          --exclude ".github/*" \
+          --exclude ".well-known/*" \
+          --delete
+
+        # Site content that genuinely lives under .well-known/ and is committed
+        # (not generated) has to be published by hand now that the sync skips
+        # the whole prefix. RFC 9116 requires text/plain.
+        aws s3 cp website/.well-known/security.txt "s3://$BUCKET_NAME/.well-known/security.txt" \
+          --content-type "text/plain; charset=utf-8" --cache-control "public, max-age=3600"
+        echo "✅ Published /.well-known/security.txt"
+
+        echo "✅ Website content synced successfully"
+
+        # Each app's static bundle (data/apps.json `static`), built without
+        # credentials and taken from the app build by name. The unpacker refuses
+        # the whole bundle on any unsafe entry (absolute or .. paths, symlinks,
+        # duplicates, size). index.html is never cached, so a new build is seen
+        # at once; the hashed assets it names are cached for a year. No
+        # --delete: an open page may still request the previous build's assets.
+        while IFS=$'\t' read -r app bundle path; do
+          [ -n "$path" ] || continue
+          rm -rf "_static/$path"
+          python3 -I scripts/system/unpack-static-bundle.py "infrastructure/$bundle" "_static/$path"
+          aws s3 sync "_static/$path/" "s3://$BUCKET_NAME/$path/" --exclude "index.html" \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp "_static/$path/index.html" "s3://$BUCKET_NAME/$path/index.html" \
+            --content-type "text/html; charset=utf-8" --cache-control "no-cache"
+          echo "✅ Published the $app static bundle under /$path/"
+        done <<< "$statics"
+
+    # -------------------------------------------------------------------------
+    # REFRESH WEBSITE CACHE
+    # -------------------------------------------------------------------------
+    # Tell the CDN to show the new website immediately
+    # -------------------------------------------------------------------------
+    - name: Invalidate CloudFront Cache
+      run: |
+        echo "Getting CloudFront distribution ID..."
+        cd infrastructure
+        
+        DISTRIBUTION_ID=$(terraform output -raw cloudfront_distribution_id 2>/dev/null || echo "")
+        
+        if [ -z "$DISTRIBUTION_ID" ]; then
+          echo "❌ Could not get CloudFront distribution ID"
+          echo "Available outputs:"
+          terraform output 2>/dev/null || echo "No outputs available"
+          exit 1
+        fi
+        
+        echo "✅ CloudFront distribution ID: $DISTRIBUTION_ID"
+        echo "Creating cache invalidation..."
+
+        # Tell CDN to refresh all cached content. The publish job refreshes the
+        # evidence paths again once it has uploaded them.
+        INVALIDATION_ID=$(aws cloudfront create-invalidation \
+          --distribution-id $DISTRIBUTION_ID \
+          --paths "/*" \
+          --query 'Invalidation.Id' --output text)
+
+        echo "✅ CloudFront cache invalidation created ($INVALIDATION_ID)"
+
+    
+    # -------------------------------------------------------------------------
+    # SAVE DEPLOYMENT SUMMARY
+    # -------------------------------------------------------------------------
+    - name: Save Deployment Outputs
+      id: outputs
+      run: |
+        cd infrastructure
+        terraform output -json > ../deployment-outputs.json
+        cd ..
+        echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
+        echo "| Output | Value |" >> $GITHUB_STEP_SUMMARY
+        echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+        cd infrastructure
+        echo "lambda-function=$(terraform output -raw lambda_function_name)" >> "$GITHUB_OUTPUT"
+        echo "| S3 Bucket | $(terraform output -raw s3_bucket_name) |" >> $GITHUB_STEP_SUMMARY
+        echo "| CloudFront Distribution | $(terraform output -raw cloudfront_distribution_id) |" >> $GITHUB_STEP_SUMMARY
+        echo "| Website URL | $(terraform output -json website_urls | jq -r '.domain // .cloudfront') |" >> $GITHUB_STEP_SUMMARY
+
+    - name: Upload the results for the alert job
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: gate-results-system
+        path: /tmp/gate-results.jsonl
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Remove the trust-root state snapshot
+      if: always()
+      run: rm -f infrastructure/tfstate-bootstrap.json

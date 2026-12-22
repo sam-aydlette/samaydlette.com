@@ -93,7 +93,7 @@ These queries are the actual job of an Authorizing Official, an SRE handling a C
 ```json
 "provenance": {
   "builder": {
-    "id": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml",
+    "id": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main",
     "run_id": "<github actions run id>",
     "version": "github-actions"
   },
@@ -196,4 +196,4 @@ The canonical inventory composes across CSPs because the schema makes a small nu
 | [`scripts/system/terraform-plan.sh`](../scripts/system/terraform-plan.sh) | OPA gate; produces `validations.json` consumed by the emitter. |
 | [`infrastructure/lambda/index.js`](../infrastructure/lambda/index.js) | Runtime KSI emitter. |
 | [`infrastructure/policy/`](../infrastructure/policy/) | Source-of-truth policy packages for both enforcement points: the deploy gate evaluates them with the OPA CLI; CI compiles the same source to Wasm (`opa build -t wasm`) and the runtime emitter executes it via `@open-policy-agent/opa-wasm`. There is no JavaScript port of the rules; a CI parity test (`scripts/system/policy-parity-test.js`) proves the two evaluators agree on the full fixture corpus. |
-| [`.github/workflows/deploy-with-opa.yml`](../.github/workflows/deploy-with-opa.yml) | CI pipeline: gate → apply → build signal → cosign sign → build VDR, SDR, CPO → reconcile → publish. |
+| [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) | The deploy: checks, then `system-deploy.yml` (gate → apply → collect), `package-build.yml` (build signal → cosign sign → build VDR, SDR, CPO → reconcile) and `trust-publish.yml` (Trust Center → publish → verify). |

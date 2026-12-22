@@ -28,7 +28,7 @@
 #
 # WHAT THIS DOES NOT REFRESH, and why that is safe:
 #   - The canonical inventory. This binds to the PUBLISHED ksi-signal.json
-#     (signature-verified against the deploy workflow's pinned identity) rather
+#     (signature-verified against the package build's pinned identity) rather
 #     than rebuilding it, which is what satisfies reconciliation invariant (e)
 #     without touching the SDR/CPO. A changed inventory means changed
 #     infrastructure, and that belongs on the reviewed deploy path.
@@ -79,7 +79,7 @@ on:
   # a pull request from a fork whose branch is named `main` would pass it; the
   # event check closes that.
   workflow_run:
-    workflows: [Deploy Website with OPA Compliance]
+    workflows: [Deploy]
     types: [completed]
     branches: [main]
 
@@ -103,7 +103,7 @@ env:
   # Published SHA-256 of gitleaks_<version>_linux_x64.tar.gz for GITLEAKS_VERSION
   # below. Refresh together; source: the release's checksums.txt on
   # github.com/gitleaks/gitleaks. Runs the publication gate's sensitive-information
-  # screen (infrastructure/schemas/gitleaks.toml).
+  # screen (scripts/lib/gitleaks.toml).
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   # The site bucket. Resolved as a literal rather than `terraform output` on
@@ -189,7 +189,7 @@ jobs:
   # PIN: which inventory, and so which app versions, this run is about
   # ===========================================================================
   # Public reads and a signature check only, so no credentials: the published
-  # inventory is fetched, verified against the deploy workflow's identity and
+  # inventory is fetched, verified against the package build's identity and
   # checked to descend from main. Its commit decides which manifest the apps
   # job builds and the refresh job gates on.
   pin:
@@ -227,7 +227,7 @@ jobs:
     # that is currently published and deployed.
     #
     # That inventory arrives over the public internet, so it is verified before
-    # use: the Sigstore bundle must check out against the deploy workflow's
+    # use: the Sigstore bundle must check out against the package build's
     # pinned identity. Fail closed — an unverifiable inventory is not an
     # inventory, and binding a signed VDR to one would launder a forgery.
     - name: Fetch and verify the published canonical inventory
@@ -239,12 +239,9 @@ jobs:
           "${SITE_ORIGIN}/.well-known/ksi-signal.json"
         curl -sfL --retry 3 --retry-delay 5 -o ksi-signal.bundle \
           "${SITE_ORIGIN}/.well-known/ksi-signal.bundle"
-        echo "Verifying the published inventory against the deploy workflow's pinned identity..."
-        cosign verify-blob \
-          --bundle ksi-signal.bundle \
-          --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
-          --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
-          ksi-signal.json
+        echo "Verifying the published inventory against the package build's pinned identity..."
+        bash ../scripts/package/verify-signed.sh ksi-signal.json ksi-signal.bundle \
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
         SIGNAL_COMMIT=$(jq -r '.provenance.source.commit' ksi-signal.json)
         SIGNAL_ID=$(jq -r '.signal_id' ksi-signal.json)
         # The value is already trusted (the signature above verified it), but it
@@ -397,11 +394,8 @@ jobs:
         PINNED_COMMIT: ${{ needs.pin.outputs.commit }}
       run: |
         set -euo pipefail
-        cosign verify-blob \
-          --bundle ksi-signal.bundle \
-          --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
-          --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
-          ksi-signal.json
+        bash ../scripts/package/verify-signed.sh ksi-signal.json ksi-signal.bundle \
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
         SIGNAL_COMMIT=$(jq -r '.provenance.source.commit' ksi-signal.json)
         if ! printf '%s' "$SIGNAL_COMMIT" | grep -qE '^[0-9a-f]{40}$' || [ "$SIGNAL_COMMIT" != "$PINNED_COMMIT" ]; then
           echo "::error::the inventory does not name the commit the pin job verified"
@@ -462,7 +456,7 @@ jobs:
     # The reconciliation gates load the signal, VDR, SDR and CPO and read the
     # decision register from the checkout. The SDR and CPO are the ones the last
     # reviewed deploy published with this inventory; they arrive over the public
-    # internet, so each is verified against the deploy workflow's pinned identity
+    # internet, so each is verified against the package build's pinned identity
     # before use, exactly like the inventory above. Fail closed: an unverifiable
     # artifact is not evidence. They are not re-signed or re-published here.
     - name: Fetch and verify the published SDR and CPO (reconciliation inputs)
@@ -472,11 +466,8 @@ jobs:
         for art in security-decision-record certification-package-overview; do
           curl -sfL --retry 3 --retry-delay 5 -o "$art.json" "${SITE_ORIGIN}/.well-known/$art.json"
           curl -sfL --retry 3 --retry-delay 5 -o "$art.bundle" "${SITE_ORIGIN}/.well-known/$art.bundle"
-          cosign verify-blob \
-            --bundle "$art.bundle" \
-            --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
-            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
-            "$art.json"
+          bash ../scripts/package/verify-signed.sh "$art.json" "$art.bundle" \
+            "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
         done
 
     # The signed runtime signal is the only live read a mitigation can cite
@@ -505,9 +496,8 @@ jobs:
         set -euo pipefail
         curl -sfL --retry 3 --retry-delay 5 -o conformance-results.json "${SITE_ORIGIN}/.well-known/conformance-results.json"
         curl -sfL --retry 3 --retry-delay 5 -o conformance-results.bundle "${SITE_ORIGIN}/.well-known/conformance-results.bundle"
-        cosign verify-blob --bundle conformance-results.bundle \
-          --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
-          --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" conformance-results.json
+        bash ../scripts/package/verify-signed.sh conformance-results.json conformance-results.bundle \
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
         jq -c '{profile_version, summary}' conformance-results.json
 
     # The builder evaluates policies/triage.rego for every decision and fails
@@ -623,13 +613,9 @@ jobs:
           name="vdr-${kind%%:*}"; flag="--previous-${kind##*:}"
           if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "${SITE_ORIGIN}/.well-known/$name.json"; then
             curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "${SITE_ORIGIN}/.well-known/$name.bundle"
-            ok=0
-            for identity in "${DEPLOY_SIGNER_IDENTITY}" \
-                "${NIGHTLY_SIGNER_IDENTITY}"; do
-              if cosign verify-blob --bundle "previous-$name.bundle" --certificate-identity "$identity" \
-                   --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" "previous-$name.json" 2>/dev/null; then ok=1; break; fi
-            done
-            [ "$ok" -eq 1 ] || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
+            bash ../scripts/package/verify-signed.sh "previous-$name.json" "previous-$name.bundle" \
+              "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+              || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
             prev+=("$flag" "previous-$name.json")
           else
             echo "No previous $name.json published; its period starts at the earliest detection."
@@ -657,7 +643,7 @@ jobs:
       working-directory: infrastructure
       run: |
         set -euo pipefail
-        python3 ../scripts/trust/build-provenance.py \
+        python3 ../scripts/package/build-provenance.py \
           --ksi-signal ksi-signal.json --generator ../scripts/package/build-vdr-report.py \
           --output vdr-report.json.predicate.json
         cosign attest-blob --yes --new-bundle-format \
@@ -671,7 +657,7 @@ jobs:
           vdr-report.json
         # 2) the dependency-free consumer checks the bindings (subject==artifact,
         #    inventory sha256, generator, commit) — fail closed.
-        python3 ../scripts/trust/verify-attestation.py \
+        python3 ../scripts/package/verify-attestation.py \
           --bundle vdr-report.json.intoto.jsonl --artifact vdr-report.json \
           --ksi-signal ksi-signal.json
 
@@ -704,7 +690,7 @@ jobs:
 
     # Publication redaction gate over exactly the files the next step uploads
     # (scripts/lib/_redact.py): fails closed on any AWS account ID, then on anything
-    # the sensitive-information screen flags (infrastructure/schemas/gitleaks.toml).
+    # the sensitive-information screen flags (scripts/lib/gitleaks.toml).
     - name: Publication redaction gate (no AWS account ID)
       working-directory: infrastructure
       run: >-
@@ -820,7 +806,7 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/fetch-verified.sh secure-configuration-guide scg-guide.json \
-          "${DEPLOY_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
         [ -f scg-guide.json ] || { echo "::error::no published secure configuration guide"; exit 1; }
         curl -fsS --retry 3 --retry-delay 5 -o security-settings.json \
           https://samaydlette.com/.well-known/security-settings.json \
@@ -919,7 +905,7 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
-          "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         args=(--source nightly --ksi-signal ksi-signal.json --vdr vdr-report.json
               --runtime-signal ksi-signal-runtime.json)
         if [ -f vdr-status.bundle ]; then args+=(--vdr-status vdr-status.json); fi
@@ -960,13 +946,13 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/fetch-verified.sh package-manifest package-manifest-previous.json \
-          "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         if [ ! -f package-manifest-previous.json ]; then
           echo "No package manifest published yet; the next deploy writes the first one."; exit 0
         fi
         refreshed=()
         if [ "$VDR_PUBLISHED" = true ]; then
-          refreshed+=(vdr-report.json vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)
+          refreshed+=(vdr-report.json vdr-report.json.intoto.jsonl vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)
         fi
         if [ "$METRICS_PUBLISHED" = true ]; then refreshed+=(ksi-metrics.json); fi
         python3 ../scripts/package/build-package-manifest.py --by nightly \

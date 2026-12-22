@@ -143,7 +143,7 @@ def _frr_item(rec, rule):
 # How often each stage's measures run (SDR-CSX-KSI: the cycle of persistent measures).
 STAGE_CYCLE = {
     "plan": "on every deploy, against the Terraform plan before it is applied (deploy-with-opa.yml)",
-    "deploy": "on every deploy (deploy-with-opa.yml)",
+    "deploy": "on every deploy (deploy.yml)",
     "nightly": "twice a day and after every successful deploy (evidence-nightly.yml)",
     "live": "daily, against the live configuration (the runtime emitter on its EventBridge schedule)",
 }

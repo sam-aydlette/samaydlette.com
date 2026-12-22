@@ -99,7 +99,7 @@ def code_text(path, text):
                 prev = tokenize.NEWLINE
             keep.append(t.string if t.type != tokenize.NEWLINE else "\n")
         return " ".join(keep)
-    if path.endswith((".sh", ".yml", ".yaml")) or "/" not in path:
+    if path.endswith((".sh", ".yml", ".yaml", ".toml")) or "/" not in path:
         return "\n".join(re.sub(r"(^|\s)#.*", "", line) for line in text.splitlines())
     if path.endswith((".js", ".mjs")):
         return re.sub(r"/\*.*?\*/|(^|\s)//[^\n]*", "", text, flags=re.S)

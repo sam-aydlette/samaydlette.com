@@ -1,4 +1,4 @@
-"""Tests for scripts/trust/verify-attestation.py (Task 15 / S3).
+"""Tests for scripts/package/verify-attestation.py (Task 15 / S3).
 
 Builds a synthetic Sigstore new-bundle-format attestation (inline DSSE envelope
 wrapping an in-toto SLSA v1 Statement) and checks that the dependency-free
@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "verify_attestation", REPO / "scripts" / "trust" / "verify-attestation.py"
+    "verify_attestation", REPO / "scripts" / "package" / "verify-attestation.py"
 )
 va = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(va)

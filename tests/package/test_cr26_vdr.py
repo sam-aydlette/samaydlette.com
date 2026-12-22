@@ -247,7 +247,7 @@ def _steps(wf):
     return [s for job in jobs.values() for s in job.get("steps", [])]
 
 
-@pytest.mark.parametrize("wf", ["deploy-with-opa.yml", "evidence-nightly.yml"])
+@pytest.mark.parametrize("wf", ["package-build.yml", "evidence-nightly.yml"])
 def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forward(wf):
     steps = _steps(wf)
     build = next(s for s in steps if "scripts/package/build-cr26-vdr.py" in s.get("run", ""))
@@ -255,8 +255,8 @@ def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forwa
     assert "set -euo pipefail" in run
     # The previous copy is read only after its signature verifies, against a
     # pinned identity; an unverifiable copy stops the run.
-    assert run.index("cosign verify-blob") < run.index('prev+=("$flag"')
-    assert "--certificate-identity" in run and "refusing to carry it forward" in run and "exit 1" in run
+    assert run.index("package/verify-signed.sh") < run.index('prev+=("$flag"')
+    assert '"${PACKAGE_SIGNER_IDENTITY}"' in run and "refusing to carry it forward" in run and "exit 1" in run
     assert run.index("build-cr26-vdr.py") < run.index("cosign sign-blob")
     vdr = next(s for s in steps if "scripts/system/run-gates.sh vdr" in s.get("run", ""))
     assert steps.index(vdr) < steps.index(build)

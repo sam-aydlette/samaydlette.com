@@ -340,10 +340,10 @@ def test_deploy_refreshes_the_runtime_signal_before_verifying_it():
     runtime Lambda emits it from the published inventory, so the deploy invokes
     it after publishing and before the invalidation and the verifier; in the
     other order the verifier judged the previous inventory's runtime signal."""
-    names, text = _steps("deploy-with-opa.yml")
+    names, text = _steps("trust-publish.yml")
     order = [names.index(n) for n in ("Publish all signed artifacts to /.well-known/",
                                        "Run Post-Deployment Compliance Check",
-                                       "Invalidate CloudFront Cache",
+                                       "Refresh the published evidence at the edge",
                                        "External verifier smoke test (reciprocity handshake)")]
     assert order == sorted(order)
     step = _step(text, "Run Post-Deployment Compliance Check")
@@ -398,7 +398,7 @@ def test_screen_that_cannot_run_fails_closed(tmp_path, monkeypatch, capsys):
 def test_screen_config_is_a_decision_in_force():
     import tomllib
     from datetime import date
-    cfg = tomllib.loads((REPO / "infrastructure" / "schemas" / "gitleaks.toml").read_text())
+    cfg = tomllib.loads((REPO / "scripts" / "lib" / "gitleaks.toml").read_text())
     assert cfg["decided_by"] and cfg["decided_on"]
     assert date.fromisoformat(cfg["review_by"]) > date.today()
     assert cfg["extend"]["useDefault"] is True

@@ -32,7 +32,7 @@
         "upstream_runs": "The token issuer and its signing keys (JWKS).",
         "provider_configures": "Which workflows may request a token (permissions: id-token: write), the AWS IAM OIDC trust conditions, and the issuer pinned in cosign verification."
       },
-      "evidence": [".github/workflows/deploy-with-opa.yml:105 (id-token: write)", "infrastructure/bootstrap/plan-role.tf, evidence-nightly.tf, main.tf (OIDC trust)", ".github/workflows/evidence-nightly.yml:118 (COSIGN_OIDC_ISSUER)"],
+      "evidence": [".github/workflows/system-deploy.yml (id-token: write)", "infrastructure/bootstrap/plan-role.tf, evidence-nightly.tf, main.tf (OIDC trust)", ".github/workflows/evidence-nightly.yml:118 (COSIGN_OIDC_ISSUER)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -65,7 +65,7 @@
         "upstream_runs": "The advisory database and the matching of advisories to this repository's dependencies.",
         "provider_configures": "The fetch of open Dependabot alerts in the deploy and nightly workflows, and how a failed fetch is handled."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml:435 (dependabot/alerts)", ".github/workflows/deploy-with-opa.yml:1399"],
+      "evidence": [".github/workflows/evidence-nightly.yml:435 (dependabot/alerts)", ".github/workflows/system-deploy.yml (Fetch detection feeds)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null
@@ -77,7 +77,7 @@
         "upstream_runs": "The catalog and its JSON feed.",
         "provider_configures": "The fetch in the deploy and nightly workflows, and how a failed fetch is handled."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml:447 (KEV_URL)", ".github/workflows/deploy-with-opa.yml:1415"],
+      "evidence": [".github/workflows/evidence-nightly.yml:447 (KEV_URL)", ".github/workflows/system-deploy.yml (Fetch detection feeds)"],
       "drafted_by": "Claude (AI-drafted), 2026-11-03",
       "decided_by": null,
       "decided_on": null

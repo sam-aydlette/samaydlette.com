@@ -10,6 +10,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -30,7 +31,7 @@ issue = _load("issue_ocr", "package/issue-ocr.py")
 cpo = _load("build_cpo", "package/build-cpo.py")
 CAL = oc.load()
 NOV18 = datetime(2026, 11, 18, 12, tzinfo=timezone.utc)
-WORKFLOW = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
+WORKFLOW = deploy_workflows.text()
 
 
 def _empty():
@@ -148,8 +149,8 @@ def test_the_deploy_verifies_the_published_index_before_it_builds_from_it():
     plan = WORKFLOW.index("- name: Plan the quarterly OCR issue")
     assert plan < WORKFLOW.index("- name: Build Ongoing Certification Report (CCM)")
     step = WORKFLOW[plan:WORKFLOW.index("- name: Build Ongoing Certification Report (CCM)")]
-    assert "cosign verify-blob --bundle ocr-issues-published.bundle" in step
-    assert '--certificate-identity "${DEPLOY_SIGNER_IDENTITY}"' in step
+    assert "package/verify-signed.sh ocr-issues.json ocr-issues-published.bundle" in step
+    assert '"${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"' in step
     assert 'elif [ "$code" = 404 ]; then' in step  # only a missing index means none issued
 
 

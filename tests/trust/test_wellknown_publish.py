@@ -16,12 +16,12 @@ forgetting one would silently stop serving it. This file is that guard.
 import subprocess
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 yaml = pytest.importorskip("yaml")
 
 REPO = Path(__file__).resolve().parents[2]
-WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 WELL_KNOWN = REPO / "website" / ".well-known"
 
 # The accumulating ledger is deliberately never uploaded from website/: its
@@ -30,15 +30,13 @@ LEDGER = "vdr-trend.json"
 
 
 def workflow_text():
-    return WORKFLOW.read_text()
+    return deploy_workflows.text()
 
 
 def sync_step_body():
-    wf = yaml.safe_load(workflow_text())
-    for job in wf["jobs"].values():
-        for step in job.get("steps", []):
-            if "aws s3 sync website/" in (step.get("run") or ""):
-                return step["run"]
+    for step in deploy_workflows.steps():
+        if "aws s3 sync website/" in (step.get("run") or ""):
+            return step["run"]
     pytest.fail("no step running `aws s3 sync website/` was found")
 
 
@@ -79,10 +77,10 @@ def test_security_txt_is_published_with_the_content_type_rfc9116_requires():
     assert "text/plain" in body, "RFC 9116 requires security.txt to be served as text/plain"
 
 
-def test_website_files_publish_only_after_every_gate():
-    """A failed gate must leave the pages and their evidence from the same deploy."""
-    wf = yaml.safe_load(workflow_text())
-    steps = wf["jobs"]["deploy"]["steps"]
+def test_website_files_publish_only_after_every_system_gate():
+    """The pages go up at the end of the system job. The evidence follows from the package and publish jobs, so if one
+    of those fails the pages are newer than the evidence until it is rerun (SCN-2026-078)."""
+    steps = deploy_workflows.steps(deploy_workflows.SYSTEM)
     sync = next(i for i, st in enumerate(steps) if "aws s3 sync website/" in (st.get("run") or ""))
     gates = [i for i, st in enumerate(steps)
              if "gate" in (st.get("name") or "").lower() or "rule claims" in (st.get("name") or "").lower()]

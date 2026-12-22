@@ -54,8 +54,8 @@
      "protocol": "HTTPS 443 (TLS 1.2+)", "auth": "Password + Duo TOTP MFA (privileged)", "encryption": "In transit: TLS", "data": "Source code, IaC configuration, content"},
     {"id": "B", "label": "GitHub Actions → AWS APIs (deploy role)", "path": [{"component": "ext::github-oidc"}, {"component": "aws::iam_role::deploy"}],
      "protocol": "HTTPS 443 (TLS 1.2+, SigV4)", "auth": "GitHub OIDC → STS role; no static keys (privileged)", "encryption": "In transit: TLS", "data": "Terraform plan and apply, AWS API calls"},
-    {"id": "C", "label": "Deploy → S3 (site and /.well-known/)", "path": [{"component": "aws::iam_role::deploy"}, {"component": "aws::object_store::website"}],
-     "protocol": "AWS-internal HTTPS/TLS", "auth": "IAM role (privileged write to S3)", "encryption": "In transit TLS; at rest SSE-S3", "data": "Site content and /.well-known/ evidence"},
+    {"id": "C", "label": "Deploy → S3 (site content)", "path": [{"component": "aws::iam_role::deploy"}, {"component": "aws::object_store::website"}],
+     "protocol": "AWS-internal HTTPS/TLS", "auth": "IAM role (privileged write to S3)", "encryption": "In transit TLS; at rest SSE-S3", "data": "Site content"},
     {"id": "D", "label": "Deploy → Lambda functions (code)", "path": [{"component": "aws::iam_role::deploy"}, {"component": "aws::function::*"}],
      "protocol": "AWS-internal HTTPS/TLS", "auth": "IAM role (privileged update on Lambda)", "encryption": "In transit: TLS", "data": "Lambda deployment packages"},
     {"id": "E", "label": "GitHub Actions → Sigstore Fulcio and Rekor", "path": [{"component": "ext::github-oidc"}, {"component": "ext::sigstore-*"}],
@@ -71,6 +71,8 @@
     {"id": "J", "label": "Evidence Nightly → S3 (.well-known/vdr-*, ksi-metrics*, package-manifest)", "path": [{"component": "ext::github-oidc"}, {"component": "aws::iam_role::evidence_nightly"}, {"component": "aws::object_store::website"}],
      "protocol": "HTTPS 443 (TLS 1.2+, SigV4)", "auth": "GitHub OIDC → STS; the role can write only .well-known/vdr-*, .well-known/ksi-metrics* and the package manifest (unattended)", "encryption": "In transit TLS; at rest SSE-S3", "data": "Refreshed VDR and trend, daily KSI metrics, the package manifest (Sigstore-signed)"},
     {"id": "K", "label": "Watchdog → S3 (evidence freshness read)", "path": [{"component": "aws::event_schedule::evidence_watchdog"}, {"component": "aws::function::evidence_watchdog"}, {"component": "aws::object_store::website"}],
-     "protocol": "AWS-internal", "auth": "Watchdog Lambda role: s3:GetObject on the published evidence keys only", "encryption": "In transit: TLS", "data": "Published evidence timestamps; results go out as CloudWatch metrics that drive flow I's alarms"}
+     "protocol": "AWS-internal", "auth": "Watchdog Lambda role: s3:GetObject on the published evidence keys only", "encryption": "In transit: TLS", "data": "Published evidence timestamps; results go out as CloudWatch metrics that drive flow I's alarms"},
+    {"id": "L", "label": "Publish → S3 (/.well-known/ evidence)", "path": [{"component": "aws::iam_role::publish"}, {"component": "aws::object_store::website"}],
+     "protocol": "AWS-internal HTTPS/TLS", "auth": "IAM role: writes only the published evidence keys, no delete", "encryption": "In transit TLS; at rest SSE-S3", "data": "The signed package and the Trust Center's files"}
   ]
 }

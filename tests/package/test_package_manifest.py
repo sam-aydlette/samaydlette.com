@@ -32,7 +32,7 @@ spec.loader.exec_module(mod)
 CFG = load_freshness_config(*mod.REGISTERS, layers=("system", "package"))
 REGS = mod.carried_registers()
 COMMIT = "a" * 40
-NIGHTLY = ["vdr-report.json", "vdr-trend.json", "vdr-detail-report.json", "vdr-accepted-vulnerabilities.json",
+NIGHTLY = ["vdr-report.json", "vdr-report.json.intoto.jsonl", "vdr-trend.json", "vdr-detail-report.json", "vdr-accepted-vulnerabilities.json",
            "vdr-history.json", "ksi-metrics.json"]
 
 

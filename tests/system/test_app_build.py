@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 import yaml
 
@@ -213,9 +214,11 @@ def test_the_deploy_ships_what_the_credential_free_job_built_and_scanned():
     assert apps["uses"] == "./.github/workflows/app-build.yml"
     assert apps["with"]["mode"] == "full" and apps["permissions"] == {"contents": "read"}
     assert "compliance-check" in apps["needs"] and "steps.appcfg" in jobs["compliance-check"]["outputs"]["silk_cognito_client_id"]
-    assert apps["if"] == jobs["deploy"]["if"]
-    assert "apps" in jobs["deploy"]["needs"] and "apps" in jobs["notify"]["needs"]
-    steps = jobs["deploy"]["steps"]
+    # It runs only in a deploy, and the system deploy waits for every check, this one included.
+    assert "github.event_name == 'workflow_dispatch'" in apps["if"] and "apps" in jobs["notify"]["needs"]
+    orchestrator = deploy_workflows.jobs(deploy_workflows.DEPLOY)
+    assert orchestrator["checks"]["uses"].endswith("/deploy-with-opa.yml") and orchestrator["system"]["needs"] == ["checks"]
+    steps = deploy_workflows.steps()
     names = [st.get("name", "") for st in steps]
     runs = " ".join(st.get("run", "") for st in steps)
     for direct in ("system/build-apps.sh", "system/scan-sca.sh", "system/app-source.sh", "npm run build"):
@@ -332,12 +335,12 @@ def test_the_refresh_binds_to_the_inventory_the_pin_job_verified():
     steps = jobs["refresh"]["steps"]
     names = [st.get("name", "") for st in steps]
     verify = steps[names.index("Verify the pinned inventory")]
-    assert "cosign verify-blob" in verify["run"] and '"$SIGNAL_COMMIT" != "$PINNED_COMMIT"' in verify["run"]
+    assert "package/verify-signed.sh ksi-signal.json" in verify["run"] and '"$SIGNAL_COMMIT" != "$PINNED_COMMIT"' in verify["run"]
     assert verify["env"]["PINNED_COMMIT"] == "${{ needs.pin.outputs.commit }}"
     assert (names.index("Download the pinned inventory") < names.index("Verify the pinned inventory")
             < names.index("Take the expected scan files") < names.index("Detection gate (G7)"))
     pin_runs = " ".join(st.get("run", "") for st in jobs["pin"]["steps"])
-    assert "cosign verify-blob" in pin_runs and "merge-base --is-ancestor" in pin_runs
+    assert "package/verify-signed.sh ksi-signal.json" in pin_runs and "merge-base --is-ancestor" in pin_runs
     assert 'echo "commit=${SIGNAL_COMMIT}" >> "$GITHUB_OUTPUT"' in pin_runs
 
 

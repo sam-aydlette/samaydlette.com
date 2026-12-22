@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ import _apps  # noqa: E402
 
 SCAN = REPO / "scripts" / "system" / "scan-sca.sh"
 GATES = REPO / "scripts" / "system" / "run-gates.sh"
-WORKFLOWS = [REPO / ".github" / "workflows" / n for n in ("deploy-with-opa.yml", "evidence-nightly.yml")]
+NIGHTLY = REPO / ".github" / "workflows" / "evidence-nightly.yml"
 SYFT, GRYPE = (re.search(rf"^{k}=(v\S+)$", SCAN.read_text(), re.M).group(1) for k in ("SYFT_VERSION", "GRYPE_VERSION"))
 
 # Local mode: CI would install the real scanners and ignore the stubs.
@@ -152,9 +153,8 @@ def test_the_loader_refuses_a_malformed_manifest(tmp_path, mutate, msg):
         _apps.load(p)
 
 
-@pytest.mark.parametrize("wf", WORKFLOWS, ids=lambda p: p.name)
-def test_the_workflows_scan_and_gate_only_through_the_shared_scripts(wf):
-    text = wf.read_text()
+@pytest.mark.parametrize("wf, text", [("the deploy", deploy_workflows.text()), ("the nightly", NIGHTLY.read_text())])
+def test_the_workflows_scan_and_gate_only_through_the_shared_scripts(wf, text):
     # Both scan in the credential-free app-build workflow they call.
     assert "run: bash ../scripts/system/scan-sca.sh" in (REPO / ".github" / "workflows" / "app-build.yml").read_text()
     assert "scan-sca.sh" not in text and "uses: ./.github/workflows/app-build.yml" in text
@@ -163,11 +163,11 @@ def test_the_workflows_scan_and_gate_only_through_the_shared_scripts(wf):
     assert "bash ../scripts/system/run-gates.sh vdr" in text
     for direct in ("syft dir:", "grype sbom:", "SYFT_VERSION", "GRYPE_VERSION", "scripts/system/detection-gate.py",
                    "python3 ../scripts/package/build-vdr-report.py"):
-        assert direct not in text, f"{wf.name} still runs {direct!r} itself"
+        assert direct not in text, f"{wf} still runs {direct!r} itself"
 
 
 def test_the_nightly_scans_and_gates_the_deployed_manifest():
-    text = WORKFLOWS[1].read_text()
+    text = NIGHTLY.read_text()
     step = text[text.index("- name: Detection gate (G7)"):]
     step = step[:step.index("\n\n")]
     assert "APPS_MANIFEST: deployed-apps.json" in step

@@ -104,7 +104,7 @@
     {
       "glob": ".github/workflows/deploy-with-opa.yml",
       "layer": "system",
-      "note": "Holds all three layers until Phase 11 splits it; see transitional."
+      "note": "The checks every pull request and push runs, and the first step of a deploy."
     },
     {
       "glob": ".github/workflows/evidence-nightly.yml",
@@ -730,20 +730,24 @@
       "layer": "package"
     },
     {
-      "glob": "scripts/package/summarize-trust-root-plan.py",
-      "layer": "package"
+      "glob": "scripts/system/summarize-trust-root-plan.py",
+      "layer": "system"
     },
     {
       "glob": "scripts/package/validate-ksi-signal.py",
       "layer": "package"
     },
     {
+      "glob": "scripts/trust/take-package.sh",
+      "layer": "trust"
+    },
+    {
       "glob": "scripts/trust/build-llms-txt.py",
       "layer": "trust"
     },
     {
-      "glob": "scripts/trust/build-provenance.py",
-      "layer": "trust"
+      "glob": "scripts/package/build-provenance.py",
+      "layer": "package"
     },
     {
       "glob": "scripts/trust/build-trust-center-history.py",
@@ -770,8 +774,8 @@
       "layer": "trust"
     },
     {
-      "glob": "scripts/trust/verify-attestation.py",
-      "layer": "trust"
+      "glob": "scripts/package/verify-attestation.py",
+      "layer": "package"
     },
     {
       "glob": "scripts/trust/verify-published.sh",
@@ -891,10 +895,6 @@
       "layer": "system"
     },
     {
-      "glob": "infrastructure/schemas/gitleaks.toml",
-      "layer": "trust"
-    },
-    {
       "glob": "tests/conftest.py",
       "layer": "system",
       "note": "Marks each test with the layer of its folder."
@@ -939,6 +939,43 @@
     {
       "glob": "data/package/signers.json",
       "layer": "package"
+    },
+    {
+      "glob": ".github/workflows/deploy.yml",
+      "layer": "system",
+      "note": "Orchestrates the three layers; see transitional."
+    },
+    {
+      "glob": ".github/workflows/system-deploy.yml",
+      "layer": "system"
+    },
+    {
+      "glob": ".github/workflows/package-build.yml",
+      "layer": "package"
+    },
+    {
+      "glob": ".github/workflows/trust-publish.yml",
+      "layer": "trust"
+    },
+    {
+      "glob": "scripts/system/pack-handoff.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/package/pack-package.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/verify-signed.sh",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/resign-issued.sh",
+      "layer": "package"
+    },
+    {
+      "glob": "tests/deploy_workflows.py",
+      "layer": "system"
     }
   ],
   "transitional": [
@@ -952,8 +989,26 @@
     {
       "path": ".github/workflows/deploy-with-opa.yml",
       "direction": "from",
-      "until_phase": 11,
-      "reason": "Orchestrates all three layers in one workflow; Phase 11 splits it into system-deploy, package-build and trust-publish around the signed package bundle that Phase 10 designs."
+      "until_phase": null,
+      "reason": "Its credential-free test job runs the pinned conformance suite and writes the results the package signs; no other package or trust step is left in it."
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "The orchestrator: it calls one workflow per layer, in order, and does nothing else. A swapped trust center changes the one job here that calls trust-publish.yml."
+    },
+    {
+      "path": ".github/workflows/system-deploy.yml",
+      "direction": "from",
+      "until_phase": null,
+      "reason": "Publishes the site, whose tree holds security.txt under .well-known/, and removes the retired OSCAL files there, which the publish role cannot delete. It names those files; it reads no trust data."
+    },
+    {
+      "path": ".github/workflows/trust-publish.yml",
+      "direction": "from",
+      "until_phase": 12,
+      "reason": "Runs its gates through the shared gate runner and the accessibility scanner, which are system files; it reads no system data. Phase 12, the second trust target, decides whether the trust layer carries its own runner."
     },
     {
       "path": ".github/workflows/evidence-nightly.yml",
@@ -967,12 +1022,6 @@
       "until_phase": "permanent",
       "reason": "An outside verifier re-runs the package and trust reconciliation gates over the published set, which needs the decision register at the published commit; the register is not published, so it is read from git.",
       "accepted": "Sam Aydlette, 2026-12-19"
-    },
-    {
-      "path": "scripts/trust/build-provenance.py",
-      "direction": "from",
-      "until_phase": null,
-      "reason": "Names the builder workflow and the inventory generator as provenance materials: a record of system files, not a read of their data."
     },
     {
       "path": "scripts/package/check-record-agreement.py",
