@@ -6,7 +6,7 @@
 | **SCN ID** | SCN-2026-070 |
 | **System** | samaydlette.com (FedRAMP 20x Class C proof of concept; not an authorized system) |
 | **SCN type** | **Adaptive** (`SCN-ADP`) |
-| **Status** | **Open** |
+| **Status** | **Closed 2026-12-22, verified.** |
 | **Date initiated** | 2026-12-19 |
 | **Approver** | Sam Aydlette — System Owner / Authorizing Operator |
 
@@ -116,7 +116,6 @@ plugins can be swapped with minimal impact.
 5. After the last phase, the transitional list in `layers.json` holds only
    entries that the operator has accepted as permanent.
 
-**As of 2026-12-22:** all twelve phases are done, and every item is met except
-one part of item 3. The published set verifies under the new signers, but the
-independent corroboration last ran on 2026-12-04, before they existed. This
-record closes when a corroboration refresh passes its signature check.
+**Closed 2026-12-22:** all twelve phases are done and every item is met. For
+item 3, the independent corroboration of 2026-12-22 verified all 30 published
+signatures it checks under the new signers.

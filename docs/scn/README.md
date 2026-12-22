@@ -120,7 +120,7 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-067](SCN-2026-067-cbom.md) | Adaptive | A Cryptographic Bill of Materials is published | Closed 2026-12-19, verified |
 | [SCN-2026-068](SCN-2026-068-scn-rules-implemented.md) | Adaptive | Seven significant change rules recorded as Implemented | Closed 2026-12-18, verified |
 | [SCN-2026-069](SCN-2026-069-cbom-tls-policy.md) | Adaptive | The inventory carries the distribution's TLS policy | Closed 2026-12-19, verified |
-| [SCN-2026-070](SCN-2026-070-layer-restructure.md) | Adaptive | Layer restructure: system → package → trust | Open |
+| [SCN-2026-070](SCN-2026-070-layer-restructure.md) | Adaptive | Layer restructure: system → package → trust | Closed 2026-12-22, verified |
 | [SCN-2026-071](SCN-2026-071-tests-by-layer.md) | Adaptive | Tests and fixtures move into layer folders | Closed 2026-12-19, verified |
 | [SCN-2026-072](SCN-2026-072-impact-level-and-class.md) | Adaptive | The impact level and the FedRAMP class are stated as two facts | Closed 2026-12-19, verified |
 | [SCN-2026-073](SCN-2026-073-deploy-on-dispatch.md) | Adaptive | A deploy is started by hand; a merge runs the checks | Closed 2026-12-19, verified |
