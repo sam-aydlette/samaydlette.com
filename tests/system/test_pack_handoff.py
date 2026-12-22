@@ -10,6 +10,7 @@ from pathlib import Path
 
 import deploy_workflows
 import pytest
+import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
@@ -98,3 +99,28 @@ def test_the_only_artifacts_a_deploy_uploads_are_screened_or_named_here():
     # The policy decisions and each job's gate results, which carry check ids and counts.
     assert set(uploads) - packed == {"compliance-report", "gate-results-system", "gate-results-package",
                                      "gate-results-trust"}, uploads
+
+
+def test_no_workflow_uploads_a_plan_or_a_state_file():
+    """A saved plan embeds the whole Terraform state. The screen passes by file, so the plan must never be a file."""
+    for wf in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+        for name, job in yaml.safe_load(wf.read_text())["jobs"].items():
+            for s in job.get("steps", []):
+                if (s.get("uses") or "").startswith("actions/upload-artifact"):
+                    paths = s["with"]["path"]
+                    assert not re.search(r"tfplan|tfstate|\.tfvars|terraform-plan", s["with"]["name"] + paths), (wf.name, name)
+                    assert not re.search(r"(^|\n)\s*(\.|infrastructure|build)/?\*{0,2}\s*(\n|$)", paths), (
+                        wf.name, name, "a whole directory could hold a plan")
+    assert mod.PLAN_FILES == ("infrastructure/validations.json", "infrastructure/trust-root-plan.json")
+
+
+def test_the_checks_job_screens_what_it_hands_the_system_job():
+    steps = deploy_workflows.jobs(deploy_workflows.CHECKS)["compliance-check"]["steps"]
+    pack = next(i for i, s in enumerate(steps) if "pack-handoff.py --plan plan-results" in (s.get("run") or ""))
+    up = next(i for i, s in enumerate(steps) if (s.get("with") or {}).get("name") == "plan-results")
+    assert pack < up and steps[up]["with"]["path"] == "plan-results/"
+
+
+@pytest.mark.parametrize("args", [[], ["--plan"], ["--other"], ["a", "b"]])
+def test_the_usage_is_checked(args):
+    assert mod.main(args) == 2

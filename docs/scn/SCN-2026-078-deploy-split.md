@@ -61,7 +61,17 @@ It is Adaptive. It is not Transformative:
   download a public repository's workflow artifacts. Each hand-off is a fixed
   list of files. A resource property marked sensitive is masked, and any file
   holding an account number outside an ARN, a policy document or a credential
-  pattern stops the deploy. The Terraform state never leaves the system job.
+  pattern stops the deploy.
+- **Corrected 2026-12-22, after the first deploy:** this section said the
+  Terraform state never leaves the system job. That was wrong. Since June 2025
+  the checks job had uploaded its Terraform plan as a workflow artifact, kept
+  for five days, and a saved plan embeds the whole state: the AWS account ID,
+  the configuration and an email address. A scan found no credential in it.
+  The checks job now hands on only the policy results and the trust-root
+  summary, masked and screened, and a test stops any workflow from uploading
+  a plan or a state file. The existing copies are deleted after this fix
+  merges.
+- **When the package can be read:**
   The package reaches GitHub shortly before the Trust Center's own gates run,
   so its files can be read there before they are published.
 - **Integrity between workflows:** the publish step verifies the manifest's
