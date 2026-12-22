@@ -26,9 +26,14 @@ SIGNAL = {"signal_id": "s-1", "emitted_at": "2026-06-13T15:00:00Z", "provenance"
           "components": []}
 
 
-def handoff(tmp_path, held, deferred):
+MODES = {"reconcile.d": {"gate": "G5", "mode": "block"}, "reconcile.f": {"gate": "G6", "mode": "block"},
+         "reconcile.l": {"gate": "G6", "mode": "block"}}
+
+
+def handoff(tmp_path, held, deferred, modes=MODES):
     p = tmp_path / "package.json"
-    p.write_text(json.dumps({"schema": "reconcile-handoff/1", "layer": "package", "held": held, "deferred": deferred}))
+    p.write_text(json.dumps({"schema": "reconcile-handoff/1", "layer": "package", "held": held, "deferred": deferred,
+                             "modes": modes}))
     return p
 
 
@@ -69,3 +74,25 @@ def test_a_stale_commit_writes_no_report(tmp_path):
                     "different", "--package-handoff", str(handoff(tmp_path, list("abcdehj"), ["i"])),
                     "--report", str(report)]) == 1
     assert not report.exists()
+
+
+def _stale(tmp_path, modes):
+    return rc.main(["--artifacts-dir", str(CLEAN), "--dashboard", str(CLEAN / "viewer.html"), "--expect-commit",
+                    "different", "--package-handoff", str(handoff(tmp_path, list("abcdehj"), ["i"], modes))])
+
+
+def test_the_mode_the_package_hands_on_decides_whether_a_violation_blocks(tmp_path, capsys):
+    assert _stale(tmp_path, MODES) == 1
+    capsys.readouterr()
+    assert _stale(tmp_path, {**MODES, "reconcile.f": {"gate": "G6", "mode": "detect-and-recover"}}) == 0
+    assert "::warning::G6 reconcile.f" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("modes", [
+    None, {}, {k: v for k, v in MODES.items() if k != "reconcile.l"},
+    {**MODES, "reconcile.f": {"gate": "G6", "mode": "off"}}, {**MODES, "reconcile.f": {"gate": "G5", "mode": "block"}},
+    {**MODES, "reconcile.f": "block"},
+])
+def test_a_hand_off_without_a_valid_mode_for_each_check_fails_closed(tmp_path, modes):
+    with pytest.raises(SystemExit, match="mode"):
+        _stale(tmp_path, modes)

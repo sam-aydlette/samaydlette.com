@@ -986,12 +986,6 @@
       "until_phase": "permanent",
       "reason": "Independent corroboration compares live state with the system's own configuration, which it reads directly.",
       "accepted": "Sam Aydlette, 2026-12-19"
-    },
-    {
-      "path": "scripts/trust/reconcile-trust.py",
-      "direction": "from",
-      "until_phase": 11,
-      "reason": "The trust reconciliation gate reads its governed modes from the system's gate-mode register; Phase 11 carries the trust gate's modes in the signed package bundle."
     }
   ]
 }

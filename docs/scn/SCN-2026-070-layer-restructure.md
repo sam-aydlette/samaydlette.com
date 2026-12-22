@@ -74,6 +74,8 @@ Each phase is one PR, with its own plan approved before work starts.
     window unchanged; the package manifest carries the system and package
     registers to the trust layer; and the FedRAMP ID moves to
     `data/system-profile.json`.
+    The gate-mode register stays one system register; the package gate hands
+    the reconciliation checks' modes to the trust gate.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.

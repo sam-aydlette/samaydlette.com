@@ -288,7 +288,7 @@ def main(argv=None):
     violations = governed(run_all(signal, sdr, cpo, vdr, checkov_text, register, collected), gates)
     if violations:
         return fail(violations)
-    write_handoff(args.handoff, "package", {"b", "c", "d", "e", "h", "j"}, set(), earlier)
+    write_handoff(args.handoff, "package", {"b", "c", "d", "e", "h", "j"}, set(), earlier, gates)
     print("reconciliation (package) OK — invariants b-e,h,j hold across signal/VDR/SDR/CPO/decisions"
           + (" and the signal carries the collected inventory (a)" if collected is not None else ""))
     return 0

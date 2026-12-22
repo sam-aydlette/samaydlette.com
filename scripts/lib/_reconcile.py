@@ -9,6 +9,8 @@ Reconciliation runs in three gates, one per layer (SCN-2026-070, phase 6), and e
 
 A gate that passes writes a hand-off: which invariants held and which it deferred. The next gate carries it forward,
 so the published report (written by the trust gate) lists every invariant, and is written only when all three passed.
+The package's hand-off also carries the governed mode of every reconciliation check, so the trust gate reads no
+register of another layer.
 A gate that fails writes nothing.
 """
 
@@ -123,13 +125,30 @@ def read_handoff(path, layer):
     return doc
 
 
-def write_handoff(path, layer, held, deferred, earlier=None):
-    """Record what this gate (and the gates before it) established. Written only when the gate passed."""
+def handed_modes(doc, path, letters):
+    """The gate modes a hand-off carries, as `governed` reads them. They come from a register the earlier gate
+    loaded and validated; a check this gate enforces that has no valid mode here fails closed."""
+    modes = doc.get("modes")
+    if not isinstance(modes, dict):
+        sys.exit(f"::error::reconcile: {path} carries no gate modes (fail-closed)")
+    for check in [f"reconcile.{x}" for x in letters]:
+        e = modes.get(check)
+        if not isinstance(e, dict) or e.get("mode") not in _gates.MODES or e.get("gate") != _gates.CHECKS[check]:
+            sys.exit(f"::error::reconcile: {path} has no valid mode for {check} (fail-closed)")
+    return {"checks": modes}
+
+
+def write_handoff(path, layer, held, deferred, earlier=None, gates=None):
+    """Record what this gate (and the gates before it) established, and the reconciliation checks' modes from
+    `gates` when the next gate needs them. Written only when the gate passed."""
     held, deferred = set(held), set(deferred)
     if earlier:
         held |= set(earlier["held"])
         deferred |= set(earlier["deferred"])
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"schema": HANDOFF_SCHEMA, "layer": layer,
-                             "held": sorted(held), "deferred": sorted(deferred)}, indent=2) + "\n")
+    doc = {"schema": HANDOFF_SCHEMA, "layer": layer, "held": sorted(held), "deferred": sorted(deferred)}
+    if gates:
+        doc["modes"] = {c: {"gate": e["gate"], "mode": e["mode"]} for c, e in sorted(gates["checks"].items())
+                        if c.startswith("reconcile.")}
+    p.write_text(json.dumps(doc, indent=2) + "\n")
