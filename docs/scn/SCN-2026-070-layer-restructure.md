@@ -94,7 +94,8 @@ Each phase is one PR, with its own plan approved before work starts.
     From then on, everything published carries its own layer's signature.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
-    layer.
+    layer. Shown 2026-12-22 in a local run of a separate trust center; the
+    result and its limits are in `docs/architecture-decisions.md`.
 
 The operator re-sequenced phases 8 onward on 2026-12-21: splitting the
 workflows before the bundle exists would change every signing identity for

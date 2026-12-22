@@ -234,3 +234,13 @@ reports only, then a trust publish limited to the keys its role may write.
 
 **The proof (phase 12).** A second, minimal trust target publishes the same
 bundle with no change to the package layer.
+
+Shown 2026-12-22 with a separate trust center, kept in its own repository and
+sharing no code with this one. Given the package from that day's deploy and a
+config naming the package signer, it verified the ten files it reads and built
+its site, with no change to the package layer. It refused the package when one
+file was altered, and when the config named only other signers.
+
+Limits: this was a local run, not a second production site. That trust center
+checks each file's own signature and does not read the package manifest, so it
+would not notice files taken from different builds.
