@@ -985,32 +985,37 @@
     {
       "path": ".github/workflows/deploy-with-opa.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Its credential-free test job runs the pinned conformance suite and writes the results the package signs; no other package or trust step is left in it."
+      "until_phase": "permanent",
+      "reason": "Its credential-free test job runs the pinned conformance suite and writes the results the package signs; no other package or trust step is left in it.",
+      "accepted": "Sam Aydlette, 2026-12-22"
     },
     {
       "path": ".github/workflows/deploy.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "The orchestrator: it calls one workflow per layer, in order, and does nothing else. A swapped trust center changes the one job here that calls trust-publish.yml."
+      "until_phase": "permanent",
+      "reason": "The orchestrator: it calls one workflow per layer, in order, and does nothing else. A swapped trust center changes the one job here that calls trust-publish.yml.",
+      "accepted": "Sam Aydlette, 2026-12-22"
     },
     {
       "path": ".github/workflows/system-deploy.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Publishes the site, whose tree holds security.txt under .well-known/, and removes the retired OSCAL files there, which the publish role cannot delete. It names those files; it reads no trust data."
+      "until_phase": "permanent",
+      "reason": "Publishes the site, whose tree holds security.txt under .well-known/, and removes the retired OSCAL files there, which the publish role cannot delete. It names those files; it reads no trust data.",
+      "accepted": "Sam Aydlette, 2026-12-22"
     },
     {
       "path": ".github/workflows/trust-publish.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Runs its gates through the shared gate runner and the accessibility scanner, which are system files; it reads no system data. The second trust center (phase 12) used neither, so a swapped one does not depend on them."
+      "until_phase": "permanent",
+      "reason": "Runs its gates through the shared gate runner and the accessibility scanner, which are system files; it reads no system data. The second trust center (phase 12) used neither, so a swapped one does not depend on them.",
+      "accepted": "Sam Aydlette, 2026-12-22"
     },
     {
       "path": ".github/workflows/evidence-nightly.yml",
       "direction": "from",
-      "until_phase": null,
-      "reason": "Calls one workflow per layer, as deploy.yml does, and binds its checks to the published inventory, which it verifies with the signature check from the package layer."
+      "until_phase": "permanent",
+      "reason": "Calls one workflow per layer, as deploy.yml does, and binds its checks to the published inventory, which it verifies with the signature check from the package layer.",
+      "accepted": "Sam Aydlette, 2026-12-22"
     },
     {
       "path": "scripts/trust/verify-published.sh",

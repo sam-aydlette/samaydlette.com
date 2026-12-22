@@ -128,4 +128,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-075](SCN-2026-075-ksi-signal-split.md) | Adaptive | The KSI signal's builder splits into inventory collection and signal derivation | Closed 2026-12-19, verified |
 | [SCN-2026-076](SCN-2026-076-align-on-20x.md) | Adaptive | The package aligns on FedRAMP 20x: the Rev5 control mapping is removed | Closed 2026-12-21, verified |
 | [SCN-2026-077](SCN-2026-077-reconcile-split.md) | Adaptive | The reconciliation gate splits into system, package and trust gates | Closed 2026-12-21, verified |
-| [SCN-2026-078](SCN-2026-078-deploy-split.md) | Adaptive | The deploy splits into system, package and trust workflows, each signing what it builds | Open |
+| [SCN-2026-078](SCN-2026-078-deploy-split.md) | Adaptive | The deploy splits into system, package and trust workflows, each signing what it builds | Closed 2026-12-22, verified |
