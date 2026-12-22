@@ -1202,10 +1202,10 @@
     },
     {
       "id": "DEC-041",
-      "title": "IAM Access Analyzer: GitHub's OIDC provider can assume the three CI roles",
+      "title": "IAM Access Analyzer: GitHub's OIDC provider can assume the deploy, plan and nightly roles",
       "disposition": "accepted",
       "status": "in-force",
-      "justification": "Intended access, partially mitigated. The deploy, plan and nightly roles are the CI trust root: GitHub Actions signs in to AWS through GitHub's OIDC provider, with no stored keys. Each role's trust policy accepts only tokens for sts.amazonaws.com from this repository, scoped to the prod environment (deploy), the evidence-nightly environment (nightly), or pull requests and main (plan). Since 2026-11-20 each role also accepts only the one workflow file that uses it (job_workflow_ref): deploy-with-opa.yml on main (deploy), evidence-nightly.yml on main (nightly), deploy-with-opa.yml on main or a pull request (plan; on a pull request the file comes from the branch, so its read-only scope is what bounds it). The residual risk is a compromise of GitHub, or of one of those workflow files. It can be reduced, not removed. Reviewed within 90 days.",
+      "justification": "Intended access, partially mitigated. The deploy, plan and nightly roles are the CI trust root: GitHub Actions signs in to AWS through GitHub's OIDC provider, with no stored keys. Each role's trust policy accepts only tokens for sts.amazonaws.com from this repository, scoped to the prod environment (deploy), the evidence-nightly environment (nightly), or pull requests and main (plan). Since 2026-11-20 each role also accepts only the one workflow file that uses it (job_workflow_ref): deploy-with-opa.yml on main (deploy), evidence-nightly.yml on main (nightly), deploy-with-opa.yml on main or a pull request (plan; on a pull request the file comes from the branch, so its read-only scope is what bounds it). Since 2026-12-22 the deploy role also accepts system-deploy.yml on main, called by the Deploy workflow and still only from the prod environment, and the nightly role also accepts trust-publish.yml on main, called by the nightly workflow and still only from its own environment (SCN-2026-078). The residual risk is a compromise of GitHub, or of one of those workflow files. It can be reduced, not removed. Reviewed within 90 days.",
       "controls": [
         "ac-3",
         "ac-6",
@@ -1611,6 +1611,36 @@
       "source": {
         "detector": "Amazon GuardDuty (threat detection)",
         "identifier": "Policy:IAMUser/RootCredentialUsage"
+      }
+    },
+    {
+      "id": "DEC-054",
+      "title": "IAM Access Analyzer: GitHub's OIDC provider can assume the publish role",
+      "disposition": "accepted",
+      "status": "in-force",
+      "justification": "Intended access, partially mitigated, for the same reason as DEC-041. The deploy's publish job signs in to AWS through GitHub's OIDC provider, with no stored keys (SCN-2026-078). The role's trust policy accepts only tokens for sts.amazonaws.com from this repository, checked by name and by numeric ID, on main, from the one workflow file that uses it (trust-publish.yml) when the Deploy workflow calls it. No GitHub environment is required: the run's one approval is on the system job it depends on. The role can write and read the published evidence files, list issued reports, refresh the CDN and invoke the runtime check. It cannot delete an object, change infrastructure, or replace the files other roles publish. The residual risk is a compromise of GitHub or of a workflow file on main, which could replace published evidence. An outside verifier would detect a replacement that this repository's workflows did not sign. Reviewed within 90 days.",
+      "controls": [
+        "ac-3",
+        "ac-6",
+        "ia-2",
+        "ia-5"
+      ],
+      "applies_to": {
+        "check_ids": [],
+        "vuln_ids": [
+          "access-analyzer-a1ff8e4f-9cb6-44da-8307-c71c5e63d77e"
+        ],
+        "resources": [
+          "github-actions-publish-oidc"
+        ]
+      },
+      "decided_by": "Sam Aydlette",
+      "accepted_by": "role:senior-official",
+      "decided_on": "2026-12-22",
+      "review_by": "2027-03-22",
+      "original_detection_date": "2026-12-22",
+      "source": {
+        "detector": "IAM Access Analyzer (external access)"
       }
     }
   ]
