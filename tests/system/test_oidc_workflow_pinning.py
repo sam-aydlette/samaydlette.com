@@ -110,6 +110,7 @@ def test_the_publish_role_writes_only_the_published_evidence():
     allows = [s for s in re.findall(r"\n  statement \{(.*?)\n  \}", doc, re.S) if '"Allow"' in s]
     actions = {a for s in allows for a in re.findall(r'"((?:s3|cloudfront|iam|sts|lambda|kms):[^"]+)"', s) if a != "s3:prefix"}
     assert actions == {"s3:PutObject", "s3:GetObject", "s3:ListBucket", "cloudfront:CreateInvalidation",
-                       "cloudfront:GetInvalidation"}
+                       "cloudfront:GetInvalidation", "lambda:InvokeFunction"}
+    assert ':function:${local.domain_dashed}-opa-compliance"]' in next(s for s in allows if "lambda:InvokeFunction" in s)
     put = next(s for s in allows if "s3:PutObject" in s)
     assert re.search(r"resources = (\[.*\])", put).group(1) == '["arn:aws:s3:::${var.domain_name}/.well-known/*"]'

@@ -81,7 +81,7 @@ data "aws_iam_policy_document" "publish_trust" {
 
 resource "aws_iam_role" "publish" {
   name                 = "github-actions-publish-oidc"
-  description          = "Trust-layer publish role: writes the published evidence under .well-known/ in a deploy. No Terraform, no website sync, no delete."
+  description          = "Trust-layer publish role: writes the published evidence under .well-known/ in a deploy and invokes the runtime emitter. No Terraform, no website sync, no delete."
   assume_role_policy   = data.aws_iam_policy_document.publish_trust.json
   max_session_duration = 3600
 
@@ -93,7 +93,7 @@ resource "aws_iam_role" "publish" {
 
 # What the publish job does: upload each listed artifact, check that a
 # quarterly report was never published before, read every object back from the
-# origin, and refresh the CDN.
+# origin, refresh the CDN and have the runtime emitter re-emit its signal.
 data "aws_iam_policy_document" "publish" {
   statement {
     sid       = "PublishEvidence"
@@ -132,6 +132,16 @@ data "aws_iam_policy_document" "publish" {
     effect    = "Allow"
     actions   = ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]
     resources = [aws_cloudfront_distribution.website.arn]
+  }
+
+  # The runtime emitter reads the inventory just published and re-emits its
+  # signal, so the two describe the same system. That one function, and only a
+  # call: the role cannot change its code or settings (operator, 2026-12-22).
+  statement {
+    sid       = "RefreshTheRuntimeSignal"
+    effect    = "Allow"
+    actions   = ["lambda:InvokeFunction"]
+    resources = ["arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${local.domain_dashed}-opa-compliance"]
   }
 }
 
