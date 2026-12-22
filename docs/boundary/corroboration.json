@@ -1,26 +1,26 @@
 {
   "schema": "rampart-corroboration/2",
-  "checked_at": "2026-12-04T14:24:21+00:00",
+  "checked_at": "2026-12-22T22:05:59+00:00",
   "result": "agrees",
   "corroborated_by": {
     "name": "RAMPART on TAP (The Analogy Platform)",
     "url": "https://github.com/unified-systems-com/tap",
     "collector": "aws_core:boto3",
     "collector_version": "0.10.4",
-    "collected_at": "2026-12-04T14:23:26.858725+00:00"
+    "collected_at": "2026-12-22T21:45:55.721647+00:00"
   },
   "compared_against": {
-    "ksi_signal_id": "9b1f5221-4228-421a-aed5-1dbd5de68f79",
-    "map_commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
-    "map_generated_at": "2026-12-04T12:32:54+00:00"
+    "ksi_signal_id": "c61e3026-5a6c-49cf-a0d0-0b612645f0b1",
+    "map_commit": "9584853573eb17c8c77b562f435c338a95f8ba09",
+    "map_generated_at": "2026-12-22T20:08:21+00:00"
   },
   "summary": {
-    "in_scope": 32,
-    "agree": 32,
+    "in_scope": 34,
+    "agree": 34,
     "map_only": 0,
     "tap_only": 0,
     "tag_differences": 0,
-    "relationships_compared": 20,
+    "relationships_compared": 21,
     "relationships_tap_only": 0,
     "provider_managed": 13
   },
@@ -38,7 +38,9 @@
     "aws::iam_role::evidence_nightly",
     "aws::iam_role::evidence_watchdog",
     "aws::iam_role::lambda_opa",
+    "aws::iam_role::operator_admin",
     "aws::iam_role::plan",
+    "aws::iam_role::publish",
     "aws::iam_role::silk_reeling",
     "aws::identity_provider::silk_reeling",
     "aws::kms_key::at_rest",
@@ -120,7 +122,7 @@
     "access_analyzer": 1,
     "account": 1,
     "iam_group": 3,
-    "iam_policy": 20,
+    "iam_policy": 29,
     "iam_user": 3,
     "metric_alarm": 5,
     "notification_topic": 1,
@@ -131,14 +133,14 @@
   "checks": {
     "boundary": {
       "status": "agrees",
-      "compared": 52,
+      "compared": 55,
       "findings": [],
       "source": "TAP aws_core (AWS APIs, read-only role) against the published map",
       "note": "Resources, classification tags and relationships; detail in the top-level keys."
     },
     "signatures": {
       "status": "agrees",
-      "compared": 24,
+      "compared": 30,
       "findings": [],
       "source": "TAP sigstore_core (sigstore-python, production trust root)",
       "note": "Re-verifies each published signature with a verifier that is not the deploy's cosign, pinned to the identities of the workflows that publish the artifact."
@@ -151,20 +153,20 @@
       "note": "Matches each signing run to GitHub's own record of it. Commits are published; run IDs are not.",
       "runs_checked": [
         {
-          "workflow": ".github/workflows/deploy-with-opa.yml",
-          "commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
-          "artifacts": 16
+          "workflow": ".github/workflows/deploy.yml",
+          "commit": "9584853573eb17c8c77b562f435c338a95f8ba09",
+          "artifacts": 21
         },
         {
           "workflow": ".github/workflows/evidence-nightly.yml",
-          "commit": "ed611938680bdd6218f007129734b89b0d1c5d77",
-          "artifacts": 8
+          "commit": "9584853573eb17c8c77b562f435c338a95f8ba09",
+          "artifacts": 9
         }
       ]
     },
     "live_configuration": {
       "status": "agrees",
-      "compared": 41,
+      "compared": 43,
       "findings": [],
       "source": "TAP aws_core (AWS APIs, read-only role)",
       "note": "Compares what the published artifacts claim about live resources with what AWS reports. Only claimed properties are compared.",
@@ -182,7 +184,7 @@
       "source": "AWS KMS GetPublicKey with TAP's read-only credential; published PEM; pinned key record",
       "note": "Reads the public half of the runtime signing key from KMS, compares it with the published and pinned copies, and verifies the runtime signal with the builder's own verification code.",
       "key_sha256": "4e09ff2a814c8f196dbc4f5de0ddc100a1414ee28bdc222576cb430a8bf09c90",
-      "runtime_signal_emitted_at": "2026-12-04T12:36:26Z"
+      "runtime_signal_emitted_at": "2026-12-22T20:12:30Z"
     },
     "vulnerabilities": {
       "status": "agrees",
@@ -198,7 +200,7 @@
       "source": "FedRAMP/rules at upstream HEAD, read directly (TAP's KSI catalog collector fails the current schema)",
       "note": "Every KSI the signal claims exists in FedRAMP's current rules. Unclaimed upstream KSIs are reported for information.",
       "upstream_commit": "43e916b3ad2c2a82b1bc682df894ec10de25f195",
-      "pinned_commit": "64fa769510416fa75fd00a4689466094265b8083",
+      "pinned_commit": "43e916b3ad2c2a82b1bc682df894ec10de25f195",
       "upstream_not_claimed": []
     }
   },
