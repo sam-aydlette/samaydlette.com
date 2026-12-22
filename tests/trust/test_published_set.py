@@ -213,3 +213,14 @@ def test_every_artifact_names_who_publishes_it(tmp_path):
     p.write_text(json.dumps(cfg))
     with pytest.raises(SystemExit, match="published_by"):
         _freshness.load_freshness_config(p, layers=("trust",))
+
+
+def test_the_fedramp_reports_include_the_trust_centers_own(tmp_path):
+    """The FedRAMP ID gate gets its list here, so a report of any layer is checked."""
+    infra = _build(tmp_path)
+    out = subprocess.run([sys.executable, str(REPO / "scripts" / "trust" / "published-set.py"), "reports", "--by", "deploy"],
+                         cwd=infra, capture_output=True, text=True, check=True).stdout.split()
+    assert {"trust-center.json", "vdr-report.json", "certification-package-overview.json"} <= set(out)
+    listed = {a["path"].rsplit("/", 1)[-1] for a in freshness_registers.merged()["artifacts"]
+              if a.get("certification_data") and "deploy" in a["published_by"]}
+    assert set(out) == listed

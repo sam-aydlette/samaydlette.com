@@ -145,3 +145,18 @@ def test_the_files_the_nightly_publishes_are_ones_its_role_may_write():
     for n in nightly + ["package-manifest.json", "package-manifest.bundle"]:
         assert writable(n), n
     assert "package-manifest*" not in grants, "the manifest is granted by exact key, never a prefix"
+
+
+def test_the_manifest_carries_the_upstream_registers_unchanged(built):
+    m = deploy(built)
+    assert [r["register"] for r in m["freshness"]] == [json.loads(p.read_text()) for p in mod.REGISTERS]
+    assert [r["register"]["layer"] for r in m["freshness"]] == ["system", "package"]
+    assert [r["sha256"] for r in m["freshness"]] == [mod.sha256_file(p) for p in mod.REGISTERS]
+
+
+def test_the_nightly_adds_the_registers_to_a_manifest_published_without_them(built):
+    """The first nightly after this change carries forward a 1.0.0 manifest, which has no registers."""
+    old = deploy(built)
+    del old["freshness"]
+    m = mod.build(CFG, REGS, built, "nightly", "sig-1", COMMIT, NIGHTLY, old)
+    assert m["freshness"] == REGS and len(m["artifacts"]) == len(old["artifacts"])

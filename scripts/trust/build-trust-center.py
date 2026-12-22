@@ -156,8 +156,6 @@ OPTIONS = {
 # An observed kind whose artifact carries no timestamp falls back to the
 # inventory's emitted_at; with neither, the build fails rather than guess.
 SINCE_BASES = ("recorded", "derived", "observed", "first_observed")
-# The registers this script reads. The shared library (scripts/lib/) names no
-# repository path, so the caller passes them in.
 
 
 def options(sources: dict[str, str]) -> dict[str, list[str]]:
