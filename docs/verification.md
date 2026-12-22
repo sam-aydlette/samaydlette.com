@@ -77,9 +77,7 @@ The nightly's own identity signs its status file, `vdr-status.json`:
 NIGHTLY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
 ```
 
-Until SCN-2026-078's cleanup, `scripts/trust/verify-published.sh` also accepts that
-identity on the refreshed files, because the nightly signed them before the
-change. All are pinned workflows in this public repository running on `main`. If
+All are pinned workflows in this public repository running on `main`. If
 you prefer one expression, `--certificate-identity-regexp` over
 `https://github.com/sam-aydlette/samaydlette.com/.github/workflows/.+` covers
 all of them; that is the form the README uses.

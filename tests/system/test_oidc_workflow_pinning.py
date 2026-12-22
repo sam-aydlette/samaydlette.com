@@ -18,7 +18,7 @@ CLAIM = "token.actions.githubusercontent.com:"
 DEPLOY, NIGHTLY = "deploy_workflow_name", "evidence_nightly_workflow_name"
 # (file, document): each statement's (called workflow files, variable naming the caller).
 PIN = {
-    ("main.tf", "trust"): [(["deploy-with-opa.yml@refs/heads/main"], None), (["system-deploy.yml@refs/heads/main"], DEPLOY)],
+    ("main.tf", "trust"): [(["system-deploy.yml@refs/heads/main"], DEPLOY)],
     ("evidence-nightly.tf", "evidence_nightly_trust"): [(["evidence-nightly.yml@refs/heads/main"], None),
                                                         (["trust-publish.yml@refs/heads/main"], NIGHTLY)],
     ("plan-role.tf", "plan_trust"): [(["deploy-with-opa.yml@refs/pull/*/merge", "deploy-with-opa.yml@refs/heads/main"], None)],

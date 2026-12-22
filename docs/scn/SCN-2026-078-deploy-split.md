@@ -97,8 +97,11 @@ It is Adaptive. It is not Transformative:
 - **Order of publication:** the site's pages go live at the end of the system
   job, before the package is built. If a later job fails, the new pages are
   live with the previous evidence until the deploy is run again.
-- **Earlier signatures:** the retired deploy identity stays accepted only
-  until every published file carries a new signature; it is then removed.
+- **Earlier signatures:** the retired deploy identity stayed accepted only
+  until every published file carried a new signature. Both happened on
+  2026-12-22; it is now removed, with the one-time re-signing and the trust
+  entry that let the old workflow file assume the deploy role. The nightly's
+  identity is no longer accepted on the package's files.
 - **Between the merge and the deploy:** the evidence refresh can fail, because
   the published set does not yet have the manifest it refreshes. The failure
   is reported as an alert and publishes nothing.

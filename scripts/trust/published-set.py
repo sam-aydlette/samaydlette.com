@@ -26,8 +26,7 @@ check-published-redaction.py).
 `signed` is for a verifier rather than a publisher: every artifact a workflow
 signs, with its Sigstore bundle (kind `bundle`) or in-toto attestation (kind
 `dsse`), and the signers (data/package/signers.json) whose identity may be on it:
-the layer that owns it, the nightly when it refreshes it. An artifact both
-publish carries whichever signed it last. The runtime signal is left out: the runtime Lambda signs it with a KMS
+the layer that owns it, or the nightly for its own status file. The runtime signal is left out: the runtime Lambda signs it with a KMS
 key, which is checked separately.
 
 Paths are relative to --root (default: the working directory), where the

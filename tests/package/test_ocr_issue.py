@@ -150,7 +150,7 @@ def test_the_deploy_verifies_the_published_index_before_it_builds_from_it():
     assert plan < WORKFLOW.index("- name: Build Ongoing Certification Report (CCM)")
     step = WORKFLOW[plan:WORKFLOW.index("- name: Build Ongoing Certification Report (CCM)")]
     assert "package/verify-signed.sh ocr-issues.json ocr-issues-published.bundle" in step
-    assert '"${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"' in step
+    assert '"${PACKAGE_SIGNER_IDENTITY}"' in step and step.count("_SIGNER_IDENTITY}") == 1
     assert 'elif [ "$code" = 404 ]; then' in step  # only a missing index means none issued
 
 

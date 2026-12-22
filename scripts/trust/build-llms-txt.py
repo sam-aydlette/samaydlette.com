@@ -110,7 +110,7 @@ def signature_line(a, base, repo):
     if name.endswith(".intoto.jsonl"):
         return "is itself a signed in-toto (DSSE) attestation"
     if "signature" in a:
-        who = " or ".join(f"`{WORKFLOW[s]}`" for s in _signers.accepted(REGISTER, a) if s != "retired")
+        who = " or ".join(f"`{WORKFLOW[s]}`" for s in _signers.accepted(REGISTER, a))
         return f"Sigstore bundle {base}{a['signature'].rsplit('/', 1)[-1]}, signed by {who} on `main` of {repo}"
     return "signed in-band (see the artifact's `provenance` field)"
 

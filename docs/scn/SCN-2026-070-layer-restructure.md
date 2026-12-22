@@ -90,7 +90,8 @@ Each phase is one PR, with its own plan approved before work starts.
     `trust-publish.yml`, called in order by `deploy.yml` (SCN-2026-078, which
     covers phase 11's changes to published output). The evidence refresh
     splits after it, in its own PR; the retired signer, the one-time
-    re-signing and the old trust entries are then removed.
+    re-signing and the old trust entry are then removed. Cutover: 2026-12-22.
+    From then on, everything published carries its own layer's signature.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.
@@ -107,8 +108,8 @@ plugins can be swapped with minimal impact.
 2. Phases 3–8 and 11: the published artifacts match the committed goldens,
    apart from the time and commit fields.
 3. Phase 11: a signing run verifies under the updated identity pins, including
-   the corroboration's signature check, and artifacts signed before the cutover
-   still verify.
+   the corroboration's signature check. Until the cutover, artifacts signed
+   before it still verify.
 4. Phase 12: the second trust-publish target publishes a bundle that verifies,
    with no change to the package layer.
 5. After the last phase, the transitional list in `layers.json` holds only

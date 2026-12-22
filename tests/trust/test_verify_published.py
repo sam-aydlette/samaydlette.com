@@ -73,18 +73,12 @@ def test_every_listed_signature_is_checked_against_its_publisher(tmp_path):
     assert "PASS  vdr-status.json signed by the pinned nightly workflow on main" in sig_lines
 
 
-def test_the_vdr_family_verifies_whichever_workflow_signed_it_last(tmp_path):
-    site = _site(tmp_path, signer={"vdr-report.json": "nightly", "vdr-trend.json": "retired"})
-    _, lines = _run(tmp_path, site)
-    assert not [line for line in lines if line.startswith("FAIL") and "bound" not in line]
-
-
 @pytest.mark.parametrize("art, wrong", [
     ("vdr-status.json", "package"),      # the beacon earns KSI credit: nightly only
     ("trust-center.json", "package"),    # a layer signs only what it owns
     ("ksi-signal.json", "trust"),
     ("opa-policy-bundle.tar.gz", "package"),
-    ("vdr-status.json", "retired"),
+    ("vdr-report.json", "nightly"),      # the package build signs what the nightly refreshes
     ("availability.json", "nightly"),    # one the verifier did not check before
 ])
 def test_a_signature_from_a_workflow_that_does_not_publish_it_fails(tmp_path, art, wrong):

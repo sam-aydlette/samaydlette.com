@@ -70,8 +70,8 @@ data "aws_iam_policy_document" "evidence_nightly_trust" {
     }
   }
 
-  # The nightly's publish job once it moves to trust-publish.yml (SCN-2026-070,
-  # phase 11b): same environment, same permissions, only when the nightly calls it.
+  # The nightly's publish job, in trust-publish.yml: same environment, same
+  # permissions, only when the nightly calls it.
   statement {
     sid     = "CalledTrustPublish"
     effect  = "Allow"

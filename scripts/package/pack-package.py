@@ -5,7 +5,7 @@
     pack-package.py OUT --refreshed FILE...  (the unattended refresh: only the files it rebuilt)
 
 The file list comes from the package manifest: every artifact with its signature and Markdown rendering, the manifest
-itself, and an issued quarterly report when this run froze or re-signed one. Beside it go the files a trust center reads
+itself, and an issued quarterly report when this run froze one. Beside it go the files a trust center reads
 but nobody publishes: the reconciliation hand-off, the decision log, the inputs from the system registers, and the
 trust-root and hand-applied-settings checks. The policy bundle the system signed travels with them. The copies pass the publication screen (scripts/lib/_screen.py), because
 anyone signed in to GitHub can download the artifact.
@@ -51,8 +51,8 @@ def package_files(manifest, root, only=None):
             names.append(a["signature"].split("/", 1)[1])
         if name.endswith(".json") and (root / (name[:-len(".json")] + ".md")).is_file():
             names.append(name[:-len(".json")] + ".md")
-    for d in ("ocr", "ocr-resigned") if only is None else ():
-        names += sorted(str(p.relative_to(root)) for p in (root / d).rglob("*") if p.is_file())
+    if only is None:
+        names += sorted(str(p.relative_to(root)) for p in (root / "ocr").rglob("*") if p.is_file())
     return [f"infrastructure/{n}" for n in dict.fromkeys(names)]
 
 

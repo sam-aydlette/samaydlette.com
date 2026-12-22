@@ -32,24 +32,18 @@
 set -euo pipefail
 
 BASE="${1:-https://samaydlette.com/.well-known}"
-# Each layer of the deploy signs what it builds (system, package, trust), and the
-# vulnerability reports have a second legitimate signer: the deploy cannot run
-# unattended (it waits for a reviewer), so the nightly refresh that keeps them
-# inside their 24-hour freshness policy runs as its own workflow and signs with
-# its own identity. A verifier that pinned one identity would report the
-# published evidence as unauthentic for most of its life, which would be a
-# verifier bug, not a finding.
+# One identity per layer, plus the nightly's for its own status file. The
+# unattended refresh calls the same package build as a deploy, so the reports it
+# refreshes carry the package identity too.
 #
 # Every identity is a workflow in THIS repository, on `main`: the evidence was
-# produced by this repo's pinned CI, not by a person with a key. `retired` signed
-# everything before the deploy was split (SCN-2026-078); it is accepted only
-# until the cutover deploy is verified.
+# produced by this repo's pinned CI, not by a person with a key.
 # The pins live in one register (data/package/signers.json), read here from your
 # clone, never from the site being checked.
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 signer() { python3 "$SCRIPTS/../lib/_signers.py" "$SCRIPTS/../../data/package/signers.json" "$@"; }
 declare -A IDENTITY
-for name in system package trust nightly retired; do
+for name in system package trust nightly; do
   IDENTITY[$name]="$(signer identity "$name")"
 done
 ISSUER="$(signer issuer)"
@@ -101,8 +95,8 @@ for f in package-manifest.json package-manifest.bundle; do
   curl -fsS --max-time 30 -o "$work/$f" "$BASE/$f" </dev/null \
     || { echo "verify-published: could not fetch $BASE/$f" >&2; exit 1; }
 done
-verify_blob_any_identity "$work/package-manifest.bundle" "$work/package-manifest.json" "${IDENTITY[package]}" "${IDENTITY[nightly]}" "${IDENTITY[retired]}" </dev/null \
-  || { echo "verify-published: the package manifest is not signed by the package build or the nightly; nothing else can be checked" >&2; exit 1; }
+verify_blob_any_identity "$work/package-manifest.bundle" "$work/package-manifest.json" "${IDENTITY[package]}" </dev/null \
+  || { echo "verify-published: the package manifest is not signed by the package build; nothing else can be checked" >&2; exit 1; }
 # Every artifact a workflow signs, with its signature or attestation and the
 # workflows that may have signed it: the governed list the deploy publishes
 # from (the freshness registers, via published-set.py).
@@ -314,7 +308,7 @@ fi
 for b in "$work"/ocr/*/*.bundle; do
   [ -f "$b" ] || continue
   art="${b%.bundle}.json"
-  if verify_blob_any_identity "$b" "$art" "${IDENTITY[package]}" "${IDENTITY[retired]}" </dev/null; then
+  if verify_blob_any_identity "$b" "$art" "${IDENTITY[package]}" </dev/null; then
     ok "ocr/$(basename "$(dirname "$b")")/$(basename "$art") signed by the pinned package build on main"
   else
     bad "ocr/$(basename "$(dirname "$b")")/$(basename "$art") signature"

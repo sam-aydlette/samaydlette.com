@@ -121,43 +121,9 @@ resource "aws_iam_openid_connect_provider" "github" {
 # the read-only plan role (plan-role.tf), so nothing outside the approved deploy
 # needs these permissions (SCN-2026-005).
 data "aws_iam_policy_document" "trust" {
-  statement {
-    effect  = "Allow"
-    actions = ["sts:AssumeRoleWithWebIdentity"]
-
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
-    }
-
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:aud"
-      values   = ["sts.amazonaws.com"]
-    }
-
-    condition {
-      test     = "StringLike"
-      variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        # The Deploy Infrastructure job runs in a GitHub Environment, so its OIDC
-        # sub is environment-scoped rather than ref-scoped.
-        "repo:${var.github_repo}:environment:${var.deploy_environment}",
-      ]
-    }
-
-    # Only the deploy workflow as merged to main. Without this, any workflow
-    # file on main that declared the prod environment could assume the role
-    # once a reviewer approved it.
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:job_workflow_ref"
-      values   = ["${var.github_repo}/.github/workflows/deploy-with-opa.yml@refs/heads/main"]
-    }
-  }
-
-  # The same approved job once it moves to system-deploy.yml, called by the deploy
-  # workflow (SCN-2026-070, phase 11b). Phase 11c removes the statement above.
+  # Only system-deploy.yml as merged to main, in the reviewed environment, and
+  # only when the deploy workflow calls it. The sub is environment-scoped, not
+  # ref-scoped, because the job runs in a GitHub Environment.
   statement {
     sid     = "CalledSystemDeploy"
     effect  = "Allow"
