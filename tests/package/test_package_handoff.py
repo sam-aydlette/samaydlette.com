@@ -132,6 +132,23 @@ def test_the_package_is_what_the_manifest_lists_with_renderings_and_issues(tmp_p
         "ocr/2026-Q4/ocr.json")]
 
 
+def test_a_refresh_hands_on_only_the_files_it_rebuilt(tmp_path):
+    for f in ("a.md", "ocr/2026-Q4/ocr.json"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_text("x")
+    manifest = {"artifacts": [{"path": ".well-known/a.json", "signature": ".well-known/a.bundle"},
+                              {"path": ".well-known/b.json"}]}
+    assert mod.package_files(manifest, tmp_path, ["a.json"]) == [f"infrastructure/{f}" for f in (
+        "package-manifest.json", "package-manifest.bundle", "a.json", "a.bundle", "a.md")]
+    with pytest.raises(SystemExit, match="not in the manifest: .'c.json'"):
+        mod.package_files(manifest, tmp_path, ["a.json", "c.json"])
+
+
+@pytest.mark.parametrize("args", [[], ["--refreshed", "a.json"], ["out", "--refreshed"], ["out", "a.json"]])
+def test_the_usage_is_checked(args):
+    assert mod.main(args) == 2
+
+
 def test_everything_the_deploy_publishes_reaches_the_publish_job():
     """A file a system or package register says the deploy publishes is in the manifest's list or passed on beside it."""
     manifest_script = (SCRIPTS / "build-package-manifest.py").read_text()

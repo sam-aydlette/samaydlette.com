@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
@@ -241,13 +242,13 @@ def test_a_malformed_rating_stops_the_build():
 
 # --- wiring: both publishers build, verify what they carry forward, sign, publish ---
 
-def _steps(wf):
-    import yaml
-    jobs = yaml.safe_load((REPO / ".github" / "workflows" / wf).read_text())["jobs"]
-    return [s for job in jobs.values() for s in job.get("steps", [])]
+def _steps(by):
+    if by == "deploy":
+        return deploy_workflows.steps(deploy_workflows.PACKAGE)
+    return deploy_workflows.refresh_steps(deploy_workflows.PACKAGE)
 
 
-@pytest.mark.parametrize("wf", ["package-build.yml", "evidence-nightly.yml"])
+@pytest.mark.parametrize("wf", ["deploy", "nightly"])
 def test_each_publisher_verifies_the_previous_reports_before_carrying_them_forward(wf):
     steps = _steps(wf)
     build = next(s for s in steps if "scripts/package/build-cr26-vdr.py" in s.get("run", ""))
@@ -272,10 +273,12 @@ def test_the_deploy_publishes_and_round_trips_the_reports():
 
 
 def test_the_nightly_publishes_them_under_its_vdr_prefix():
-    steps = _steps("evidence-nightly.yml")
-    publish = next(s for s in steps if s.get("name") == "Publish VDR + trend to /.well-known/")["run"]
-    assert "for a in vdr-detail-report vdr-accepted-vulnerabilities vdr-history; do" in publish
+    steps = deploy_workflows.refresh_steps(deploy_workflows.TRUST)
+    publish = next(s for s in steps if s.get("name") == "Publish the refreshed files")["run"]
+    assert "published-set.py upload --by nightly --present" in publish
+    arts = {a["path"]: a for a in freshness_registers.merged()["artifacts"]}
     for name in (mod.VDT_OUT, mod.AVI_OUT, mod.MRH_OUT):
+        assert "nightly" in arts[f".well-known/{name}"]["published_by"]
         assert name.startswith("vdr-"), "the nightly may write only .well-known/vdr-*"
 
 

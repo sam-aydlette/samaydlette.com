@@ -102,7 +102,7 @@ def test_a_job_that_verifies_loads_the_signers_first():
                 load = next(i for i, r in enumerate(runs) if "_signers.py data/package/signers.json env" in r)
                 assert load < uses[0], (wf, name)
                 seen += 1
-    assert seen == 4
+    assert seen == 7
 
 
 @pytest.mark.parametrize("doc", ["docs/verification.md", "website/trust/index.html"])

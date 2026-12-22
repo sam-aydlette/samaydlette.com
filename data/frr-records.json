@@ -580,7 +580,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#FedRAMP ID gate (every report carries it)"
+          "ref": "trust-publish.yml#Gates over the files to publish (FedRAMP ID, redaction)"
         },
         {
           "kind": "test",
@@ -2369,7 +2369,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Daily KSI metrics (SDR-CSX-KMT)"
+          "ref": "package-build.yml#Daily KSI metrics (SDR-CSX-KMT)"
         },
         {
           "kind": "test",
@@ -2640,10 +2640,6 @@
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         },
@@ -2699,10 +2695,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -2776,7 +2768,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Reconciliation gate (fail closed on drift)"
+          "ref": "evidence-nightly.yml#Reconciliation gate, system layer (live AWS)"
         },
         {
           "kind": "artifact",
@@ -2831,10 +2823,6 @@
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         },
@@ -2864,10 +2852,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -2907,10 +2891,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -3041,10 +3021,6 @@
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         },
@@ -3085,10 +3061,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -3144,10 +3116,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -3212,10 +3180,6 @@
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         }
@@ -3259,7 +3223,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",
@@ -3323,7 +3287,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",
@@ -3392,7 +3356,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",
@@ -3430,10 +3394,6 @@
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
           "kind": "artifact",
           "ref": ".well-known/vdr-report.json"
         }
@@ -3452,10 +3412,6 @@
         {
           "kind": "step",
           "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
-        },
-        {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3503,7 +3459,7 @@
         },
         {
           "kind": "step",
-          "ref": "evidence-nightly.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build and sign CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",

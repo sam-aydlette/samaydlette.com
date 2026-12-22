@@ -75,16 +75,17 @@ def test_dry_run_names_the_actions_and_calls_nothing(tmp_path, capsys, monkeypat
 
 def _nightly_collect_line():
     text = (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text()
-    return next(line.strip() for line in text.splitlines()
-                if "gate-results.jsonl" in line and "> /tmp/gate-results.jsonl" in line)
+    lines = text[text.index("- name: Open, update or close the gate alert issues"):].splitlines()
+    i = next(i for i, line in enumerate(lines) if "find gate-results -name" in line)
+    return lines[i].strip().rstrip("\\") + lines[i + 1].strip()
 
 
 @pytest.mark.parametrize("layout", ["gate-results/gate-results.jsonl",
                                     "gate-results/gate-results-nightly/gate-results.jsonl"])
 def test_the_nightly_alert_job_reads_the_results_in_either_download_layout(tmp_path, layout):
     # One artifact downloads straight into gate-results/; several, into a directory each.
-    # The nightly uploads one, so a subdirectory-only glob found nothing and every gate
-    # failure fell to the fallback issue.
+    # A run stopped in its first gated job uploads one, so a subdirectory-only glob would find
+    # nothing and every gate failure would fall to the fallback issue.
     f = tmp_path / layout
     f.parent.mkdir(parents=True)
     f.write_text(json.dumps({"run": "scripts/system/run-gates.sh scg", "result": "fail", "at": "t"}) + "\n")

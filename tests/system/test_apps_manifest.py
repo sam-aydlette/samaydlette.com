@@ -132,8 +132,8 @@ def test_the_nightly_scans_the_deployed_pin_not_mains():
     import yaml
     jobs = yaml.safe_load(NIGHTLY.read_text())["jobs"]
     assert jobs["apps"]["with"] == {"mode": "deps", "manifest-ref": "${{ needs.pin.outputs.commit }}"}
-    # The manifest the gate requires is written by the refresh job, from the verified deployed commit.
-    take = next(st for st in jobs["refresh"]["steps"] if st.get("name") == "Take the expected scan files")
+    # The manifest the gate requires is written by the collect job, from the verified deployed commit.
+    take = next(st for st in jobs["collect"]["steps"] if st.get("name") == "Take the expected scan files")
     assert 'git show "${SIGNAL_COMMIT}:data/apps.json" > deployed-apps.json' in take["run"]
     assert "cp ../data/apps.json" not in NIGHTLY.read_text(), "no fallback to main's pin"
 

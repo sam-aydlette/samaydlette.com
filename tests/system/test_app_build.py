@@ -9,6 +9,7 @@ test is about what runs, in which mode and with which environment.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -307,7 +308,7 @@ def test_a_malformed_package_path_is_refused(tmp_path, pkg):
     assert r.returncode != 0
 
 
-# --- the nightly: pin and apps hold no credentials; refresh only downloads
+# --- the nightly: pin and apps hold no credentials; collect only downloads
 
 def test_the_nightly_builds_and_scans_without_cloud_credentials():
     jobs = yaml.safe_load((WF / "evidence-nightly.yml").read_text())["jobs"]
@@ -321,18 +322,64 @@ def test_the_nightly_builds_and_scans_without_cloud_credentials():
     assert jobs["apps"]["needs"] == ["pin"] and jobs["pin"]["needs"] == ["sast"]
     checkout = next(st for st in jobs["pin"]["steps"] if "actions/checkout" in st.get("uses", ""))
     assert checkout["with"]["persist-credentials"] is False
-    refresh = jobs["refresh"]
-    assert {"pin", "apps"} <= set(refresh["needs"])
-    runs = " ".join(st.get("run", "") for st in refresh["steps"])
+    collect = jobs["collect"]
+    assert {"pin", "apps"} <= set(collect["needs"])
+    runs = " ".join(st.get("run", "") for st in collect["steps"])
     for direct in ("system/build-apps.sh", "system/scan-sca.sh", "system/app-source.sh", "npm ci", "pip install", "curl -sfL --retry 3 --retry-delay 5 -o ksi-signal.json"):
-        assert direct not in runs, f"the refresh job runs {direct} itself"
-    assert not any("setup-node" in st.get("uses", "") for st in refresh["steps"])
-    assert set(jobs["alert"]["needs"]) == {"sast", "pin", "apps", "refresh"}
+        assert direct not in runs, f"the collect job runs {direct} itself"
+    assert not any("setup-node" in st.get("uses", "") for st in collect["steps"])
+    assert set(jobs["alert"]["needs"]) == {"sast", "pin", "apps", "collect", "package", "publish", "status"}
+    # Every job but the alert reaches the status file and the alert, so a failure anywhere is reported.
+    for job, step in (("status", "Write status beacon"), ("alert", "Open, update or close")):
+        env = next(st["env"] for st in jobs[job]["steps"] if st["name"].startswith(step))
+        assert set(re.findall(r"needs\.(\w+)\.result", env["RESULTS"])) == set(jobs[job]["needs"])
+
+
+def test_the_nightlys_package_and_publish_hold_no_more_than_the_deploys():
+    package, publish = (deploy_workflows.jobs(p)["refresh"] for p in (deploy_workflows.PACKAGE, deploy_workflows.TRUST))
+    assert package["permissions"] == {"contents": "read", "id-token": "write"} and "environment" not in package
+    assert not any("configure-aws-credentials" in st.get("uses", "") or re.search(r"\baws ", st.get("run", "")) for st in package["steps"])
+    assert publish["environment"] == "evidence-nightly" and publish["permissions"] == {"contents": "read", "id-token": "write"}
+    names = [st["name"] for st in publish["steps"]]
+    creds = names.index("Configure AWS credentials")
+    assert publish["steps"][creds]["with"]["role-to-assume"] == "${{ vars.AWS_EVIDENCE_NIGHTLY_ROLE_ARN }}"
+    # Nothing is uploaded, and no credentials are held, until the package verified and every gate passed.
+    for before in ("Verify the refreshed files against the signed manifest", "Reconciliation gate, trust layer",
+                   "Gates over the files to publish (FedRAMP ID, redaction)"):
+        assert names.index(before) < creds and "continue-on-error" not in publish["steps"][names.index(before)]
+    assert not any("cosign sign-blob" in st.get("run", "") for st in publish["steps"]), "it signs nothing"
+
+
+def test_a_deploy_and_a_refresh_never_run_each_others_job():
+    for path, full in ((deploy_workflows.PACKAGE, "package"), (deploy_workflows.TRUST, "publish")):
+        jobs = deploy_workflows.jobs(path)
+        assert set(jobs) == {full, "refresh"}
+        assert jobs[full]["if"] == "${{ !inputs.refresh }}" and jobs["refresh"]["if"] == "${{ inputs.refresh }}"
+    calls = deploy_workflows.jobs(deploy_workflows.DEPLOY)
+    assert "refresh" not in (calls["package"].get("with") or {}) and "refresh" not in calls["publish"]["with"]
+    nightly = deploy_workflows.jobs(deploy_workflows.NIGHTLY)
+    assert nightly["package"]["with"]["refresh"] is True and nightly["publish"]["with"]["refresh"] is True
+
+
+def test_a_failed_system_check_stops_the_reports_and_not_the_metrics():
+    collect = deploy_workflows.jobs(deploy_workflows.NIGHTLY)["collect"]
+    ready = next(st for st in collect["steps"] if st.get("id") == "evidence")["env"]["READY"]
+    assert all(f"steps.{s}.outcome == 'success'" in ready for s in ("detection", "findings", "reconcile"))
+    steps = deploy_workflows.refresh_steps(deploy_workflows.PACKAGE)
+    names = [st["name"] for st in steps]
+    guard = names.index("The system's checks passed")
+    assert "exit 1" in steps[guard]["run"]
+    for name in ("Build VDR Report (FedRAMP 20x Class C)", "Sign VDR report and trend ledger",
+                 "Build and sign CR26 vulnerability reports (VDT, AVI, history)", "Attest VDR provenance (SLSA/in-toto)"):
+        assert names.index(name) > guard and "if" not in steps[names.index(name)], f"{name} runs only after every check passed"
+    assert "!cancelled()" in steps[names.index("Daily KSI metrics (SDR-CSX-KMT)")]["if"]
+    pack = steps[names.index("Build the manifest, pack and screen the refreshed files")]
+    assert pack["env"]["REPORTS"] == "${{ steps.attest.outcome == 'success' }}"
 
 
 def test_the_refresh_binds_to_the_inventory_the_pin_job_verified():
     jobs = yaml.safe_load((WF / "evidence-nightly.yml").read_text())["jobs"]
-    steps = jobs["refresh"]["steps"]
+    steps = jobs["collect"]["steps"]
     names = [st.get("name", "") for st in steps]
     verify = steps[names.index("Verify the pinned inventory")]
     assert "package/verify-signed.sh ksi-signal.json" in verify["run"] and '"$SIGNAL_COMMIT" != "$PINNED_COMMIT"' in verify["run"]

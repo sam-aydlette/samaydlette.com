@@ -172,6 +172,58 @@ def test_the_cli_writes_the_published_document(tmp_path, monkeypatch):
     assert last["persistent_validation"]["runtime"] == {"fresh": False, "divergence": None}
 
 
+# --- the nightly's own result, before it publishes -----------------------------------------
+
+REGISTER = REPO / "infrastructure" / "schemas" / "gate-modes.json"
+RUN = "scripts/system/run-gates.sh "
+BEFORE = ["detection", "reconcile", "pages", "github", "scg", "vdr", "vuln", "reconcile"]
+
+
+def _status(tmp_path, runs, failed=False, **results):
+    p = tmp_path / "results.jsonl"
+    p.write_text("".join(json.dumps({"run": RUN + r, "result": results.get(r, "pass"), "at": "t"}) + "\n" for r in runs))
+    return km.run_status(REGISTER, p, {"feeds": []}, failed, NOW)
+
+
+def test_the_run_status_covers_every_nightly_check_before_the_upload(tmp_path):
+    s = _status(tmp_path, BEFORE)
+    assert s["result"] == "success" and s["reconcile"] == "success" and s["detection"] == {"feeds": []}
+    # The checks it leaves out are the ones that need the files published or about to be, and only those.
+    pending = {c["check"] for c in s["gate_results"] if c["result"] == "not run"}
+    assert pending == set(km.PUBLISH_CHECKS)
+    point = _day(beacon={**_inputs()["beacon"], **s})
+    assert point["persistent_validation"]["nightly"] == {"fresh": True, "result": "success", "failing_checks": []}
+
+
+@pytest.mark.parametrize("bad", ["detection", "reconcile", "pages", "scg", "vuln"])
+def test_a_failed_check_makes_the_day_a_failure(tmp_path, bad):
+    s = _status(tmp_path, BEFORE, **{bad: "fail"})
+    assert s["result"] == "failure"
+    assert s["reconcile"] == ("failure" if bad == "reconcile" else "success")
+
+
+def test_a_check_that_never_ran_or_a_failed_step_is_not_a_success(tmp_path):
+    assert _status(tmp_path, [r for r in BEFORE if r != "pages"])["result"] == "failure"
+    assert _status(tmp_path, BEFORE, failed=True)["result"] == "failure"
+    s = _status(tmp_path, ["detection", "reconcile"], detection="fail")
+    assert s["result"] == "failure" and s["reconcile"] == "not reached", "one layer of two is not a pass"
+
+
+def test_the_cli_takes_the_nightlys_gate_results_and_only_the_nightlys(tmp_path, monkeypatch):
+    sig, results, out = tmp_path / "s.json", tmp_path / "r.jsonl", tmp_path / "m.json"
+    sig.write_text(json.dumps({**_inputs()["deploy_signal"], "signal_id": "sig-1"}))
+    results.write_text("")
+    bkm = _mod("build_ksi_metrics_n", "package/build-ksi-metrics.py")
+    monkeypatch.setattr(km, "verified_runtime", lambda path, now: None)
+    common = ["--ksi-signal", str(sig), "--vdr", str(tmp_path / "absent.json"), "--output", str(out)]
+    assert bkm.main(["--source", "nightly", "--gate-results", str(results), "--run-failed", "true", *common]) == 0
+    nightly = km.load(out)["daily_metric_data"][-1]["persistent_validation"]["nightly"]
+    assert nightly["result"] == "failure" and nightly["fresh"] is True
+    for wrong in (["--source", "nightly"], ["--source", "deploy", "--gate-results", str(results)]):
+        with pytest.raises(SystemExit):
+            bkm.main([*wrong, *common])
+
+
 # --- the SDR carries this deploy's point -------------------------------------------------
 
 def _sdr_check(doc, statuses, now=NOW):

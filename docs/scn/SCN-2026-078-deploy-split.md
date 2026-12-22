@@ -47,6 +47,11 @@ It is Adaptive. It is not Transformative:
   - **Issued reports.** The first deploy verifies each issued Ongoing
     Certification Report under the retired deploy identity and signs it again
     under the package signer. The report files do not change.
+  - **The evidence refresh.** The nightly is split the same way. It collects
+    and checks the system, then calls `package-build.yml` and
+    `trust-publish.yml`. The package signer now signs the refreshed reports;
+    the nightly's identity signs only its status file. Its role and its
+    permissions do not change.
 - **Reason:** the system, the package and the trust surface can each change or
   be replaced without breaking the others (design principle 1).
 - **Customer impact:** none; there are no agency customers. Anyone who pinned
@@ -79,6 +84,16 @@ It is Adaptive. It is not Transformative:
   holds AWS credentials.
   It takes the package as data: a file that would replace anything in its own
   checkout stops the run.
+- **An unattended run can now get the package signature:** the refresh calls
+  the package build without a reviewer. It can rebuild only the vulnerability
+  reports, the KSI metrics and the manifest, on the inventory a reviewed deploy
+  published, and its role can upload only those files. The certificate names
+  the calling workflow, so a verifier can tell the two apart.
+- **The daily persistent-validation result** in the KSI metrics now covers
+  every check before the upload and not the upload itself, which the status
+  file reports. No KSI's status depends on the upload. If a check in the
+  publish step fails, nothing from that run is published, metrics included;
+  before, the metrics still were.
 - **Order of publication:** the site's pages go live at the end of the system
   job, before the package is built. If a later job fails, the new pages are
   live with the previous evidence until the deploy is run again.
@@ -95,5 +110,7 @@ It is Adaptive. It is not Transformative:
 2. `make -C infrastructure verify-published` passes under the new identities.
 3. The issued report verifies under the package signer.
 4. The evidence refresh after the deploy passes and publishes.
-5. The published inventory lists the publish role, and live reconciliation
+5. After the refresh is split, one refresh passes, `verify-published` passes,
+   and the refreshed reports verify under the package signer.
+6. The published inventory lists the publish role, and live reconciliation
    passes.
