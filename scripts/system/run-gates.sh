@@ -5,7 +5,8 @@
 #   run-gates.sh stage STAGE        (any directory; `make gates STAGE=...`)
 #   run-gates.sh detection | kev    (from infrastructure/)
 #   run-gates.sh vdr [EXTRA BUILDER ARGS...]   (from infrastructure/)
-#   run-gates.sh ksi | vuln | claims | reconcile | freshness   (from infrastructure/)
+#   run-gates.sh ksi | vuln | claims | freshness   (from infrastructure/)
+#   run-gates.sh reconcile [system|package|trust]   (from infrastructure/; every layer, in order, without one)
 #   run-gates.sh redaction [FILES...]   (from infrastructure/)
 #   run-gates.sh fedrampid [FILES...]   (from infrastructure/)
 #   run-gates.sh accessibility [SITE_DIR]   (from infrastructure/)
@@ -53,7 +54,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github | scg GUIDE SETTINGS" >&2
+  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile [layer] | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github | scg GUIDE SETTINGS" >&2
   exit 2
 fi
 cmd="$1"
@@ -165,11 +166,22 @@ case "$cmd" in
     # One gate per layer, in order (scripts/lib/_reconcile.py). The evidence refresh
     # collects no inventory; it passes the verified published signal instead.
     inventory="${RECONCILE_INVENTORY:-$here/../../build/system/inventory-components.json}"
-    "${PYTHON:-python3}" "$here/reconcile-system.py" --live --inventory "$inventory"
-    "${PYTHON:-python3}" "$here/../package/reconcile-package.py" --artifacts-dir . \
-      --system-handoff "$here/../../build/system/reconcile-system.json" --collected "$inventory"
-    "${PYTHON:-python3}" "$here/../trust/reconcile-trust.py" --artifacts-dir . --expect-commit "$commit" \
-      --report reconcile-report.json
+    # A layer named alone runs only its gate, which still needs the hand-off of the
+    # layer before it. Each records the same run, so the last result is the overall one.
+    case "$#:${1:-}" in
+      0:) layers="system package trust" ;;
+      1:system|1:package|1:trust) layers="$1" ;;
+      *) echo "run-gates: reconcile takes at most one layer (system, package, trust)" >&2; exit 2 ;;
+    esac
+    for layer in $layers; do
+      case "$layer" in
+        system) "${PYTHON:-python3}" "$here/reconcile-system.py" --live --inventory "$inventory" ;;
+        package) "${PYTHON:-python3}" "$here/../package/reconcile-package.py" --artifacts-dir . \
+          --system-handoff "$here/../../build/system/reconcile-system.json" --collected "$inventory" ;;
+        trust) "${PYTHON:-python3}" "$here/../trust/reconcile-trust.py" --artifacts-dir . --expect-commit "$commit" \
+          --report reconcile-report.json ;;
+      esac
+    done
     ;;
   redaction)
     if [ "$#" -gt 0 ]; then

@@ -766,10 +766,6 @@
       "layer": "trust"
     },
     {
-      "glob": "scripts/trust/fetch-verified.sh",
-      "layer": "trust"
-    },
-    {
       "glob": "scripts/trust/published-set.py",
       "layer": "trust"
     },
@@ -931,6 +927,18 @@
     {
       "glob": "scripts/system/collect-findings.py",
       "layer": "system"
+    },
+    {
+      "glob": "scripts/system/collect-references.py",
+      "layer": "system"
+    },
+    {
+      "glob": "scripts/package/fetch-verified.sh",
+      "layer": "package"
+    },
+    {
+      "glob": "data/package/signers.json",
+      "layer": "package"
     }
   ],
   "transitional": [

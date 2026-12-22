@@ -116,13 +116,10 @@ env:
   # The published-freshness windows live in governed registers, one per layer
   # (infrastructure/schemas/freshness-{system,package,trust}.json, REQ-PUB-2);
   # the freshness check below reads its window from there, not from this workflow.
-  # The identity that signs the published inventory. The nightly binds its VDR to
+  # The identity that signs the published inventory is not here: each job that
+  # verifies loads it from data/package/signers.json. The nightly binds its VDR to
   # an artifact it fetched over the public internet, so it verifies that artifact
-  # against this pinned identity before trusting a single byte of it.
-  DEPLOY_SIGNER_IDENTITY: 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
-  # Not named COSIGN_*: cosign reads COSIGN_<FLAG> variables as flags, and as
-  # --oidc-issuer this one makes cosign v3 sign-blob refuse to run.
-  CERT_OIDC_ISSUER: https://token.actions.githubusercontent.com
+  # against the pinned identity before trusting a single byte of it.
 
 jobs:
   # ===========================================================================
@@ -214,6 +211,11 @@ jobs:
 
     - name: Install cosign
       uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The pinned signer identities and issuer, from the one register that holds
+    # them (data/package/signers.json).
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
 
     # -------------------------------------------------------------------------
     # BIND TO THE PUBLISHED CANONICAL INVENTORY
@@ -348,6 +350,11 @@ jobs:
 
     - name: Install cosign
       uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The pinned signer identities and issuer, from the one register that holds
+    # them (data/package/signers.json).
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
 
     - name: Download SAST results
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -618,7 +625,7 @@ jobs:
             curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "${SITE_ORIGIN}/.well-known/$name.bundle"
             ok=0
             for identity in "${DEPLOY_SIGNER_IDENTITY}" \
-                "https://github.com/${{ github.repository }}/.github/workflows/evidence-nightly.yml@refs/heads/main"; do
+                "${NIGHTLY_SIGNER_IDENTITY}"; do
               if cosign verify-blob --bundle "previous-$name.bundle" --certificate-identity "$identity" \
                    --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" "previous-$name.json" 2>/dev/null; then ok=1; break; fi
             done
@@ -659,7 +666,7 @@ jobs:
         # 1) signature + identity (trust), against THIS workflow's identity.
         cosign verify-blob-attestation --new-bundle-format \
           --bundle vdr-report.json.intoto.jsonl --type slsaprovenance1 \
-          --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/evidence-nightly.yml@refs/heads/main" \
+          --certificate-identity "${NIGHTLY_SIGNER_IDENTITY}" \
           --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
           vdr-report.json
         # 2) the dependency-free consumer checks the bindings (subject==artifact,
@@ -812,8 +819,8 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
-        bash ../scripts/trust/fetch-verified.sh secure-configuration-guide scg-guide.json \
-          'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
+        bash ../scripts/package/fetch-verified.sh secure-configuration-guide scg-guide.json \
+          "${DEPLOY_SIGNER_IDENTITY}"
         [ -f scg-guide.json ] || { echo "::error::no published secure configuration guide"; exit 1; }
         curl -fsS --retry 3 --retry-delay 5 -o security-settings.json \
           https://samaydlette.com/.well-known/security-settings.json \
@@ -899,7 +906,7 @@ jobs:
     # when it was signed) and the runtime signal (checked against its key). A
     # failed run still records its day: that is the persistent-validation status.
     # It appends to the published history only after the history's signature
-    # verifies against the deploy or this workflow (scripts/trust/fetch-verified.sh).
+    # verifies against the deploy or this workflow (scripts/package/fetch-verified.sh).
     # The role writes `.well-known/ksi-metrics*`, its second prefix
     # (infrastructure/bootstrap/evidence-nightly.tf). The SDR, which carries this
     # history, stays on the reviewed deploy path.
@@ -909,10 +916,9 @@ jobs:
       working-directory: infrastructure
       env:
         DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-        NIGHTLY_SIGNER_IDENTITY: 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
       run: |
         set -euo pipefail
-        bash ../scripts/trust/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
+        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
           "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         args=(--source nightly --ksi-signal ksi-signal.json --vdr vdr-report.json
               --runtime-signal ksi-signal-runtime.json)
@@ -949,12 +955,11 @@ jobs:
       working-directory: infrastructure
       env:
         DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
-        NIGHTLY_SIGNER_IDENTITY: 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
         VDR_PUBLISHED: ${{ steps.publish.outcome == 'success' }}
         METRICS_PUBLISHED: ${{ steps.metrics.outcome == 'success' }}
       run: |
         set -euo pipefail
-        bash ../scripts/trust/fetch-verified.sh package-manifest package-manifest-previous.json \
+        bash ../scripts/package/fetch-verified.sh package-manifest package-manifest-previous.json \
           "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         if [ ! -f package-manifest-previous.json ]; then
           echo "No package manifest published yet; the next deploy writes the first one."; exit 0

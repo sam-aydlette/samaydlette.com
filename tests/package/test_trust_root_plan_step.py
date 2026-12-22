@@ -147,7 +147,7 @@ def test_an_unreadable_trust_root_state_fails_the_deploy(tmp_path):
 def test_the_inventory_and_the_boundary_map_use_that_one_snapshot():
     ksi = deploy_step("Build deploy-time KSI signal")
     assert ksi["env"]["BOOTSTRAP_STATE_JSON"] == "tfstate-bootstrap.json"
-    boundary = deploy_step("Build the boundary map")["run"]
+    boundary = deploy_step("Collect the resource references (from Terraform state)")["run"]
     assert "-chdir=bootstrap" not in boundary and "tfstate-bootstrap.json" in boundary
 
 

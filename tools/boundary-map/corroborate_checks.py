@@ -19,19 +19,21 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
+from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "lib"))
+import _signers  # noqa: E402
+
 REPOSITORY = "sam-aydlette/samaydlette.com"
-ISSUER = "https://token.actions.githubusercontent.com"
-WORKFLOWS = {
-    "deploy": ".github/workflows/deploy-with-opa.yml",
-    "nightly": ".github/workflows/evidence-nightly.yml",
-}
+ISSUER = _signers.ISSUER
+SIGNERS = _signers.load(Path(__file__).resolve().parents[2] / "data" / "package" / "signers.json")["signers"]
 
 
 def expected_identity(signer: str) -> str:
     """The certificate identity of one publishing workflow, pinned to main."""
-    return f"https://github.com/{REPOSITORY}/{WORKFLOWS[signer]}@refs/heads/main"
+    return SIGNERS[signer]
 
 
 def section(findings: list[dict[str, Any]], compared: int, unchecked: list[dict[str, Any]] | None = None,
@@ -68,8 +70,8 @@ def signed_artifacts(freshness: dict[str, Any]) -> list[dict[str, Any]]:
     runtime_signing_key)."""
     out = []
     for a in freshness.get("artifacts", []):
-        signers = [s for s in WORKFLOWS if s in a.get("published_by", [])]
-        if not a.get("signed") or a.get("cadence") not in WORKFLOWS or not signers:
+        signers = [s for s in SIGNERS if s in a.get("published_by", [])]
+        if not a.get("signed") or a.get("cadence") not in SIGNERS or not signers:
             continue
         p = a["path"]
         if p.endswith(".intoto.jsonl"):

@@ -1,4 +1,4 @@
-"""The boundary map is built from the inventory, the classification and Terraform state.
+"""The boundary map is built from the inventory, the classification and the system's resource references.
 
 Pure-function tests over a synthetic three-component system. Account numbers use the
 AWS documentation example (this repo is public).
@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -17,6 +19,16 @@ spec = importlib.util.spec_from_file_location("bbg", REPO / "scripts" / "package
 assert spec and spec.loader
 bbg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bbg)
+_cspec = importlib.util.spec_from_file_location("collect_references", REPO / "scripts" / "system" / "collect-references.py")
+assert _cspec and _cspec.loader
+refs = importlib.util.module_from_spec(_cspec)
+_cspec.loader.exec_module(refs)
+
+
+def handoff(signal, states):
+    """What the system hands the package, as a file would carry it."""
+    return json.loads(json.dumps(refs.collect(signal["components"], states)))
+
 
 ACCOUNT = "123456789012"
 FN_ARN = f"arn:aws:lambda:us-east-2:{ACCOUNT}:function:app"
@@ -72,10 +84,12 @@ VDR = {"findings": [{"component_id": "aws::function::app", "is_blocking": True, 
 
 
 def build(**overrides):
-    args = dict(signal=SIGNAL, classification=CLASSIFICATION, states=[STATE], offering={}, vdr=VDR,
+    args = dict(signal=SIGNAL, classification=CLASSIFICATION, offering={}, vdr=VDR,
                 trust_root_plan={"status": "changes_pending", "changes": [{"address": "aws_iam_role.app", "actions": ["update"]}]},
                 commit="c", now="2026-09-28T00:00:00+00:00")
+    states = overrides.pop("states", [STATE])
     args.update(overrides)
+    args.setdefault("references", handoff(args["signal"], states))
     return bbg.build(**args)
 
 
@@ -131,8 +145,52 @@ def test_flags_findings_and_public_classification_only():
 def test_published_map_carries_no_arn_or_account_id():
     text = json.dumps(build())
     assert "arn:aws" not in text and ACCOUNT not in text
-    with pytest.raises(SystemExit):
-        bbg.check_redaction(json.dumps({"x": ROLE_ARN}))
+
+
+def test_the_hand_off_carries_no_state_value():
+    # A secret, an ARN and an account number in state reach neither the hand-off nor the map.
+    state = json.loads(json.dumps(STATE))
+    state["values"]["root_module"]["resources"][0]["values"]["environment"] = [{"variables": {"TOKEN": "s3cr3t-value"}}]
+    text = json.dumps(handoff(SIGNAL, [state]))
+    assert "s3cr3t-value" not in text and "arn:aws" not in text and ACCOUNT not in text
+
+
+def _run_collector(tmp_path, components, state):
+    (tmp_path / "inventory.json").write_text(json.dumps({"components": components}))
+    if state is not None:
+        (tmp_path / "state.json").write_text(state)
+    out = tmp_path / "references.json"
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "system" / "collect-references.py"),
+                        "--state", str(tmp_path / "state.json"), "--inventory", str(tmp_path / "inventory.json"),
+                        "--output", str(out)], capture_output=True, text=True)
+    return r, out
+
+
+def test_the_collector_writes_the_hand_off(tmp_path):
+    r, out = _run_collector(tmp_path, SIGNAL["components"], json.dumps(STATE))
+    assert r.returncode == 0, r.stderr
+    assert json.loads(out.read_text()) == handoff(SIGNAL, [STATE])
+
+
+@pytest.mark.parametrize("state", [None, "", '{"values": {"password": "s3cr3t-value"'])
+def test_a_state_that_cannot_be_read_stops_the_collector_and_is_never_quoted(tmp_path, state):
+    r, out = _run_collector(tmp_path, SIGNAL["components"], state)
+    assert r.returncode == 1 and not out.exists()
+    assert "s3cr3t-value" not in r.stdout + r.stderr
+
+
+def test_a_name_that_would_leak_an_address_stops_the_collector(tmp_path):
+    comps = [{"component_id": "aws::function::x", "type": "function", "native_id": "x", "attributes": {"name": "a@example.com"}}]
+    r, out = _run_collector(tmp_path, comps, json.dumps(STATE))
+    assert r.returncode == 1 and not out.exists()
+    assert "email address" in r.stderr and "a@example.com" not in r.stderr
+
+
+def test_a_component_the_hand_off_does_not_describe_stops_the_map():
+    stale = handoff(SIGNAL, [STATE])
+    del stale["components"]["aws::iam_role::app"]
+    with pytest.raises(SystemExit, match="aws::iam_role::app"):
+        build(references=stale)
 
 
 def test_shared_names_are_not_evidence_of_a_reference():
@@ -175,7 +233,8 @@ def _graph(components, resources):
     signal = {"signal_id": "s", "components": components}
     classification = {"zones": [{"key": "system", "label": "S", "boundary": True}],
                       "groups": [{"key": "g", "zone": "system", "label": "G", "match": ["aws::*"]}], "declared": [], "flows": []}
-    return bbg.build(signal=signal, classification=classification, states=[{"values": {"root_module": {"resources": resources}}}],
+    return bbg.build(signal=signal, classification=classification,
+                     references=handoff(signal, [{"values": {"root_module": {"resources": resources}}}]),
                      offering={}, vdr=None, trust_root_plan=None, commit="c", now="2026-10-01T00:00:00+00:00")
 
 

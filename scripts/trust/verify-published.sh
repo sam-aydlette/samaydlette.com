@@ -32,7 +32,6 @@
 set -euo pipefail
 
 BASE="${1:-https://samaydlette.com/.well-known}"
-IDENTITY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
 # The VDR — and only the VDR — has a second legitimate publisher. The deploy
 # workflow cannot run unattended (it applies Terraform and is bound to a
 # reviewed environment), so the nightly refresh that keeps the vulnerability
@@ -45,9 +44,13 @@ IDENTITY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/depl
 # claim is unchanged: the evidence was produced by this repo's pinned CI, not by
 # a person with a key. Everything else — the canonical inventory, the SDR —
 # still verifies against the deploy identity alone.
-NIGHTLY_IDENTITY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
-ISSUER='https://token.actions.githubusercontent.com'
+# The pins live in one register (data/package/signers.json), read here from your
+# clone, never from the site being checked.
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+signer() { python3 "$SCRIPTS/../lib/_signers.py" "$SCRIPTS/../../data/package/signers.json" "$@"; }
+IDENTITY="$(signer identity deploy)"
+NIGHTLY_IDENTITY="$(signer identity nightly)"
+ISSUER="$(signer issuer)"
 
 # Verify a blob signature against any of the accepted publisher identities.
 # Fails only if NO accepted identity validates it.
