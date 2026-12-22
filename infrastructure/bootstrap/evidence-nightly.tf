@@ -69,6 +69,49 @@ data "aws_iam_policy_document" "evidence_nightly_trust" {
       values   = ["${var.github_repo}/.github/workflows/evidence-nightly.yml@refs/heads/main"]
     }
   }
+
+  # The nightly's publish job once it moves to trust-publish.yml (SCN-2026-070,
+  # phase 11b): same environment, same permissions, only when the nightly calls it.
+  statement {
+    sid     = "CalledTrustPublish"
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repo}:environment:${var.evidence_nightly_environment}"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:repository_id"
+      values   = [var.github_repository_id]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:job_workflow_ref"
+      values   = ["${var.github_repo}/.github/workflows/trust-publish.yml@refs/heads/main"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:workflow"
+      values   = [var.evidence_nightly_workflow_name]
+    }
+  }
 }
 
 resource "aws_iam_role" "evidence_nightly" {

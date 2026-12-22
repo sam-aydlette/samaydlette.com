@@ -80,6 +80,12 @@ Each phase is one PR, with its own plan approved before work starts.
     Terraform state, and hands the package which component references which;
     the signer identities move to one register, `data/package/signers.json`;
     and reconciliation can run one layer at a time.
+    Then the bootstrap stack gains a publish role that can write only the
+    published evidence, and the deploy and nightly roles also accept the new
+    called workflows, each pinned to its caller. The operator applies this
+    just before the workflow split deploys, because the new role raises an
+    Access Analyzer finding that needs a decision and the trust changes read
+    as drift until a deploy republishes the inventory.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.
