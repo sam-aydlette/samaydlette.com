@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -33,27 +32,41 @@ from typing import Any
 SCHEMA = "trust-center/1"
 REPO = Path(__file__).resolve().parents[2]
 
-# Freshness windows, from the governed config (infrastructure/schemas/
-# freshness-config.json) that the watchdog alarms and the published-evidence
-# check also read, so the trust center reports against the thresholds that page
-# the operator. Loaded at import and fail-closed: no config, no trust center.
-# FRESHNESS_CONFIG names another file (tests); it is validated the same way.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "package"))
 from _freshness import load_freshness_config  # noqa: E402
-from _common import fedramp_id  # noqa: E402
 import _rules  # noqa: E402
 
-FRESHNESS: dict[str, Any] = load_freshness_config(
-    os.environ.get("FRESHNESS_CONFIG") or REPO / "infrastructure" / "schemas" / "freshness-config.json")
-VDR_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/vdr-report.json"]
-RUNTIME_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/ksi-signal-runtime.json"]
-# The independent corroboration (RAMPART on TAP) runs on the operator's machine;
-# older than this, the map is no longer independently checked.
-CORROBORATION_MAX_AGE_HOURS = FRESHNESS["windows"][".well-known/boundary-corroboration.json"]
-CORROBORATION_MAX_AGE_DAYS = CORROBORATION_MAX_AGE_HOURS / 24
-FRESHNESS_SOURCE = "infrastructure/schemas/freshness-config.json"
+# The trust layer's own freshness register. The system's and the package's come
+# in the package manifest, so this script names no other layer's register.
+TRUST_REGISTER = "infrastructure/schemas/freshness-trust.json"
+
+# Set by use_freshness() before anything is built; empty, a lookup fails.
+FRESHNESS: dict[str, Any] = {}
+
+
+def use_freshness(manifest: str | Path) -> None:
+    """Load the governed windows the watchdog alarms and the published-evidence check also use, so the trust center
+    reports against the thresholds that page the operator. Fail-closed: no windows, no trust center."""
+    cfg = load_freshness_config(manifest, REPO / TRUST_REGISTER)
+    for r in cfg["registers"]:
+        r["source"] = r["source"] or TRUST_REGISTER
+    FRESHNESS.clear()
+    FRESHNESS.update(cfg)
+
+
+def window(name: str) -> float:
+    """The maximum age, in hours, of a published artifact."""
+    return FRESHNESS["windows"][f".well-known/{name}"]
+
+
+def window_source(name: str) -> str:
+    """The register that sets an artifact's window."""
+    layer = next(a["layer"] for a in FRESHNESS["artifacts"] if a["path"] == f".well-known/{name}")
+    return next(r["source"] for r in FRESHNESS["registers"] if r["layer"] == layer)
+
+
 # An accepted exception this close to expiry is a renewal decision now, not later.
 EXCEPTION_WARNING_DAYS = 30
 # Days of escalation-rate history the artifact carries forward.
@@ -145,7 +158,6 @@ OPTIONS = {
 SINCE_BASES = ("recorded", "derived", "observed", "first_observed")
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
-OFFERING = REPO / "data" / "cds" / "offering.json"
 
 
 def options(sources: dict[str, str]) -> dict[str, list[str]]:
@@ -259,9 +271,9 @@ def corroboration_verdict(report: dict[str, Any] | None, now: datetime) -> tuple
         parts.append(f"{s['relationships_tap_only']} relationship(s) the map does not draw")
     if s.get("relationships_compared") == 0:
         parts.append("no relationship was compared")
-    stale = days is None or days > CORROBORATION_MAX_AGE_DAYS
+    stale = days is None or days > window("boundary-corroboration.json") / 24
     when = "" if days is None else ("today" if days < 1 else f"{days:g} days ago")
-    detail = "; ".join(parts) + (f"; checked {when} (window {CORROBORATION_MAX_AGE_DAYS:g} days)." if when else ".")
+    detail = "; ".join(parts) + (f"; checked {when} (window {window('boundary-corroboration.json') / 24:g} days)." if when else ".")
     differs = (any(s.get(k) for k in ("tap_only", "map_only", "tag_differences", "relationships_tap_only"))
                or s.get("relationships_compared") == 0)
     # rampart-corroboration/2: one line per section. Anything short of agreement,
@@ -333,9 +345,9 @@ def build_picture(inp: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
     else:
         div = runtime.get("divergence") or {}
         age = _age_hours(runtime.get("emitted_at"), now)
-        stale = age is None or age > RUNTIME_MAX_AGE_HOURS
+        stale = age is None or age > window("ksi-signal-runtime.json")
         detail = f"{div.get('status', 'unknown')}: {div.get('ksis_compared', 0)} KSIs compared, {len(div.get('regressions', []))} regressed, {len(div.get('unassessed', []))} not assessed"
-        detail += f"; {age} h old (window {RUNTIME_MAX_AGE_HOURS:g} h)." if age is not None else "."
+        detail += f"; {age} h old (window {window('ksi-signal-runtime.json'):g} h)." if age is not None else "."
         add("runtime", "Runtime evidence (daily emitter)",
             "ok" if div.get("status") == "converged" and not stale else "attention",
             detail, runtime.get("emitted_at"), "/.well-known/ksi-signal-runtime.json")
@@ -345,11 +357,11 @@ def build_picture(inp: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
         add("vulnerability_scan", "Nightly vulnerability evidence", "not_observed", "The nightly status beacon could not be read at build time.")
     else:
         age = _age_hours(nightly.get("finished_at"), now)
-        fresh = age is not None and age <= VDR_MAX_AGE_HOURS
+        fresh = age is not None and age <= window("vdr-report.json")
         add("vulnerability_scan", "Nightly vulnerability evidence",
             "ok" if nightly.get("result") == "success" and fresh else "attention",
             f"Last nightly run: {nightly.get('result', 'unknown')}"
-            + (f", {age} h ago (window {VDR_MAX_AGE_HOURS:g} h)." if age is not None else "."),
+            + (f", {age} h ago (window {window('vdr-report.json'):g} h)." if age is not None else "."),
             nightly.get("finished_at"), "/.well-known/vdr-status.json")
 
     add_corroboration(add, inp.get("corroboration"), now)
@@ -505,9 +517,9 @@ def _queue_items(inp: dict[str, Any], now: datetime, log: list[dict[str, Any]],
                                  f"{len(unassessed)} KSI(s) not assessed at runtime: {', '.join(unassessed)}",
                                  since=runtime.get("emitted_at"), refs=["/.well-known/ksi-signal-runtime.json"]))
         age = _age_hours(runtime.get("emitted_at"), now)
-        if age is None or age > RUNTIME_MAX_AGE_HOURS:
+        if age is None or age > window("ksi-signal-runtime.json"):
             emitted = _parse_time(runtime.get("emitted_at"))
-            stale_at = (emitted + timedelta(hours=RUNTIME_MAX_AGE_HOURS)).isoformat(timespec="seconds") if emitted else None
+            stale_at = (emitted + timedelta(hours=window("ksi-signal-runtime.json"))).isoformat(timespec="seconds") if emitted else None
             out.append(_decision("runtime_stale", "runtime-stale", "The runtime signal is past its freshness window",
                                  since=stale_at, basis="derived"))
 
@@ -579,13 +591,13 @@ def build_policy_catalog(inp: dict[str, Any]) -> dict[str, Any]:
             "about": "Numbers the automation acts on. Each is set in code and changes only in review.",
             "items": [
                 {"name": "Remediation SLA (FedRAMP Class C)", "value": "2 to 192 days by PAIN, internet reachability and exploitability; none for N1", "source": "FedRAMP machine-readable rules (VDR-TFR-PVR), pinned in infrastructure/schemas/fedramp-rules/"},
-                {"name": "Vulnerability evidence freshness", "value": f"{VDR_MAX_AGE_HOURS:g} hours", "source": FRESHNESS_SOURCE},
-                {"name": "Runtime evidence freshness", "value": f"{RUNTIME_MAX_AGE_HOURS:g} hours", "source": FRESHNESS_SOURCE},
+                {"name": "Vulnerability evidence freshness", "value": f"{window('vdr-report.json'):g} hours", "source": window_source("vdr-report.json")},
+                {"name": "Runtime evidence freshness", "value": f"{window('ksi-signal-runtime.json'):g} hours", "source": window_source("ksi-signal-runtime.json")},
                 {"name": "Runtime divergence pre-flight staleness", "value": "48 hours", "source": inp["sources"]["runtime_divergence"]},
-                {"name": "Independent corroboration freshness", "value": f"{CORROBORATION_MAX_AGE_DAYS:g} days", "source": FRESHNESS_SOURCE},
+                {"name": "Independent corroboration freshness", "value": f"{window('boundary-corroboration.json') / 24:g} days", "source": window_source("boundary-corroboration.json")},
                 {"name": "Published evidence freshness (every /.well-known/ output)",
                  "value": f"{len(FRESHNESS['windows'])} artifacts, {min(FRESHNESS['windows'].values()):g} to {max(FRESHNESS['windows'].values()):g} hours",
-                 "source": FRESHNESS_SOURCE},
+                 "source": ", ".join(r["source"] for r in FRESHNESS["registers"])},
                 {"name": "Exception renewal warning", "value": f"{EXCEPTION_WARNING_DAYS} days before expiry", "source": "scripts/trust/build-trust-center.py"},
                 {"name": "Minimum TLS policy", "value": str(config.get("tls", {}).get("minimum")), "source": inp["sources"]["policy_config"]},
                 {"name": "Required resource tags", "value": ", ".join(config.get("required_tags", [])), "source": inp["sources"]["policy_config"]},
@@ -756,6 +768,14 @@ def build_posture(inp: dict[str, Any]) -> dict[str, Any]:
     return {"rules": summary["rules"], "ksis": summary["ksis"], "regressions": summary.get("regressions")}
 
 
+def offering_id(signal: dict[str, Any]) -> str:
+    """The offering's FedRAMP ID (CDS-CSO-FID), as this build's signed inventory names it."""
+    fid = signal.get("fedramp_id")
+    if not isinstance(fid, str) or not fid.strip():
+        sys.exit("build-trust-center: the KSI signal names no FedRAMP ID (CDS-CSO-FID, fail-closed)")
+    return fid
+
+
 def build_apps(inp: dict[str, Any]) -> list[dict[str, Any]]:
     """The factory's apps (data/apps.json) and the boundary groups each one
     uses (the `app` field on a group in docs/boundary/boundary-classification.json).
@@ -888,7 +908,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         "schema": SCHEMA,
         "generated_at": now.isoformat(timespec="seconds"),
         "commit": commit,
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": offering_id(inp["signal"]),
         "ksi_signal_id": signal_id,
         "system": {"id": inp["signal"].get("system_id"), "impact_level": (inp["signal"].get("categorization") or {}).get("impact_level")},
         "picture": build_picture(inp, now),
@@ -896,13 +916,12 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         "profile": (inp["vdr"].get("methodology") or {}).get("profile"),
         # The page re-checks the two evidence streams that change between
         # deploys (runtime signal, nightly beacon) live, against these windows.
-        "freshness_windows_hours": {"runtime": RUNTIME_MAX_AGE_HOURS, "vulnerability_scan": VDR_MAX_AGE_HOURS,
-                                    "corroboration": CORROBORATION_MAX_AGE_HOURS},
+        "freshness_windows_hours": {"runtime": window("ksi-signal-runtime.json"), "vulnerability_scan": window("vdr-report.json"),
+                                    "corroboration": window("boundary-corroboration.json")},
         # Which governed windows this build used (REQ-GOV-1: outputs record the
         # version of the configuration they were built under).
-        "freshness_config": {"version": FRESHNESS["version"], "sha256": FRESHNESS["sha256"], "source": FRESHNESS_SOURCE,
-                             "decided_by": FRESHNESS["decided_by"], "decided_on": FRESHNESS["decided_on"],
-                             "review_by": FRESHNESS["review_by"], "windows_hours": FRESHNESS["windows"]},
+        "freshness_config": {"sha256": FRESHNESS["sha256"], "registers": FRESHNESS["registers"],
+                             "windows_hours": FRESHNESS["windows"]},
         "decisions_pending": pending,
         # What the page needs to rebuild the date-driven part of the queue live,
         # so an empty queue is true on the day it is read, not only the day it
@@ -948,6 +967,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Build the trust center's data from this build's artifacts and registers.")
     ap.add_argument("--ksi-signal", default="ksi-signal.json")
     ap.add_argument("--vdr", default="vdr-report.json")
+    ap.add_argument("--manifest", default="package-manifest.json",
+                    help="this build's package manifest, which carries the system and package freshness registers")
     ap.add_argument("--reconcile-report", default="reconcile-report.json")
     ap.add_argument("--boundary-map", default="boundary-map.json")
     ap.add_argument("--trust-root-plan", default="trust-root-plan.json")
@@ -982,6 +1003,7 @@ def main() -> None:
                 sys.exit(f"build-trust-center: {path} is not JSON")
             return None
 
+    use_freshness(a.manifest)
     tc_inputs = load(a.inputs)
     inp = {
         "signal": load(a.ksi_signal), "vdr": load(a.vdr),

@@ -69,7 +69,11 @@ Each phase is one PR, with its own plan approved before work starts.
     bundle").
 11. The deploy and evidence workflows split into system, package and trust
     workflows around that bundle. This needs an operator apply of the bootstrap
-    OIDC trust policies.
+    OIDC trust policies. First, the freshness register splits into one
+    register per layer (`infrastructure/schemas/freshness-*.json`), with every
+    window unchanged; the package manifest carries the system and package
+    registers to the trust layer; and the FedRAMP ID moves to
+    `data/system-profile.json`.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.

@@ -1,4 +1,4 @@
-"""The evidence registry: infrastructure/schemas/freshness-config.json.
+"""The evidence registry: the three registers, infrastructure/schemas/freshness-{system,package,trust}.json.
 
 One entry per published artifact names its window, signature, publishers and
 generator. These tests hold the code to it: each generator exists and runs in
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "system"))
@@ -80,7 +81,7 @@ def problems(cfg, frr=None):
 
 @pytest.fixture(scope="module")
 def cfg():
-    return _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
+    return freshness_registers.merged()
 
 
 def test_the_registry_agrees_with_the_code_and_the_rule_register(cfg):
@@ -122,14 +123,14 @@ def test_unregistered_rule_evidence_is_caught(cfg):
 
 @pytest.mark.parametrize("gen", ["", "../outside.py", "scripts/../x.py", "website/x.js", "/abs/scripts/x.py", None])
 def test_a_malformed_generator_is_refused(cfg, gen):
-    raw = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    raw = freshness_registers.raw("system")
     raw["artifacts"][0]["generator"] = gen
     with pytest.raises(SystemExit, match="generator"):
         _freshness.validate_freshness_config(raw)
 
 
 def test_an_entry_without_a_generator_is_refused():
-    raw = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    raw = freshness_registers.raw("system")
     del raw["artifacts"][0]["generator"]
     with pytest.raises(SystemExit, match="missing keys \\['generator'\\]"):
         _freshness.validate_freshness_config(raw)

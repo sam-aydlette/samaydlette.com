@@ -2,11 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://samaydlette.com/.well-known/freshness-config.schema.json",
   "title": "Published-evidence freshness configuration",
-  "description": "Governed maximum age for each artifact published under /.well-known/. Uniqueness of paths and the presence of the artifacts consumers depend on are validated in code (scripts/lib/_common.py load_freshness_config, infrastructure/evidence-sla-watchdog/logic.mjs parseConfig).",
+  "description": "Governed maximum age for each artifact published under /.well-known/. Uniqueness of paths and the presence of the artifacts consumers depend on are validated in code (scripts/lib/_freshness.py load_freshness_config, infrastructure/evidence-sla-watchdog/logic.mjs parseConfig).",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "version",
+    "layer",
     "decided_by",
     "decided_on",
     "review_by",
@@ -20,6 +21,10 @@
     "version": {
       "type": "string",
       "minLength": 1
+    },
+    "layer": {
+      "enum": ["system", "package", "trust"],
+      "description": "The layer that publishes, or whose code writes, every artifact listed here."
     },
     "description": {
       "type": "string"

@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 yaml = pytest.importorskip("yaml")
 
@@ -148,8 +149,7 @@ def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the
     sys.path.insert(0, str(REPO / "scripts" / "package"))
     sys.path.insert(0, str(REPO / "scripts" / "trust"))
     sys.path.insert(0, str(REPO / "scripts" / "lib"))
-    from _freshness import load_freshness_config
-    art = next(a for a in load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"] if a["path"] == ".well-known/conformance-results.json")
+    art = next(a for a in freshness_registers.merged()["artifacts"] if a["path"] == ".well-known/conformance-results.json")
     assert art["signed"] and art["signature"] == ".well-known/conformance-results.bundle"
 
 

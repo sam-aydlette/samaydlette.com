@@ -182,6 +182,12 @@ case "$cmd" in
     fi
     ;;
   fedrampid)
+    if [ "$#" -eq 0 ]; then
+      # Every FedRAMP report the deploy publishes, the Trust Center's included.
+      reports=$("${PYTHON:-python3}" "$here/../trust/published-set.py" reports --by deploy) || exit 1
+      # shellcheck disable=SC2086  # a word list by design
+      set -- $reports
+    fi
     "${PYTHON:-python3}" "$here/../package/check-fedramp-id.py" "$@"
     ;;
   accessibility)
@@ -242,8 +248,11 @@ case "$cmd" in
     echo "a11y: the rendered Trust Center has no gating accessibility issue"
     ;;
   freshness)
+    # The windows, as the package hands them to the trust layer.
+    windows=package-registers.json
+    "${PYTHON:-python3}" "$here/../package/build-package-manifest.py" --registers-only --output "$windows"
     built=$(sha256sum vdr-report.json | awk '{print $1}')
-    "${PYTHON:-python3}" "$here/../trust/check-evidence-freshness.py" \
+    "${PYTHON:-python3}" "$here/../trust/check-evidence-freshness.py" --manifest "$windows" \
       --url "${SITE_ORIGIN:-https://samaydlette.com}/.well-known/vdr-report.json" \
       --expect-sha256 "$built" --retries 12 --retry-delay 20
     ;;

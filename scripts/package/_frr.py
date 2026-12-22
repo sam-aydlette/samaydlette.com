@@ -140,11 +140,14 @@ def _resolve_step(ref, repo):
     return None if step in _step_names(str(path)) else f"no step named {step!r} in {wf}"
 
 
-def resolver(repo=REPO, freshness_path=None, decisions_path=None):
+def resolver(repo=REPO, decisions_path=None):
     """A function evidence -> None when it resolves, else the reason it doesn't."""
     repo = Path(repo)
+    # All three registers: a rule's evidence can be any published artifact, the
+    # Trust Center included (accepted in layers.json).
     published = {a["path"] for a in _freshness.load_freshness_config(
-        freshness_path or repo / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]}
+        *(repo / "infrastructure" / "schemas" / n
+          for n in ("freshness-system.json", "freshness-package.json", "freshness-trust.json")))["artifacts"]}
     in_force = {r["id"] for r in _decisions.in_force(_decisions.load(decisions_path or repo / "data" / "system" / "decisions.json"))}
 
     def resolve(ev):

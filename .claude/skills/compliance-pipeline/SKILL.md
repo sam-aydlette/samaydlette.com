@@ -24,7 +24,7 @@ Supporting files. Read them before planning:
 
 1. Change the generator in `scripts/`, never its output.
 2. Every artifact builds from one inventory `signal_id` and carries it.
-3. A new artifact published under `/.well-known/` needs a freshness window in `infrastructure/schemas/freshness-config.json`, with who decided it and a review date. Otherwise `tests/trust/test_freshness_config.py` fails. Never put a window back as a literal.
+3. A new artifact published under `/.well-known/` needs a freshness window in the register of the layer that writes it (`infrastructure/schemas/freshness-system.json`, `freshness-package.json` or `freshness-trust.json`), with who decided it and a review date. Otherwise `tests/trust/test_freshness_config.py` fails. Never put a window back as a literal.
 4. Keep one unit test per gate invariant, plus a committed broken fixture that must fail the gate.
 5. Each script lives in its layer's folder (`scripts/system/`, `scripts/package/`, `scripts/trust/`). Shared helpers live in `scripts/lib/`, which names no repository path: a caller passes in every file it reads. Scripts reach both through an `__file__`-relative `sys.path.insert`, so each stays standalone-runnable from any cwd. A new shared module is a check-in.
 6. Never edit the vendored FedRAMP schemas in `infrastructure/schemas/fedramp-2026-06-24/`. The loader refuses any file whose hash differs from `SOURCES.json`.

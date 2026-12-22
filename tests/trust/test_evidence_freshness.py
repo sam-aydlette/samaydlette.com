@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "trust" / "check-evidence-freshness.py"
@@ -27,6 +28,13 @@ def load_module():
 
 
 freshness = load_module()
+
+
+@pytest.fixture(autouse=True)
+def manifest(tmp_path_factory, monkeypatch):
+    """The package manifest the check reads the upstream windows from."""
+    path = tmp_path_factory.mktemp("package") / "package-manifest.json"
+    monkeypatch.setattr(freshness, "MANIFEST", str(freshness_registers.write_manifest(path)))
 
 
 def write_artifact(tmp_path, emitted_at, name="vdr-report.json"):
@@ -100,20 +108,16 @@ def test_sha256_match_passes(tmp_path):
 
 
 def _config(tmp_path, window):
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
-    for a in cfg["artifacts"]:
-        if a["path"] == ".well-known/vdr-report.json":
-            a["max_age_hours"] = window
-    p = tmp_path / "freshness-config.json"
-    p.write_text(json.dumps(cfg))
-    return str(p)
+    def change(regs):
+        next(a for a in regs["package"]["artifacts"] if a["path"] == ".well-known/vdr-report.json")["max_age_hours"] = window
+    return str(freshness_registers.write_manifest(tmp_path / "windows.json", change))
 
 
 @pytest.mark.parametrize("window", [1, 48])
 def test_the_window_comes_from_the_governed_config(tmp_path, window):
     url = write_artifact(tmp_path, hours_ago(24))
     expected = 1 if window == 1 else 0
-    assert freshness.main(["--url", url, "--config", _config(tmp_path, window)]) == expected
+    assert freshness.main(["--url", url, "--manifest", _config(tmp_path, window)]) == expected
 
 
 def test_there_is_no_flag_that_overrides_the_governed_window(tmp_path):
@@ -125,8 +129,8 @@ def test_there_is_no_flag_that_overrides_the_governed_window(tmp_path):
 def test_an_invalid_or_missing_config_fails_closed(tmp_path):
     url = write_artifact(tmp_path, hours_ago(1))
     bad = REPO / "tests" / "trust" / "fixtures" / "freshness" / "freshness-config-invalid.json"
-    assert freshness.main(["--url", url, "--config", str(bad)]) == 2
-    assert freshness.main(["--url", url, "--config", str(tmp_path / "absent.json")]) == 2
+    assert freshness.main(["--url", url, "--manifest", str(bad)]) == 2
+    assert freshness.main(["--url", url, "--manifest", str(tmp_path / "absent.json")]) == 2
 
 
 def test_an_artifact_without_a_governed_window_cannot_pass(tmp_path):
@@ -158,7 +162,7 @@ def test_an_artifact_without_a_timestamp_field_is_measured_by_last_modified(tmp_
 
 def _site(tmp_path, age_hours):
     """Every listed artifact under a file:// site, all aged `age_hours`."""
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    cfg = freshness_registers.merged()
     stamp = hours_ago(age_hours)
     for a in cfg["artifacts"]:
         f = tmp_path / a["path"]

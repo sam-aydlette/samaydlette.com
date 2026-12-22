@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("build_cpo", REPO / "scripts" / "package" / "build-cpo.py")
@@ -118,7 +119,7 @@ def test_every_package_file_is_held_to_class_cs_two_week_maintenance_window():
     """CPO-CSX-CPM: Class C keeps the package current at least every 2 weeks. Each
     package file's governed window is at most 14 days, so the watchdog's
     stale-artifact alarm pages when the package lapses."""
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    cfg = freshness_registers.merged()
     windows = {a["path"]: a["max_age_hours"] for a in cfg["artifacts"]}
     package = [".well-known/" + f for f, _t, _d in cpo.PACKAGE] + [".well-known/certification-package-overview.json"]
     assert all(windows[p] <= 14 * 24 for p in package), {p: windows[p] for p in package}

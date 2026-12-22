@@ -65,7 +65,7 @@ METHOD = ("Each pull request merged into main since the first SCN in the registe
 
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
-OFFERING = REPO / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
 
 
 def _fail(msg):
@@ -186,7 +186,7 @@ def build(prs, since, head, signal_id, now, commit):
         _fail(f"no merged pull requests since {since}")
     entries.sort(key=lambda x: (x["merged_at"], x["pr"]), reverse=True)
     return {
-        "fedramp_id": fedramp_id(OFFERING),
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),
         "signal_id": signal_id,
         "emitted_at": now.isoformat(),
         "commit": commit,

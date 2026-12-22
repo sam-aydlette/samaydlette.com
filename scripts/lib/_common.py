@@ -86,9 +86,9 @@ def run_url():
 # the FedRAMP ID (CDS-CSO-FID)
 # =============================================================================
 def fedramp_id(path):
-    """The offering's FedRAMP ID, which every FedRAMP report carries. One source:
-    data/cds/offering.json, where the operator's decision to use a placeholder is
-    recorded beside it (fedramp_id_decision: decision, by, on). Fail-closed: no
+    """The offering's FedRAMP ID, which every FedRAMP report carries. One source,
+    which the caller names (data/system-profile.json), where the operator's decision to
+    use a placeholder is recorded beside it (fedramp_id_decision: decision, by, on). Fail-closed: no
     report is written without the ID or without that decision."""
     try:
         off = json.loads(Path(path).read_text())

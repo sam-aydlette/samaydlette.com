@@ -17,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import freshness_registers
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -46,6 +47,13 @@ rc = _load("rc_redact", REPO / "scripts" / "system" / "reconcile-system.py")
 bbg = _load("bbg_redact", REPO / "scripts" / "package" / "build-boundary-graph.py")
 vdr = _load("vdr_redact", REPO / "scripts" / "package" / "build-vdr-report.py")
 corr = _load("corr_redact", REPO / "tools" / "boundary-map" / "corroborate.py")
+
+
+@pytest.fixture(autouse=True)
+def manifest(tmp_path_factory, monkeypatch):
+    """The package manifest the gate reads the upstream registers from."""
+    path = tmp_path_factory.mktemp("package") / "package-manifest.json"
+    monkeypatch.setattr(gate, "MANIFEST", str(freshness_registers.write_manifest(path)))
 
 
 # --- the rule ---------------------------------------------------------------

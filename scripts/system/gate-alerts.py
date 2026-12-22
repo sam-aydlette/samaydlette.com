@@ -46,7 +46,7 @@ CONTEXTS = ("deploy", "nightly")
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 GATE_MODES = REPO_ROOT / "infrastructure" / "schemas" / "gate-modes.json"
 
 
@@ -93,7 +93,7 @@ def _body(a, context):
     repo, run_id = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_RUN_ID", "")
     run_url = f"{server}/{repo}/actions/runs/{run_id}" if repo and run_id else "(local run)"
     sha = os.environ.get("GITHUB_SHA", "")
-    fid = f"FedRAMP ID: {fedramp_id(OFFERING)}"  # CDS-CSO-FID: every notification names the offering
+    fid = f"FedRAMP ID: {fedramp_id(SYSTEM_PROFILE)}"  # CDS-CSO-FID: every notification names the offering
     if a["action"] == "close":
         return f"Passed in the {context} run {run_url} (commit {sha}). Closing.\n\n{fid}"
     lines = [f"Failed in the {context} run {run_url} (commit {sha}).", "", fid, ""]

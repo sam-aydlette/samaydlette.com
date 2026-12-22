@@ -35,7 +35,7 @@ from _common import commit, fedramp_id, run_url  # noqa: E402
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def _optional(path):
@@ -52,7 +52,7 @@ def build(*, signal_path, vdr, beacon, runtime_path, previous, sdr, now, source,
                                               runtime_signal=runtime, now=now)
     system = _ksi_metrics.system_metrics(len(facts["ksis"]), vdr, signal)
     new = _ksi_metrics.point(ksi_result, facts, beacon, runtime, system, now, source)
-    meta = {"fedramp_id": fedramp_id(OFFERING), "signal_id": signal.get("signal_id"), "commit": sha, "run_url": run}
+    meta = {"fedramp_id": fedramp_id(SYSTEM_PROFILE), "signal_id": signal.get("signal_id"), "commit": sha, "run_url": run}
     return _ksi_metrics.update(previous, sdr, new, now=now, source=source, **meta)
 
 

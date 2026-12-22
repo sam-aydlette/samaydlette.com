@@ -15,8 +15,8 @@
 // the function makes AWS API calls only and needs no internet egress.
 //
 // It reads every artifact listed in the governed freshness config
-// (freshness-config.json, packaged beside this file from
-// infrastructure/schemas/), and nothing else.
+// (freshness-config.json, merged from the three freshness registers in
+// infrastructure/schemas/ and packaged beside this file), and nothing else.
 //
 // Metrics (namespace from METRIC_NAMESPACE):
 //   VdrAgeHours            age of .well-known/vdr-report.json

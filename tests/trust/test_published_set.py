@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
@@ -46,7 +47,7 @@ def _build(tmp_path, skip=()):
     infra = tmp_path / "infrastructure"
     (infra / "schemas").mkdir(parents=True)
     (tmp_path / "scripts").symlink_to(REPO / "scripts")
-    cfg = _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")
+    cfg = freshness_registers.merged()
     for a in cfg["artifacts"]:
         if "deploy" not in a["published_by"]:
             continue
@@ -57,6 +58,7 @@ def _build(tmp_path, skip=()):
         for n in filter(None, names):
             if n not in skip:
                 (infra / n).write_text(json.dumps({"file": n}))
+    freshness_registers.write_manifest(infra / "package-manifest.json")
     return infra
 
 
@@ -184,7 +186,7 @@ def test_the_round_trip_compares_every_uploaded_object_and_attestation(tmp_path)
 def test_attestations_the_deploy_makes_are_the_ones_listed():
     attested = set(re.findall(r"^\s*attest (\S+)\s+scripts/", WORKFLOW.read_text(), re.M))
     listed = {a["path"].rsplit("/", 1)[-1].removesuffix(".intoto.jsonl")
-              for a in _freshness.load_freshness_config(REPO / "infrastructure" / "schemas" / "freshness-config.json")["artifacts"]
+              for a in freshness_registers.merged()["artifacts"]
               if a["path"].endswith(".intoto.jsonl") and "deploy" in a["published_by"]}
     assert attested == listed and len(listed) == 3
 
@@ -196,18 +198,18 @@ def test_attestations_the_deploy_makes_are_the_ones_listed():
     ("markdown", "yes"), ("json_schema", "../ksi.schema.json"), ("optional", 1),
 ])
 def test_a_bad_publish_field_fails_closed(tmp_path, field, value):
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    cfg = freshness_registers.raw("trust")
     cfg["artifacts"][0][field] = value
     p = tmp_path / "c.json"
     p.write_text(json.dumps(cfg))
     with pytest.raises(SystemExit):
-        _freshness.load_freshness_config(p)
+        _freshness.load_freshness_config(p, layers=("trust",))
 
 
 def test_every_artifact_names_who_publishes_it(tmp_path):
-    cfg = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    cfg = freshness_registers.raw("trust")
     del cfg["artifacts"][0]["published_by"]
     p = tmp_path / "c.json"
     p.write_text(json.dumps(cfg))
     with pytest.raises(SystemExit, match="published_by"):
-        _freshness.load_freshness_config(p)
+        _freshness.load_freshness_config(p, layers=("trust",))

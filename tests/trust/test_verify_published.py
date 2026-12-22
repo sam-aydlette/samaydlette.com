@@ -11,9 +11,11 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "trust" / "verify-published.sh"
@@ -24,8 +26,10 @@ pytestmark = pytest.mark.skipif(not (shutil.which("jq") and shutil.which("curl")
 
 
 def _signed():
-    out = subprocess.run([sys.executable, str(REPO / "scripts" / "trust" / "published-set.py"), "signed"],
-                         capture_output=True, text=True, check=True).stdout
+    with tempfile.TemporaryDirectory() as d:
+        manifest = freshness_registers.write_manifest(Path(d) / "package-manifest.json")
+        out = subprocess.run([sys.executable, str(REPO / "scripts" / "trust" / "published-set.py"), "signed",
+                              "--manifest", str(manifest)], capture_output=True, text=True, check=True).stdout
     return [line.split("\t") for line in out.splitlines()]
 
 
@@ -41,6 +45,7 @@ def _site(tmp_path, signer=None, skip=()):
         (site / art).write_text("{}")
         who = (signer or {}).get(art) or signers.split(",")[0]
         (site / sig).write_text(DEPLOY if who == "deploy" else NIGHTLY)
+    freshness_registers.write_manifest(site / "package-manifest.json")
     return site
 
 
@@ -173,7 +178,8 @@ def _manifest_site(tmp_path, tamper=False, signal_id="sig-1"):
         body = json.dumps({"name": name})
         (site / name).write_text(body)
         entries.append({"path": ".well-known/" + name, "sha256": hashlib.sha256(body.encode()).hexdigest()})
-    (site / "package-manifest.json").write_text(json.dumps({"signal_id": signal_id, "artifacts": entries}))
+    carried = json.loads((site / "package-manifest.json").read_text())["freshness"]
+    (site / "package-manifest.json").write_text(json.dumps({"signal_id": signal_id, "freshness": carried, "artifacts": entries}))
     if tamper:
         (site / "cbom.json").write_text(json.dumps({"name": "changed after the manifest was signed"}))
     return site

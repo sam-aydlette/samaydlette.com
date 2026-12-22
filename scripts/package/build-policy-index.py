@@ -45,7 +45,7 @@ RELATED = {
 
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
-OFFERING = REPO / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
 
 
 def _is_shallow():
@@ -125,7 +125,7 @@ def main():
     entries = [index_file(f) for f in files]
     index = {
         "index_type": "policy-and-procedure-index",
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),  # CDS-CSO-FID
         "rule": "CDS-CSO-IRP",
         "count": len(entries),
         "entries": entries,

@@ -34,7 +34,7 @@ WINDOW_DAYS = 45  # keep >= 30 days of history per CDS-CSO-AVR
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
     up = sum(1 for h in history if h.get("status") == "available")
     feed = {
         "feed_type": "availability",
-        "fedramp_id": fedramp_id(OFFERING),  # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),  # CDS-CSO-FID
         "rule": "CDS-CSO-AVR",
         "emitted_at": now.isoformat(),
         "ksi_signal_id": signal_id,

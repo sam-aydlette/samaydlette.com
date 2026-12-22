@@ -1,5 +1,6 @@
 {
   "$schema": "./freshness-config.schema.json",
+  "layer": "package",
   "version": "1.0",
   "description": "Governed freshness windows for every output published under /.well-known/ (REQ-PUB-2, REQ-GOV-1). The single source for the maximum age of each artifact: scripts/trust/build-trust-center.py, scripts/trust/check-evidence-freshness.py and the evidence SLA watchdog (infrastructure/evidence-sla-watchdog.tf and infrastructure/evidence-sla-watchdog/) all read it, and each fails closed if it is missing or invalid. Signatures (.bundle), schemas and the human-readable .md renderings are published with the artifact they accompany and are covered through it.",
   "decided_by": "Operator",

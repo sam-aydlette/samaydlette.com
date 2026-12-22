@@ -1,14 +1,8 @@
 {
-  "_note": "Operator-declared editorial values for the Certification Package Overview (CPO-CSO-OVR: CDS-CSO-PUB, CDS-CSO-SVC, CPO-CSO-MTD). scripts/package/build-cpo.py reads this plus the system profile and the canonical inventory and writes /.well-known/certification-package-overview.json in FedRAMP's schema. No FedRAMP ID has been or will be assigned: fedramp_id is FedRAMP's fallback (the provider name and acronym) with a suffix that says so. There is no SAM.gov UEI, so none is published. No value here is an email address.",
+  "_note": "Operator-declared editorial values for the Certification Package Overview (CPO-CSO-OVR: CDS-CSO-PUB, CDS-CSO-SVC, CPO-CSO-MTD). scripts/package/build-cpo.py reads this plus the system profile and the canonical inventory and writes /.well-known/certification-package-overview.json in FedRAMP's schema. The FedRAMP ID and its decision are in data/system-profile.json, so every report, and the system's own alerts, name the offering from one place. There is no SAM.gov UEI, so none is published. No value here is an email address.",
   "provider_name": "Sam Aydlette",
   "service_name": "samaydlette.com",
   "service_acronym": "SAMCOM",
-  "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
-  "fedramp_id_decision": {
-    "decision": "Use FedRAMP's fallback (provider name and acronym) suffixed PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID as the placeholder FedRAMP ID. None will be assigned: there is no FedRAMP engagement.",
-    "by": "Sam Aydlette",
-    "on": "2026-11-17"
-  },
   "service_model": [
     "SaaS"
   ],

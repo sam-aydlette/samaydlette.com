@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The files one publisher puts under /.well-known/, from the governed config.
+"""The files one publisher puts under /.well-known/, from the governed registers.
 
-infrastructure/schemas/freshness-config.json lists every published artifact.
-Its `published_by` says which workflow uploads each one, `signature`,
+The freshness registers list every published artifact: the trust layer's own
+(infrastructure/schemas/freshness-trust.json), and the system's and package's,
+which the package manifest carries. Their `published_by` says which workflow uploads each one, `signature`,
 `markdown` and `json_schema` name the files published beside it, and
 `optional` marks the one artifact a run may not produce (the operator-run
 corroboration). This script turns that list into what a workflow acts on, so
@@ -11,6 +12,8 @@ the redaction gate, the upload and the round-trip check cannot drift apart:
     published-set.py scan   --by deploy   # files the redaction gate scans
     published-set.py upload --by deploy   # file, key, content type, cache control
     published-set.py served --by deploy   # file, key: every object to compare after upload
+    published-set.py reports --by deploy  # the FedRAMP reports, which carry the FedRAMP ID
+    published-set.py listed               # every listed artifact's object name
     published-set.py signed               # artifact, signature, kind, signers, required|optional
 
 Columns are tab-separated. `upload` leaves out the in-toto attestations, which
@@ -50,7 +53,9 @@ SIGNERS = ("deploy", "nightly")
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
+# Every other layer's windows, as the signed package manifest carries them.
+MANIFEST = "package-manifest.json"
 
 
 def content_type(name):
@@ -117,6 +122,8 @@ def select(cfg, by, mode, root):
             continue
         if mode == "scan" and f.endswith(NOT_SCANNED):
             continue
+        if mode == "reports" and not (a.get("certification_data") and f == name):
+            continue
         if not (root / f).is_file():
             missing.append(f)
             continue
@@ -130,21 +137,25 @@ def select(cfg, by, mode, root):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("mode", choices=("scan", "upload", "served", "signed"))
+    ap.add_argument("mode", choices=("scan", "upload", "served", "reports", "listed", "signed"))
     ap.add_argument("--by", choices=sorted(_freshness.PUBLISHERS))
     ap.add_argument("--root", default=".", help="directory the artifacts were built in")
-    ap.add_argument("--config", default=None, help="governed freshness config")
+    ap.add_argument("--manifest", default=None, help="the package manifest, which carries the system and package freshness registers (default: package-manifest.json under --root)")
     args = ap.parse_args(argv)
-    cfg = _freshness.load_freshness_config(args.config or FRESHNESS_CONFIG)
+    cfg = _freshness.load_freshness_config(args.manifest or Path(args.root) / MANIFEST, TRUST_REGISTER)
     if args.mode == "signed":
         for art, sig, kind, signers, optional in signed(cfg):
             print(f"{art}\t{sig}\t{kind}\t{','.join(signers)}\t{'optional' if optional else 'required'}")
+        return 0
+    if args.mode == "listed":
+        for a in cfg["artifacts"]:
+            print(a["path"].rsplit("/", 1)[-1])
         return 0
     if not args.by:
         ap.error(f"{args.mode} needs --by")
     rows = select(cfg, args.by, args.mode, Path(args.root))
     for f, key in rows:
-        if args.mode == "scan":
+        if args.mode in ("scan", "reports"):
             print(f)
         elif args.mode == "upload":
             cache = SCHEMA_CACHE if f.endswith(".schema.json") else SHORT_CACHE

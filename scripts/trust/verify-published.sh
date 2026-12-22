@@ -89,10 +89,19 @@ ok()  { echo "  PASS  $1"; }
 bad() { echo "  FAIL  $1"; fail=1; }
 
 echo "== Fetching published evidence from $BASE =="
+# The signed package manifest first: it carries the system's and the package's
+# freshness registers, which with the trust layer's own list every published
+# artifact. Nothing is read from it until its signature verifies.
+for f in package-manifest.json package-manifest.bundle; do
+  curl -fsS --max-time 30 -o "$work/$f" "$BASE/$f" </dev/null \
+    || { echo "verify-published: could not fetch $BASE/$f" >&2; exit 1; }
+done
+verify_blob_any_identity "$work/package-manifest.bundle" "$work/package-manifest.json" "$IDENTITY" "$NIGHTLY_IDENTITY" </dev/null \
+  || { echo "verify-published: the package manifest is not signed by the deploy or the nightly; nothing else can be checked" >&2; exit 1; }
 # Every artifact a workflow signs, with its signature or attestation and the
 # workflows that may have signed it: the governed list the deploy publishes
-# from (infrastructure/schemas/freshness-config.json, via published-set.py).
-signed=$(python3 "$SCRIPTS/published-set.py" signed) \
+# from (the freshness registers, via published-set.py).
+signed=$(python3 "$SCRIPTS/published-set.py" signed --manifest "$work/package-manifest.json") \
   || { echo "verify-published: could not read the governed publish list" >&2; exit 2; }
 skipped=" "
 while IFS=$'\t' read -r art sig _kind _signers need; do
@@ -255,20 +264,16 @@ done
 
 echo ""
 echo "== 5. No AWS account ID in anything published =="
-# Every artifact the governed freshness config lists, plus its Markdown
+# Every artifact the freshness registers list, plus its Markdown
 # rendering, fetched fresh and scanned by the same gate the deploy runs before
 # it uploads. A listed artifact that is not published (the operator-run
 # corroboration, say) is skipped here, never passed.
 mkdir -p "$work/scan"
-for f in $(python3 -c 'import json,sys
-for a in json.load(open(sys.argv[1]))["artifacts"]:
-    n = a["path"].rsplit("/", 1)[-1]
-    if n.endswith((".intoto.jsonl", ".bundle", ".tar.gz")): continue
-    print(n)
-    if n.endswith(".json"): print(n[:-5] + ".md")' "$SCRIPTS/../../infrastructure/schemas/freshness-config.json"); do
+for f in $(python3 "$SCRIPTS/published-set.py" listed --manifest "$work/package-manifest.json" \
+             | grep -Ev '\.(intoto\.jsonl|bundle|tar\.gz)$' | sed -E 'p; s/\.json$/.md/' | sort -u); do
   curl -fsS --max-time 30 -o "$work/scan/$f" "$BASE/$f" 2>/dev/null || rm -f "$work/scan/$f"
 done
-if python3 "$SCRIPTS/check-published-redaction.py" --root "$work/scan" >/dev/null 2>&1; then
+if python3 "$SCRIPTS/check-published-redaction.py" --root "$work/scan" --manifest "$work/package-manifest.json" >/dev/null 2>&1; then
   ok "no published artifact carries an AWS account ID ($(ls "$work/scan" | wc -l) files scanned)"
 else
   bad "a published artifact carries an AWS account ID (run scripts/trust/check-published-redaction.py --root on them for the masked detail)"

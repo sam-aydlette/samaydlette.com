@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "trust" / "fixtures" / "corroboration"
@@ -34,7 +35,7 @@ def fx(name):
 # --- signatures ------------------------------------------------------------------
 
 def test_signed_artifacts_come_from_the_governed_config_without_the_report_itself():
-    arts = ck.signed_artifacts(json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text()))
+    arts = ck.signed_artifacts(freshness_registers.merged())
     paths = {a["artifact"] for a in arts}
     assert ".well-known/boundary-corroboration.json" not in paths   # would verify itself
     assert ".well-known/ksi-signal-runtime.json" not in paths       # KMS-signed; its own section

@@ -49,7 +49,7 @@ ALWAYS = ["certification-package-overview.json", "certification-package-overview
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def _fail(msg):
@@ -81,7 +81,7 @@ def plan(index, cal, now, commit=None):
         if any(i["id"] == new["id"] for i in issues):
             _fail(f"issue {new['id']} is already in the index")
         issues.append(new)
-    index.update({"fedramp_id": fedramp_id(OFFERING), "emitted_at": now.isoformat(),
+    index.update({"fedramp_id": fedramp_id(SYSTEM_PROFILE), "emitted_at": now.isoformat(),
                   "calendar": {k: cal[k] for k in ("issue_dates", "review_business_days", "decided_by",
                                                    "decided_on")},
                   "issues": issues})

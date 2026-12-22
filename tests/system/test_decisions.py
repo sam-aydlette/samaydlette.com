@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 FIX = REPO / "tests" / "system" / "fixtures" / "decisions"
@@ -213,7 +214,7 @@ def test_the_poam_is_neither_built_nor_published_nor_watched():
     for wf in ("deploy-with-opa.yml", "evidence-nightly.yml"):
         text = (REPO / ".github" / "workflows" / wf).read_text()
         assert "build-oscal-poam" not in text and "poam-items" not in text, wf
-    fresh = json.loads((REPO / "infrastructure" / "schemas" / "freshness-config.json").read_text())
+    fresh = freshness_registers.merged()
     assert not [a for a in fresh["artifacts"] if "oscal-poam" in a["path"]]
     assert "oscal-poam" not in (REPO / "scripts" / "trust" / "verify-published.sh").read_text()
 

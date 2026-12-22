@@ -5,14 +5,30 @@
   "description": "One signed index of every package artifact: path, sha256, size, media type, signature, schema and freshness window. Written by scripts/package/build-package-manifest.py; a consumer checks the whole package from this one file (SCN-2026-070, phase 11a). A major schema_version changes when an artifact is removed or renamed, or a field here changes meaning.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "signal_id", "commit", "built_by", "built_at", "freshness_config_sha256", "artifacts"],
+  "required": ["schema_version", "signal_id", "commit", "built_by", "built_at", "freshness_config_sha256", "freshness", "artifacts"],
   "properties": {
     "schema_version": {"type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$"},
     "signal_id": {"type": "string", "minLength": 1, "description": "The inventory every listed artifact is built from."},
     "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The commit of the run that wrote this manifest."},
     "built_by": {"enum": ["deploy", "nightly"], "description": "The workflow that wrote this manifest. The nightly refreshes the files it republishes and carries the other entries forward."},
     "built_at": {"type": "string", "format": "date-time"},
-    "freshness_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The freshness register the windows come from."},
+    "freshness_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "One digest over the system and package freshness registers this manifest carries."},
+    "freshness": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "The system's and the package's freshness registers, whole, so the trust layer and any other consumer reads every upstream window from this file.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "sha256", "register"],
+        "properties": {
+          "source": {"type": "string", "pattern": "^infrastructure/schemas/freshness-(system|package)\\.json$"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Of the register file at the manifest's commit."},
+          "register": {"type": "object", "required": ["version", "layer", "decided_by", "decided_on", "review_by", "rationale", "artifacts"], "description": "Validated by freshness-config.schema.json."}
+        }
+      }
+    },
     "artifacts": {
       "type": "array",
       "minItems": 1,

@@ -130,11 +130,11 @@ def _policy_repo(tmp_path):
     (repo / "scripts" / "package").mkdir(parents=True)
     (repo / "docs" / "policies").mkdir(parents=True)
     shutil.copy(REPO / "scripts" / "package" / "build-policy-index.py", repo / "scripts" / "package" / "build-policy-index.py")
-    # The index carries the FedRAMP ID (CDS-CSO-FID), read through _common from the offering.
+    # The index carries the FedRAMP ID (CDS-CSO-FID), read through _common from the system profile.
     (repo / "scripts" / "lib").mkdir()
     shutil.copy(REPO / "scripts" / "lib" / "_common.py", repo / "scripts" / "lib" / "_common.py")
     (repo / "data" / "cds").mkdir(parents=True)
-    shutil.copy(REPO / "data" / "cds" / "offering.json", repo / "data" / "cds" / "offering.json")
+    shutil.copy(REPO / "data" / "system-profile.json", repo / "data" / "system-profile.json")
     _git(repo, "init", "-q")
     (repo / "docs" / "policies" / "ac-policy.md").write_text("# AC\n\nFirst.\n")
     (repo / "docs" / "policies" / "sc-policy.md").write_text("# SC\n\nFirst.\n")

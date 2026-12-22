@@ -29,7 +29,8 @@ spec = importlib.util.spec_from_file_location("build_package_manifest", SCRIPT)
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
-CFG = load_freshness_config(mod.FRESHNESS_CONFIG)
+CFG = load_freshness_config(*mod.REGISTERS, layers=("system", "package"))
+REGS = mod.carried_registers()
 COMMIT = "a" * 40
 NIGHTLY = ["vdr-report.json", "vdr-trend.json", "vdr-detail-report.json", "vdr-accepted-vulnerabilities.json",
            "vdr-history.json", "ksi-metrics.json"]
@@ -48,7 +49,7 @@ def built(tmp_path):
 
 
 def deploy(d):
-    return mod.build(CFG, CFG["sha256"], d, "deploy", "sig-1", COMMIT)
+    return mod.build(CFG, REGS, d, "deploy", "sig-1", COMMIT)
 
 
 def test_the_deploy_lists_every_package_artifact_and_only_those(built):
@@ -97,7 +98,7 @@ def test_the_nightly_refreshes_what_it_published_and_carries_the_rest(built, tmp
     previous = deploy(built)
     (built / "vdr-report.json").write_text('{"schema_version": "1.2.3", "refreshed": true}')
     (built / "cbom.json").write_text('{"changed": "but not published by the nightly"}')
-    m = mod.build(CFG, CFG["sha256"], built, "nightly", "sig-1", COMMIT, ["vdr-report.json"], previous)
+    m = mod.build(CFG, REGS, built, "nightly", "sig-1", COMMIT, ["vdr-report.json"], previous)
     old = {e["path"]: e for e in previous["artifacts"]}
     new = {e["path"]: e for e in m["artifacts"]}
     assert new.keys() == old.keys()
@@ -108,19 +109,19 @@ def test_the_nightly_refreshes_what_it_published_and_carries_the_rest(built, tmp
 
 def test_the_nightly_refuses_a_file_it_does_not_publish(built):
     with pytest.raises(SystemExit, match="not published by the nightly"):
-        mod.build(CFG, CFG["sha256"], built, "nightly", "sig-1", COMMIT, ["cbom.json"], deploy(built))
+        mod.build(CFG, REGS, built, "nightly", "sig-1", COMMIT, ["cbom.json"], deploy(built))
 
 
 def test_the_nightly_refuses_a_name_that_is_not_a_package_artifact(built):
     with pytest.raises(SystemExit, match="not package artifacts"):
-        mod.build(CFG, CFG["sha256"], built, "nightly", "sig-1", COMMIT, ["trust-center.json"], deploy(built))
+        mod.build(CFG, REGS, built, "nightly", "sig-1", COMMIT, ["trust-center.json"], deploy(built))
 
 
 def test_the_nightly_refuses_an_entry_it_can_neither_build_nor_carry(built):
     previous = deploy(built)
     previous["artifacts"] = [e for e in previous["artifacts"] if e["path"] != ".well-known/cbom.json"]
     with pytest.raises(SystemExit, match="cbom.json is neither refreshed"):
-        mod.build(CFG, CFG["sha256"], built, "nightly", "sig-1", COMMIT, ["vdr-report.json"], previous)
+        mod.build(CFG, REGS, built, "nightly", "sig-1", COMMIT, ["vdr-report.json"], previous)
 
 
 def test_the_nightly_cli_refuses_a_manifest_for_another_inventory(built, tmp_path, monkeypatch):

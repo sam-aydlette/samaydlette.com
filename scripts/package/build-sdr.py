@@ -49,7 +49,7 @@ NO_IVV = "None performed. Independent verification and validation are Impractica
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OFFERING = REPO_ROOT / "data" / "cds" / "offering.json"
+SYSTEM_PROFILE = REPO_ROOT / "data" / "system-profile.json"
 
 
 def build_records(catalog):
@@ -395,7 +395,7 @@ def main():
         "schema": "fedramp-security-decision-record-schema-2026-06-24.json",
         "note": "The CR26 replacement for the System Security Plan: per-KSI records (20x).",
         "metadata": fedramp["metadata"],         # SDR-CSO-MTD
-        "fedramp_id": fedramp_id(OFFERING),               # CDS-CSO-FID
+        "fedramp_id": fedramp_id(SYSTEM_PROFILE),               # CDS-CSO-FID
         "class": prof.get("fedramp_class"),
         "impact_level": prof.get("impact_level"),
         "ksi_signal_id": (signal or {}).get("signal_id"),

@@ -10,7 +10,7 @@
 #
 #   hourly EventBridge rule -> watchdog Lambda
 #     reads every artifact listed in the governed freshness config
-#     (schemas/freshness-config.json: the VDR, the runtime signal, the
+#     (schemas/freshness-{system,package,trust}.json: the VDR, the runtime signal, the
 #     nightly's status beacon and every other signed output under
 #     /.well-known/) straight from the site bucket
 #     and compares the beacon's gate results with the gate register
@@ -20,8 +20,8 @@
 #
 # The freshness windows are governed values (REQ-PUB-2, REQ-GOV-1). They are
 # read here with jsondecode(file(...)): the alarm thresholds, the objects the
-# role may read and the config packaged with the function all come from that
-# one file. An artifact the alarms need that the file does not list fails the
+# role may read and the config packaged with the function all come from the
+# three registers. An artifact the alarms need that none of them lists fails the
 # plan.
 #
 # The Lambda makes AWS API calls only. It has no internet egress, so the
@@ -47,7 +47,17 @@ locals {
   watchdog_runbook   = "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/runbooks/evidence-sla-alarm.md"
 
   # The governed freshness windows, {".well-known/<object>" = max_age_hours}.
-  freshness_config  = jsondecode(file("${path.module}/schemas/freshness-config.json"))
+  # The watchdog watches the whole published set, so it reads every layer's
+  # register (accepted by the operator, 2026-12-22; SCN-2026-070).
+  freshness_registers = [for layer in ["system", "package", "trust"] : jsondecode(file("${path.module}/schemas/freshness-${layer}.json"))]
+  freshness_config = {
+    version    = join(", ", [for r in local.freshness_registers : "${r.layer} ${r.version}"])
+    decided_by = join(", ", distinct([for r in local.freshness_registers : r.decided_by]))
+    decided_on = reverse(sort([for r in local.freshness_registers : r.decided_on]))[0]
+    review_by  = sort([for r in local.freshness_registers : r.review_by])[0]
+    rationale  = "The three freshness registers (schemas/freshness-{system,package,trust}.json), each with its own rationale."
+    artifacts  = concat([for r in local.freshness_registers : r.artifacts]...)
+  }
   freshness_windows = { for a in local.freshness_config.artifacts : a.path => a.max_age_hours }
 
   watchdog_tags = {
@@ -101,10 +111,10 @@ data "archive_file" "evidence_watchdog" {
     content  = file("${path.module}/evidence-sla-watchdog/logic.mjs")
     filename = "logic.mjs"
   }
-  # The governed windows ship with the function, so it reads the same file the
+  # The governed windows ship with the function, so it reads the same values the
   # alarms were built from; the handler fails closed without it.
   source {
-    content  = file("${path.module}/schemas/freshness-config.json")
+    content  = jsonencode(local.freshness_config)
     filename = "freshness-config.json"
   }
   # The gate register, so the watchdog knows which nightly checks must report.
@@ -147,7 +157,7 @@ resource "aws_iam_role_policy" "evidence_watchdog" {
       condition = length(local.freshness_windows) > 0 && alltrue([
         for p in keys(local.freshness_windows) : can(regex("^\\.well-known/[A-Za-z0-9][A-Za-z0-9._-]*$", p))
       ])
-      error_message = "schemas/freshness-config.json must list objects directly under .well-known/ only."
+      error_message = "schemas/freshness-{system,package,trust}.json must list objects directly under .well-known/ only."
     }
   }
 

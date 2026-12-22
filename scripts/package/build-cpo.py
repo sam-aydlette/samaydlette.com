@@ -93,11 +93,11 @@ def _repo(types, url, desc):
 
 # --- the schema's sections -------------------------------------------------------------
 
-def service_identification(off):
+def service_identification(off, prof):
     return {"providerName": off["provider_name"], "serviceName": off["service_name"],
             "serviceAcronym": off["service_acronym"], "serviceDescription": off["service_description"],
             "certificationType": "20x",
-            "fedRampPackageId": off["fedramp_id"],
+            "fedRampPackageId": prof["fedramp_id"],
             "website": off["product_website"], "logo": off["logo_url"]}
 
 
@@ -163,12 +163,12 @@ def build(off, prof, signal, now, commit, run_url, cal=None, issued=()):
     next_report, overdue = _ocr_calendar.next_report(cal, issued, now.date())
     return {
         "$schema": fs.stamp("cpo"),
-        "serviceIdentification": service_identification(off),
+        "serviceIdentification": service_identification(off, prof),
         "serviceProperties": service_properties(off, next_report),
         "contactInformation": contacts(off),
         "certifiedServices": certified_services(off, prof),
         "metadata": metadata(off, now, commit, run_url),
-        "fedramp_id": off["fedramp_id"],          # CDS-CSO-FID: the same ID, where every report carries it
+        "fedramp_id": prof["fedramp_id"],         # CDS-CSO-FID: the same ID, where every report carries it
         "ksi_signal_id": signal.get("signal_id"),
         "class": prof.get("fedramp_class"),
         "impact_level": prof.get("impact_level"),

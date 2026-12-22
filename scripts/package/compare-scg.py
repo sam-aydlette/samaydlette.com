@@ -36,7 +36,7 @@ CHECK = "scg.compare"
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-FRESHNESS_CONFIG = REPO_ROOT / "infrastructure" / "schemas" / "freshness-config.json"
+FRESHNESS_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-system.json"
 
 
 def _module(name, file):
@@ -127,7 +127,7 @@ def main(argv=None):
 
     now = datetime.fromisoformat(a.now.replace("Z", "+00:00")) if a.now else datetime.now(timezone.utc)
     guide = json.loads(Path(a.guide).read_text())
-    max_age = next(x["max_age_hours"] for x in load_freshness_config(FRESHNESS_CONFIG)["artifacts"]
+    max_age = next(x["max_age_hours"] for x in load_freshness_config(FRESHNESS_REGISTER, layers=("system",))["artifacts"]
                    if x["path"] == ".well-known/security-settings.json")
     check = _module("build_vdr_report", "build-vdr-report.py").load_runtime_signal(
         a.settings, a.pubkey, now=now, max_age_hours=max_age)

@@ -15,7 +15,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 INDEX = REPO / "infrastructure" / "lambda" / "index.js"
-FID = json.loads((REPO / "data" / "cds" / "offering.json").read_text())["fedramp_id"]
+FID = json.loads((REPO / "data" / "system-profile.json").read_text())["fedramp_id"]
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
 

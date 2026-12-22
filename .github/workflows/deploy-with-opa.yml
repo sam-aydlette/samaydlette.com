@@ -1531,6 +1531,70 @@ jobs:
         EXPECT_COMMIT: ${{ github.sha }}
       run: make gates STAGE=post-apply
 
+    - name: Sign Ongoing Certification Report
+      working-directory: infrastructure
+      run: |
+        echo "Signing ongoing-certification-report.json with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle ongoing-certification-report.bundle ongoing-certification-report.json
+
+    - name: Sign Significant Change Notifications
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
+        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
+        cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
+
+    - name: Sign the Cryptographic Bill of Materials
+      working-directory: infrastructure
+      run: cosign sign-blob --yes --new-bundle-format --bundle cbom.bundle cbom.json
+
+    - name: Sign CDS certification-data artifacts
+      working-directory: infrastructure
+      run: |
+        echo "Signing CDS artifacts with cosign keyless..."
+        cosign sign-blob --yes --new-bundle-format --bundle availability.bundle availability.json
+        cosign sign-blob --yes --new-bundle-format --bundle policy-index.bundle policy-index.json
+        cosign sign-blob --yes --new-bundle-format --bundle secure-configuration-guide.bundle secure-configuration-guide.json
+        cosign sign-blob --yes --new-bundle-format --bundle security-decision-record.bundle security-decision-record.json
+        cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
+        cosign sign-blob --yes --new-bundle-format --bundle certification-package-overview.bundle certification-package-overview.json
+
+    - name: Sign the boundary map and the conformance results
+      working-directory: infrastructure
+      run: |
+        cosign sign-blob --yes --new-bundle-format --bundle boundary-map.bundle boundary-map.json
+        cosign sign-blob --yes --new-bundle-format --bundle conformance-results.bundle conformance-results.json
+
+    # Freeze this run's issue, if it made one: the signed package files the CPO
+    # lists are copied into ocr/<id>/ and their SHA-256s recorded in the index,
+    # which is then signed. The copies are the same bytes the redaction gate
+    # scans below.
+    - name: Freeze the quarterly OCR issue and sign the index
+      working-directory: infrastructure
+      run: |
+        rm -rf ocr
+        issued=$(python3 ../scripts/package/issue-ocr.py freeze --index ocr-issues.json --root . --out ocr)
+        if [ -n "$issued" ]; then
+          echo "Issued $issued: $(ls ocr/"$issued" | wc -l) files frozen."
+        fi
+        cosign sign-blob --yes --new-bundle-format --bundle ocr-issues.bundle ocr-issues.json
+
+    # The package manifest: one signed index of every package artifact this
+    # deploy built, with its sha256 and freshness window, so a consumer checks
+    # the whole package from one file (scripts/package/build-package-manifest.py).
+    # Built after the OCR index is frozen, so every hash is of the bytes the
+    # publish step uploads. It fails if a package artifact was not built. It
+    # also carries the system and package freshness registers, which the trust
+    # steps below read from it instead of from another layer's files.
+    - name: Build and sign the package manifest
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        python3 ../scripts/package/build-package-manifest.py --by deploy --output package-manifest.json
+        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
+
     # The trust center's data (the Authorizing Official's entry point): what needs
     # a decision, how decisions are made, and the record of those made. Built
     # after the gate so it summarizes the artifacts about to be published; it
@@ -1593,74 +1657,16 @@ jobs:
         # artifact list and this build's trust center (scripts/trust/build-llms-txt.py).
         python3 ../scripts/trust/build-llms-txt.py --site "https://$DOMAIN_NAME" --output llms.txt
 
-    - name: Sign Ongoing Certification Report
+    - name: Sign trust-center artifacts (gate report, trust center, history, map, corroboration)
       working-directory: infrastructure
       run: |
-        echo "Signing ongoing-certification-report.json with cosign keyless..."
-        cosign sign-blob --yes --new-bundle-format --bundle ongoing-certification-report.bundle ongoing-certification-report.json
-
-    - name: Sign Significant Change Notifications
-      working-directory: infrastructure
-      run: |
-        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
-        cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
-        cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
-
-    - name: Sign the Cryptographic Bill of Materials
-      working-directory: infrastructure
-      run: cosign sign-blob --yes --new-bundle-format --bundle cbom.bundle cbom.json
-
-    - name: Sign CDS certification-data artifacts
-      working-directory: infrastructure
-      run: |
-        echo "Signing CDS artifacts with cosign keyless..."
-        cosign sign-blob --yes --new-bundle-format --bundle availability.bundle availability.json
-        cosign sign-blob --yes --new-bundle-format --bundle policy-index.bundle policy-index.json
-        cosign sign-blob --yes --new-bundle-format --bundle secure-configuration-guide.bundle secure-configuration-guide.json
-        cosign sign-blob --yes --new-bundle-format --bundle security-decision-record.bundle security-decision-record.json
-        cosign sign-blob --yes --new-bundle-format --bundle ksi-metrics.bundle ksi-metrics.json
-        cosign sign-blob --yes --new-bundle-format --bundle certification-package-overview.bundle certification-package-overview.json
-
-    - name: Sign trust-center artifacts (boundary map, gate report, trust center)
-      working-directory: infrastructure
-      run: |
-        cosign sign-blob --yes --new-bundle-format --bundle boundary-map.bundle boundary-map.json
         cosign sign-blob --yes --new-bundle-format --bundle reconcile-report.bundle reconcile-report.json
         cosign sign-blob --yes --new-bundle-format --bundle trust-center.bundle trust-center.json
         cosign sign-blob --yes --new-bundle-format --bundle trust-center-history.bundle trust-center-history.json
-        cosign sign-blob --yes --new-bundle-format --bundle conformance-results.bundle conformance-results.json
         cosign sign-blob --yes --new-bundle-format --bundle llms.bundle llms.txt
         if [ -f boundary-corroboration.json ]; then
           cosign sign-blob --yes --new-bundle-format --bundle boundary-corroboration.bundle boundary-corroboration.json
         fi
-
-    # Freeze this run's issue, if it made one: the signed package files the CPO
-    # lists are copied into ocr/<id>/ and their SHA-256s recorded in the index,
-    # which is then signed. The copies are the same bytes the redaction gate
-    # scans below.
-    - name: Freeze the quarterly OCR issue and sign the index
-      working-directory: infrastructure
-      run: |
-        rm -rf ocr
-        issued=$(python3 ../scripts/package/issue-ocr.py freeze --index ocr-issues.json --root . --out ocr)
-        if [ -n "$issued" ]; then
-          echo "Issued $issued: $(ls ocr/"$issued" | wc -l) files frozen."
-        fi
-        cosign sign-blob --yes --new-bundle-format --bundle ocr-issues.bundle ocr-issues.json
-
-    # The package manifest: one signed index of every package artifact this
-    # deploy built, with its sha256 and freshness window, so a consumer checks
-    # the whole package from one file (scripts/package/build-package-manifest.py).
-    # Built last, after the OCR index is frozen, so every hash is of the bytes
-    # the publish step uploads. It fails if a package artifact was not built.
-    - name: Build and sign the package manifest
-      working-directory: infrastructure
-      env:
-        GITHUB_SHA: ${{ github.sha }}
-      run: |
-        set -euo pipefail
-        python3 ../scripts/package/build-package-manifest.py --by deploy --output package-manifest.json
-        cosign sign-blob --yes --new-bundle-format --bundle package-manifest.bundle package-manifest.json
 
     # Publication redaction gate: no artifact this run is about to publish
     # carries an AWS account ID, or anything the sensitive-information screen
@@ -1705,8 +1711,8 @@ jobs:
       working-directory: infrastructure
       run: |
         BUCKET_NAME=$(terraform output -raw s3_bucket_name)
-        # Every artifact the governed config (infrastructure/schemas/
-        # freshness-config.json) says the deploy publishes, with its signature,
+        # Every artifact the freshness registers (the package manifest carries
+        # the upstream ones) say the deploy publishes, with its signature,
         # Markdown rendering and schema. published-set.py fails if one was not
         # built; the operator-run corroboration is the only optional one.
         objects=$(python3 ../scripts/trust/published-set.py upload --by deploy)

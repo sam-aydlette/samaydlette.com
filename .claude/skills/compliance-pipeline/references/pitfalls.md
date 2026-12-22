@@ -5,7 +5,7 @@ Each entry: what went wrong, and the rule that now prevents it. Check your plan 
 ## Evidence and publishing
 
 - **Twelve days of stale evidence passed with every gate green.** A scheduled deploy could only queue at the `prod` approval gate, and nothing checked staleness. Reconciliation's `check_f_freshness` only asserts that the staged signal carries the current commit and has an `emitted_at`; it never looks at the live edge.
-  Rule: don't mistake (f) for a freshness check. Freshness is enforced by `freshness-config.json`, the watchdog and `scripts/trust/check-evidence-freshness.py`. `deploy-with-opa.yml` has no `schedule:` trigger; don't add one.
+  Rule: don't mistake (f) for a freshness check. Freshness is enforced by the freshness registers (`infrastructure/schemas/freshness-*.json`), the watchdog and `scripts/trust/check-evidence-freshness.py`. `deploy-with-opa.yml` has no `schedule:` trigger; don't add one.
 - **Local publishing bypassed the gate** and put a partial, unsigned artifact set over the live evidence.
   Rule: there is no local publish path. `make -C infrastructure deploy` refuses. Publishing happens only in CI, behind the gate and the `prod` approval.
 - **The old `deploy` target synced the wrong directory with `--delete`.** It removed the whole site and the published evidence.

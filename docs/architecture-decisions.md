@@ -174,7 +174,14 @@ move by changing who owns them, not by adding them to the manifest (operator,
 2026-12-21): the freshness register splits, so the package declares windows
 for its artifacts and the trust layer keeps windows for its own outputs; and
 the offering's identity and its recorded decision move from package data to
-system data, which every later layer may read. The nightly refreshes the
+system data. The trust layer takes the identity from the signed KSI signal.
+
+The register splits three ways, one per layer, and the manifest carries the
+system and package registers whole, so the trust layer reads the upstream
+windows from the bundle (operator, 2026-12-22). Two readers need all three
+registers and stay as accepted exceptions: the evidence watchdog, which
+watches the whole published set, and the rule-citation check, which confirms
+that every cited artifact is published. The nightly refreshes the
 manifest entries for the files it republishes and carries the rest forward
 after verifying the published manifest, so the served manifest always matches
 the served files; the nightly role writes the manifest's two exact keys for

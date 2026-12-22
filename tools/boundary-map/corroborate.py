@@ -53,6 +53,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "lib"))
+import _freshness  # noqa: E402
 import _redact  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -65,7 +66,8 @@ COLLECTOR = "aws_core:boto3"
 GITHUB_COLLECTOR = "github_core:github_core"
 REGION = "us-east-2"
 RUNTIME_KEY = "alias/samaydlette-com-runtime-signing"
-FRESHNESS = REPO / "infrastructure" / "schemas" / "freshness-config.json"
+FRESHNESS = tuple(REPO / "infrastructure" / "schemas" / n
+                  for n in ("freshness-system.json", "freshness-package.json", "freshness-trust.json"))
 PINNED_KEY = REPO / "infrastructure" / "keys" / "runtime-signing-key.json"
 RULES_SOURCES = REPO / "infrastructure" / "schemas" / "fedramp-rules" / "SOURCES.json"
 UPSTREAM_RULES = "https://raw.githubusercontent.com/FedRAMP/rules/{commit}/fedramp-consolidated-rules.json"
@@ -569,7 +571,7 @@ def verify_runtime_with(kms_pem: str, runtime_path: Path, workdir: Path) -> dict
 def gather(container: str, signal: dict[str, Any], tap: dict[str, Any], workdir: Path) -> dict[str, dict[str, Any]]:
     """Every section beyond the boundary map. Each reads its facts from TAP or from
     the upstream source it names, never from the pipeline's own outputs."""
-    freshness = json.loads(FRESHNESS.read_text())
+    freshness = _freshness.load_freshness_config(*FRESHNESS)
     arts = checks.signed_artifacts(freshness)
     req: dict[str, Any] = {"issuer": checks.ISSUER, "repository": checks.REPOSITORY, "region": REGION,
                            "kms_key": RUNTIME_KEY, "artifacts": [],

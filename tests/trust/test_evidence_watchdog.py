@@ -5,7 +5,7 @@ nothing reached the operator. The watchdog (infrastructure/evidence-sla-watchdog
 facts into CloudWatch metrics that alarms page on: the VDR's age, the runtime
 signal's age, whether the nightly last succeeded, and how many published
 artifacts are past their governed freshness window (REQ-PUB-2). The windows come
-from infrastructure/schemas/freshness-config.json, never from the code.
+from infrastructure/schemas/freshness-{system,package,trust}.json, never from the code.
 
 The logic is tested directly in node. The handler is run against stand-in AWS
 SDK packages in a temporary directory, so the shipped wiring is exercised too.
@@ -19,6 +19,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 WATCHDOG = REPO / "infrastructure" / "evidence-sla-watchdog"
@@ -33,13 +34,16 @@ def node(script, cwd):
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
-CONFIG = REPO / "infrastructure" / "schemas" / "freshness-config.json"
 BAD_CONFIG = REPO / "tests" / "trust" / "fixtures" / "freshness" / "freshness-config-invalid.json"
 FRESH = "2026-09-25T10:00:00Z"
 
 
 def config():
-    return json.loads(CONFIG.read_text())
+    """The three registers merged, as evidence-sla-watchdog.tf merges them into the function's config."""
+    regs = [freshness_registers.raw(layer) for layer in ("system", "package", "trust")]
+    return {"version": ", ".join(f"{r['layer']} {r['version']}" for r in regs), "decided_by": regs[0]["decided_by"],
+            "decided_on": max(r["decided_on"] for r in regs), "review_by": min(r["review_by"] for r in regs),
+            "rationale": "see the registers", "artifacts": [a for r in regs for a in r["artifacts"]]}
 
 
 def fresh_objects():
@@ -301,7 +305,9 @@ def test_alarm_thresholds_and_reads_come_from_the_governed_config():
     listed objects, and the config ships with the function."""
     tf = (REPO / "infrastructure" / "evidence-sla-watchdog.tf").read_text()
     logic = (WATCHDOG / "logic.mjs").read_text()
-    assert 'jsondecode(file("${path.module}/schemas/freshness-config.json"))' in tf
+    assert 'for layer in ["system", "package", "trust"] : jsondecode(file("${path.module}/schemas/freshness-${layer}.json"))' in tf
+    assert "concat([for r in local.freshness_registers : r.artifacts]...)" in tf
+    assert "content  = jsonencode(local.freshness_config)" in tf
     assert 'threshold = local.freshness_windows[".well-known/vdr-report.json"]' in tf
     assert 'threshold = local.freshness_windows[".well-known/ksi-signal-runtime.json"]' in tf
     assert 'metric    = "NightlyFailed"\n      threshold = 0' in tf
