@@ -1,7 +1,7 @@
 """Daily KSI metrics (SDR-CSX-KMT): scripts/package/_ksi_metrics.py, the one writer both
 workflows run (scripts/package/build-ksi-metrics.py), the SDR's check that it carries this
 deploy's statuses, and the signature check on the history it appends to
-(scripts/trust/fetch-verified.sh)."""
+(scripts/package/fetch-verified.sh)."""
 
 import functools
 import http.server
@@ -229,7 +229,7 @@ done
     out = tmp_path / "work" / "prev.json"
     out.parent.mkdir(exist_ok=True)
     env = {**os.environ, "PATH": f"{b}:{os.environ['PATH']}", "SITE_ORIGIN": origin}
-    r = subprocess.run(["bash", str(REPO / "scripts" / "trust" / "fetch-verified.sh"), "ksi-metrics", str(out), *ids],
+    r = subprocess.run(["bash", str(REPO / "scripts" / "package" / "fetch-verified.sh"), "ksi-metrics", str(out), *ids],
                        capture_output=True, text=True, env=env, check=False)
     return r, out
 

@@ -55,6 +55,24 @@ def find(text):
     return ACCOUNT_ID.findall(text)
 
 
+PRIVATE = {
+    "ARN": re.compile(r"arn:aws[a-z-]*:"),
+    "AWS account ID": ACCOUNT_ID,
+    "email address": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
+}
+
+
+def refuse_private(text, who):
+    """Exit, writing nothing, when `text` carries an ARN, an account ID or an
+    email address: for a file built from Terraform state and then shared. The
+    message says what kind was found and where, never the value: logs are public."""
+    for label, pattern in PRIVATE.items():
+        m = pattern.search(text)
+        if m:
+            line = text.count("\n", 0, m.start()) + 1
+            sys.exit(f"{who}: refusing to write, found an {label} on line {line}")
+
+
 def main(argv):
     """`_redact.py FILE...`: redact each JSON file in place. For outputs that must
     always publish (the nightly status beacon) and so cannot be gated, but can

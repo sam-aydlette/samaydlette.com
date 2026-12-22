@@ -1,0 +1,9 @@
+{
+  "$comment": "Who signs the published evidence: the one place a workflow identity is pinned. The workflows, the verifiers and llms.txt read it through scripts/lib/_signers.py. Each identity is the workflow file on main that asks Sigstore for the certificate.",
+  "schema": "signers/1",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "signers": {
+    "deploy": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+    "nightly": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main"
+  }
+}

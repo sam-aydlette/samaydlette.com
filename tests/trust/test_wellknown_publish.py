@@ -104,5 +104,6 @@ def test_the_deploy_keeps_the_nightly_beacon_only_if_its_signature_verifies(tmp_
         (bin_dir / name).write_text(f"#!/bin/bash\n{body}\n")
         (bin_dir / name).chmod(0o755)
     subprocess.run(["bash", "-euo", "pipefail", "-c", script], cwd=tmp_path,
-                   env={"PATH": f"{bin_dir}:/usr/bin:/bin"}, check=True)
+                   env={"PATH": f"{bin_dir}:/usr/bin:/bin", "NIGHTLY_SIGNER_IDENTITY": "nightly",
+                        "CERT_OIDC_ISSUER": "issuer"}, check=True)
     assert (tmp_path / "vdr-status-nightly.json").exists() is verifies

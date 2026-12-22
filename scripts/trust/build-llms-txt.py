@@ -31,12 +31,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import _freshness  # noqa: E402
+import _signers  # noqa: E402
 
-ISSUER = "https://token.actions.githubusercontent.com"
+ISSUER = _signers.ISSUER
 # A declared schema is copied into the map only if it is a URL or a short
 # identifier, so no free text from a built artifact can reach the reader.
 SCHEMA_ID = re.compile(r"^(https://[\w.-]+/[\w./#-]{0,200}|[\w.:/#-]{1,120})$")
-WORKFLOW = {"deploy": "deploy-with-opa.yml", "nightly": "evidence-nightly.yml"}
 CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every deploy",
            "runtime": "daily, by the runtime emitter", "operator": "when the operator runs it"}
 
@@ -44,6 +44,9 @@ CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every dep
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
+SIGNERS = _signers.load(REPO_ROOT / "data" / "package" / "signers.json")["signers"]
+# The workflow file each signer's identity names.
+WORKFLOW = {name: i.split("/workflows/", 1)[1].split("@", 1)[0] for name, i in SIGNERS.items()}
 TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
 # Every other layer's windows, as the signed package manifest carries them.
 MANIFEST = "package-manifest.json"

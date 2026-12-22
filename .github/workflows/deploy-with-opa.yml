@@ -1187,12 +1187,17 @@ jobs:
     # Produces a Sigstore bundle (cert + signature + Rekor inclusion proof) as
     # ksi-signal.bundle. Verifiers fetch both files and run:
     #   cosign verify-blob --bundle ksi-signal.bundle \
-    #     --certificate-identity 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main' \
-    #     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    #     --certificate-identity <the deploy signer in data/package/signers.json> \
+    #     --certificate-oidc-issuer <its issuer> \
     #     ksi-signal.json
     # -------------------------------------------------------------------------
     - name: Install cosign
       uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # The pinned signer identities and issuer, from the one register that holds
+    # them (data/package/signers.json).
+    - name: Load the signer identities
+      run: python3 scripts/lib/_signers.py data/package/signers.json env >> "$GITHUB_ENV"
 
     - name: Sign KSI signal
       working-directory: infrastructure
@@ -1222,8 +1227,8 @@ jobs:
         echo "Verifying the signature against the pinned workflow identity (fail closed)..."
         cosign verify-blob \
           --bundle opa-policy-bundle.tar.gz.bundle \
-          --certificate-identity 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main' \
-          --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+          --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
+          --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
           opa-policy-bundle.tar.gz
         echo "✅ OPA policy bundle signed and verified against the pinned identity"
 
@@ -1325,10 +1330,10 @@ jobs:
           if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "$SITE/$name.json"; then
             curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "$SITE/$name.bundle"
             ok=0
-            for wf in deploy-with-opa evidence-nightly; do
+            for identity in "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"; do
               if cosign verify-blob --bundle "previous-$name.bundle" \
-                   --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/$wf.yml@refs/heads/main" \
-                   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+                   --certificate-identity "$identity" \
+                   --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
                    "previous-$name.json" 2>/dev/null; then ok=1; break; fi
             done
             [ "$ok" -eq 1 ] || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
@@ -1357,8 +1362,8 @@ jobs:
         if [ "$code" = 200 ]; then
           curl -fsS -o ocr-issues-published.bundle "https://samaydlette.com/.well-known/ocr-issues.bundle"
           cosign verify-blob --bundle ocr-issues-published.bundle \
-            --certificate-identity 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main' \
-            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' ocr-issues.json
+            --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" ocr-issues.json
           echo "Published OCR issue index verified ($(jq '.issues | length' ocr-issues.json) issues)."
         elif [ "$code" = 404 ]; then
           rm -f ocr-issues.json
@@ -1445,11 +1450,9 @@ jobs:
         # their signatures verify: the SDR against this workflow, the history
         # against this workflow or the nightly, whichever wrote it last. Only a
         # 404 means there is none yet; anything else stops the build.
-        DEPLOY_ID='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
-        NIGHTLY_ID='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
-        bash ../scripts/trust/fetch-verified.sh security-decision-record previous-sdr.json "$DEPLOY_ID"
+        bash ../scripts/package/fetch-verified.sh security-decision-record previous-sdr.json "${DEPLOY_SIGNER_IDENTITY}"
         [ -f previous-sdr.json ] || echo '{}' > previous-sdr.json
-        bash ../scripts/trust/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "$DEPLOY_ID" "$NIGHTLY_ID"
+        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "${DEPLOY_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}"
         # The nightly beacon: a nightly-stage KSI method counts only while it is
         # inside its freshness window and its signature verifies against the
         # nightly workflow. The runtime signal fetched above counts only when its
@@ -1458,8 +1461,8 @@ jobs:
         if curl -fsS --max-time 20 -o vdr-status-nightly.json "https://samaydlette.com/.well-known/vdr-status.json" \
           && curl -fsS --max-time 20 -o vdr-status-nightly.bundle "https://samaydlette.com/.well-known/vdr-status.bundle" \
           && cosign verify-blob --bundle vdr-status-nightly.bundle \
-            --certificate-identity 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main' \
-            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' vdr-status-nightly.json; then
+            --certificate-identity "${NIGHTLY_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" vdr-status-nightly.json; then
           echo "Nightly beacon signature verified"
         else
           rm -f vdr-status-nightly.json
@@ -1494,26 +1497,30 @@ jobs:
     # components placed by docs/boundary/boundary-classification.json, connected
     # by what Terraform state says references what, with the data-flow table
     # resolved against real nodes. Generated, never drawn. Terraform state holds
-    # secret values, so it is written owner-only and deleted on exit, whatever
-    # happens; the map itself carries no ARN, account ID or email address (the
-    # builder and invariant (l) both fail closed on one).
-    - name: Build the boundary map
+    # secret values, so only the system's collector reads it: written owner-only,
+    # deleted on exit, whatever happens, and reduced to which component references
+    # which. The map is built from that hand-off; both carry no ARN, account ID or
+    # email address (each builder, and invariant (l), fail closed on one).
+    - name: Collect the resource references (from Terraform state)
       working-directory: infrastructure
-      env:
-        GITHUB_SHA: ${{ github.sha }}
       run: |
         set -euo pipefail
         umask 077
         trap 'rm -f tfstate-main.json' EXIT
         terraform show -json > tfstate-main.json
-        states=(--state tfstate-main.json)
-        # The same bootstrap snapshot the inventory was built from.
-        if [ -s tfstate-bootstrap.json ]; then
-          states+=(--state tfstate-bootstrap.json)
-        fi
+        # The bootstrap snapshot is the one the inventory was built from; the
+        # collector fails if it is missing.
+        python3 ../scripts/system/collect-references.py \
+          --state tfstate-main.json --state tfstate-bootstrap.json
+
+    - name: Build the boundary map
+      working-directory: infrastructure
+      env:
+        GITHUB_SHA: ${{ github.sha }}
+      run: |
         python3 ../scripts/package/build-boundary-graph.py \
           --ksi-signal ksi-signal.json --classification ../docs/boundary/boundary-classification.json \
-          "${states[@]}" --offering ../data/cds/offering.json --vdr vdr-report.json \
+          --references ../build/system/resource-references.json --offering ../data/cds/offering.json --vdr vdr-report.json \
           --trust-root-plan trust-root-plan.json --commit "$GITHUB_SHA" --output boundary-map.json
 
     # The gates the register (infrastructure/schemas/gate-modes.json) lists for
@@ -1640,8 +1647,8 @@ jobs:
         if [ "$code" = 200 ]; then
           curl -sfL --retry 3 --retry-delay 5 -o trust-center-history-previous.bundle "$SITE/trust-center-history.bundle"
           cosign verify-blob --bundle trust-center-history-previous.bundle \
-            --certificate-identity "https://github.com/${{ github.repository }}/.github/workflows/deploy-with-opa.yml@refs/heads/main" \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
             trust-center-history.json 2>/dev/null \
             || { echo "::error::the published trust-center-history.json does not verify; refusing to carry it forward"; exit 1; }
         elif [ "$code" = 404 ]; then
@@ -1877,8 +1884,8 @@ jobs:
           # 1) cosign verifies the signature + identity (trust).
           cosign verify-blob-attestation --new-bundle-format \
             --bundle "$art.intoto.jsonl" --type slsaprovenance1 \
-            --certificate-identity 'https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main' \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "${DEPLOY_SIGNER_IDENTITY}" \
+            --certificate-oidc-issuer "${CERT_OIDC_ISSUER}" \
             "$art"
           # 2) a dependency-free, non-cosign consumer reads the predicate and
           #    checks the bindings (subject==artifact, inventory sha256, generator,

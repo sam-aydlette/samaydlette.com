@@ -14,7 +14,7 @@ nightly every day, after it writes its status beacon:
 Every input is one the workflow already verified: the inventory, the VDR, the
 nightly's beacon (only when it was signed), the runtime signal (checked here
 against its key), and the published history and SDR (their signatures checked
-by scripts/trust/fetch-verified.sh; the history is absent before the first one, when
+by scripts/package/fetch-verified.sh; the history is absent before the first one, when
 it starts from the SDR's points). Writes ksi-metrics.json.
 
 Stdlib only, fail-closed.
