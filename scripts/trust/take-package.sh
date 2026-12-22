@@ -14,7 +14,7 @@ files=()
 while IFS= read -r -d '' path; do
   f=${path#"$from"/}
   case "$f" in
-    infrastructure/ocr/*/* | infrastructure/ocr-resigned/*/* | build/package/*) ok=1 ;;
+    infrastructure/ocr/*/* | build/package/*) ok=1 ;;
     infrastructure/*/*) ok=0 ;;
     infrastructure/*) ok=1 ;;
     *) ok=0 ;;

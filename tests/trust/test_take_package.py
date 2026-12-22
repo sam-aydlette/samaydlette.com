@@ -26,7 +26,7 @@ def take(tmp_path, *files, link=None):
     return r, repo
 
 
-GOOD = ("infrastructure/ksi-signal.json", "infrastructure/ocr/2026-Q4/a.json", "infrastructure/ocr-resigned/2026-Q4/a.bundle",
+GOOD = ("infrastructure/ksi-signal.json", "infrastructure/ocr/2026-Q4/a.json", "infrastructure/ocr/2026-Q4/a.bundle",
         "build/package/decision-log.json")
 
 

@@ -239,8 +239,8 @@ jobs:
     # (VER-TFR-MRH). Each is validated against its vendored schema before it is
     # written. The previous published copies set each report's period start and
     # carry the history forward, so they are read only if their signature
-    # verifies against this workflow or the nightly (either may have published
-    # them last). Absent on the first run: the period starts at the earliest
+    # verifies against this workflow (a deploy or the refresh published them
+    # last). Absent on the first run: the period starts at the earliest
     # detection. Present but unverifiable: the build stops.
     - name: Build CR26 vulnerability reports (VDT, AVI, history)
       working-directory: infrastructure
@@ -254,7 +254,7 @@ jobs:
           if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "$SITE/$name.json"; then
             curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "$SITE/$name.bundle"
             bash ../scripts/package/verify-signed.sh "previous-$name.json" "previous-$name.bundle" \
-              "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+              "${PACKAGE_SIGNER_IDENTITY}" \
               || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
             prev+=("$flag" "previous-$name.json")
           else
@@ -281,7 +281,7 @@ jobs:
         if [ "$code" = 200 ]; then
           curl -fsS -o ocr-issues-published.bundle "https://samaydlette.com/.well-known/ocr-issues.bundle"
           bash ../scripts/package/verify-signed.sh ocr-issues.json ocr-issues-published.bundle \
-            "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+            "${PACKAGE_SIGNER_IDENTITY}"
           echo "Published OCR issue index verified ($(jq '.issues | length' ocr-issues.json) issues)."
         elif [ "$code" = 404 ]; then
           rm -f ocr-issues.json
@@ -291,15 +291,6 @@ jobs:
         fi
         rm -f ocr-issues-published.bundle
         python3 ../scripts/package/issue-ocr.py plan --index ocr-issues.json
-
-    # One time (SCN-2026-078): the reports issued before the split carry the
-    # retired workflow's signatures. Each file is checked against the signed
-    # index and the retired identity, signed again by this workflow, and the
-    # index records the new signature's hash. The reports themselves do not
-    # change. It does nothing once every signature is this workflow's.
-    - name: Re-sign the reports issued before the split
-      working-directory: infrastructure
-      run: bash ../scripts/package/resign-issued.sh ocr-issues.json ocr-resigned
 
     - name: Build Ongoing Certification Report (CCM)
       working-directory: infrastructure
@@ -375,12 +366,11 @@ jobs:
         # The published SDR (regressions; the first metric history) and the
         # published daily KSI metric history (SDR-CSX-KMT) are read only when
         # their signatures verify: the SDR against this workflow, the history
-        # against this workflow or the nightly, whichever wrote it last. Only a
+        # against this workflow too, which a deploy and the refresh share. Only a
         # 404 means there is none yet; anything else stops the build.
-        bash ../scripts/package/fetch-verified.sh security-decision-record previous-sdr.json "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+        bash ../scripts/package/fetch-verified.sh security-decision-record previous-sdr.json "${PACKAGE_SIGNER_IDENTITY}"
         [ -f previous-sdr.json ] || echo '{}' > previous-sdr.json
-        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "${PACKAGE_SIGNER_IDENTITY}" \
-          "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+        bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json "${PACKAGE_SIGNER_IDENTITY}"
         # The nightly beacon: a nightly-stage KSI method counts only while it is
         # inside its freshness window and its signature verifies against the
         # nightly workflow. The runtime signal fetched above counts only when its
@@ -679,7 +669,7 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/verify-signed.sh ksi-signal.json ksi-signal.bundle \
-          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}"
         [ -n "$PINNED_COMMIT" ] && [ "$(jq -r '.provenance.source.commit' ksi-signal.json)" = "$PINNED_COMMIT" ] \
           || { echo "::error::the inventory does not name the commit this run is bound to"; exit 1; }
         # The gate events the system recorded, which the VDR publishes.
@@ -710,7 +700,7 @@ jobs:
           curl -sfL --retry 3 --retry-delay 5 -o "$art.json" "${SITE_ORIGIN}/.well-known/$art.json"
           curl -sfL --retry 3 --retry-delay 5 -o "$art.bundle" "${SITE_ORIGIN}/.well-known/$art.bundle"
           bash ../scripts/package/verify-signed.sh "$art.json" "$art.bundle" \
-            "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+            "${PACKAGE_SIGNER_IDENTITY}"
         done
 
     # REQ-GOV-2: the VDR names the conformance results of the profile it was
@@ -723,7 +713,7 @@ jobs:
         curl -sfL --retry 3 --retry-delay 5 -o conformance-results.json "${SITE_ORIGIN}/.well-known/conformance-results.json"
         curl -sfL --retry 3 --retry-delay 5 -o conformance-results.bundle "${SITE_ORIGIN}/.well-known/conformance-results.bundle"
         bash ../scripts/package/verify-signed.sh conformance-results.json conformance-results.bundle \
-          "${PACKAGE_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}"
         jq -c '{profile_version, summary}' conformance-results.json
 
     # The signed runtime signal is the only live read a mitigation can cite
@@ -810,7 +800,7 @@ jobs:
           if curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.json" "${SITE_ORIGIN}/.well-known/$name.json"; then
             curl -sfL --retry 3 --retry-delay 5 -o "previous-$name.bundle" "${SITE_ORIGIN}/.well-known/$name.bundle"
             bash ../scripts/package/verify-signed.sh "previous-$name.json" "previous-$name.bundle" \
-              "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+              "${PACKAGE_SIGNER_IDENTITY}" \
               || { echo "::error::previous $name.json does not verify; refusing to carry it forward"; exit 1; }
             prev+=("$flag" "previous-$name.json")
           else
@@ -884,7 +874,7 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/fetch-verified.sh ksi-metrics ksi-metrics-previous.json \
-          "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}"
         mkdir -p ../system-results; touch "$GATE_RESULTS_FILE"
         find ../system-results "$GATE_RESULTS_FILE" -name gate-results.jsonl -exec cat {} + > run-results.jsonl
         args=(--source nightly --ksi-signal ksi-signal.json --vdr vdr-report.json
@@ -907,7 +897,7 @@ jobs:
       run: |
         set -euo pipefail
         bash ../scripts/package/fetch-verified.sh package-manifest package-manifest-previous.json \
-          "${PACKAGE_SIGNER_IDENTITY}" "${NIGHTLY_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}"
+          "${PACKAGE_SIGNER_IDENTITY}"
         refreshed=(ksi-metrics.json)
         if [ "$REPORTS" = true ]; then
           refreshed+=(vdr-report.json vdr-report.json.intoto.jsonl vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)

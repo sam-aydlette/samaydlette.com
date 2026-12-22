@@ -109,7 +109,7 @@
     {
       "glob": ".github/workflows/evidence-nightly.yml",
       "layer": "system",
-      "note": "Runs the scanners, rebuilds the VDR and publishes it; see transitional."
+      "note": "Runs the scanners and live checks, calls the package build and the publish step, then writes the status file; see transitional."
     },
     {
       "glob": "infrastructure/backend.tf",
@@ -970,10 +970,6 @@
       "layer": "package"
     },
     {
-      "glob": "scripts/package/resign-issued.sh",
-      "layer": "package"
-    },
-    {
       "glob": "tests/deploy_workflows.py",
       "layer": "system"
     }
@@ -1013,8 +1009,8 @@
     {
       "path": ".github/workflows/evidence-nightly.yml",
       "direction": "from",
-      "until_phase": 11,
-      "reason": "Runs the scanners, rebuilds the VDR and its CR26 reports, then signs and publishes them; Phase 11 splits it alongside the deploy workflow."
+      "until_phase": null,
+      "reason": "Calls one workflow per layer, as deploy.yml does, and binds its checks to the published inventory, which it verifies with the signature check from the package layer."
     },
     {
       "path": "scripts/trust/verify-published.sh",

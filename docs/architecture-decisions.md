@@ -204,22 +204,20 @@ them all. The package layer also makes the provenance attestations.
 reviewed deploy and the unattended evidence refresh, signs all package output.
 The evidence refresh keeps its own narrow role. Only the workflow holding that
 role changes. The certificate also records which workflow called the signer,
-so a verifier can tell a reviewed deploy from an unattended refresh. Before
-relying on that, phase 11 must show that the verification tooling can check
-the caller.
+so a verifier can tell a reviewed deploy from an unattended refresh.
 
 **D2. History is re-signed, after it is verified.** Nearly everything
 published is rebuilt and re-signed on every run already. The only frozen
 history is the issued OCR. A one-time step in the first run under the new
-signer (built as `scripts/package/resign-issued.sh`, for the issued reports;
-the build steps verify the histories they carry forward) does three things:
+signer (a script for the issued reports, since deleted; the build steps verify
+the histories they carry forward) did three things:
 
 - verifies every published signed file under its current identity, and stops
   if any file does not verify;
 - re-signs each file under the new identity;
 - updates the OCR issue index's signature hashes.
 
-The step is then deleted. The JSON bytes never change, the original
+It ran on 2026-12-22 and was then deleted. The JSON bytes never changed, the original
 signatures stay in Sigstore's public transparency log, and the cutover date is
 recorded in SCN-2026-070. From then on the retired identity verifies nothing published.
 

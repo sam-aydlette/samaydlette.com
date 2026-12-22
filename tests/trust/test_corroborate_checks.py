@@ -44,8 +44,8 @@ def test_signed_artifacts_come_from_the_governed_config_without_the_report_itsel
             "bundle": ".well-known/vdr-status.bundle", "signers": ["nightly"]} in arts
     # The deploy re-signs what the nightly refreshes: either may have signed it last.
     by = {a["artifact"].rsplit("/", 1)[-1]: a["signers"] for a in arts}
-    assert by["vdr-report.json"] == by["vdr-report.json.intoto.jsonl"] == ["package", "nightly", "retired"]
-    assert by["trust-center.json"] == ["trust", "retired"]
+    assert by["vdr-report.json"] == by["vdr-report.json.intoto.jsonl"] == ["package"]
+    assert by["trust-center.json"] == ["trust"]
     # The POA&M attestation is retired; the SDR's replaced the retired SSP's.
     assert sum(a["kind"] == "dsse" for a in arts) == 3
     assert all(a.get("bundle") for a in arts if a["kind"] == "bundle")

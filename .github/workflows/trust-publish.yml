@@ -175,7 +175,7 @@ jobs:
         if [ "$code" = 200 ]; then
           curl -sfL --retry 3 --retry-delay 5 -o trust-center-history-previous.bundle "$SITE/trust-center-history.bundle"
           bash ../scripts/package/verify-signed.sh trust-center-history.json trust-center-history-previous.bundle \
-            "${TRUST_SIGNER_IDENTITY}" "${RETIRED_SIGNER_IDENTITY}" \
+            "${TRUST_SIGNER_IDENTITY}" \
             || { echo "::error::the published trust-center-history.json does not verify; refusing to carry it forward"; exit 1; }
         elif [ "$code" = 404 ]; then
           rm -f trust-center-history.json
@@ -284,14 +284,6 @@ jobs:
         while IFS=$'\t' read -r file key type cache; do
           aws s3 cp "$file" "s3://$BUCKET_NAME/$key" --content-type "$type" --cache-control "$cache" </dev/null
         done <<< "$objects"
-
-        # One time: the signatures of reports issued before the split, re-signed by
-        # the package build. Only .bundle files; the reports themselves never change.
-        for f in ocr-resigned/*/*.bundle; do
-          [ -f "$f" ] || continue
-          aws s3 cp "$f" "s3://$BUCKET_NAME/.well-known/ocr/${f#ocr-resigned/}" \
-            --content-type "application/json" --cache-control "public, max-age=86400" </dev/null
-        done
         echo "✅ All signed artifacts published to /.well-known/ (post-gate)"
 
     # Post-publish round-trip (Task 1.5 / reconciliation invariant f, live half):

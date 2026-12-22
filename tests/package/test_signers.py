@@ -67,14 +67,14 @@ def test_every_registered_signer_is_a_workflow_in_this_repository():
 def test_each_layer_signs_with_the_workflow_that_runs_it():
     files = {name: LITERAL.search(identity).group(1) for name, identity in SIGNERS.items()}
     assert files == {"system": "system-deploy.yml", "package": "package-build.yml", "trust": "trust-publish.yml",
-                     "nightly": "evidence-nightly.yml", "retired": "deploy-with-opa.yml"}
+                     "nightly": "evidence-nightly.yml"}
 
 
 @pytest.mark.parametrize("layer, by, want", [
-    ("package", ["deploy"], ["package", "retired"]),
-    ("package", ["deploy", "nightly"], ["package", "nightly", "retired"]),
-    ("trust", ["deploy"], ["trust", "retired"]),
-    ("system", ["nightly"], ["nightly"]),    # the beacon: nobody else, the retired signer included
+    ("package", ["deploy"], ["package"]),
+    ("package", ["deploy", "nightly"], ["package"]),
+    ("trust", ["deploy"], ["trust"]),
+    ("system", ["nightly"], ["nightly"]),    # the beacon: nobody else
     ("system", ["runtime"], []),
 ])
 def test_an_artifact_is_accepted_only_from_its_own_layer(layer, by, want):
