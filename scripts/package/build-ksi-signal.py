@@ -264,6 +264,11 @@ def build_provenance():
     # certificate SAN. GITHUB_WORKFLOW (the display name, with spaces) is NOT a
     # valid SAN, so builder.id must be built from WORKFLOW_REF.
     workflow_ref = os.environ.get("GITHUB_WORKFLOW_REF")
+    # In a called workflow, GITHUB_WORKFLOW_REF names the caller, while the
+    # certificate names the called file. That job says who signs.
+    signer = os.environ.get("SIGNER_IDENTITY")
+    if signer:
+        workflow_ref = signer.removeprefix("https://github.com/")
     run_id = os.environ.get("GITHUB_RUN_ID")
     sha = os.environ.get("GITHUB_SHA")
     ref = os.environ.get("GITHUB_REF")

@@ -19,8 +19,7 @@ import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "trust" / "verify-published.sh"
-DEPLOY = "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main"
-NIGHTLY = "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main"
+SIGNERS = json.loads((REPO / "data" / "package" / "signers.json").read_text())["signers"]
 
 pytestmark = pytest.mark.skipif(not (shutil.which("jq") and shutil.which("curl")), reason="needs jq and curl")
 
@@ -35,7 +34,7 @@ def _signed():
 
 def _site(tmp_path, signer=None, skip=()):
     """Every signed artifact and its signature. A signature file holds the
-    identity that 'signed' it: the first workflow that publishes it, unless
+    identity that 'signed' it: the layer that owns it, or the nightly, unless
     `signer` overrides it for that artifact."""
     site = tmp_path / "site"
     site.mkdir()
@@ -44,7 +43,7 @@ def _site(tmp_path, signer=None, skip=()):
             continue
         (site / art).write_text("{}")
         who = (signer or {}).get(art) or signers.split(",")[0]
-        (site / sig).write_text(DEPLOY if who == "deploy" else NIGHTLY)
+        (site / sig).write_text(SIGNERS[who])
     freshness_registers.write_manifest(site / "package-manifest.json")
     return site
 
@@ -75,14 +74,17 @@ def test_every_listed_signature_is_checked_against_its_publisher(tmp_path):
 
 
 def test_the_vdr_family_verifies_whichever_workflow_signed_it_last(tmp_path):
-    site = _site(tmp_path, signer={"vdr-report.json": "nightly", "vdr-trend.json": "deploy"})
+    site = _site(tmp_path, signer={"vdr-report.json": "nightly", "vdr-trend.json": "retired"})
     _, lines = _run(tmp_path, site)
     assert not [line for line in lines if line.startswith("FAIL") and "bound" not in line]
 
 
 @pytest.mark.parametrize("art, wrong", [
-    ("vdr-status.json", "deploy"),       # the beacon earns KSI credit: nightly only
-    ("trust-center.json", "nightly"),    # deploy-only artifacts: deploy only
+    ("vdr-status.json", "package"),      # the beacon earns KSI credit: nightly only
+    ("trust-center.json", "package"),    # a layer signs only what it owns
+    ("ksi-signal.json", "trust"),
+    ("opa-policy-bundle.tar.gz", "package"),
+    ("vdr-status.json", "retired"),
     ("availability.json", "nightly"),    # one the verifier did not check before
 ])
 def test_a_signature_from_a_workflow_that_does_not_publish_it_fails(tmp_path, art, wrong):
@@ -110,7 +112,7 @@ def _issued_site(tmp_path, tamper=False):
     site = _site(tmp_path)
     snap = site / "ocr" / "2026-Q4"
     snap.mkdir(parents=True)
-    files = {"ongoing-certification-report.json": '{"x": 1}', "ongoing-certification-report.bundle": DEPLOY,
+    files = {"ongoing-certification-report.json": '{"x": 1}', "ongoing-certification-report.bundle": SIGNERS["package"],
              "ongoing-certification-report.md": "# OCR\n"}
     for name, text in files.items():
         (snap / name).write_text(text)

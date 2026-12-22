@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
@@ -180,7 +181,7 @@ def test_every_artifact_the_pipelines_publish_has_a_governed_window():
     role's grant, so its steps are read here."""
     cfg = good()
     listed = {a["path"].removeprefix(".well-known/") for a in cfg["artifacts"]}
-    deploy_text = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
+    deploy_text = deploy_workflows.TRUST.read_text()
     runner = (REPO / "scripts" / "system" / "run-gates.sh").read_text()
     redaction = runner[runner.index("  redaction)"):]
     assert "published-set.py" in redaction[:redaction.index(";;")] and "--by deploy" in redaction[:redaction.index(";;")]

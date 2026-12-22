@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 SCRIPT = (
-    Path(__file__).resolve().parents[2] / "scripts" / "package" / "summarize-trust-root-plan.py"
+    Path(__file__).resolve().parents[2] / "scripts" / "system" / "summarize-trust-root-plan.py"
 )
 spec = importlib.util.spec_from_file_location("summarize_trust_root_plan", SCRIPT)
 assert spec and spec.loader

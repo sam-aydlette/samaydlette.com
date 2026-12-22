@@ -56,7 +56,7 @@
       "note": "Signed in-band (provenance.attestation) with the runtime signal's key, by the same daily run; 26 hours tolerates one late run."
     },
     {
-      "path": ".well-known/opa-policy-bundle.tar.gz", "generator": ".github/workflows/deploy-with-opa.yml",
+      "path": ".well-known/opa-policy-bundle.tar.gz", "generator": ".github/workflows/system-deploy.yml",
       "purpose": "The compiled policy-as-code bundle the gates and the runtime emitter evaluate.",
       "cadence": "deploy",
       "max_age_hours": 720,

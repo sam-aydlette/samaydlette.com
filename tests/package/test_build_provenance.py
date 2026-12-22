@@ -1,4 +1,4 @@
-"""Tests for scripts/trust/build-provenance.py (Task 14 / S2).
+"""Tests for scripts/package/build-provenance.py (Task 14 / S2).
 
 Verifies the SLSA v1 provenance predicate binds an artifact to the canonical
 inventory's content hash + signal_id, the generator, the commit, and the run;
@@ -14,18 +14,18 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
-    "build_provenance", REPO / "scripts" / "trust" / "build-provenance.py"
+    "build_provenance", REPO / "scripts" / "package" / "build-provenance.py"
 )
 bp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bp)
 
-WORKFLOW_REF = "sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main"
+WORKFLOW_REF = "sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main"
 EXPECTED_BUILDER = "https://github.com/" + WORKFLOW_REF
 
 
 def _ci_env(monkeypatch):
     for k in ("GITHUB_REPOSITORY", "GITHUB_WORKFLOW", "GITHUB_WORKFLOW_REF",
-              "GITHUB_RUN_ID", "GITHUB_SHA", "GITHUB_REF", "KSI_SIGN"):
+              "GITHUB_RUN_ID", "GITHUB_SHA", "GITHUB_REF", "KSI_SIGN", "SIGNER_IDENTITY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("GITHUB_REPOSITORY", "sam-aydlette/samaydlette.com")
     monkeypatch.setenv("GITHUB_WORKFLOW_REF", WORKFLOW_REF)
@@ -74,4 +74,5 @@ def test_builder_id_single_sourced_and_pinned(tmp_path, monkeypatch):
     assert bid == EXPECTED_BUILDER          # derived from WORKFLOW_REF, not hardcoded drift
     assert " " not in bid                   # never the spaced display name
     assert not bid.endswith("@*")           # never a wildcard ref
+    assert pred["buildDefinition"]["externalParameters"]["workflow"]["path"] == ".github/workflows/package-build.yml"
     assert "/actions/runs/42" in pred["runDetails"]["metadata"]["invocationId"]

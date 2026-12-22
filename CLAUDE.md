@@ -166,7 +166,7 @@ Leave out anything that doesn't help the operator understand what changed, what 
 - **Never disable, weaken or bypass the reconciliation gate, the OPA gate or any other gate** to make a build pass. Fix the cause or raise it.
 - **Site content is inventoried content.** Every `*.html` under `website/` is hashed into the inventory, so editing or adding a page is a pipeline change. The pipeline handles it; never hand-add an inventory entry.
 - **A decision about a finding lives only in `data/system/decisions.json`**, referenced by its `DEC-NNN` ID.
-- **Deploys are human-started and human-approved.** Merging to `main` runs the checks but does not deploy: a person starts a deploy (`gh workflow run deploy-with-opa.yml`), and its `deploy` job waits for a reviewer on the `prod` environment. The unattended production writes are the scheduled evidence workflows (`evidence-nightly.yml` and any added later), each with its own narrow role; never widen one (the trade-off is spelled out in `compliance-pipeline`).
+- **Deploys are human-started and human-approved.** Merging to `main` runs the checks but does not deploy: a person starts a deploy (`gh workflow run deploy.yml`), and its system job (`system-deploy.yml`) waits for a reviewer on the `prod` environment. The unattended production writes are the scheduled evidence workflows (`evidence-nightly.yml` and any added later), each with its own narrow role; never widen one (the trade-off is spelled out in `compliance-pipeline`).
 - **There is no local publish path.** `make -C infrastructure deploy` refuses by design. `make -C infrastructure pipeline` runs `terraform apply` against production: never run it to "check" anything.
 - **The impact level is FIPS 199 Moderate** (the operator approves the categorization, acting as a simulated Authorizing Official), and the system follows the **FedRAMP 20x Class C** requirements. The class is an assurance level, not an impact level: never present one as the other, and never relabel the impact level down.
 - **Least privilege.** Never broaden IAM to make something work.
@@ -205,7 +205,7 @@ Confirm against the working tree, and fix this table when it is wrong.
 | `scripts/` | Artifact generators and gates, one folder per layer (`system/`, `package/`, `trust/`; `layers.json`), plus `lib/`, the shared library any layer may import | compliance-pipeline |
 | `data/` | Registers: `decisions.json`, mappings, profiles, third-party components | compliance-pipeline |
 | `infrastructure/` | Terraform, OPA policies, schemas, Lambdas. `bootstrap/` is operator-applied | compliance-pipeline |
-| `.github/workflows/` | `deploy-with-opa.yml` (gated deploy), `evidence-nightly.yml` (unattended VDR refresh), ZAP, SCN tagging | compliance-pipeline |
+| `.github/workflows/` | `deploy.yml` (gated deploy: checks in `deploy-with-opa.yml`, then `system-deploy.yml`, `package-build.yml`, `trust-publish.yml`), `evidence-nightly.yml` (unattended VDR refresh), ZAP, SCN tagging | compliance-pipeline |
 | `docs/` | Policies, runbooks, SCNs, boundary classification, `architecture-decisions.md` | compliance-pipeline |
 | `tools/essay/`, `tools/preview/`, `tools/a11y/` | Long-form checks, local preview server, accessibility scanner | site-content |
 | `tests/` | pytest suite run by `make check` | either |

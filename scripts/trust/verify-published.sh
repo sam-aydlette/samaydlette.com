@@ -32,24 +32,26 @@
 set -euo pipefail
 
 BASE="${1:-https://samaydlette.com/.well-known}"
-# The VDR — and only the VDR — has a second legitimate publisher. The deploy
-# workflow cannot run unattended (it applies Terraform and is bound to a
-# reviewed environment), so the nightly refresh that keeps the vulnerability
-# report inside its 24-hour freshness policy runs as its own workflow and signs
-# with its own identity. A verifier that pinned one identity would report the
+# Each layer of the deploy signs what it builds (system, package, trust), and the
+# vulnerability reports have a second legitimate signer: the deploy cannot run
+# unattended (it waits for a reviewer), so the nightly refresh that keeps them
+# inside their 24-hour freshness policy runs as its own workflow and signs with
+# its own identity. A verifier that pinned one identity would report the
 # published evidence as unauthentic for most of its life, which would be a
 # verifier bug, not a finding.
 #
-# Both identities are workflows in THIS repository, on `main`, so the trust
-# claim is unchanged: the evidence was produced by this repo's pinned CI, not by
-# a person with a key. Everything else — the canonical inventory, the SDR —
-# still verifies against the deploy identity alone.
+# Every identity is a workflow in THIS repository, on `main`: the evidence was
+# produced by this repo's pinned CI, not by a person with a key. `retired` signed
+# everything before the deploy was split (SCN-2026-078); it is accepted only
+# until the cutover deploy is verified.
 # The pins live in one register (data/package/signers.json), read here from your
 # clone, never from the site being checked.
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 signer() { python3 "$SCRIPTS/../lib/_signers.py" "$SCRIPTS/../../data/package/signers.json" "$@"; }
-IDENTITY="$(signer identity deploy)"
-NIGHTLY_IDENTITY="$(signer identity nightly)"
+declare -A IDENTITY
+for name in system package trust nightly retired; do
+  IDENTITY[$name]="$(signer identity "$name")"
+done
 ISSUER="$(signer issuer)"
 
 # Verify a blob signature against any of the accepted publisher identities.
@@ -99,8 +101,8 @@ for f in package-manifest.json package-manifest.bundle; do
   curl -fsS --max-time 30 -o "$work/$f" "$BASE/$f" </dev/null \
     || { echo "verify-published: could not fetch $BASE/$f" >&2; exit 1; }
 done
-verify_blob_any_identity "$work/package-manifest.bundle" "$work/package-manifest.json" "$IDENTITY" "$NIGHTLY_IDENTITY" </dev/null \
-  || { echo "verify-published: the package manifest is not signed by the deploy or the nightly; nothing else can be checked" >&2; exit 1; }
+verify_blob_any_identity "$work/package-manifest.bundle" "$work/package-manifest.json" "${IDENTITY[package]}" "${IDENTITY[nightly]}" "${IDENTITY[retired]}" </dev/null \
+  || { echo "verify-published: the package manifest is not signed by the package build or the nightly; nothing else can be checked" >&2; exit 1; }
 # Every artifact a workflow signs, with its signature or attestation and the
 # workflows that may have signed it: the governed list the deploy publishes
 # from (the freshness registers, via published-set.py).
@@ -130,10 +132,7 @@ while IFS=$'\t' read -r art sig kind signers _need; do
   case "$skipped" in *" $art "*) echo "  SKIP  $art (not published)"; continue ;; esac
   ids=()
   for s in ${signers//,/ }; do
-    case "$s" in
-      deploy) ids+=("$IDENTITY") ;;
-      nightly) ids+=("$NIGHTLY_IDENTITY") ;;
-    esac
+    ids+=("${IDENTITY[$s]:?no identity for signer $s}")
   done
   who="the pinned ${signers//,/ or } workflow on main"
   if [ "${#ids[@]}" -eq 0 ]; then
@@ -166,7 +165,7 @@ done
 echo ""
 echo "== 2. Provenance claims (dependency-free consumer) =="
 for art in security-decision-record.json vdr-report.json; do
-  if python3 "$SCRIPTS/verify-attestation.py" \
+  if python3 "$SCRIPTS/../package/verify-attestation.py" \
        --bundle "$work/$art.intoto.jsonl" --artifact "$work/$art" \
        --ksi-signal "$work/ksi-signal.json" >/dev/null 2>&1; then
     ok "$art predicate binds the canonical inventory + commit"
@@ -315,8 +314,8 @@ fi
 for b in "$work"/ocr/*/*.bundle; do
   [ -f "$b" ] || continue
   art="${b%.bundle}.json"
-  if verify_blob_any_identity "$b" "$art" "$IDENTITY" </dev/null; then
-    ok "ocr/$(basename "$(dirname "$b")")/$(basename "$art") signed by the pinned deploy workflow on main"
+  if verify_blob_any_identity "$b" "$art" "${IDENTITY[package]}" "${IDENTITY[retired]}" </dev/null; then
+    ok "ocr/$(basename "$(dirname "$b")")/$(basename "$art") signed by the pinned package build on main"
   else
     bad "ocr/$(basename "$(dirname "$b")")/$(basename "$art") signature"
   fi

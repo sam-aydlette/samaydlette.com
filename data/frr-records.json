@@ -187,11 +187,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Plan the quarterly OCR issue (verified published index)"
+          "ref": "package-build.yml#Plan the quarterly OCR issue (verified published index)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Freeze the quarterly OCR issue and sign the index"
+          "ref": "package-build.yml#Freeze the quarterly OCR issue and sign the index"
         },
         {
           "kind": "test",
@@ -234,7 +234,7 @@
     {
       "frr_id": "CCM-OCR-LSI",
       "status": "Implemented",
-      "implementation": "Before anything is uploaded, the pre-publish gate fails the deploy if the Ongoing Certification Report, or any other published artifact, carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (infrastructure/schemas/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy, and a failure names the file, rule and line, never the value.",
+      "implementation": "Before anything is uploaded, the pre-publish gate fails the deploy if the Ongoing Certification Report, or any other published artifact, carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (scripts/lib/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy, and a failure names the file, rule and line, never the value.",
       "evidence": [
         {
           "kind": "test",
@@ -254,11 +254,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Ongoing Certification Report (CCM)"
+          "ref": "package-build.yml#Build Ongoing Certification Report (CCM)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         }
       ]
     },
@@ -300,11 +300,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Ongoing Certification Report (CCM)"
+          "ref": "package-build.yml#Build Ongoing Certification Report (CCM)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         },
         {
           "kind": "artifact",
@@ -576,7 +576,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         },
         {
           "kind": "step",
@@ -641,11 +641,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Freeze the quarterly OCR issue and sign the index"
+          "ref": "package-build.yml#Freeze the quarterly OCR issue and sign the index"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Publish all signed artifacts to /.well-known/"
+          "ref": "trust-publish.yml#Publish all signed artifacts to /.well-known/"
         },
         {
           "kind": "test",
@@ -721,7 +721,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Certification Package Overview (CPO)"
+          "ref": "package-build.yml#Build Certification Package Overview (CPO)"
         },
         {
           "kind": "artifact",
@@ -740,7 +740,7 @@
     {
       "frr_id": "CDS-CSO-RIS",
       "status": "Implemented",
-      "implementation": "The whole package is published at /.well-known/, so the information agencies need is shared. Before anything is uploaded, the pre-publish gate fails the deploy if a published artifact carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (infrastructure/schemas/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy. Whether methodology detail exposes a weakness is a judgment, not a pattern: the operator determined on 2026-12-11 that publishing the package will not likely have an adverse effect on the offering.",
+      "implementation": "The whole package is published at /.well-known/, so the information agencies need is shared. Before anything is uploaded, the pre-publish gate fails the deploy if a published artifact carries an AWS account ID or anything the sensitive-information screen flags: credentials and keys, IP addresses and CIDR ranges, and email addresses outside the operator's and FedRAMP's domains (scripts/lib/gitleaks.toml, the operator's decision of 2026-12-12). A screen that cannot run also fails the deploy. Whether methodology detail exposes a weakness is a judgment, not a pattern: the operator determined on 2026-12-11 that publishing the package will not likely have an adverse effect on the offering.",
       "evidence": [
         {
           "kind": "test",
@@ -760,7 +760,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         },
         {
           "kind": "artifact",
@@ -779,7 +779,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         },
         {
           "kind": "artifact",
@@ -795,7 +795,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Certification Package Overview (CPO)"
+          "ref": "package-build.yml#Build Certification Package Overview (CPO)"
         },
         {
           "kind": "artifact",
@@ -897,7 +897,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+          "ref": "trust-publish.yml#External verifier smoke test (reciprocity handshake)"
         }
       ]
     },
@@ -912,7 +912,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+          "ref": "trust-publish.yml#External verifier smoke test (reciprocity handshake)"
         }
       ]
     },
@@ -1015,7 +1015,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+          "ref": "package-build.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
         {
           "kind": "artifact",
@@ -1039,7 +1039,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Certification Package Overview (CPO)"
+          "ref": "package-build.yml#Build Certification Package Overview (CPO)"
         },
         {
           "kind": "artifact",
@@ -1077,7 +1077,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Certification Package Overview (CPO)"
+          "ref": "package-build.yml#Build Certification Package Overview (CPO)"
         },
         {
           "kind": "artifact",
@@ -1107,7 +1107,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Certification Package Overview (CPO)"
+          "ref": "package-build.yml#Build Certification Package Overview (CPO)"
         },
         {
           "kind": "artifact",
@@ -1305,7 +1305,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the post-apply stage (make gates STAGE=post-apply)"
+          "ref": "package-build.yml#Gates for the package (signal, vulnerability, rule claims, reconciliation)"
         },
         {
           "kind": "artifact",
@@ -1344,7 +1344,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+          "ref": "trust-publish.yml#External verifier smoke test (reciprocity handshake)"
         },
         {
           "kind": "artifact",
@@ -1355,23 +1355,23 @@
     {
       "frr_id": "FRC-CSO-MRA",
       "status": "Implemented",
-      "implementation": "The provider stays accountable for the package's accuracy and completeness, including what tools supply. Accountability: the CPO names the accountable official, and every package file is signed by the deploy workflow's pinned identity and versioned by its commit. Accuracy: every artifact is derived from one inventory and reconciled against live AWS before publication; third-party scanner output (Grype, Dependabot, Checkov, ZAP) enters only through the detection gate; the claims gate fails a rule record that claims more than its evidence; and after publication the deploy reruns the verifier a third party would. Completeness: every rule and KSI has a record, every governed artifact must be published inside its freshness window, and every report must carry the offering's FedRAMP ID.",
+      "implementation": "The provider stays accountable for the package's accuracy and completeness, including what tools supply. Accountability: the CPO names the accountable official, and every package file is signed by the package build's pinned identity and versioned by its commit. Accuracy: every artifact is derived from one inventory and reconciled against live AWS before publication; third-party scanner output (Grype, Dependabot, Checkov, ZAP) enters only through the detection gate; the claims gate fails a rule record that claims more than its evidence; and after publication the deploy reruns the verifier a third party would. Completeness: every rule and KSI has a record, every governed artifact must be published inside its freshness window, and every report must carry the offering's FedRAMP ID.",
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the post-apply stage (make gates STAGE=post-apply)"
+          "ref": "package-build.yml#Gates for the package (signal, vulnerability, rule claims, reconciliation)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
+          "ref": "trust-publish.yml#Gates for the pre-publish stage (make gates STAGE=pre-publish)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Post-publish round-trip verify"
+          "ref": "trust-publish.yml#Post-publish round-trip verify"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#External verifier smoke test (reciprocity handshake)"
+          "ref": "trust-publish.yml#External verifier smoke test (reciprocity handshake)"
         },
         {
           "kind": "artifact",
@@ -1567,7 +1567,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1611,7 +1611,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1641,7 +1641,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1852,7 +1852,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+          "ref": "package-build.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
         {
           "kind": "artifact",
@@ -1875,7 +1875,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+          "ref": "package-build.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
         {
           "kind": "artifact",
@@ -1910,7 +1910,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+          "ref": "package-build.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
         {
           "kind": "artifact",
@@ -2010,7 +2010,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build the secure configuration guide (SCG, cryptographic modules)"
+          "ref": "package-build.yml#Build the secure configuration guide (SCG, cryptographic modules)"
         },
         {
           "kind": "artifact",
@@ -2104,7 +2104,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+          "ref": "package-build.yml#Build Significant Change Notifications and the evaluation log"
         },
         {
           "kind": "test",
@@ -2131,7 +2131,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+          "ref": "package-build.yml#Build Significant Change Notifications and the evaluation log"
         },
         {
           "kind": "test",
@@ -2158,11 +2158,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+          "ref": "package-build.yml#Build Significant Change Notifications and the evaluation log"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Sign Significant Change Notifications"
+          "ref": "package-build.yml#Sign Significant Change Notifications"
         },
         {
           "kind": "test",
@@ -2193,7 +2193,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"
+          "ref": "package-build.yml#Build Significant Change Notifications and the evaluation log"
         },
         {
           "kind": "test",
@@ -2310,7 +2310,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2334,7 +2334,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2392,7 +2392,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2431,19 +2431,19 @@
     {
       "frr_id": "VDR-CSO-ADT",
       "status": "Implemented",
-      "implementation": "Automated on schedules and triggers: evidence-nightly.yml (cron '17 7 * * *' and '17 19 * * *', plus once after every successful deploy), deploy-with-opa.yml (started by hand from main, behind the prod approval; every push and pull request runs its checks), zap-dast.yml (weekly, cron '23 7 * * 1'), the runtime emitter on its EventBridge schedule (aws_cloudwatch_event_rule.opa_compliance in infrastructure/main.tf, rate(1 day) from var.compliance_check_schedule) and the evidence watchdog (aws_cloudwatch_event_rule.evidence_watchdog in infrastructure/evidence-sla-watchdog.tf, rate(1 hour)). Detection, evaluation (policies/triage.rego via OPA), gating, signing and publication are all automated; the nightly publishes its outcome on every run in vdr-status.json.",
+      "implementation": "Automated on schedules and triggers: evidence-nightly.yml (cron '17 7 * * *' and '17 19 * * *', plus once after every successful deploy), deploy.yml (started by hand from main, behind the prod approval), deploy-with-opa.yml (its checks, on every push and pull request), zap-dast.yml (weekly, cron '23 7 * * 1'), the runtime emitter on its EventBridge schedule (aws_cloudwatch_event_rule.opa_compliance in infrastructure/main.tf, rate(1 day) from var.compliance_check_schedule) and the evidence watchdog (aws_cloudwatch_event_rule.evidence_watchdog in infrastructure/evidence-sla-watchdog.tf, rate(1 hour)). Detection, evaluation (policies/triage.rego via OPA), gating, signing and publication are all automated; the nightly publishes its outcome on every run in vdr-status.json.",
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
+          "ref": "system-deploy.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the post-apply stage (make gates STAGE=post-apply)"
+          "ref": "package-build.yml#Gates for the package (signal, vulnerability, rule claims, reconciliation)"
         },
         {
           "kind": "artifact",
@@ -2474,7 +2474,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
+          "ref": "system-deploy.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
         }
       ]
     },
@@ -2496,7 +2496,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
+          "ref": "system-deploy.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
         },
         {
           "kind": "artifact",
@@ -2530,7 +2530,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
+          "ref": "system-deploy.yml#Gates for the pre-apply stage (make gates STAGE=pre-apply)"
         },
         {
           "kind": "artifact",
@@ -2637,7 +2637,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2698,7 +2698,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2828,7 +2828,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2863,7 +2863,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2906,7 +2906,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -2945,7 +2945,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -2968,7 +2968,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Gates for the post-apply stage (make gates STAGE=post-apply)"
+          "ref": "package-build.yml#Gates for the package (signal, vulnerability, rule claims, reconciliation)"
         },
         {
           "kind": "decision",
@@ -2999,7 +2999,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -3038,7 +3038,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3084,7 +3084,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3143,7 +3143,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3174,11 +3174,11 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",
@@ -3209,7 +3209,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3255,7 +3255,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "step",
@@ -3289,7 +3289,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "artifact",
@@ -3319,7 +3319,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "step",
@@ -3388,7 +3388,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "step",
@@ -3427,7 +3427,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3451,7 +3451,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build VDR Report (FedRAMP 20x Class C)"
+          "ref": "package-build.yml#Build VDR Report (FedRAMP 20x Class C)"
         },
         {
           "kind": "step",
@@ -3459,7 +3459,7 @@
         },
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "artifact",
@@ -3499,7 +3499,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "deploy-with-opa.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
+          "ref": "package-build.yml#Build CR26 vulnerability reports (VDT, AVI, history)"
         },
         {
           "kind": "step",

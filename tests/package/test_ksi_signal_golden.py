@@ -31,6 +31,7 @@ sys.path.insert(0, str(REPO / "scripts" / "trust"))
 
 import _apps  # noqa: E402
 import _ksi_methods  # noqa: E402
+import _redact  # noqa: E402
 
 
 def load(name):
@@ -117,3 +118,16 @@ def test_the_golden_exercises_every_source():
     assert {"object_store", "cdn_distribution", "function", "iam_role", "oidc_provider", "kms_key",
             "npm_package", "pypi_package", "html_artifact", "external_service"} <= types
     assert doc["validations"] and doc["ksis"] and doc["provenance"]["attestation"]
+
+
+def test_the_signal_is_the_same_from_the_masked_inventory_the_system_hands_over(tmp_path, monkeypatch):
+    """The hand-off masks the account ID before the package layer sees the inventory (SCN-2026-078)."""
+    plain = canonical(run_pipeline(tmp_path, monkeypatch))
+    inventory = tmp_path / "build" / "system" / "inventory-components.json"
+    named = inventory.read_text().replace("ACCOUNT", "1234" + "56789012")
+    assert named != inventory.read_text(), "the frozen inputs name an account"
+    inventory.write_text(json.dumps(_redact.redact(json.loads(named))))
+    signal = load("build-ksi-signal")
+    monkeypatch.setattr(signal, "datetime", FixedClock)
+    signal.main(["--inventory", str(inventory)])
+    assert canonical((tmp_path / "infrastructure" / "ksi-signal.json").read_text()) == plain

@@ -28,7 +28,7 @@ The redaction it enforces is applied by scripts/lib/_redact.py in the inventory
 builder; everything else published derives from that inventory.
 
 Then the same files go through gitleaks with the governed screen in
-infrastructure/schemas/gitleaks.toml (CDS-CSO-RIS, CCM-OCR-LSI): credentials,
+scripts/lib/gitleaks.toml (CDS-CSO-RIS, CCM-OCR-LSI): credentials,
 IP addresses and CIDR blocks, and email addresses outside the allowed domains.
 Any hit fails the run (exit 1), naming the file, the rule and the line, never
 the value (--redact=100). gitleaks missing or erroring fails it too (exit 2):
@@ -37,22 +37,15 @@ a screen that did not run has not passed. The binary is GITLEAKS, else
 """
 
 import argparse
-import json
-import os
-import re
-import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import _freshness  # noqa: E402
-import _redact  # noqa: E402
+from _screen import NOT_SCANNED, ScreenError, sensitive, violations  # noqa: E402
 
-NOT_SCANNED = (".intoto.jsonl", ".bundle", ".tar.gz")
-GITLEAKS_CONFIG = Path(__file__).resolve().parents[2] / "infrastructure" / "schemas" / "gitleaks.toml"
+GITLEAKS_CONFIG = Path(__file__).resolve().parents[1] / "lib" / "gitleaks.toml"
 
 
 # The registers this script reads. The shared library (scripts/lib/) names no
@@ -61,10 +54,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
 # Every other layer's windows, as the signed package manifest carries them.
 MANIFEST = "package-manifest.json"
-
-
-class ScreenError(Exception):
-    """The sensitive-information screen could not run."""
 
 
 def candidates(cfg, root):
@@ -78,44 +67,6 @@ def candidates(cfg, root):
             if n and (root / n).is_file() and (root / n) not in out:
                 out.append(root / n)
     return out
-
-
-def violations(paths):
-    """['<file>: N account ID(s) ...'] for every file that still carries one."""
-    found = []
-    for p in paths:
-        text = p.read_text(encoding="utf-8", errors="replace")
-        hits = list(_redact.ACCOUNT_ID.finditer(text))
-        if hits:
-            where = "; ".join(re.sub(r"[0-9]", "#", text[max(0, m.start() - 30):m.start()]).replace("\n", " ")
-                              for m in hits[:3])
-            found.append(f"{p.name}: {len(hits)} account ID(s), e.g. after '{where}'")
-    return found
-
-
-def sensitive(paths, config=GITLEAKS_CONFIG):
-    """['<file>: <rule> at line N'] for every gitleaks hit; raises ScreenError if it cannot run."""
-    exe = os.environ.get("GITLEAKS") or shutil.which("gitleaks")
-    if not exe:
-        raise ScreenError("gitleaks not found (set GITLEAKS or put it on PATH)")
-    with tempfile.TemporaryDirectory() as scan, tempfile.TemporaryDirectory() as out:
-        names = {}
-        for i, p in enumerate(paths):
-            copy = f"{i:03d}-{p.name}"
-            shutil.copyfile(p, Path(scan) / copy)
-            names[copy] = p.name
-        report = Path(out) / "report.json"
-        try:
-            run = subprocess.run([exe, "dir", scan, "--config", str(config), "--redact=100", "--no-banner",
-                                  "--log-level", "error", "--report-format", "json", "--report-path", str(report),
-                                  "--exit-code", "0"], capture_output=True, text=True)
-        except OSError as e:
-            raise ScreenError(f"gitleaks could not start: {e.strerror}") from e
-        if run.returncode != 0 or not report.is_file():
-            raise ScreenError(f"gitleaks exited {run.returncode}")
-        hits = json.loads(report.read_text() or "[]")
-    return [f"{names.get(Path(h['File']).name, Path(h['File']).name)}: {h['RuleID']} at line {h['StartLine']}"
-            for h in hits]
 
 
 def main(argv=None):
@@ -144,14 +95,14 @@ def main(argv=None):
             print(f"  ✗ {b}", file=sys.stderr)
         return 1
     try:
-        leaks = sensitive(paths)
+        leaks = sensitive(paths, GITLEAKS_CONFIG)
     except ScreenError as e:
         print(f"::error::publication redaction gate: the sensitive-information screen did not run: {e}",
               file=sys.stderr)
         return 2
     if leaks:
         print(f"::error::publication redaction gate: {len(leaks)} sensitive value(s) found by the screen "
-              "(infrastructure/schemas/gitleaks.toml); nothing is published", file=sys.stderr)
+              "(scripts/lib/gitleaks.toml); nothing is published", file=sys.stderr)
         for b in leaks:
             print(f"  ✗ {b}", file=sys.stderr)
         return 1

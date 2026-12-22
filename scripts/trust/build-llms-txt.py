@@ -44,7 +44,8 @@ CADENCE = {"deploy": "every deploy", "nightly": "twice a day and after every dep
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SIGNERS = _signers.load(REPO_ROOT / "data" / "package" / "signers.json")["signers"]
+REGISTER = _signers.load(REPO_ROOT / "data" / "package" / "signers.json")
+SIGNERS = REGISTER["signers"]
 # The workflow file each signer's identity names.
 WORKFLOW = {name: i.split("/workflows/", 1)[1].split("@", 1)[0] for name, i in SIGNERS.items()}
 TRUST_REGISTER = REPO_ROOT / "infrastructure" / "schemas" / "freshness-trust.json"
@@ -109,7 +110,7 @@ def signature_line(a, base, repo):
     if name.endswith(".intoto.jsonl"):
         return "is itself a signed in-toto (DSSE) attestation"
     if "signature" in a:
-        who = " or ".join(f"`{WORKFLOW[s]}`" for s in a["published_by"] if s in WORKFLOW)
+        who = " or ".join(f"`{WORKFLOW[s]}`" for s in _signers.accepted(REGISTER, a) if s != "retired")
         return f"Sigstore bundle {base}{a['signature'].rsplit('/', 1)[-1]}, signed by {who} on `main` of {repo}"
     return "signed in-band (see the artifact's `provenance` field)"
 
@@ -123,7 +124,7 @@ def build(cfg, tc, root, site, repo):
     for k in ("generated_at", "commit", "ksi_signal_id"):
         if not tc.get(k):
             _fail(f"trust-center.json has no {k}")
-    deploy_id = f"https://github.com/{repo}/.github/workflows/{WORKFLOW['deploy']}@refs/heads/main"
+    deploy_id = f"https://github.com/{repo}/.github/workflows/{WORKFLOW['package']}@refs/heads/main"
 
     out = [
         f"# {site.split('://', 1)[-1].rstrip('/')}: FedRAMP 20x Class C proof-of-concept package",
@@ -194,7 +195,7 @@ def build(cfg, tc, root, site, repo):
         f"  --certificate-identity {deploy_id}",
         "```",
         "",
-        f"An artifact the nightly signs names `{WORKFLOW['nightly']}` in the identity instead. "
+        "An artifact another workflow signs names that workflow, which its entry gives, in the identity instead. "
         f"`scripts/trust/verify-published.sh` in https://github.com/{repo} checks every artifact, its signer "
         "and that all of them bind to one inventory.",
         "",

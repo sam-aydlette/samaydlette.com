@@ -19,7 +19,6 @@ set -uo pipefail
 name=$1 out=$2
 shift 2
 origin="${SITE_ORIGIN:-https://samaydlette.com}"
-issuer="${CERT_OIDC_ISSUER:-https://token.actions.githubusercontent.com}"
 bundle="$out.bundle"
 rm -f "$out" "$bundle"
 
@@ -39,14 +38,11 @@ if ! curl -fsS --retry 3 --retry-delay 5 -o "$bundle" "$origin/.well-known/$name
   echo "::error::the published $name has no signature bundle (fail-closed)" >&2
   exit 1
 fi
-for id in "$@"; do
-  if cosign verify-blob --bundle "$bundle" --certificate-identity "$id" \
-      --certificate-oidc-issuer "$issuer" "$out" >/dev/null 2>&1; then
-    rm -f "$bundle"
-    echo "Published $name verified (signed by $id)."
-    exit 0
-  fi
-done
+if bash "$(dirname "${BASH_SOURCE[0]}")/verify-signed.sh" "$out" "$bundle" "$@"; then
+  rm -f "$bundle"
+  echo "Published $name verified."
+  exit 0
+fi
 rm -f "$out" "$bundle"
 echo "::error::the published $name does not verify against its publishers (fail-closed)" >&2
 exit 1

@@ -5,31 +5,31 @@
       "artifact": ".well-known/a.json",
       "kind": "bundle",
       "bundle": ".well-known/a.bundle",
-      "signers": ["deploy"]
+      "signers": ["package"]
     },
     {
       "artifact": ".well-known/b.json",
       "kind": "bundle",
       "bundle": ".well-known/b.bundle",
-      "signers": ["deploy"]
+      "signers": ["package"]
     },
     {
       "artifact": ".well-known/c.json.intoto.jsonl",
       "kind": "dsse",
       "subject": ".well-known/c.json",
-      "signers": ["deploy"]
+      "signers": ["package"]
     },
     {
       "artifact": ".well-known/d.json",
       "kind": "bundle",
       "bundle": ".well-known/d.bundle",
-      "signers": ["deploy"]
+      "signers": ["package"]
     },
     {
       "artifact": ".well-known/e.json",
       "kind": "bundle",
       "bundle": ".well-known/e.bundle",
-      "signers": ["deploy"]
+      "signers": ["package"]
     }
   ],
   "facts": [
@@ -54,14 +54,14 @@
     {
       "artifact": ".well-known/c.json.intoto.jsonl",
       "verified": true,
-      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main",
       "issuer": "https://token.actions.githubusercontent.com",
       "cert": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "ref": "refs/heads/main",
         "event": "push",
         "run_uri": "https://github.com/sam-aydlette/samaydlette.com/actions/runs/111/attempts/1",
-        "workflow_path": ".github/workflows/deploy-with-opa.yml"
+        "workflow_path": ".github/workflows/deploy.yml"
       },
       "subject_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
       "subjects": [
@@ -74,27 +74,27 @@
     {
       "artifact": ".well-known/d.json",
       "verified": true,
-      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main",
       "issuer": "https://token.actions.githubusercontent.com",
       "cert": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "ref": "refs/heads/feature",
         "event": "push",
         "run_uri": "https://github.com/sam-aydlette/samaydlette.com/actions/runs/111/attempts/1",
-        "workflow_path": ".github/workflows/deploy-with-opa.yml"
+        "workflow_path": ".github/workflows/deploy.yml"
       }
     },
     {
       "artifact": ".well-known/e.json",
       "verified": true,
-      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main",
+      "signed_by": "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main",
       "issuer": "https://token.actions.githubusercontent.com",
       "cert": {
         "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "ref": "refs/heads/main",
         "event": "push",
         "run_uri": "https://github.com/sam-aydlette/samaydlette.com/actions/runs/111/attempts/1",
-        "workflow_path": ".github/workflows/deploy-with-opa.yml"
+        "workflow_path": ".github/workflows/deploy.yml"
       }
     }
   ]

@@ -20,6 +20,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
@@ -227,16 +228,16 @@ def test_external_verification_reads_the_register_at_the_published_commit():
 
 
 def test_the_deploy_deletes_the_published_poam_and_fails_if_it_is_still_served():
-    import yaml
-    jobs = yaml.safe_load((REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text())["jobs"]
-    steps = [s for job in jobs.values() for s in job.get("steps", [])]
+    steps = deploy_workflows.steps()
     retired = "oscal-poam.json oscal-poam.bundle oscal-poam.json.intoto.jsonl"
     publish = next(s for s in steps if 'aws s3 rm "s3://$BUCKET_NAME/.well-known/$retired"' in s.get("run", ""))
     check = next(s for s in steps if "retired artifact still published" in s.get("run", ""))
     assert retired in publish["run"] and retired in check["run"]
     # Only a 404 counts as gone; any other error fails the round-trip.
     assert "'(404)'" in check["run"] and "could not confirm" in check["run"]
-    assert steps.index(publish) < steps.index(check)
+    # One step deletes, then looks.
+    run = publish["run"]
+    assert publish is check and run.index("aws s3 rm") < run.index("aws s3api head-object")
 
 
 def test_a_migrated_record_closed_before_the_migration_date_still_fails(monkeypatch):

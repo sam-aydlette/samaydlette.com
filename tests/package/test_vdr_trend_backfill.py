@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "package" / "backfill-vdr-trend.py"
 DATA = REPO / "data" / "vdr-trend-backfill.json"
-WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
+WORKFLOW = REPO / ".github" / "workflows" / "package-build.yml"
 
 _spec = importlib.util.spec_from_file_location(
     "vdr_trend_builder", REPO / "scripts" / "package" / "build-vdr-trend.py"

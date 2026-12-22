@@ -4,7 +4,9 @@
 # Usage:
 #   run-gates.sh stage STAGE        (any directory; `make gates STAGE=...`)
 #   run-gates.sh detection | kev    (from infrastructure/)
-#   run-gates.sh vdr [EXTRA BUILDER ARGS...]   (from infrastructure/)
+#   run-gates.sh vdr [EXTRA BUILDER ARGS...]   (from infrastructure/; both halves below)
+#   run-gates.sh findings           (from infrastructure/; the system half: collect)
+#   run-gates.sh vdr-report [EXTRA BUILDER ARGS...]   (from infrastructure/; the package half: evaluate)
 #   run-gates.sh ksi | vuln | claims | freshness   (from infrastructure/)
 #   run-gates.sh reconcile [system|package|trust]   (from infrastructure/; every layer, in order, without one)
 #   run-gates.sh redaction [FILES...]   (from infrastructure/)
@@ -46,15 +48,16 @@
 #
 # When GATE_RESULTS_FILE is set, each gate run appends {run, result, at} to it
 # as one JSON line; scripts/lib/_gates.py status reads it into per-check results
-# for the status beacon. vdr records the one result of the VDR build, which the
-# register's vdr checks report (reported_by).
+# for the status beacon. vdr and vdr-report record the one result of the VDR build,
+# which the register's vdr checks report (reported_by); findings records it only when
+# it fails, since nothing has been evaluated yet.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 manifest="${APPS_MANIFEST:-$here/../../data/apps.json}"
 
 if [ "$#" -lt 1 ]; then
-  echo "usage: $0 stage STAGE | detection | kev | vdr [args...] | ksi | vuln | claims | reconcile [layer] | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github | scg GUIDE SETTINGS" >&2
+  echo "usage: $0 stage STAGE | detection | kev | findings | vdr [args...] | vdr-report [args...] | ksi | vuln | claims | reconcile [layer] | redaction [files...] | fedrampid | freshness | accessibility [site-dir] | pages | github | scg GUIDE SETTINGS" >&2
   exit 2
 fi
 cmd="$1"
@@ -72,7 +75,47 @@ record() {
 case "$cmd" in
   detection|kev|vdr|ksi|vuln|claims|reconcile|redaction|fedrampid|freshness|accessibility|pages|github|scg)
     trap 'record "scripts/system/run-gates.sh $cmd" $?' EXIT ;;
+  vdr-report)
+    trap 'record "scripts/system/run-gates.sh vdr" $?' EXIT ;;
+  findings)
+    trap 'rc=$?; [ "$rc" -eq 0 ] || record "scripts/system/run-gates.sh vdr" "$rc"' EXIT ;;
 esac
+
+# The system half of the VDR: the scanners' output as one normalized file.
+collect_findings() {
+  # The AWS-native findings reach the build only as normalized findings, the
+  # input any platform's adapter writes (infrastructure/schemas/findings.schema.json).
+  # A stack on another platform swaps this line, and fetch-aws-feeds.sh, for its own.
+  python3 "$here/aws-findings-adapter.py" --inspector inspector-findings.json \
+    --access-analyzer access-analyzer-findings.json --security-hub security-hub-findings.json \
+    --guardduty guardduty-findings.json --output aws-findings.json
+  # The system's scanner findings are collected first (system layer); the
+  # report evaluates them (package layer). --opa names the plan's OPA results,
+  # which only the deploy writes; absent, they are an empty finding set.
+  python3 "$here/collect-findings.py" \
+    --opa validations.json \
+    --checkov checkov-results.sarif \
+    --dependabot dependabot-alerts.json \
+    --grype grype.json \
+    --zap zap-report.json \
+    --findings aws-findings.json \
+    --output "$here/../../build/system/findings.json"
+}
+
+# The package half: the report that evaluates them.
+build_vdr() {
+  python3 "$here/../package/build-vdr-report.py" \
+    --collected "$here/../../build/system/findings.json" \
+    --checkov-yaml ../.checkov.yaml \
+    --previous-vdr previous-vdr-report.json \
+    --kev kev-catalog.json \
+    --epss epss-scores.csv.gz \
+    --detection detection.json \
+    --conformance conformance-results.json \
+    --runtime-signal ksi-signal-runtime.json \
+    --output vdr-report.json \
+    "$@"
+}
 
 case "$cmd" in
   stage)
@@ -122,35 +165,16 @@ case "$cmd" in
     [ "${#grype_files[@]}" -gt 0 ] || { echo "::error::the app manifest lists no scan trees" >&2; exit 1; }
     "${PYTHON:-python3}" "$here/kev-preapply-gate.py" --kev kev-catalog.json --grype "${grype_files[@]}"
     ;;
+  findings)
+    [ "$#" -eq 0 ] || { echo "run-gates: findings takes no arguments" >&2; exit 2; }
+    collect_findings
+    ;;
   vdr)
-    # The AWS-native findings reach the build only as normalized findings, the
-    # input any platform's adapter writes (infrastructure/schemas/findings.schema.json).
-    # A stack on another platform swaps this line, and fetch-aws-feeds.sh, for its own.
-    python3 "$here/aws-findings-adapter.py" --inspector inspector-findings.json \
-      --access-analyzer access-analyzer-findings.json --security-hub security-hub-findings.json \
-      --guardduty guardduty-findings.json --output aws-findings.json
-    # The system's scanner findings are collected first (system layer); the
-    # report evaluates them (package layer). --opa names the plan's OPA results,
-    # which only the deploy writes; absent, they are an empty finding set.
-    python3 "$here/collect-findings.py" \
-      --opa validations.json \
-      --checkov checkov-results.sarif \
-      --dependabot dependabot-alerts.json \
-      --grype grype.json \
-      --zap zap-report.json \
-      --findings aws-findings.json \
-      --output "$here/../../build/system/findings.json"
-    python3 "$here/../package/build-vdr-report.py" \
-      --collected "$here/../../build/system/findings.json" \
-      --checkov-yaml ../.checkov.yaml \
-      --previous-vdr previous-vdr-report.json \
-      --kev kev-catalog.json \
-      --epss epss-scores.csv.gz \
-      --detection detection.json \
-      --conformance conformance-results.json \
-      --runtime-signal ksi-signal-runtime.json \
-      --output vdr-report.json \
-      "$@"
+    collect_findings
+    build_vdr "$@"
+    ;;
+  vdr-report)
+    build_vdr "$@"
     ;;
   ksi)
     "${PYTHON:-python3}" "$here/../package/validate-ksi-signal.py" ksi-signal.json

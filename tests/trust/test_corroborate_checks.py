@@ -44,15 +44,15 @@ def test_signed_artifacts_come_from_the_governed_config_without_the_report_itsel
             "bundle": ".well-known/vdr-status.bundle", "signers": ["nightly"]} in arts
     # The deploy re-signs what the nightly refreshes: either may have signed it last.
     by = {a["artifact"].rsplit("/", 1)[-1]: a["signers"] for a in arts}
-    assert by["vdr-report.json"] == by["vdr-report.json.intoto.jsonl"] == ["deploy", "nightly"]
-    assert by["trust-center.json"] == ["deploy"]
+    assert by["vdr-report.json"] == by["vdr-report.json.intoto.jsonl"] == ["package", "nightly", "retired"]
+    assert by["trust-center.json"] == ["trust", "retired"]
     # The POA&M attestation is retired; the SDR's replaced the retired SSP's.
     assert sum(a["kind"] == "dsse" for a in arts) == 3
     assert all(a.get("bundle") for a in arts if a["kind"] == "bundle")
 
 
 def test_expected_identity_is_the_publishing_workflow():
-    assert ck.expected_identity("deploy").endswith("/.github/workflows/deploy-with-opa.yml@refs/heads/main")
+    assert ck.expected_identity("package").endswith("/.github/workflows/package-build.yml@refs/heads/main")
     assert ck.expected_identity("nightly").endswith("/.github/workflows/evidence-nightly.yml@refs/heads/main")
 
 
@@ -62,10 +62,10 @@ def _verified_by(signer):
 
 
 @pytest.mark.parametrize("art, signers, signer, ok", [
-    ("vdr-report.json", ["deploy", "nightly"], "deploy", True),     # re-signed by the deploy
-    ("vdr-report.json", ["deploy", "nightly"], "nightly", True),    # refreshed by the nightly
-    ("vdr-status.json", ["nightly"], "deploy", False),              # the beacon: nightly only
-    ("trust-center.json", ["deploy"], "nightly", False),            # deploy only
+    ("vdr-report.json", ["package", "nightly"], "package", True),     # re-signed by the deploy
+    ("vdr-report.json", ["package", "nightly"], "nightly", True),    # refreshed by the nightly
+    ("vdr-status.json", ["nightly"], "package", False),              # the beacon: nightly only
+    ("trust-center.json", ["trust"], "package", False),             # the trust layer only
 ])
 def test_a_signature_is_accepted_only_from_a_workflow_that_publishes_it(art, signers, signer, ok):
     a = {"artifact": f".well-known/{art}", "kind": "bundle", "bundle": "x", "signers": signers}
@@ -113,7 +113,7 @@ def _read_signatures(artifacts, verifies_under):
 
 
 def test_the_container_tries_each_allowed_identity_and_keeps_the_one_that_verifies():
-    deploy, nightly = ck.expected_identity("deploy"), ck.expected_identity("nightly")
+    deploy, nightly = ck.expected_identity("package"), ck.expected_identity("nightly")
     b64 = lambda t: base64.b64encode(t.encode()).decode()  # noqa: E731
     arts = [{"artifact": "r.json", "kind": "bundle", "body_b64": b64("{}"), "bundle_b64": b64("r"),
              "identities": [deploy, nightly]},

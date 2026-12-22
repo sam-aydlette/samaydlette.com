@@ -16,7 +16,7 @@ EXPECTED_ID = "https://github.com/" + WORKFLOW_REF
 
 def _env(monkeypatch, **extra):
     for k in ("GITHUB_REPOSITORY", "GITHUB_WORKFLOW", "GITHUB_WORKFLOW_REF",
-              "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_REF", "KSI_SIGN"):
+              "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_REF", "KSI_SIGN", "SIGNER_IDENTITY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("GITHUB_REPOSITORY", "sam-aydlette/samaydlette.com")
     monkeypatch.setenv("GITHUB_SHA", "abc123")
@@ -30,6 +30,14 @@ def test_builder_id_from_workflow_ref(monkeypatch):
     prov = ksi.build_provenance()
     assert prov["builder"]["id"] == EXPECTED_ID
     assert " " not in prov["builder"]["id"]
+
+
+def test_a_called_workflow_names_the_signer_not_its_caller(monkeypatch):
+    # In a called workflow GITHUB_WORKFLOW_REF is the caller; the certificate names the called file.
+    signer = "https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main"
+    _env(monkeypatch, SIGNER_IDENTITY=signer, KSI_SIGN="1")
+    prov = ksi.build_provenance()
+    assert prov["builder"]["id"] == signer == prov["attestation"]["verification"]["certificate_identity"]
 
 
 def test_display_name_not_used(monkeypatch):

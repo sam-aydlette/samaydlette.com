@@ -17,6 +17,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import freshness_registers
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -628,30 +629,35 @@ def _runs(cmd, line):
     return re.search(re.escape(cmd) + r"(?![\w-])", line) is not None
 
 
+def _code(lines):
+    """The lines that run, with the package half of the VDR build read as the build it completes."""
+    return [ln.replace("run-gates.sh vdr-report", "run-gates.sh vdr") for ln in lines if not ln.strip().startswith("#")]
+
+
 def test_each_checks_stages_match_the_workflows():
-    """A step in the deploy job runs before or after `terraform apply`. A job the
-    deploy job needs runs on every pull request and again before the deploy. The
-    SCN workflow runs on pull requests."""
-    deploy = _jobs((WORKFLOWS / "deploy-with-opa.yml").read_text())
+    """A step of the system deploy runs before or after `terraform apply`; the package build and the publish run after
+    it. The checks workflow runs on every pull request and again before the system deploy, which waits for all of it.
+    The SCN workflow runs on pull requests."""
+    checks = _jobs(deploy_workflows.CHECKS.read_text())
+    deploy = _code(line for wf in deploy_workflows.LAYERS for lines in _jobs(wf.read_text()).values() for line in lines)
     nightly = (WORKFLOWS / "evidence-nightly.yml").read_text()
     scn = (WORKFLOWS / "scn-tag.yml").read_text()
-    apply_at = next(i for i, line in enumerate(deploy["deploy"]) if "terraform apply" in line and "run:" in line)
-    needs = next(line for line in deploy["deploy"] if line.strip().startswith("needs:"))
-    needed = {j.strip() for j in needs.split("[", 1)[1].split("]", 1)[0].split(",")}
+    apply_at = next(i for i, line in enumerate(deploy) if "terraform apply" in line and "run:" in line)
+    order = deploy_workflows.jobs(deploy_workflows.DEPLOY)
+    assert order["system"]["needs"] == ["checks"] and "always()" not in order["system"]["if"]
     for e in good()["checks"]:
         cmd = next(v for k, v in RUNS.items() if e["check"].startswith(k))
         found = set()
-        for i, line in enumerate(deploy["deploy"]):
-            if _runs(cmd, line):
+        for i, line in enumerate(deploy):
+            if _runs(cmd, line) or ("run" in e and _runs(e["run"].removeprefix("scripts/"), line)):
                 found.add("pre-apply" if i < apply_at else "post-apply")
             # The runner runs a check with a `run` script in the stages it lists;
             # pre-publish is the deploy's last gate, before it uploads.
             for st in e["stages"] if "run" in e else ():
                 if _runs(f"make gates STAGE={st}", line) and line.strip().startswith("run:"):
                     found.add(st if st == "pre-publish" else "pre-apply" if i < apply_at else "post-apply")
-        for job, lines in deploy.items():
-            if job != "deploy" and any(_runs(cmd, line) for line in lines):
-                found |= {"pr", "pre-apply"} if job in needed else {"pr"}
+        if any(_runs(cmd, line) for lines in checks.values() for line in _code(lines)):
+            found |= {"pr", "pre-apply"}
         if cmd in scn:
             found.add("pr")
         # The nightly calls a check's runner command at the point it needs.

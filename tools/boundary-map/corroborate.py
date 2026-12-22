@@ -191,7 +191,7 @@ req = json.load(sys.stdin)
 out = {"signatures": [], "kms_der_sha256": None, "kms_error": None, "groups": {}}
 from tap_plugin.sigstore_core import verify as v
 OIDS = {"1.3.6.1.4.1.57264.1.13": "commit", "1.3.6.1.4.1.57264.1.14": "ref", "1.3.6.1.4.1.57264.1.20": "event",
-        "1.3.6.1.4.1.57264.1.21": "run_uri", "1.3.6.1.4.1.57264.1.23": "environment"}
+        "1.3.6.1.4.1.57264.1.18": "config_uri", "1.3.6.1.4.1.57264.1.21": "run_uri", "1.3.6.1.4.1.57264.1.23": "environment"}
 def der_utf8(raw):
     # The v2 Fulcio extensions are DER UTF8String: tag 0x0c, then a length.
     if raw[:1] != b"\x0c":
@@ -224,7 +224,8 @@ def verify(a, identity):
                  issuer=r.signing_issuer or None, rekor_log_index=r.rekor_log_index or None)
         if r.parsed_bundle is not None:
             f["cert"] = cert_facts(r.parsed_bundle)
-            f["cert"]["workflow_path"] = (r.signed_by or "").split(req["repository"] + "/", 1)[-1].split("@", 1)[0] or None
+            # The workflow GitHub records the run under: the caller, when the signer is a workflow it calls.
+            f["cert"]["workflow_path"] = (f["cert"].pop("config_uri", None) or r.signed_by or "").split(req["repository"] + "/", 1)[-1].split("@", 1)[0] or None
     except Exception as exc:
         f.update(verified=False, failure_code=type(exc).__name__)
     return f

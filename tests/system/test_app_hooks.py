@@ -12,8 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
-import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "system"))
@@ -21,7 +21,6 @@ sys.path.insert(0, str(REPO / "scripts" / "package"))
 sys.path.insert(0, str(REPO / "scripts" / "trust"))
 import _apps  # noqa: E402
 
-DEPLOY = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 
 # Logs each call; `terraform output` prints $TF_OUTPUT (or fails when TF_FAIL is set).
 TERRAFORM = """#!/bin/bash
@@ -181,8 +180,7 @@ def test_the_import_hook_adopts_only_what_exists(tmp_path):
 
 
 def _steps():
-    jobs = yaml.safe_load(DEPLOY.read_text())["jobs"]
-    return [s for s in jobs["deploy"]["steps"]]
+    return deploy_workflows.steps()
 
 
 def test_the_deploy_runs_app_hooks_and_names_no_app():

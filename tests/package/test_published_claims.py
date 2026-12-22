@@ -15,6 +15,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -172,7 +173,5 @@ def test_policy_index_refuses_a_shallow_clone(tmp_path):
 
 
 def test_the_deploy_checks_out_full_history():
-    wf = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
-    deploy = wf[wf.index("\n  deploy:"):]
-    checkout = deploy[deploy.index("- name: Checkout code"):][:400]
-    assert "fetch-depth: 0" in checkout
+    checkout = next(s for s in deploy_workflows.steps(deploy_workflows.PACKAGE) if s["name"] == "Checkout code")
+    assert checkout["with"]["fetch-depth"] == 0

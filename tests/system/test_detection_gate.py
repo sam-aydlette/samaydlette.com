@@ -13,6 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -142,8 +143,8 @@ def test_a_missing_or_invalid_config_fails_closed(tmp_path):
 
 
 def test_the_workflows_no_longer_substitute_empty_documents():
-    for wf in ("deploy-with-opa.yml", "evidence-nightly.yml"):
-        text = (REPO / ".github" / "workflows" / wf).read_text()
+    for wf, text in (("the deploy", deploy_workflows.text()),
+                     ("the nightly", (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text())):
         for stand_in in ("echo '{\"matches\":[]}'", "echo '[]' > dependabot-alerts.json",
                          "echo '{\"vulnerabilities\":[]}'", "printf 'cve,epss,percentile\\n'",
                          "echo '{\"findings\":[]}'", "\"version\": \"fallback\"", "\"version\":\"fallback\"",
@@ -158,7 +159,7 @@ def test_the_workflows_no_longer_substitute_empty_documents():
 
 
 def test_the_deploy_checks_detection_before_it_applies():
-    text = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
+    text = deploy_workflows.SYSTEM.read_text()
     assert text.index("name: Fetch detection feeds") < text.index("name: Gates for the pre-apply stage")
     assert text.index("name: Gates for the pre-apply stage") < text.index("name: Terraform Apply")
 

@@ -45,8 +45,9 @@ make pipeline   # infrastructure only — this publishes nothing
 
 # 3. Restore content and the published evidence. `make pipeline` stops at
 # `terraform apply`: website content and every artifact under /.well-known/ are
-# published only by the CI deploy job, behind the reconciliation gate and the
-# prod environment approval. Push to `main` and approve the deploy. There is no
+# published only by the CI deploy, behind the reconciliation gates and the
+# prod environment approval. Start one (`gh workflow run deploy.yml --ref main`)
+# and approve it. There is no
 # local publish path, by design — a partial, unsigned artifact set over the
 # published one is the failure mode the gate exists to prevent.
 

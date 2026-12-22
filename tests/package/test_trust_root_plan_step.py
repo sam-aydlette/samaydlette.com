@@ -9,6 +9,7 @@ deploy while a merged bootstrap change awaits its operator apply.
 import subprocess
 from pathlib import Path
 
+import deploy_workflows
 import yaml
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "deploy-with-opa.yml"
@@ -71,7 +72,7 @@ STATE_PULL = '{"version": 4, "serial": %d, "lineage": "' + LINEAGE + '", "resour
 
 
 def deploy_steps():
-    return yaml.safe_load(WORKFLOW.read_text())["jobs"]["deploy"]["steps"]
+    return deploy_workflows.steps(deploy_workflows.SYSTEM)
 
 
 def deploy_step(name):
@@ -145,8 +146,8 @@ def test_an_unreadable_trust_root_state_fails_the_deploy(tmp_path):
 
 
 def test_the_inventory_and_the_boundary_map_use_that_one_snapshot():
-    ksi = deploy_step("Build deploy-time KSI signal")
-    assert ksi["env"]["BOOTSTRAP_STATE_JSON"] == "tfstate-bootstrap.json"
+    inventory = deploy_step("Collect the inventory")
+    assert inventory["env"]["BOOTSTRAP_STATE_JSON"] == "tfstate-bootstrap.json"
     boundary = deploy_step("Collect the resource references (from Terraform state)")["run"]
     assert "-chdir=bootstrap" not in boundary and "tfstate-bootstrap.json" in boundary
 

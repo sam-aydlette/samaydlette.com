@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 
 yaml = pytest.importorskip("yaml")
@@ -127,24 +128,24 @@ def test_the_vdr_names_the_conformance_results_and_refuses_a_missing_file(tmp_pa
 
 
 def test_the_deploy_publishes_signed_results_and_both_workflows_pass_them_to_the_vdr():
-    deploy = (REPO / ".github" / "workflows" / "deploy-with-opa.yml").read_text()
+    deploy = deploy_workflows.text()
     nightly = (REPO / ".github" / "workflows" / "evidence-nightly.yml").read_text()
     assert "scripts/package/build-conformance.py" in deploy
     assert "--bundle conformance-results.bundle conformance-results.json" in deploy
     # The suite runs in the credential-less test job, never in the deploy job,
     # which downloads its results before the VDR build.
-    jobs = yaml.safe_load(deploy)["jobs"]
-    steps = {job: [s.get("name", "") for s in jobs[job]["steps"]] for job in ("test", "deploy")}
+    test = deploy_workflows.jobs(deploy_workflows.CHECKS)["test"]
+    steps = {"test": [s.get("name", "") for s in test["steps"]], "deploy": [s.get("name", "") for s in deploy_workflows.steps()]}
     assert "Run the conformance suite (REQ-GOV-2)" in steps["test"]
     assert not any("conformance suite" in s for s in steps["deploy"])
-    assert "test" in jobs["deploy"]["needs"]
+    assert deploy_workflows.jobs(deploy_workflows.DEPLOY)["system"]["needs"] == ["checks"]
     assert steps["deploy"].index("Download the conformance results") < steps["deploy"].index(
         "Build VDR Report (FedRAMP 20x Class C)")
     # Both build the VDR through run-gates.sh, which passes the results.
     for wf in (deploy, nightly):
         assert "bash ../scripts/system/run-gates.sh vdr" in wf
     assert "--conformance conformance-results.json" in (REPO / "scripts" / "system" / "run-gates.sh").read_text()
-    assert "verify-blob --bundle conformance-results.bundle" in nightly
+    assert "verify-signed.sh conformance-results.json conformance-results.bundle" in nightly
     sys.path.insert(0, str(REPO / "scripts" / "system"))
     sys.path.insert(0, str(REPO / "scripts" / "package"))
     sys.path.insert(0, str(REPO / "scripts" / "trust"))

@@ -11,11 +11,11 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "system" / "zip-deterministic.sh"
-WORKFLOW = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 
 pytestmark = pytest.mark.skipif(not shutil.which("zip"), reason="needs zip")
 
@@ -76,7 +76,7 @@ def test_a_missing_source_fails(tmp_path):
 
 
 def test_the_deploy_packages_every_lambda_it_builds_with_it():
-    text = WORKFLOW.read_text()
+    text = deploy_workflows.text()
     assert text.count("../scripts/system/zip-deterministic.sh lambda opa-compliance.zip") == 2
     # Silk Reeling's package is built by its own build script, which the deploy runs in full.
     silk = (REPO / "scripts" / "system" / "apps" / "silk-reeling" / "build.sh").read_text()

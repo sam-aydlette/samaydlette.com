@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import deploy_workflows
 import freshness_registers
 
 REPO = Path(__file__).resolve().parents[2]
@@ -24,14 +25,14 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 import _freshness  # noqa: E402
 
 FRR = REPO / "data" / "frr-records.json"
-WORKFLOWS = {"deploy": REPO / ".github" / "workflows" / "deploy-with-opa.yml",
-             "nightly": REPO / ".github" / "workflows" / "evidence-nightly.yml"}
+WORKFLOWS = {"deploy": deploy_workflows.LAYERS + (deploy_workflows.CHECKS,),
+             "nightly": (REPO / ".github" / "workflows" / "evidence-nightly.yml",)}
 
 
-def _reach(workflow):
-    """The workflow's text plus every repository shell script it runs (run-gates.sh
+def _reach(workflows):
+    """The workflows' text plus every repository shell script it runs (run-gates.sh
     calls build-vdr-report.py, for example)."""
-    text = workflow.read_text()
+    text = "\n".join(p.read_text() for p in workflows)
     for sh in sorted(set(re.findall(r"scripts/((?:system|package|trust)/[A-Za-z0-9_-]+\.sh)", text))):
         if (REPO / "scripts" / sh).is_file():
             text += (REPO / "scripts" / sh).read_text()
@@ -57,14 +58,14 @@ def problems(cfg, frr=None):
                 if not gen.startswith("infrastructure/lambda/"):
                     out.append(f"{path}: a runtime artifact is written by the runtime Lambda")
             elif gen.startswith(".github/workflows/"):
-                if REPO / gen != WORKFLOWS[by]:
+                if REPO / gen not in WORKFLOWS[by]:
                     out.append(f"{path}: written by a step of {gen}, but published by the {by} workflow")
             elif Path(gen).name not in reach[by]:
                 out.append(f"{path}: the {by} workflow never runs its generator {gen}")
     # The deploy's provenance attestations name each artifact's generator too.
     reg = {a["path"]: a for a in cfg["artifacts"]}
     for art, gen in re.findall(r"^\s*attest ([A-Za-z0-9._-]+)\s+(scripts/(?:system|package|trust)/[A-Za-z0-9_-]+\.py)\s*$",
-                               WORKFLOWS["deploy"].read_text(), re.M):
+                               deploy_workflows.PACKAGE.read_text(), re.M):
         a = reg.get(f".well-known/{art}")
         if a is None or a["generator"] != gen:
             out.append(f"{art}: the deploy attests it as built by {gen}, the registry says "

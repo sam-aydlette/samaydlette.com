@@ -47,7 +47,7 @@ from _common import commit as _commit, fedramp_id  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = REPO / "docs" / "scn" / "scn-register.csv"
 QUESTIONS_PATH = "data/sia-questions.json"
-# The publication screen (infrastructure/schemas/gitleaks.toml) refuses address
+# The publication screen (scripts/lib/gitleaks.toml) refuses address
 # literals and email addresses; descriptions are free text, so they are masked.
 IPV4 = re.compile(r"\b(?:(?:25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(?:/[0-9]{1,2})?\b")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")

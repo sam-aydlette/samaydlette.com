@@ -126,7 +126,7 @@ check: require-tools
 	@echo "✅ check: PASS"
 
 # check + the artifact-dependent gates. Run this where the generated artifacts
-# exist (after a build, or in CI's deploy job). It FAILS LOUDLY when they are
+# exist (after a build, or in CI's deploy). It FAILS LOUDLY when they are
 # absent rather than skipping: a gate that quietly downgrades itself to a no-op
 # is how stale artifacts go unnoticed.
 check-full: check require-artifacts

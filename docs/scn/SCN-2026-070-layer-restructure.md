@@ -86,6 +86,11 @@ Each phase is one PR, with its own plan approved before work starts.
     just before the workflow split deploys, because the new role raises an
     Access Analyzer finding that needs a decision and the trust changes read
     as drift until a deploy republishes the inventory.
+    Then the deploy splits into `system-deploy.yml`, `package-build.yml` and
+    `trust-publish.yml`, called in order by `deploy.yml` (SCN-2026-078, which
+    covers phase 11's changes to published output). The evidence refresh
+    splits after it, in its own PR; the retired signer, the one-time
+    re-signing and the old trust entries are then removed.
 12. A second, minimal trust-publish target consumes the same bundle, as the
     proof that a trust center can be swapped without touching the package
     layer.

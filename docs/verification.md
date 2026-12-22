@@ -32,7 +32,7 @@ public identity string — not this repo, and not the verifier script. You can r
 these two commands with nothing but `cosign` installed:
 
 ```
-IDENTITY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/deploy-with-opa.yml@refs/heads/main'
+IDENTITY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/package-build.yml@refs/heads/main'
 ISSUER='https://token.actions.githubusercontent.com'
 
 # the canonical inventory (Sigstore bundle)
@@ -57,27 +57,32 @@ sigstore verify identity --bundle ksi-signal.bundle \
   --cert-identity "$IDENTITY" --cert-oidc-issuer "$ISSUER" ksi-signal.json
 ```
 
-**Two publisher identities, and why.** Everything above is signed by the deploy
-workflow. The **VDR is the exception**: `vdr-report.json`, its Sigstore bundle,
+**One signer per layer.** A deploy runs three workflows, and each signs what it
+builds: `system-deploy.yml` the policy bundle, `package-build.yml` the FedRAMP
+package (the two files above), and `trust-publish.yml` the Trust Center's own
+files. `data/package/signers.json` lists the identities, and `llms.txt` names the
+signer of each published file. A verifier of the package alone pins only the
+package signer.
+
+**The nightly signs too.** `vdr-report.json`, its Sigstore bundle,
 its in-toto attestation, and the `vdr-trend.json` ledger are refreshed nightly
 so the published vulnerability report stays inside its 24-hour freshness policy.
-The deploy workflow cannot do that — it applies Terraform and is deliberately
-bound to a reviewed environment — so the refresh runs as its own workflow and
-signs with its own identity:
+The deploy cannot do that (it applies Terraform and waits for a reviewer), so the
+refresh runs as its own workflow and signs with its own identity:
 
 ```
 NIGHTLY='https://github.com/sam-aydlette/samaydlette.com/.github/workflows/evidence-nightly.yml@refs/heads/main'
 ```
 
 Verifying the VDR means accepting **either** identity, which is what
-`scripts/trust/verify-published.sh` does. Both are pinned workflows in this public
+`scripts/trust/verify-published.sh` does. All are pinned workflows in this public
 repository running on `main`, so the claim being made is unchanged: the evidence
 came from this repo's CI, not from someone holding a key. If you prefer one
 expression, `--certificate-identity-regexp` over
 `https://github.com/sam-aydlette/samaydlette.com/.github/workflows/.+` covers
-both — that is the form the README uses.
+all of them — that is the form the README uses.
 
-**2. Provenance claims — dependency-free.** `scripts/trust/verify-attestation.py` reads
+**2. Provenance claims — dependency-free.** `scripts/package/verify-attestation.py` reads
 the in-toto predicate (no cosign, no third-party libraries) and checks it binds
 each artifact's sha256 to the canonical inventory (`signal_id` + hash), the
 generator, and a commit.

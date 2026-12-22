@@ -14,6 +14,7 @@ import sys
 import subprocess
 from pathlib import Path
 
+import deploy_workflows
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "system"))
@@ -25,7 +26,6 @@ BAD = REPO / "tests" / "system" / "fixtures" / "apps" / "apps-bad.json"
 SCRIPT = REPO / "scripts" / "system" / "app-source.sh"
 DOMAINS = REPO / "docs" / "governance" / "domains.json"
 OFFERING = REPO / "data" / "cds" / "offering.json"
-DEPLOY = REPO / ".github" / "workflows" / "deploy-with-opa.yml"
 NIGHTLY = REPO / ".github" / "workflows" / "evidence-nightly.yml"
 APP_BUILD = REPO / ".github" / "workflows" / "app-build.yml"
 
@@ -38,7 +38,7 @@ def problems(manifest_path):
         return [str(e)]
     domains = {d["id"]: d for d in json.loads(DOMAINS.read_text())["domains"]}
     components = {c["name"] for c in json.loads(OFFERING.read_text())["services"]}
-    deploy, nightly = DEPLOY.read_text(), NIGHTLY.read_text()
+    deploy, nightly = deploy_workflows.text(), NIGHTLY.read_text()
     out = []
     for a in doc["apps"]:
         i = a["id"]
@@ -141,7 +141,7 @@ def test_the_nightly_scans_the_deployed_pin_not_mains():
 def test_only_the_checkout_sees_the_repository_token():
     # The workflows hand the token only to build-apps.sh, which drops it after the
     # checkouts and before any build (tests/system/test_app_build.py runs it).
-    for wf in (DEPLOY, NIGHTLY):
+    for wf in (deploy_workflows.CHECKS, *deploy_workflows.LAYERS, NIGHTLY):
         assert "APP_REPO_TOKEN:" not in wf.read_text(), f"{wf.name} builds nothing itself"
     for wf in (APP_BUILD,):
         text = wf.read_text()
