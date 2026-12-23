@@ -1072,6 +1072,158 @@
         "availability": "low"
       },
       "information_flow": []
+    },
+    {
+      "component_id": "ext::first-epss",
+      "type": "external_service",
+      "native_id": "https://epss.cyentia.com/epss_scores-current.csv.gz",
+      "attributes": {
+        "name": "FIRST Exploit Prediction Scoring System (EPSS)",
+        "purpose": "Daily exploit-likelihood scores the vulnerability report rates findings with",
+        "cia_impact": "VDR ingest accuracy",
+        "verification_mechanism": "Public file fetched over TLS; the detection gate fails the run when the fetch fails",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "no record"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::anchore-grype-db",
+      "type": "external_service",
+      "native_id": "https://github.com/anchore/grype",
+      "attributes": {
+        "name": "Grype vulnerability database",
+        "purpose": "Vulnerability data the dependency scan matches every SBOM against",
+        "cia_impact": "VDR ingest accuracy",
+        "verification_mechanism": "Scanner version pinned in scripts/system/scan-sca.sh; corroborated against Dependabot alerts and CISA KEV",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "no record"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::jsdelivr",
+      "type": "external_service",
+      "native_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
+      "attributes": {
+        "name": "jsDelivr CDN (MediaPipe runtime)",
+        "purpose": "Serves the pose-detection JavaScript and WebAssembly the app runs in the browser",
+        "cia_impact": "integrity of code that runs beside the camera feed in the user's browser",
+        "verification_mechanism": "The app's Content-Security-Policy allows only this package at the pinned versions",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "no record"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
+    },
+    {
+      "component_id": "ext::google-cloud-storage",
+      "type": "external_service",
+      "native_id": "https://storage.googleapis.com/mediapipe-models/",
+      "attributes": {
+        "name": "Google Cloud Storage (MediaPipe model bucket)",
+        "purpose": "Serves the pose model file the app loads in the browser",
+        "cia_impact": "integrity of the pose landmarks the app scores",
+        "verification_mechanism": "The app's Content-Security-Policy allows only the public model bucket's path",
+        "fedramp_status": "external; no separate FedRAMP authorization",
+        "upstream_offering": "not recorded",
+        "upstream_component_id": "not recorded",
+        "responsibility_split": "not recorded",
+        "third_party_record": {
+          "status": "no record"
+        },
+        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
+        "diagram_label": "External service",
+        "public": true,
+        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
+        "iiw_asset_type": "External Service (no FedRAMP ATO)",
+        "classification": {
+          "data_sensitivity": "public",
+          "mission_criticality": "moderate",
+          "internet_reachable": false,
+          "archetype": "internal-tooling",
+          "exposure_intent": "internal",
+          "agency_scope": "multi",
+          "owner": "platform-operator"
+        }
+      },
+      "security_category": {
+        "confidentiality": "low",
+        "integrity": "moderate",
+        "availability": "low"
+      },
+      "information_flow": []
     }
   ],
   "validations": [
@@ -1924,11 +2076,15 @@
           "aws::object_store::website",
           "aws::oidc_provider::github",
           "aws::tls_certificate::site",
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -1964,11 +2120,15 @@
           "aws::object_store::website",
           "aws::oidc_provider::github",
           "aws::tls_certificate::site",
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2014,11 +2174,15 @@
           "aws::object_store::website",
           "aws::oidc_provider::github",
           "aws::tls_certificate::site",
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2067,11 +2231,15 @@
           "aws::object_store::website",
           "aws::oidc_provider::github",
           "aws::tls_certificate::site",
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2109,11 +2277,15 @@
           "aws::object_store::website",
           "aws::oidc_provider::github",
           "aws::tls_certificate::site",
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2254,11 +2426,15 @@
         "validation_ids": [],
         "failed_validation_ids": [],
         "component_refs": [
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "npm::ajv@8.17.1",
@@ -2291,11 +2467,15 @@
         "validation_ids": [],
         "failed_validation_ids": [],
         "component_refs": [
+          "ext::anchore-grype-db",
           "ext::cisa-kev",
           "ext::duo-mfa",
+          "ext::first-epss",
           "ext::github-advisory-db",
           "ext::github-oidc",
           "ext::github-repo",
+          "ext::google-cloud-storage",
+          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "npm::ajv@8.17.1",

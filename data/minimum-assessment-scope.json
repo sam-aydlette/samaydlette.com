@@ -1,0 +1,382 @@
+{
+  "$comment": "Operator-owned inputs to scripts/package/build-mas.py, which joins them with the inventory, the boundary classification and the third-party records into /.well-known/minimum-assessment-scope.json (MAS-CSO-IIR, MAS-CSO-FLO, MAS-CSO-MDI, MAS-CSO-TPR). `customer_data` and `reasons` say what puts a resource in scope; each set names one of the reasons, and `resources` in a set gives a resource its own. The build fails when a component has no set, reason, category or flow, or a data store no metadata entry. `decisions` records what the operator decided: `scope` covers customer_data, reasons and which reason each set has; `details` covers the metadata, retention and exclusions. A part with no decided_by and decided_on is published as a draft. Retention days are checked against the Terraform by tests/package/test_mas.py.",
+  "schema": "mas-inputs/1",
+  "drafted_by": "AI-drafted, 2026-12-23",
+  "decisions": {
+    "scope": {
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-23"
+    },
+    "details": {
+      "decided_by": null,
+      "decided_on": null
+    }
+  },
+  "customer_data": {
+    "statement": "No federal customer data exists in this system: it has no agency customer. The app's data stands in for it, so the scope is drawn as it would be if an agency used the app.",
+    "data": [
+      "Body landmarks the browser sends to be scored",
+      "The scores and feedback sent back",
+      "User accounts: email address and sign-in credentials"
+    ],
+    "metadata": [
+      "IP addresses",
+      "Sign-in activity",
+      "Logs of requests"
+    ],
+    "never_arrives": [
+      "Camera video: it is processed in the user's browser and never sent"
+    ]
+  },
+  "reasons": {
+    "handles-data": "It handles the customer data or its metadata.",
+    "could-change": "It could change or expose what handles the data.",
+    "would-warn": "It would tell us that something is wrong.",
+    "shares-address": "It shares the app's web address."
+  },
+  "sets": {
+    "website": {
+      "reason": "could-change",
+      "why": "Holds or steers what the site and the app send to a browser. Tampering here changes what every visitor runs or reads.",
+      "resources": {
+        "aws::cdn_distribution::*": {
+          "reason": "handles-data",
+          "why": "Every app request passes through it, with the landmarks and the user's sign-in token."
+        },
+        "aws::object_store::logs": {
+          "reason": "handles-data",
+          "why": "Holds visitors' IP addresses and the addresses they asked for."
+        }
+      }
+    },
+    "compliance": {
+      "reason": "would-warn",
+      "why": "Checks the live system every day and signs the result. Tampering here could hide a failure."
+    },
+    "watchdog": {
+      "reason": "would-warn",
+      "why": "Warns the operator when evidence goes stale. Losing it hides an outage of the checks."
+    },
+    "app": {
+      "reason": "handles-data",
+      "why": "Handles app users' accounts, landmarks and scores: the only part that takes input from users."
+    },
+    "audit": {
+      "reason": "would-warn",
+      "why": "Holds the record of who did what in the account.",
+      "resources": {
+        "aws::kms_key::at_rest": {
+          "reason": "could-change",
+          "why": "The key that encrypts logs and settings. Losing it would expose them."
+        }
+      }
+    },
+    "security-findings": {
+      "reason": "would-warn",
+      "why": "Finds weaknesses and threats in the account. A hidden finding is a hidden risk."
+    },
+    "trust-root": {
+      "reason": "could-change",
+      "why": "Holds the permissions to change everything else, and the Terraform state."
+    },
+    "github": {
+      "reason": "could-change",
+      "why": "The code and the pipeline that changes production run here."
+    },
+    "sigstore": {
+      "reason": "would-warn",
+      "why": "Its signatures are how a reader tells real evidence from forged."
+    },
+    "operator-mfa": {
+      "reason": "could-change",
+      "why": "The second factor on the account that can change main and approve a deploy."
+    },
+    "vuln-feeds": {
+      "reason": "would-warn",
+      "why": "The vulnerability report is only as good as this data."
+    },
+    "app-origins": {
+      "reason": "could-change",
+      "why": "Code and data that run in an app user's browser beside the camera."
+    },
+    "software": {
+      "reason": "could-change",
+      "label": "Software packages",
+      "types": [
+        "npm_package",
+        "pypi_package"
+      ],
+      "why": "Code that runs in the Lambdas, the app or the accessibility check that gates a deploy."
+    },
+    "pages": {
+      "reason": "shares-address",
+      "label": "Site pages",
+      "types": [
+        "html_artifact"
+      ],
+      "why": "The public site. It shares the app's web address, so it is assessed with the app."
+    }
+  },
+  "other_resources": [
+    {
+      "resource": "The operator",
+      "reason": "could-change",
+      "why": "One person holds every administrative role."
+    },
+    {
+      "resource": "Domain registration (Amazon Route 53)",
+      "reason": "could-change",
+      "why": "It controls where the domain points. It is part of the AWS account, whose operator signs in with a second factor."
+    },
+    {
+      "resource": "Build and check tools: the GitHub Actions in use, OPA, gitleaks, Terraform, cosign, Syft, Grype, Checkov, ZAP",
+      "reason": "could-change",
+      "why": "They run in the pipeline that changes production and decides whether a change may ship. Actions are pinned to a commit, and OPA and gitleaks to a SHA-256. Syft and Grype are pinned to a version only."
+    },
+    {
+      "resource": "Policies and procedures",
+      "reason": "could-change",
+      "why": "They say how the system is run. Listed in /.well-known/policy-index.json."
+    }
+  ],
+  "no_flow": {
+    "npm_package": "Runs inside the function, page or build step that includes it, and moves data only on that resource's flows.",
+    "pypi_package": "Runs inside the app's function and moves data only on that function's flows.",
+    "html_artifact": "Content of the site bucket: written on flow C, read by CloudFront on flow X3 and served on flow G.",
+    "aws::iam_role::lambda_opa": "The permission set of the daily check's function. The data moves on that function's flows: D, F, S1, S2, Y1 and Y3.",
+    "aws::iam_role::evidence_watchdog": "The permission set of the watchdog's function. The data moves on that function's flows: D, K, S5 and Y4.",
+    "aws::iam_role::silk_reeling": "The permission set of the app's function. The data moves on that function's flows: D, H, S3 and Y5.",
+    "iam_policy": "A permission document. No data passes through it.",
+    "iam_group": "A permission set for users. No data passes through it.",
+    "aws::iam_user::corroboration_collector": "Nothing signs in as it. Its only access key is recorded as deleted (DEC-042) and it has no password. The daily check publishes how many keys it has.",
+    "oidc_provider": "Tells AWS to trust GitHub's identity tokens, which the deploy, nightly, publish and plan roles are assumed with (flows B, J, L and X1).",
+    "tls_certificate": "Presented by CloudFront on flow G and to app users on flow H.",
+    "ext::duo-mfa": "Shows one-time codes on the operator's phone, which the operator types in on flow A. It exchanges nothing with this system."
+  },
+  "data_store_types": [
+    "object_store",
+    "log_group",
+    "kv_table",
+    "message_queue",
+    "identity_provider",
+    "notification_topic",
+    "secrets_manager",
+    "audit_log_trail",
+    "access_analyzer",
+    "security_hub",
+    "threat_detector",
+    "external_service"
+  ],
+  "metadata": {
+    "aws::object_store::website": {
+      "holds": "Site pages, the app's browser files and the published evidence",
+      "personal_data": [
+        "The operator's name, published on purpose"
+      ],
+      "retention": "Current files kept; a replaced version expires after 90 days",
+      "retention_days": {
+        "noncurrent": 90
+      }
+    },
+    "aws::object_store::logs": {
+      "holds": "CloudFront viewer logs, S3 access logs and AWS Config's configuration history",
+      "personal_data": [
+        "Visitor IP address and user agent",
+        "Requested address and time"
+      ],
+      "retention": "400 days, then up to 30 more as a replaced version",
+      "retention_days": {
+        "current": 400,
+        "noncurrent": 30
+      }
+    },
+    "aws::object_store::cloudtrail": {
+      "holds": "CloudTrail's record of AWS management calls",
+      "personal_data": [
+        "Operator IP address and user name"
+      ],
+      "retention": "913 days, the last part in archive storage, then up to 30 more as a replaced version",
+      "retention_days": {
+        "current": 913,
+        "noncurrent": 30
+      }
+    },
+    "aws::object_store::tfstate": {
+      "holds": "Terraform state for both stacks: resource settings and attributes, some sensitive",
+      "personal_data": [],
+      "retention": "Current state kept; a replaced version expires after 90 days",
+      "retention_days": {
+        "noncurrent": 90
+      }
+    },
+    "aws::kv_table::tflock": {
+      "holds": "The Terraform lock: its ID, holder and time",
+      "personal_data": [
+        "Who holds the lock (a user and machine name)"
+      ],
+      "retention": "Deleted when the lock is released; recoverable while point-in-time recovery keeps it"
+    },
+    "aws::log_group::opa_compliance": {
+      "holds": "Run logs of the daily check",
+      "personal_data": [],
+      "retention": "365 days",
+      "retention_days": {
+        "current": 365
+      }
+    },
+    "aws::log_group::evidence_watchdog": {
+      "holds": "Run logs of the freshness watchdog",
+      "personal_data": [],
+      "retention": "365 days",
+      "retention_days": {
+        "current": 365
+      }
+    },
+    "aws::log_group::silk_reeling": {
+      "holds": "Run logs of the app's function: errors, rate-limit events and whether feedback was written",
+      "personal_data": [
+        "User ID (a random identifier from sign-in), when a rate limit is hit"
+      ],
+      "retention": "365 days",
+      "retention_days": {
+        "current": 365
+      }
+    },
+    "aws::log_group::silk_apigw": {
+      "holds": "One line per app API request: ID, address, time, method, route, status, protocol, size",
+      "personal_data": [
+        "Caller IP address (CloudFront's, for requests through the site)"
+      ],
+      "retention": "365 days",
+      "retention_days": {
+        "current": 365
+      }
+    },
+    "aws::message_queue::compliance_dlq": {
+      "holds": "The scheduled event of a failed daily check",
+      "personal_data": [],
+      "retention": "14 days",
+      "retention_days": {
+        "current": 14
+      }
+    },
+    "aws::identity_provider::silk_reeling": {
+      "holds": "App user accounts: email address, sign-in credentials and one-time-code enrollment",
+      "personal_data": [
+        "User email address"
+      ],
+      "retention": "Until the operator deletes the user"
+    },
+    "aws::notification_topic::evidence_alerts": {
+      "holds": "The operator's email subscription, and alarm notices in transit",
+      "personal_data": [
+        "The operator's email address"
+      ],
+      "retention": "Until the subscription is removed"
+    },
+    "aws::audit_log_trail::management": {
+      "holds": "AWS management calls, on their way to the CloudTrail bucket",
+      "personal_data": [
+        "Operator IP address and user name"
+      ],
+      "retention": "As the CloudTrail bucket, 913 days. AWS also shows recent events in its console"
+    },
+    "aws::access_analyzer::*": {
+      "holds": "Findings about access from outside the account: resource, principal, actions",
+      "personal_data": [],
+      "retention": "Set by AWS. Nothing is configured here."
+    },
+    "aws::security_hub::*": {
+      "holds": "Findings about settings that fail a control",
+      "personal_data": [],
+      "retention": "Set by AWS. Nothing is configured here."
+    },
+    "aws::threat_detector::*": {
+      "holds": "Threat findings: resource, action and the address it came from",
+      "personal_data": [
+        "Source IP address and user name in a finding"
+      ],
+      "retention": "Set by AWS. Nothing is configured here."
+    },
+    "ext::github-repo": {
+      "holds": "Source, review history, workflow logs and build files",
+      "personal_data": [
+        "GitHub user names of contributors"
+      ],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::github-oidc": {
+      "holds": "Issues tokens naming the repository, workflow and commit",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::sigstore-fulcio": {
+      "holds": "Certificates naming the repository, workflow and commit",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::sigstore-rekor": {
+      "holds": "A public, permanent entry per signature: digest, certificate and time",
+      "personal_data": [],
+      "retention": "Permanent: the log is append-only"
+    },
+    "ext::duo-mfa": {
+      "holds": "The one-time-code secret for the GitHub account, on the operator's phone",
+      "personal_data": [],
+      "retention": "Until the operator removes it"
+    },
+    "ext::github-advisory-db": {
+      "holds": "Which advisories match this repository's dependencies",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::cisa-kev": {
+      "holds": "Its own request logs of the pipeline's download",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::first-epss": {
+      "holds": "Its own request logs of the pipeline's download",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::anchore-grype-db": {
+      "holds": "Its own request logs of the pipeline's download",
+      "personal_data": [],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::jsdelivr": {
+      "holds": "Its own request logs when an app user's browser loads the code",
+      "personal_data": [
+        "User IP address and user agent"
+      ],
+      "retention": "Set by the third party. Not controlled here."
+    },
+    "ext::google-cloud-storage": {
+      "holds": "Its own request logs when an app user's browser loads the model",
+      "personal_data": [
+        "User IP address and user agent"
+      ],
+      "retention": "Set by the third party. Not controlled here."
+    }
+  },
+  "excluded": [
+    {
+      "resource": "Podcast hosts: ochelli.com, traffic.libsyn.com, content.libsyn.com",
+      "hosts": [
+        "ochelli.com",
+        "traffic.libsyn.com",
+        "content.libsyn.com"
+      ],
+      "reason": "The activities page plays public episodes from them in the reader's browser. The Content-Security-Policy allows them for audio only, so they cannot run code, and this system sends them nothing."
+    },
+    {
+      "resource": "npm and PyPI package registries",
+      "reason": "The packages they deliver are in scope, inventoried and scanned one by one. Installs are checked against hashes in a lockfile, so a registry cannot change a package unnoticed."
+    }
+  ],
+  "open": [
+    "AWS Config and Amazon Inspector are account settings, so they are covered by the AWS record and not listed on their own. How long Inspector keeps its findings is set by AWS.",
+    "The privacy threshold analysis is being decided again: a corrected draft says the system holds personal data (user email addresses and IP addresses)."
+  ]
+}

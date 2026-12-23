@@ -379,6 +379,15 @@ jobs:
       working-directory: infrastructure
       run: python3 ../scripts/package/build-cbom.py --ksi-signal ksi-signal.json --output cbom.json
 
+    # The Minimum Assessment Scope (MAS-CSO-IIR, -FLO, -MDI, -TPR): what is in the
+    # offering and why, the security category of each resource and flow, what
+    # each store holds, and the third-party resources. Fails on any gap.
+    - name: Build the Minimum Assessment Scope
+      working-directory: infrastructure
+      run: |
+        python3 ../scripts/package/build-mas.py --ksi-signal ksi-signal.json \
+          --output minimum-assessment-scope.json --md-output minimum-assessment-scope.md
+
     - name: Build CDS certification-data artifacts (availability, policy index)
       working-directory: infrastructure
       run: |
@@ -496,6 +505,10 @@ jobs:
     - name: Sign the Cryptographic Bill of Materials
       working-directory: infrastructure
       run: cosign sign-blob --yes --new-bundle-format --bundle cbom.bundle cbom.json
+
+    - name: Sign the Minimum Assessment Scope
+      working-directory: infrastructure
+      run: cosign sign-blob --yes --new-bundle-format --bundle minimum-assessment-scope.bundle minimum-assessment-scope.json
 
     - name: Sign CDS certification-data artifacts
       working-directory: infrastructure
