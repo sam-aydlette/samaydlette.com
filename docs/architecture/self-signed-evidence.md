@@ -5,6 +5,9 @@ the contents are true. This system narrows who can sign, and checks the claims a
 
 Related: Validating Resource Integrity (KSI-SVC-VRI), Evaluating Configurations (KSI-MLA-EVC).
 
+This page explains a design. It does not say the KSIs are met: their current status, including any gap, is in the
+[Security Decision Record](https://samaydlette.com/.well-known/security-decision-record.json).
+
 ## The choice
 
 - **The signer holds no cloud credentials.** `package-build.yml` builds and signs the package; no AWS role trusts it.
@@ -30,6 +33,8 @@ Related: Validating Resource Integrity (KSI-SVC-VRI), Evaluating Configurations 
 
 - **Someone who controls `main` can sign false evidence.** The signature would verify. A deploy still needs the
   operator's approval, but the evidence refresh runs with no reviewer.
+- **A compromised deploy could falsify the daily live check too.** The deploy ships that check's code and
+  policy and can change its signing key's policy. The separate key doesn't protect against a compromised deploy.
 - **Nothing monitors the public log** for signatures nobody expected.
 - **One operator controls every source**: the pipeline, the live check and the comparison tool. They are separate
   mechanisms, not independent parties.

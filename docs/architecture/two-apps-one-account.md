@@ -6,6 +6,9 @@ apps depend on.
 
 Related: Minimizing Attack Surface (KSI-CNA-MAT), which includes limiting lateral movement.
 
+This page explains a design. It does not say the KSIs are met: their current status, including any gap, is in the
+[Security Decision Record](https://samaydlette.com/.well-known/security-decision-record.json).
+
 ## The choice
 
 A public static website and a signed-in app share one AWS account, one CloudFront distribution and one domain. They
@@ -15,9 +18,15 @@ are one offering inside one authorization boundary.
   `data/apps.json` and gets the same checks.
 - **Separate:** the app has its own Lambda function, role, encryption key, log groups, API and user pool. Its role
   cannot read the website's buckets or the compliance function's key.
+- **The app's pages are not separate.** They sit in the website's bucket, under their own path.
 - **Builds are isolated.** App code is built in a job with no cloud credentials (`app-build.yml`), from an exact commit.
 - **Scope follows the sharing.** The website holds no customer data, but it shares the app's web address, so
   `data/minimum-assessment-scope.json` gives that as a reason for including a resource.
+
+**What a new app gets, and what it must still show.** It gets the shared mechanisms: checks, inventory, logging and
+signed evidence. It does not get a pass. Its own access control, data flows, dependencies, vulnerabilities and customer
+settings are assessed separately, and adding it is a change with its own impact analysis (the app's was
+`docs/scn/SCN-2026-001-silk-reeling.md`, whose design has since changed).
 
 ## The alternatives
 
@@ -33,7 +42,7 @@ DEC-045 records why there is no AWS Organization: one holding only this account 
 
 - **A script flaw on the website reaches the app.** Browsers separate sites by origin, not by path. The app keeps its
   sign-in token in session storage, so a malicious script on any page of the site could read it in the same tab. The
-  security policy allows only the site's own scripts, which makes this harder, not impossible.
+  website's security policy allows only the site's own scripts, which makes this harder, not impossible.
 - **One deploy role changes both apps.** A compromised deploy affects everything.
 - **They share account limits.** The account's Lambda concurrency is too low to reserve any for either workload, so
   one can slow the other.

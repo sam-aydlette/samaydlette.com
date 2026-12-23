@@ -6,6 +6,9 @@ function outside a VPC can reach the internet, and this system accepts that risk
 Related: Restricting Network Traffic (KSI-CNA-RNT), which covers inbound **and** outbound traffic, and Using Logical
 Networking (KSI-CNA-ULN).
 
+This page explains a design. It does not say the KSIs are met: their current status, including any gap, is in the
+[Security Decision Record](https://samaydlette.com/.well-known/security-decision-record.json).
+
 ## The choice
 
 All three Lambda functions run outside a VPC (DEC-010).

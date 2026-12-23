@@ -30,6 +30,7 @@ If you are here to change the code, read `CLAUDE.md` first.
 1. Start with the reader's system, not this one. Each page ends with what would make its choice wrong. Check those
    conditions against the reader's system, and ask about any you don't know.
 2. Say which parts come from FedRAMP's rules, which are this system's choices, and which are your own advice.
-3. Report the gaps as well as the design. A rule marked Not Demonstrated or Impractical is not met here.
+3. Look up the current status before citing a design: an explanation here is not a claim that a rule is met. A rule
+   marked Not Demonstrated or Impractical is not met.
 4. Prefer the published JSON to prose for status. When they disagree, the JSON is newer.
 5. If the repository doesn't cover the question, say so.
