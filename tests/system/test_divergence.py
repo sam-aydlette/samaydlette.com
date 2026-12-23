@@ -19,12 +19,18 @@ canonical.js is), so it runs under plain node with no node_modules present.
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
+import jsonschema
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tests"))
+import deploy_workflows  # noqa: E402
+
 MODULE = REPO / "infrastructure" / "lambda" / "divergence.js"
+RUNTIME_FIXTURE = REPO / "tests" / "system" / "fixtures" / "dispositions" / "runtime-signal.json"
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None, reason="node not available"
@@ -46,17 +52,18 @@ DEPLOY_SIGNAL = {
 }
 
 
-def divergence(validations, deploy_signal=None):
+def divergence(validations, deploy_signal=None, inspect=None):
     """Call computeDivergence in node and return the parsed result."""
     payload = json.dumps({
         "deploy": deploy_signal if deploy_signal is not None else DEPLOY_SIGNAL,
         "validations": validations,
+        "inspect": inspect,
     })
     script = (
-        f"const {{computeDivergence}} = require({json.dumps(str(MODULE))});"
+        f"const {{computeDivergence,rulesFromInspect}} = require({json.dumps(str(MODULE))});"
         "let raw='';process.stdin.on('data',d=>raw+=d).on('end',()=>{"
-        "const {deploy,validations}=JSON.parse(raw);"
-        "process.stdout.write(JSON.stringify(computeDivergence(deploy,validations)));});"
+        "const {deploy,validations,inspect}=JSON.parse(raw);"
+        "process.stdout.write(JSON.stringify(computeDivergence(deploy,validations,inspect&&rulesFromInspect(inspect))));});"
     )
     out = subprocess.run(
         ["node", "-e", script], input=payload, capture_output=True, text=True, check=True
@@ -70,6 +77,12 @@ def fail(*violations):
 
 def viol(rule_id, category, ksi_ids):
     return {"id": rule_id, "category": category, "ksi_ids": ksi_ids}
+
+
+def inspect_doc(*rules):
+    """An `opa inspect -a` document with one annotated rule per (id, ksi_ids, resource_types)."""
+    return {"annotations": [{"annotations": {"scope": "rule", "custom": {
+        "id": i, "ksi_ids": k, "resource_types": t}}} for i, k, t in rules]}
 
 
 def test_all_passing_converges():
@@ -156,7 +169,8 @@ def test_records_what_it_compared_against():
         "emitted_at": "2026-08-05T10:03:34Z",
         "commit": "abc1234",
     }
-    assert d["ksis_compared"] == 6
+    # No rule list: how many KSIs were checked live is unknown, so no number is given.
+    assert not {"ksis_compared", "ksis_total", "ksis_without_live_check"} & set(d)
 
 
 def test_deploy_signal_without_ksis_reports_nothing_comparable():
@@ -164,8 +178,90 @@ def test_deploy_signal_without_ksis_reports_nothing_comparable():
     d = divergence(
         fail(viol("versioning_disabled", "infrastructure", ["KSI-RPL-ABO"])),
         deploy_signal={"signal_id": "s", "emitted_at": "t", "provenance": {}},
+        inspect=inspect_doc(("versioning_disabled", ["KSI-RPL-ABO"], ["aws_s3_bucket"])),
     )
-    assert d["ksis_compared"] == 0
+    assert (d["ksis_compared"], d["ksis_total"], d["ksis_without_live_check"]) == (0, 0, [])
     # Nothing to compare against, so no regression can be asserted.
     assert d["regressions"] == []
     assert d["compared_against"]["commit"] is None
+
+
+# --- how many KSIs were really checked live ----------------------------------------
+
+BUCKET = {"component_id": "b", "attributes": {"tf_type": "aws_s3_bucket"}}
+CHECKED_BUCKET = [{"policy": {"id": "terraform.compliance"}, "result": "pass", "component_refs": ["b"], "violations": []}]
+
+
+def test_ksis_with_no_live_check_are_not_counted_as_compared():
+    """Known bad: the block used to report every KSI in the deploy signal as compared."""
+    d = divergence(CHECKED_BUCKET, dict(DEPLOY_SIGNAL, components=[BUCKET]), inspect_doc(
+        ("versioning_disabled", ["KSI-RPL-ABO"], ["aws_s3_bucket"]),
+        ("weak_tls", ["KSI-SVC-SIN"], ["aws_cloudfront_distribution"]),  # nothing of this type was read
+        ("input_error", ["KSI-PIY-GIV"], []),                            # names no type it evaluates
+        ("not_in_signal", ["KSI-ELSEWHERE"], ["*"]),                     # not one of the deploy signal's KSIs
+    ))
+    assert (d["ksis_compared"], d["ksis_total"]) == (1, 6)
+    assert d["ksis_without_live_check"] == ["KSI-ALREADY-RED", "KSI-CNA-ULN", "KSI-MLA-EVC", "KSI-PIY-GIV", "KSI-SVC-SIN"]
+    # Unchecked is not a verdict: nothing regressed, failed or changed the status.
+    assert (d["status"], d["regressions"], d["unassessed"]) == ("converged", [], [])
+
+
+def test_a_rule_list_with_no_rules_leaves_the_count_unknown():
+    d = divergence(CHECKED_BUCKET, dict(DEPLOY_SIGNAL, components=[BUCKET]), {"annotations": []})
+    assert "ksis_compared" not in d and "ksis_total" not in d
+
+
+@pytest.mark.parametrize("inspect", [None, inspect_doc(("versioning_disabled", ["KSI-RPL-ABO"], ["aws_s3_bucket"]))])
+def test_old_and_new_blocks_fit_the_published_schema(inspect):
+    schema = json.loads((REPO / "infrastructure" / "schemas" / "ksi-signal.schema.json").read_text())
+    block = {"$defs": schema["$defs"], "$ref": "#/$defs/divergence"}
+    jsonschema.validate(divergence(CHECKED_BUCKET, dict(DEPLOY_SIGNAL, components=[BUCKET]), inspect), block)
+    jsonschema.validate(json.loads(RUNTIME_FIXTURE.read_text())["divergence"], block)  # published before the counts
+
+
+# index.js with the AWS SDK stubbed and a policy that always passes, run from a
+# copy of the package directory.
+HARNESS = r"""
+const Module = require('module');
+const load = Module._load;
+Module._load = function (req, ...rest) {
+  if (req.startsWith('@aws-sdk/') || req === '@open-policy-agent/opa-wasm') return new Proxy({}, { get: () => function () {} });
+  return load.call(this, req, ...rest);
+};
+const { buildRuntimeSignal } = require(process.argv[1]);
+const s3 = { send: async () => ({}) };
+const policy = { evaluate: () => [{ result: { compliant: true, violations: [] } }] };
+buildRuntimeSignal(JSON.parse(process.argv[2]), s3, null, null, policy, 'v', 'arn:aws:lambda:us-east-2:000000000000:function:f')
+  .then((s) => process.stdout.write(JSON.stringify(s.divergence)));
+"""
+
+
+def packaged(tmp_path, rules):
+    for f in MODULE.parent.glob("*.js"):
+        shutil.copy(f, tmp_path)
+    if rules is not None:
+        (tmp_path / "policy-rules.json").write_text(rules)
+    bucket = {"component_id": "b", "type": "object_store", "attributes": {"id": "x", "tf_type": "aws_s3_bucket"}}
+    out = subprocess.run(["node", "-e", HARNESS, str(tmp_path / "index.js"),
+                          json.dumps(dict(DEPLOY_SIGNAL, components=[bucket]))], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_the_lambda_counts_from_the_rule_list_in_its_package(tmp_path):
+    d = packaged(tmp_path, json.dumps(inspect_doc(("versioning_disabled", ["KSI-RPL-ABO"], ["aws_s3_bucket"]))))
+    assert (d["ksis_compared"], d["ksis_total"]) == (1, 6)
+
+
+@pytest.mark.parametrize("rules", [None, "not json", "{}"])
+def test_a_package_without_a_readable_rule_list_reports_no_count_and_still_runs(tmp_path, rules):
+    d = packaged(tmp_path, rules)
+    assert d["status"] == "converged" and "ksis_compared" not in d and "ksis_total" not in d
+
+
+def test_both_builds_of_the_package_carry_the_rule_list():
+    # Both builds must package the same bytes, or Terraform sees a changed function.
+    line = "opa inspect -a policy/ --format json > lambda/policy-rules.json"
+    for path in (deploy_workflows.CHECKS, deploy_workflows.SYSTEM):
+        text = path.read_text()
+        assert text.count(line) == 1, path.name
+        assert text.index(line) < text.index("zip-deterministic.sh lambda opa-compliance.zip"), path.name

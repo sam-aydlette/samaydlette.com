@@ -627,7 +627,6 @@
       "required": [
         "status",
         "compared_against",
-        "ksis_compared",
         "regressions",
         "unassessed",
         "unattributed_failures"
@@ -675,7 +674,19 @@
         "ksis_compared": {
           "type": "integer",
           "minimum": 0,
+          "description": "How many of the deploy signal's KSIs were checked live: a policy rule naming the KSI evaluated at least one live resource of the rule's types, as policies/compliance/ksi.rego counts a rule at the live stage. Absent when unknown. Meaningful only beside `ksis_total`: a signal without `ksis_total` put the deploy signal's whole KSI count here, checked or not."
+        },
+        "ksis_total": {
+          "type": "integer",
+          "minimum": 0,
           "description": "How many KSIs the deploy signal carried."
+        },
+        "ksis_without_live_check": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The deploy signal's KSIs no policy rule checked against a live resource in this run. Neither regressed nor failed: this comparison says nothing about them."
         },
         "regressions": {
           "type": "array",
@@ -689,7 +700,7 @@
           "items": {
             "$ref": "#/$defs/divergence_entry"
           },
-          "description": "KSIs the evaluator could not assess. Observer faults, not drift."
+          "description": "KSIs the evaluator could not assess. Observer faults, not drift. A KSI that simply has no live check is not listed here: see `ksis_without_live_check`."
         },
         "unattributed_failures": {
           "type": "integer",

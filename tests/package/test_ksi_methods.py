@@ -1,6 +1,7 @@
 """KSI method count: facts (scripts/package/_ksi_methods.py), decision (policies/compliance/ksi.rego)."""
 
 import json
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -255,3 +256,51 @@ violations contains v if {
     (tmp_path / "p.rego").write_text((tmp_path / "p.rego").read_text().replace(
         "#   ksi_ids: [KSI-SCR-MON]\n", "#   ksi_ids: [KSI-SCR-MON]\n#   resource_types: [aws_s3_bucket]\n"))
     assert subprocess.run(cmd, capture_output=True, text=True, check=False).returncode == 0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_the_runtime_emitter_counts_live_rules_as_the_policy_does():
+    """divergence.js and ksi.rego must name the same KSIs as checked live by a rule."""
+    def signal(rows):
+        comps = [{"component_id": f"c{i}", "attributes": {"tf_type": t} if t else {}} for i, (t, *_) in enumerate(rows)]
+        vals = [{"policy": {"id": policy}, "result": "fail" if fired else "pass", "component_refs": [f"c{i}"],
+                 "violations": [{"id": r, "category": "input", "ksi_ids": ["KSI-MLA-EVC"]} for r in fired]}
+                for i, (_, policy, fired) in enumerate(rows)]
+        return {"emitted_at": _iso(1), "components": comps, "validations": vals}
+
+    gate = km.GATE_POLICY_ID
+    inspect = subprocess.run([km._triage.opa_binary(), "inspect", "-a", str(km.OPA_POLICY_DIR), "--format", "json"],
+                             capture_output=True, text=True, check=True).stdout
+    script = (f"const d=require({json.dumps(str(REPO / 'infrastructure' / 'lambda' / 'divergence.js'))});"
+              "const i=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "console.log(JSON.stringify(d.computeDivergence(i.deploy,i.validations,d.rulesFromInspect(i.inspect))));")
+    ksis = km.catalog_ksis()
+    every_type = sorted({t for r in km.rule_annotations() for t in r["resource_types"]} - {"*"})
+    counts = []
+    for rows in (
+        [],
+        [("aws_s3_bucket", gate, [])],
+        [("aws_kms_key", gate, ["resource_read_error"])],             # unread: its rules checked nothing
+        [("aws_kms_key", gate, []), ("aws_kms_key", gate, ["resource_read_error"])],
+        [("aws_kms_key", gate, ["kms_rotation_disabled"]), ("aws_kms_key", gate, ["resource_read_error"])],
+        [("aws_s3_bucket", gate, ["config_error"])],
+        [("aws_s3_bucket", gate, []), ("aws_kms_key", gate, ["input_error"])],
+        [("aws_s3_bucket", "secret.rotation.sc-12", [])],             # not the policy gate
+        [(None, gate, [])],                                           # a component with no Terraform type
+        [("aws_cloudfront_distribution", gate, []), ("aws_iam_role", gate, []), ("aws_cloudtrail", gate, [])],
+        [(t, gate, []) for t in every_type],
+    ):
+        sig = signal(rows)
+        out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, input=json.dumps({
+            "deploy": {"components": sig["components"], "ksis": [{"id": k, "status": "pass"} for k in ksis]},
+            "validations": sig["validations"], "inspect": json.loads(inspect)}))
+        div = json.loads(out.stdout)
+        methods = _status(runtime_signal=sig)["ksis"]
+        by_policy = {k for k, v in methods.items()
+                     if any(m["stage"] == "live" and m["method"].startswith("opa:")
+                            and f"{m['method']}@live" not in v["unjudged"] for m in v["methods"])}
+        assert set(ksis) - set(div["ksis_without_live_check"]) == by_policy
+        assert (div["ksis_compared"], div["ksis_total"]) == (len(by_policy), len(ksis))
+        counts.append(len(by_policy))
+    assert counts[0] == counts[7] == counts[8] == 0 < counts[1] < counts[9] < len(ksis)
+    assert counts[2] == counts[3] < counts[4]                         # only a violation shows an unread type was checked
