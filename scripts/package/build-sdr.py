@@ -167,6 +167,12 @@ def _measure(m, methods_by_key):
     return f"{what.rstrip('.')}. Runs {STAGE_CYCLE[m['stage']]}."
 
 
+def _outcome(m, res):
+    if m["passed"]:
+        return "passed"
+    return "COULD NOT BE JUDGED" if f"{m['method']}@{m['stage']}" in res["unjudged"] else "FAILED"
+
+
 def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
     """SDR-CSX-KSI: the objective and the measures with their cycle, or the reason and
     resulting risk; verification of the measures (or of the reason) and of the
@@ -180,7 +186,8 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
             "ksiEvidence": [{"evidenceType": "Report", "evidenceLocation": SITE + loc,
                              "evidenceDescription": "Published results this KSI's methods are counted from"}
                             for loc in sorted({STAGE_SOURCE[m["stage"]] for m in res["methods"]})],
-            "statusDetail": {"status": st, "passing": res["passing"], "failing": res["failing"]}}
+            "statusDetail": {"status": st, "passing": res["passing"], "failing": res["failing"],
+                             "unjudged": res["unjudged"]}}
     if st == "Not Applicable":
         cut = scope_cut or {}
         item["ksiImplementation"].append(f"Not Applicable: {cut.get('not_applicable', 'reason not recorded')} "
@@ -226,11 +233,14 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
         item["ksiImplementation"].append(
             f"Not Demonstrated: {n} of the two automated methods Class C needs (FRC-CSX-VVK) pass"
             + (f"; failing: {', '.join(res['failing'])}" if res["failing"] else "")
-            + (". A measure in place is failing." if res["failing"] else ". The missing measures are not built yet.")
+            + (f"; could not be judged: {', '.join(res['unjudged'])}" if res["unjudged"] else "")
+            + (". A measure in place is failing." if res["failing"]
+               else ". A measure in place could not judge what it checks." if res["unjudged"]
+               else ". The missing measures are not built yet.")
             + f" {NOT_FOLLOWED_RISK}")
         item["ksiValidation"].append(f"Verification: {KSI_NOT_ACCEPTED}")
     item["ksiValidation"].append(KSI_AUTOMATION)
-    item["ksiValidation"] += [f"Validation: {m['method']}@{m['stage']} {'passed' if m['passed'] else 'FAILED'} "
+    item["ksiValidation"] += [f"Validation: {m['method']}@{m['stage']} {_outcome(m, res)} "
                               f"on the results published in {STAGE_SOURCE[m['stage']]}." for m in res["methods"]]
     if not res["methods"]:
         item["ksiValidation"].append("Validation: none; no measure is in place.")

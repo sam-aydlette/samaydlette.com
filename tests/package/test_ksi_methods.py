@@ -64,7 +64,8 @@ def test_the_committed_registers_load():
         "KSI-PIY-RES": ("Impractical", True),
         "KSI-IAM-APM": ("Partially Implemented", True),
         **{k: ("Partially Implemented", True) for k in (
-            "KSI-CMT-RMV", "KSI-CMT-VTD", "KSI-IAM-SNU", "KSI-MLA-LET", "KSI-MLA-OSM", "KSI-SVC-PRR")}}
+            "KSI-CMT-RMV", "KSI-CMT-VTD", "KSI-IAM-SNU", "KSI-MLA-LET", "KSI-MLA-OSM", "KSI-SVC-ASM",
+            "KSI-SVC-PRR")}}
     assert scope["KSI-CED-RAT"]["reasons"] == ["one-person"]
 
 
@@ -168,6 +169,14 @@ def test_a_live_violation_fails_the_ksi():
     out = _status(runtime_signal=_signal([["versioning_disabled"]]))["ksis"]["KSI-RPL-ABO"]
     assert out["status"] == "Not Demonstrated"
     assert out["failing"] == ["opa:versioning_disabled@live"]
+
+
+def test_a_live_read_error_earns_no_credit():
+    out = _status(runtime_signal=_signal([["resource_read_error"]]))
+    k = out["ksis"]["KSI-RPL-ABO"]
+    assert (k["status"], k["passing"], k["failing"]) == ("Partially Implemented", 1, [])
+    assert k["unjudged"] == ["opa:versioning_disabled@live"]
+    assert "KSI-RPL-ABO" in out["short"]
 
 
 def test_a_stale_runtime_signal_earns_no_live_credit():

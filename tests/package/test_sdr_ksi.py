@@ -30,14 +30,14 @@ METHODS = _ksi_methods.load_methods()
 BY_KEY = {m["key"]: m for m in METHODS}
 STATEMENTS = sdr.ksi_statements()
 
-IMPLEMENTED = {"status": "Implemented", "passing": 2, "failing": [], "methods": [
+IMPLEMENTED = {"status": "Implemented", "passing": 2, "failing": [], "unjudged": [], "methods": [
     {"method": "check:checkov", "stage": "deploy", "passed": True},
     {"method": "opa:versioning_disabled", "stage": "live", "passed": True}]}
-SHORT = {"status": "Not Demonstrated", "passing": 1, "failing": ["check:grype@nightly"], "methods": [
+SHORT = {"status": "Not Demonstrated", "passing": 1, "failing": ["check:grype@nightly"], "unjudged": [], "methods": [
     {"method": "check:grype", "stage": "deploy", "passed": True},
     {"method": "check:grype", "stage": "nightly", "passed": False}]}
-NONE = {"status": "Not Demonstrated", "passing": 0, "failing": [], "methods": []}
-CUT = {"status": "Not Applicable", "passing": 0, "failing": [], "methods": []}
+NONE = {"status": "Not Demonstrated", "passing": 0, "failing": [], "unjudged": [], "methods": []}
+CUT = {"status": "Not Applicable", "passing": 0, "failing": [], "unjudged": [], "methods": []}
 
 
 def item(res, kid="KSI-CNA-IBP", cut=None):
@@ -108,6 +108,16 @@ def test_a_failing_method_changes_the_summary():
     assert not any(x.startswith("Verification: ") and "pass and none fail" in x for x in i["ksiValidation"])
 
 
+def test_an_unjudged_method_is_not_called_passed_or_failed():
+    res = {"status": "Not Demonstrated", "passing": 0, "failing": [], "unjudged": ["opa:versioning_disabled@live"],
+           "methods": [{"method": "opa:versioning_disabled", "stage": "live", "passed": False}]}
+    i = item(res)
+    assert i["statusDetail"]["unjudged"] == ["opa:versioning_disabled@live"]
+    assert "could not be judged: opa:versioning_disabled@live" in text(i)
+    assert "opa:versioning_disabled@live COULD NOT BE JUDGED" in text(i)
+    assert "FAILED" not in text(i) and "is failing" not in text(i)
+
+
 def test_a_ksi_not_met_gives_the_reason_the_risk_and_that_the_reason_is_not_accepted():
     i = item(NONE)
     assert "The missing measures are not built yet." in text(i)
@@ -126,7 +136,7 @@ def test_a_not_applicable_ksi_gives_the_missing_trigger_and_who_accepted_it():
 
 
 def test_an_impractical_ksi_gives_its_reasons_says_it_is_not_met_and_who_accepted_it():
-    res = {"status": "Impractical", "passing": 0, "failing": [], "methods": []}
+    res = {"status": "Impractical", "passing": 0, "failing": [], "unjudged": [], "methods": []}
     cut = {"impractical": {"reasons": ["one-person"], "why": "One person."},
            "approval": {"by": "Sam Aydlette", "on": "2026-12-04"}}
     i = item(res, "KSI-PIY-RES", cut)

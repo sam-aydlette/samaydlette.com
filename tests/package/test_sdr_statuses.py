@@ -28,7 +28,7 @@ _cpo_spec.loader.exec_module(cpo)
 
 def _ksi(status, passing, failing=()):
     methods = [{"method": "opa:versioning_disabled", "stage": "plan", "passed": True}][:passing]
-    return {"status": status, "passing": passing, "failing": list(failing), "methods": methods}
+    return {"status": status, "passing": passing, "failing": list(failing), "unjudged": [], "methods": methods}
 
 
 @pytest.fixture(scope="module")

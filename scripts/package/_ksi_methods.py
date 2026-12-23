@@ -280,7 +280,7 @@ def _scope(entries):
 
 
 def decide(fact_doc, policy=POLICY):
-    """{"ksis": {id: {status, methods, passing, failing}}, "short": [...], "findings": [...]}."""
+    """{"ksis": {id: {status, methods, passing, failing, unjudged}}, "short": [...], "findings": [...]}."""
     out = _triage.evaluate("data.compliance.ksi.result", fact_doc, policy=policy)
     if not isinstance(out, dict) or set(out.get("ksis") or {}) != set(fact_doc["ksis"]):
         _fail("the KSI policy did not return a status for every KSI")
