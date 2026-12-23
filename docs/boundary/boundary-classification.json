@@ -32,7 +32,7 @@
     {"key": "vuln-feeds", "zone": "external", "label": "Vulnerability metadata sources",
      "match": ["ext::github-advisory-db", "ext::cisa-kev", "ext::first-epss", "ext::anchore-grype-db"]},
     {"key": "app-origins", "zone": "external", "app": "silk-reeling", "label": "Origins the app's browser code loads from",
-     "match": ["ext::jsdelivr", "ext::google-cloud-storage"]}
+     "match": ["ext::google-cloud-storage"]}
   ],
   "declared": [
     {"key": "operator", "label": "Operator (dev machine)", "zone": "outside", "kind": "actor",
@@ -78,8 +78,6 @@
      "protocol": "AWS-internal HTTPS/TLS", "auth": "IAM role: writes only the published evidence keys, no delete", "encryption": "In transit TLS; at rest SSE-S3", "data": "The signed package and the Trust Center's files"},
     {"id": "M", "label": "App user → Cognito sign-in", "path": [{"declared": "app-users"}, {"component": "aws::identity_provider::silk_reeling"}],
      "protocol": "HTTPS 443 (TLS 1.2+)", "auth": "Password and required TOTP; OAuth authorization code flow", "encryption": "In transit: TLS", "data": "Sign-in credentials and one-time code in; ID and access tokens out"},
-    {"id": "N", "label": "App user's browser ← jsDelivr (MediaPipe runtime)", "path": [{"component": "ext::jsdelivr"}, {"declared": "app-users"}],
-     "protocol": "HTTPS 443 (TLS)", "auth": "Anonymous public GET", "encryption": "In transit: TLS", "data": "Pinned JavaScript and WebAssembly in. jsDelivr sees the browser's IP address and user agent"},
     {"id": "O", "label": "App user's browser ← Google Cloud Storage (pose model)", "path": [{"component": "ext::google-cloud-storage"}, {"declared": "app-users"}],
      "protocol": "HTTPS 443 (TLS)", "auth": "Anonymous public GET", "encryption": "In transit: TLS", "data": "The pose model file in. Google sees the browser's IP address and user agent"},
     {"id": "P", "label": "Public Internet → Route 53 (DNS)", "path": [{"declared": "public"}, {"component": "aws::dns_zone::website"}],

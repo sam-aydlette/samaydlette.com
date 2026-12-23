@@ -2223,17 +2223,8 @@ def build_external_components(third_party_path=THIRD_PARTY_PATH):
             "verification": "Scanner version pinned in scripts/system/scan-sca.sh; corroborated against Dependabot alerts and CISA KEV",
             "fedramp_status": "external; no separate FedRAMP authorization",
         },
-        # The two origins the Silk Reeling app loads code and data from in the
+        # The origin the Silk Reeling app loads its pose model from in the
         # user's browser, as its CSP allows (infrastructure/bootstrap/cloudfront.tf).
-        {
-            "id": "ext::jsdelivr",
-            "native_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
-            "name": "jsDelivr CDN (MediaPipe runtime)",
-            "purpose": "Serves the pose-detection JavaScript and WebAssembly the app runs in the browser",
-            "cia_impact": "integrity of code that runs beside the camera feed in the user's browser",
-            "verification": "The app's Content-Security-Policy allows only this package at the pinned versions",
-            "fedramp_status": "external; no separate FedRAMP authorization",
-        },
         {
             "id": "ext::google-cloud-storage",
             "native_id": "https://storage.googleapis.com/mediapipe-models/",

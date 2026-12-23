@@ -155,7 +155,7 @@ def test_nothing_on_a_flow_also_gives_a_reason_for_being_on_none():
     assert "aws::iam_user::read_only" in on
 
 
-@pytest.mark.parametrize("cid", ["ext::jsdelivr", "leveraged::AGENCYAMAZONEW"])
+@pytest.mark.parametrize("cid", ["ext::google-cloud-storage", "leveraged::AGENCYAMAZONEW"])
 def test_a_third_party_resource_with_no_record_fails(cid):
     tpr = copy.deepcopy(TPR)
     del tpr["leveraged" if cid.startswith("leveraged") else "components"][cid.removeprefix("leveraged::")]
@@ -291,7 +291,7 @@ def test_the_retention_stated_is_the_terraforms():
 def _csp_hosts(text):
     csps = re.findall(r"content_security_policy\s*=\s*join\((.*?)\]\)", text, re.S)
     assert csps
-    return {h for c in csps + re.findall(r"silk_reeling_mediapipe\s*=\s*join\((.*?)\]\)", text, re.S)
+    return {h for c in csps
             for h in re.findall(r"https://([^/\s\"']+)", c)}
 
 
@@ -305,7 +305,7 @@ def _unplaced(hosts):
 def test_every_host_the_site_and_app_may_load_from_is_in_scope_or_excluded():
     text = TF[INFRA / "bootstrap" / "cloudfront.tf"]
     hosts = _csp_hosts(text)
-    assert {"cdn.jsdelivr.net", "storage.googleapis.com", "ochelli.com"} <= hosts
+    assert {"storage.googleapis.com", "ochelli.com"} <= hosts and "cdn.jsdelivr.net" not in hosts
     assert _unplaced(hosts) == set()
     bad = text.replace("https://ochelli.com", "https://unplaced.example", 1)
     assert _unplaced(_csp_hosts(bad)) == {"unplaced.example"}

@@ -1150,44 +1150,6 @@
       "information_flow": []
     },
     {
-      "component_id": "ext::jsdelivr",
-      "type": "external_service",
-      "native_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
-      "attributes": {
-        "name": "jsDelivr CDN (MediaPipe runtime)",
-        "purpose": "Serves the pose-detection JavaScript and WebAssembly the app runs in the browser",
-        "cia_impact": "integrity of code that runs beside the camera feed in the user's browser",
-        "verification_mechanism": "The app's Content-Security-Policy allows only this package at the pinned versions",
-        "fedramp_status": "external; no separate FedRAMP authorization",
-        "upstream_offering": "not recorded",
-        "upstream_component_id": "not recorded",
-        "responsibility_split": "not recorded",
-        "third_party_record": {
-          "status": "no record"
-        },
-        "function": "External service in boundary per ROT #2 (affects CIA without separate FedRAMP ATO)",
-        "diagram_label": "External service",
-        "public": true,
-        "baseline_configuration": "Public service; configuration governed by upstream provider; verification mechanism noted in attributes",
-        "iiw_asset_type": "External Service (no FedRAMP ATO)",
-        "classification": {
-          "data_sensitivity": "public",
-          "mission_criticality": "moderate",
-          "internet_reachable": false,
-          "archetype": "internal-tooling",
-          "exposure_intent": "internal",
-          "agency_scope": "multi",
-          "owner": "platform-operator"
-        }
-      },
-      "security_category": {
-        "confidentiality": "low",
-        "integrity": "moderate",
-        "availability": "low"
-      },
-      "information_flow": []
-    },
-    {
       "component_id": "ext::google-cloud-storage",
       "type": "external_service",
       "native_id": "https://storage.googleapis.com/mediapipe-models/",
@@ -2084,7 +2046,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2128,7 +2089,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2182,7 +2142,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2239,7 +2198,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2285,7 +2243,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "html::index.html",
@@ -2434,7 +2391,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "npm::ajv@8.17.1",
@@ -2475,7 +2431,6 @@
           "ext::github-oidc",
           "ext::github-repo",
           "ext::google-cloud-storage",
-          "ext::jsdelivr",
           "ext::sigstore-fulcio",
           "ext::sigstore-rekor",
           "npm::ajv@8.17.1",

@@ -23,7 +23,7 @@ The following surfaces of the system were examined for PII handling:
   - **Pose input**: the camera feed and pose extraction run in the browser, and video never leaves the device. The body landmarks the browser extracts (33 points per frame, no images) go over TLS to the app's function, which scores them and writes the feedback itself. The app sends no landmarks or scores to a third party.
   - **Persistence**: requests are stateless. Landmarks and scores are not stored. No history or biometric template is kept.
   - **Logs**: the function logs errors and rate-limit events, which can name a user's random account ID. The API's access log keeps the caller's IP address (CloudFront's, for requests through the site) for 365 days.
-  - **Third parties**: a user's browser loads the pose model, and until the app hosts it itself the pose runtime, from third-party hosts. Those hosts see the user's IP address.
+  - **Third parties**: a user's browser loads the pose model from Google's public bucket, which sees the user's IP address.
 - **Analytics**: none. No JavaScript analytics, no tracking pixels, no third-party tracking. CloudFront and S3 access logs are kept for 400 days and hold visitors' **IP addresses**, user agents and the addresses they asked for.
 - **Cookies**: none set by the site. The only cookies that could touch a reader's browser are AWS-default CloudFront request-routing cookies (no user identification, no persistence beyond request).
 - **Lambda runtime KSI emitter**: processes only AWS configuration metadata (S3 bucket configuration, CloudFront distribution settings). No PII inputs, no PII outputs.
