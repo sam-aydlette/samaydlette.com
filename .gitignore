@@ -64,6 +64,8 @@ infrastructure/secure-configuration-guide.md
 infrastructure/vdr-report.md
 infrastructure/previous-availability.json
 infrastructure/previous-sdr.json
+infrastructure/previous-scn.json
+infrastructure/published-manifest.json
 # Local Prowler scan output (operator-run; not part of the repo)
 output/
 

@@ -2160,11 +2160,12 @@
     {
       "frr_id": "SCN-ADP-NTF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Every adaptive change in the register is published as a signed notification with its new-risks summary (package-build.yml). Missing: a check that each notice was given within 10 business days after the change finished, and a published statement of the notices that were late.",
+      "not_demonstrated": "Every adaptive change in the register is published as a signed notification with its new-risks summary (package-build.yml). The build now states when each notice was due and given and which were late, and a daily check (scn-deadlines.yml) fails when a finished change's notice is overdue. Missing: a deploy that publishes those dates, and a scheduled run of the check against them.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "run",
+          "ref": "The first deploy with the check publishes each adaptive notice's due date, given date and result, and the scheduled SCN deadlines run after it passes on the published file.",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
@@ -2190,8 +2191,8 @@
       "not_demonstrated": "The incident response runbook has an emergency-change procedure, and the scn-tag check accepts an emergency change with a warning. Missing: a check that the retroactive record follows within the 5 business days the procedure sets.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_an_emergency_change_without_its_retroactive_record_in_5_business_days_fails"
         }
       ],
       "may_rationale": "Kept available for emergencies: a security fix may need to ship before notice can be given. When it is used, the retroactive records the rule requires are produced within its timeframe."
@@ -2388,8 +2389,8 @@
       "not_demonstrated": "No transformative change has been made. Missing: a check that notice is published within 5 business days after one finishes.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_finishes_fails"
         }
       ]
     },
@@ -2399,8 +2400,8 @@
       "not_demonstrated": "No transformative change has been made. Missing: a check that notice, with any new risks and the assessment report, is published within 5 business days after one is verified.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_is_verified_fails"
         }
       ]
     },
@@ -2410,8 +2411,8 @@
       "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of final plans at least 10 business days before one starts.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_final_plans_10_business_days_before_it_starts_fails"
         }
       ]
     },
@@ -2421,8 +2422,8 @@
       "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of initial plans at least 30 business days before one starts.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_initial_plans_30_business_days_before_it_starts_fails"
         }
       ]
     },
@@ -2463,8 +2464,8 @@
       "not_demonstrated": "No transformative change has been made. Missing: a check that the service documentation is updated within 30 business days after one finishes.",
       "waits_on": [
         {
-          "kind": "step",
-          "ref": "scn-deadlines.yml#Check SCN deadlines"
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_updated_documentation_30_business_days_after_it_finishes_fails"
         }
       ]
     },

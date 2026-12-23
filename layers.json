@@ -941,6 +941,18 @@
       "layer": "package"
     },
     {
+      "glob": "data/package/scn-first-notices.json",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/check-scn-deadlines.py",
+      "layer": "package"
+    },
+    {
+      "glob": ".github/workflows/scn-deadlines.yml",
+      "layer": "package"
+    },
+    {
       "glob": ".github/workflows/deploy.yml",
       "layer": "system",
       "note": "Orchestrates the three layers; see transitional."

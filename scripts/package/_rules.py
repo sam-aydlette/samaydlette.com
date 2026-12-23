@@ -157,6 +157,19 @@ def evaluation_days(rules_dir=RULES_DIR, cls=None):
     return _class_or_flat(_rule(rules, "VER", "VER-TFR-EVU"), "VER-TFR-EVU", cls)
 
 
+def adaptive_notice_business_days(rules_dir=RULES_DIR):
+    """SCN-ADP-NTF: business days after an adaptive change finishes within which notice is due."""
+    rules, _ = load_rules(rules_dir)
+    try:
+        rule = rules["FRR"]["SCN"]["data"]["all"]["ADP"]["SCN-ADP-NTF"]
+    except (KeyError, TypeError):
+        _fail("SCN-ADP-NTF not found in the SCN family")
+    n = rule.get("timeframe_num")
+    if rule.get("timeframe_type") != "bizdays" or not isinstance(n, int) or n <= 0:
+        _fail("SCN-ADP-NTF is not a positive number of business days")
+    return n
+
+
 # The certification this system builds toward: FedRAMP 20x, Program path, and
 # the class data/system-profile.json names.
 CERT_TYPE = "20x"

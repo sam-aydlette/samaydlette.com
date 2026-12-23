@@ -1,4 +1,12 @@
 {
+  "adaptive_notices": {
+    "counts": {
+      "late": 2,
+      "not yet due": 0,
+      "on time": 1
+    },
+    "method": "SCN-ADP-NTF: notice is due 10 business days after an adaptive change finishes. A notice counts as given on the UTC date of the first build published here that shows the change as finished. Where that build is not known, the date is a day by which the notice is known to have been published, so it may have been given earlier. Business days are Monday to Friday; federal holidays are not skipped, so a due date can be earlier than FedRAMP's count but never later. Notifications were first published on 2026-12-18. Before that, changes were recorded only in the public repository, which is not counted as notice here. A notice published as late stays late, on the dates it was judged by, if the change's finish date is edited later. A change that finished but is not recorded as finished cannot be seen by this check."
+  },
   "commit": "0000000000000000000000000000000000000000",
   "emitted_at": "2026-12-19T12:00:00+00:00",
   "fedramp_id": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
@@ -25,6 +33,14 @@
         },
         "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
         "newRisksSummary": "None; the artifact is metadata only and the build fails on any value field or unknown algorithm.",
+        "notice": {
+          "due": "2027-01-01",
+          "evidence": "published by the deploy of commit 0000000",
+          "finished": "2026-12-19",
+          "given": "2026-12-19",
+          "result": "on time",
+          "rule": "SCN-ADP-NTF"
+        },
         "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-067-cbom.md",
         "scnId": "SCN-2026-067",
         "status": "Closed 2026-12-19, verified: the deploy of 0b01fa7 (run 50422620470); the CBOM is signed and schema-valid; KMS assets, certificate and TLS assets match live state (AWS CLI, TLS handshake); no gaps; the package overview lists it; verify-published PASS"
@@ -53,6 +69,14 @@
         },
         "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
         "newRisksSummary": "No new exposure. New failure mode: the deploy stops on an unsupported claim, including an unapproved stand-in or scope cut.",
+        "notice": {
+          "due": "2026-12-16",
+          "evidence": "published by the deploy of commit 0000000",
+          "finished": "2026-12-02",
+          "given": "2026-12-19",
+          "result": "late",
+          "rule": "SCN-ADP-NTF"
+        },
         "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-008-cr26-rule-statuses.md",
         "scnId": "SCN-2026-008",
         "status": "Closed 2026-12-02, verified: Implemented and verified 2026-12-02 (deploy of a6e39c1, run 46950962830: post-apply gates incl. the claims gate passed; published SDR carries 154 rules and 46 KSIs with counts matching the trust center; security.txt contact correct; verify-published PASS). Changes that joined this record after 2026-11-09 were each verified in their own PR; the open record is now SCN-2026-009."
@@ -81,6 +105,14 @@
         },
         "fedrampId": "Sam Aydlette (SAMCOM): PROOF-OF-CONCEPT-NOT-A-REAL-FEDRAMP-ID",
         "newRisksSummary": "None new; removes a standing credential. The trust policy limits the OIDC subject to this repository.",
+        "notice": {
+          "due": "2026-06-29",
+          "evidence": "published by the deploy of commit 0000000",
+          "finished": "2026-06-15",
+          "given": "2026-12-19",
+          "result": "late",
+          "rule": "SCN-ADP-NTF"
+        },
         "record": "https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/scn/SCN-2026-051-deployer-oidc.md",
         "scnId": "SCN-2026-051",
         "status": "Closed 2026-06-15, verified: recorded retroactively 2026-12-18; every deploy since #106 assumes the role through OIDC; the legacy IAM user and both repository secrets are absent (checked 2026-12-18)."
