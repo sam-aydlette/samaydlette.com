@@ -10,6 +10,7 @@ Confirm against the working tree on first use, and correct this file in the same
   - `build-ksi-metrics.py` (`_ksi_metrics.py`): the daily KSI metric history (SDR-CSX-KMT). Both workflows run it; the deploy just before `build-sdr.py`, which carries the history and fails unless today's statuses are its own. `fetch-verified.sh` fetches a published artifact and keeps it only when its signature verifies. The identities to verify against are pinned once, in `data/package/signers.json`, read through `scripts/lib/_signers.py`.
   - `build-cpo.py`: the Certification Package Overview.
   - `build-cr26-vdr.py`: turns the VDR report into FedRAMP's VDT, AVI and history reports.
+  - `build-vdr-monthly.py`: the monthly activity report (VER-TFR-MHR). Each deploy and nightly adds its run to the published month; work outside the pipeline comes from `data/package/vdr-activities.json`.
 - The CR26 reports are validated against FedRAMP's 2026-06-24 JSON schemas by `scripts/package/_fedramp_schema.py` before they are written; a report that does not validate is never written. The schemas are vendored verbatim, with their sha256s, in `infrastructure/schemas/fedramp-2026-06-24/`.
 - `scripts/system/_decisions.py` reads the decision register `data/system/decisions.json`. Under CR26 the register replaced the POA&M. The VDR builder, the vulnerability gate, reconciliation and the trust center all read it.
 - `scripts/lib/_common.py` holds the shared helpers: `sha256_file`, `sid`.

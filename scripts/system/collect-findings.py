@@ -460,6 +460,17 @@ def ingest_zap(path, allowlist=None):
     return findings
 
 
+def zap_scan(path):
+    """When the ZAP report's scan ran and how many alert types it raised, or None without a readable report. The
+    findings alone cannot say this: a clean scan leaves none."""
+    try:
+        doc = json.loads(Path(path).read_text())
+    except (OSError, TypeError, json.JSONDecodeError):
+        return None
+    return {"generated_at": _zap_generated_iso(doc),
+            "alerts": sum(len(s.get("alerts") or []) for s in doc.get("site") or [])}
+
+
 def zap_report_age_days(path, now):
     """Age (in days) of a ZAP report from its `@generated` header; None if the
     report is missing or carries no parseable timestamp. Used to fail the build
@@ -540,7 +551,7 @@ def main(argv=None):
         return rc
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"findings": findings}, indent=2) + "\n")
+    out.write_text(json.dumps({"findings": findings, "scans": {"zap": zap_scan(args.zap)}}, indent=2) + "\n")
     print(f"{out.name}: {len(findings)} finding(s) collected")
     return 0
 

@@ -99,6 +99,25 @@
       "note": "CR26 historical vulnerability activity (VER-TFR-MRH; Class C SHOULD update at least every 14 days), rebuilt from every VDR report."
     },
     {
+      "path": ".well-known/vdr-monthly.json", "generator": "scripts/package/build-vdr-monthly.py",
+      "purpose": "The monthly vulnerability detection and response activity report: every scan, check and response in the calendar month to date, and the finished months before it.",
+      "certification_data": true,
+      "cadence": "nightly",
+      "max_age_hours": 24,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "signature": ".well-known/vdr-monthly.bundle",
+      "published_by": [
+        "deploy",
+        "nightly"
+      ],
+      "note": "The calendar month to date (VER-TFR-MHR, VER-RPT-HLO, VER-RPT-PER). The rules ask for it monthly; every deploy and nightly adds its run, so a copy older than 24 hours is missing one.",
+      "markdown": true
+    },
+    {
       "path": ".well-known/ksi-metrics.json", "generator": "scripts/package/build-ksi-metrics.py",
       "purpose": "Daily metric data for each KSI and the status of persistent validation (SDR-CSX-KMT).",
       "certification_data": true,
@@ -183,6 +202,24 @@
         "deploy"
       ],
       "markdown": true
+    },
+    {
+      "path": ".well-known/incident-reports.json", "generator": "scripts/package/build-incident-log.py",
+      "purpose": "The incident log: each event evaluated for FedRAMP reportability, the reason, its Incident Rating, and whether the operator has decided it. Nothing in it was sent to FedRAMP or an agency.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "signature": ".well-known/incident-reports.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "markdown": true,
+      "note": "Rebuilt on every deploy from data/incidents.json, so a new entry is published by the deploy that carries it, not when it is written."
     },
     {
       "path": ".well-known/cbom.json", "generator": "scripts/package/build-cbom.py",

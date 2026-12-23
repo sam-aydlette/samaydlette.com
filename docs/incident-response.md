@@ -41,6 +41,18 @@ Active detection sources:
 4. **Recover.** Verify the runtime signal returns to clean. Verify `cosign verify-blob` still passes against the new signal and bundle. Confirm the site is reachable end-to-end.
 5. **Lessons learned.** Append an after-action entry to the section below.
 
+## Recording the reportability evaluation (IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-DPR)
+
+Every event that may be an incident gets an entry in [`data/incidents.json`](../data/incidents.json), whether or not it turns out to be one. The operator decides each evaluation; a draft someone or something else wrote is marked `drafted_by` and published as a draft until the operator adds `decided_by` and `decided_on`.
+
+1. **Evaluate during triage, before the finding's decision record is merged.** Record when the evaluation was made, whether the event affects or is likely to affect the confidentiality or integrity of federal customer data, and why. If an evaluation comes late, use the date it was really written. The log shows how many days after detection each one was made.
+2. **If it is reportable, it is rated N5** until an estimate is recorded. Add the estimate as soon as the likely customer effect and the number of agencies are known, with the reason. The rating must be the one the IEC-CSO-EFI scale gives.
+3. **Merge and deploy.** The deploy checks the register ([`scripts/package/build-incident-log.py`](../scripts/package/build-incident-log.py)) and publishes it, signed, as `/.well-known/incident-reports.json` with a Markdown rendering.
+
+**What catches a missed one.** A new GuardDuty finding fails the vulnerability gate until it has a decision record, and the nightly opens an issue when that happens. `make check` and the deploy then fail until an incident entry names that decision record. They accept a draft, so an undecided evaluation shows as a draft in the published log rather than as a failed build. Nothing catches a missed evaluation for the other detection sources above; those depend on following this procedure.
+
+The log sends nothing to anyone. The Initial, Ongoing and Final Incident Reports are not built.
+
 ## After-action reports (KSI-INR-AAR)
 
 No incidents have occurred to date that warranted a formal after-action report. (This is itself useful evidence of *something*, though the author resists drawing strong conclusions from a sample size of zero.)

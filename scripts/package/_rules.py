@@ -170,6 +170,47 @@ def adaptive_notice_business_days(rules_dir=RULES_DIR):
     return n
 
 
+def _incident_rule(rule_id, rules_dir):
+    rules, _ = load_rules(rules_dir)
+    try:
+        return rules["FRR"]["IEC"]["data"]["all"]["CSO"][rule_id]
+    except (KeyError, TypeError):
+        _fail(f"{rule_id} not found at FRR/IEC/data/all/CSO")
+
+
+def default_incident_rating(rules_dir=RULES_DIR):
+    """IEC-CSO-DPR: the N-rating a FedRAMP Reportable Incident has until it is estimated."""
+    m = re.search(r"\(PAIN\) of ([1-5])\b", _incident_rule("IEC-CSO-DPR", rules_dir).get("statement", ""))
+    if not m:
+        _fail("IEC-CSO-DPR no longer states a default rating")
+    return int(m.group(1))
+
+
+_EFFECTS = ("minimal", "narrow", "disruptive", "debilitating")
+_AGENCIES = {"1 or more agencies": ("one", "several"), "1 agency": ("one",), "more than 1 agency": ("several",)}
+
+
+def incident_rating_scale(rules_dir=RULES_DIR):
+    """{(customer effect, "one"|"several" agencies): N-rating 1..5} from the
+    IEC-CSO-EFI bullets. Every pair must be rated exactly once, or the text has
+    changed shape and the scale is not trusted."""
+    out = {}
+    for b in _incident_rule("IEC-CSO-EFI", rules_dir).get("following_information_bullets") or []:
+        m = re.fullmatch(r"\*\*N([1-5])\*\* for (.+)\.", str(b))
+        clauses = re.findall(rf"likely ({'|'.join(_EFFECTS)}) customer effect on ({'|'.join(_AGENCIES)})",
+                             m.group(2)) if m else []
+        if not clauses:
+            _fail(f"IEC-CSO-EFI bullet {b!r} is not in the expected form")
+        for effect, text in clauses:
+            for agencies in _AGENCIES[text]:
+                if (effect, agencies) in out:
+                    _fail(f"IEC-CSO-EFI rates a {effect} effect on {agencies} twice")
+                out[(effect, agencies)] = int(m.group(1))
+    if len(out) != 2 * len(_EFFECTS):
+        _fail("IEC-CSO-EFI does not rate every customer effect for one and for several agencies")
+    return out
+
+
 # The certification this system builds toward: FedRAMP 20x, Program path, and
 # the class data/system-profile.json names.
 CERT_TYPE = "20x"
