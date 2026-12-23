@@ -138,3 +138,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-086](SCN-2026-086-minimum-assessment-scope.md) | Adaptive | Publish the Minimum Assessment Scope | Open |
 | [SCN-2026-087](SCN-2026-087-unjudged-earns-no-credit.md) | Adaptive | A rule that could not judge a resource earns no KSI credit | Open |
 | [SCN-2026-088](SCN-2026-088-plan-only-rules.md) | Adaptive | A rule that reads only the plan is not counted as a live check | Open |
+| [SCN-2026-089](SCN-2026-089-app-serves-pose-runtime.md) | Adaptive | The app serves its pose runtime itself; private vulnerability reporting | Open |

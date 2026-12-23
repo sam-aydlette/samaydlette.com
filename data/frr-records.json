@@ -1546,7 +1546,7 @@
     {
       "frr_id": "IEC-CSO-EFR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident log requires an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. Missing: the operator's decision on the drafted evaluations, and a deploy that publishes the log.",
+      "not_demonstrated": "The incident log requires an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. The operator decided the three evaluations on 2026-12-23. Missing: a deploy that publishes the log with those decisions.",
       "waits_on": [
         {
           "kind": "run",

@@ -3,9 +3,9 @@
   "$comment": "Vulnerability work that happens outside the pipeline, for the monthly report (VER-RPT-HLO, scripts/package/build-vdr-monthly.py). `programs` says whether each kind exists here. Add one entry to `activities` per report received or test performed: {kind, date, performed_by, summary, recorded_by}. The report counts entries in the month of their date and otherwise says none was recorded, so anything not entered here is missing from the report. Entries are published: give a reporter's name only with their agreement.",
   "drafted_by": "AI-drafted, 2026-12-23",
   "programs": {
-    "vulnerability-disclosure": {"exists": true, "note": "Anyone can report a vulnerability to the contact in /.well-known/security.txt."},
+    "vulnerability-disclosure": {"exists": true, "note": "Anyone with a GitHub account can report a vulnerability privately through the form in /.well-known/security.txt. There is no other way to report."},
     "bug-bounty": {"exists": false, "note": "There is no bug bounty program."},
-    "penetration-test": {"exists": false, "note": "No penetration test has been performed."},
+    "penetration-test": {"exists": false, "note": "No formal penetration test has been performed."},
     "independent-assessment": {"exists": false, "note": "No independent assessor has been engaged."}
   },
   "activities": []

@@ -2,9 +2,9 @@
 # RFC 9116 — https://www.rfc-editor.org/rfc/rfc9116
 # The vulnerability disclosure contact. The FedRAMP 20x indicator on such programs is KSI-PIY-RVD.
 
-Contact: https://www.linkedin.com/in/sa2/
+Contact: https://github.com/sam-aydlette/samaydlette.com/security/advisories/new
 Expires: 2027-05-06T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://samaydlette.com/.well-known/security.txt
-Policy: https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/incident-response.md
+Policy: https://github.com/sam-aydlette/samaydlette.com/blob/main/SECURITY.md
 Acknowledgments: https://github.com/sam-aydlette/samaydlette.com/blob/main/docs/incident-response.md#after-action-reports-ksi-inr-aar

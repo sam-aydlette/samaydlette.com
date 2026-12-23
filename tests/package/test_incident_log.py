@@ -29,7 +29,13 @@ SCALE = {("minimal", "one"): 1, ("minimal", "several"): 1, ("narrow", "one"): 2,
 
 @pytest.fixture
 def reg():
-    return copy.deepcopy(REG)
+    """The committed register with every entry back to a draft, so a test can decide one itself."""
+    reg = copy.deepcopy(REG)
+    for i in reg["incidents"]:
+        i.pop("decided_by", None)
+        i.pop("decided_on", None)
+        i["drafted_by"] = "AI-drafted"
+    return reg
 
 
 def real(reg):

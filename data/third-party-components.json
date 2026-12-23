@@ -177,9 +177,9 @@
         "upstream_runs": "Serving the published npm package's files.",
         "provider_configures": "Which package and versions the app may load: the pin in the app and the paths in the Content-Security-Policy."
       },
-      "usage_and_configuration": "The Silk Reeling app loads the MediaPipe pose-detection code from jsDelivr into the user's browser.",
+      "usage_and_configuration": "The Silk Reeling app loaded the MediaPipe pose-detection code from jsDelivr into the user's browser. Since SCN-2026-089 the app serves that code itself. jsDelivr stays listed until the app's Content-Security-Policy stops allowing it.",
       "justification": "Pose detection runs in the browser, so camera video never leaves the user's device.",
-      "mitigations": "The Content-Security-Policy allows this one package at pinned versions and nothing else from jsDelivr. The app does not check the files against a hash. The operator decided on 2026-12-23 that the app will serve them itself, which removes this service.",
+      "mitigations": "The Content-Security-Policy allows this one package at pinned versions and nothing else from jsDelivr.",
       "compensating_controls": "The policy also limits where the page can send data: this site, sign-in, jsDelivr and the model bucket. The app needs sign-in with a one-time code, and its API takes body landmarks, not video.",
       "unknown": null,
       "evidence": [
