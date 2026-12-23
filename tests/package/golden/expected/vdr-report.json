@@ -2357,7 +2357,7 @@
         "evaluated_late": false,
         "evaluation_days": 0,
         "evaluation_explanation": null,
-        "explanation": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints; AWS Shield Standard is the baseline DDoS protection at zero marginal cost.",
+        "explanation": "Cost trade-off (~$120/year) for a demonstration system with no real users. The site is static, but the Silk Reeling app adds a sign-in and an API. Partial protection without a WAF: AWS Shield Standard covers common network-layer DDoS attacks; API Gateway limits the request rate for the API; Cognito locks out repeated failed sign-ins, only the operator can create accounts, and every sign-in needs a one-time code. Residual: requests are not inspected at the application layer, and the API's request limits do not cover the Cognito sign-in. Real users, or signs of password guessing, reopen this record.",
         "first_detected": "2026-11-05T12:00:00+00:00",
         "first_evaluated": "2026-11-05T12:00:00+00:00",
         "internet_reachable": true,

@@ -34,8 +34,8 @@ variable "evidence_nightly_environment" {
 # -----------------------------------------------------------------------------
 # TRUST: this repository, this GitHub Environment, nothing else
 # -----------------------------------------------------------------------------
-# Narrower than the deploy role's trust policy, which also admits main-branch
-# refs and pull requests. This one admits exactly one subject: a job running in
+# Separate from the deploy role's trust policy, which admits only the deploy
+# workflow in the prod environment. This one admits exactly one subject: a job running in
 # the evidence-nightly environment. A pull request cannot assume it, and neither
 # can a workflow that forgets to declare the environment.
 data "aws_iam_policy_document" "evidence_nightly_trust" {
@@ -137,7 +137,7 @@ resource "aws_iam_role" "evidence_nightly" {
 # (SDR-CSX-KMT): ksi-metrics.json and its signature bundle. FedRAMP 20x Class C
 # needs a point for every day, and only this unattended path runs every day.
 # The nightly decides each KSI's status with the same evaluator the deploy uses
-# (scripts/_ksi_methods.py, policies/compliance/ksi.rego) and appends one point;
+# (scripts/package/_ksi_methods.py, policies/compliance/ksi.rego) and appends one point;
 # the SDR itself stays on the reviewed deploy path. Approved by the operator,
 # 2026-11-19.
 #
@@ -206,7 +206,7 @@ resource "aws_iam_role_policy" "evidence_nightly_cdn" {
 #
 # This mirrors the deploy role's reconcile-gate-readonly policy action for
 # action. It must stay in step with enumerate_live_arns() and
-# enumerate_live_tags() in scripts/reconcile.py: the gate raises on any CLI
+# enumerate_live_tags() in scripts/system/reconcile-system.py: the gate raises on any CLI
 # failure rather than treating a denied call as "no drift", so a missing grant
 # fails the nightly closed rather than silently weakening the check. The one
 # exception is tag:GetResources, which the gate degrades on with a loud warning.

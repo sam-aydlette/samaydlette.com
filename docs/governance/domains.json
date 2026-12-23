@@ -62,7 +62,7 @@
     {
       "id": "silk-reeling",
       "name": "Silk Reeling application",
-      "description": "The Silk Reeling offering's own application: its API, sign-in, single-page app, and AI feedback interconnection.",
+      "description": "The Silk Reeling offering's own application: its API, sign-in and single-page app.",
       "owner_role": "role:silk-reeling-owner"
     }
   ],

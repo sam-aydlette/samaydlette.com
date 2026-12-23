@@ -1,6 +1,6 @@
 # Sam's Website for Everything Going On
 
-This is the central hub for what's going on with me. The repository also doubles as a working example of **compliance automation**: every deploy passes an OPA policy gate, GitOps drives every change, and the pipeline derives two compliance reports from a single canonical inventory of the system's components — a Sigstore-signed FedRAMP 20x KSI signal and a NIST OSCAL Rev 5 System Security Plan, re-expressing the same state in two control vocabularies. A daily Lambda re-validates the live AWS configuration to keep both reports honest.
+This is the central hub for what's going on with me. The repository also doubles as a working example of **compliance automation**: every deploy passes an OPA policy gate, GitOps drives every change, and the pipeline derives its compliance reports from a single canonical inventory of the system's components, among them a Sigstore-signed FedRAMP 20x KSI signal and a CR26 Security Decision Record. A daily Lambda re-validates the live AWS configuration to keep the reports honest.
 
 ## What This Repository Demonstrates About Compliance Automation
 
@@ -227,7 +227,7 @@ The pipeline produces five artifacts at `/.well-known/` — the FedRAMP 20x KSI 
 |------|----------|---------|--------|
 | `/.well-known/ksi-signal.json` | CI emitter, `scripts/system/collect-inventory.py` then `scripts/package/build-ksi-signal.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless via GitHub OIDC) |
 | `/.well-known/ksi-signal.bundle` | `cosign sign-blob` in CI | Every deploy (started by hand from `main`) | (the bundle itself) |
-| `/.well-known/ksi-signal-runtime.json` | Lambda, `infrastructure/lambda/index.js` | EventBridge schedule (default daily) | No (PoC) — implicitly trusted via S3 + IAM |
+| `/.well-known/ksi-signal-runtime.json` | Lambda, `infrastructure/lambda/index.js` | EventBridge schedule (default daily) | Yes (KMS ECC P-256 key; public key published) |
 | `/.well-known/ksi-signal.schema.json` | Static, `infrastructure/schemas/` | Republished on each deploy | No (informational) |
 | `/.well-known/security-decision-record.json` | CI generator, `scripts/package/build-sdr.py` | Every deploy (started by hand from `main`) | Yes (Sigstore keyless, plus an in-toto attestation) |
 
@@ -460,7 +460,7 @@ over the served bytes. Anyone can run it.
 
 | Feature | Security Benefit | Annual Cost | Decision | Record |
 |---------|------------------|-------------|----------|-------|
-| CloudFront WAF | DDoS/attack protection | +$120 | **Risk-accepted** — managed interfaces + Shield Standard + throttling cover SC-7/SC-5; WAF's incremental layer-7 filtering is the documented residual | [DEC-007](data/system/decisions.json) |
+| CloudFront WAF | DDoS/attack protection | +$120 | **Risk-accepted** — no real users; Shield Standard, API request limits and Cognito lockout protect in part. No application-layer filtering is the documented residual | [DEC-007](data/system/decisions.json) |
 | Lambda in VPC | Network isolation | +$540 | **Risk-accepted** — no sensitive data processing | [DEC-010](data/system/decisions.json) |
 | S3 access logging | Detailed audit trail | ~$0 at current traffic | **Implemented** (2026-06-18) — S3 server-access + CloudFront logs delivered to a dedicated locked-down log bucket | [DEC-005](data/system/decisions.json) (closed) |
 | Multi-region active-passive | Regional failover | +$300 | **Risk-accepted** — declared 21-day RTO accommodates regional failure ([recovery plan](docs/recovery-plan.md)) | POAM-016 (retired) |

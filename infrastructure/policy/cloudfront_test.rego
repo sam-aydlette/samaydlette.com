@@ -1,5 +1,6 @@
 package cloudfront_test
 
+import data.policy.gate
 import data.policy.terraform.cloudfront
 
 # =============================================================================
@@ -61,4 +62,28 @@ test_insecure_protocol_fails if {
 		"viewer_protocol_policy": "allow-all",
 		"minimum_protocol_version": "TLSv1.2_2021",
 	}}
+}
+
+# UNREADABLE != INSECURE: a failed live read is not a failing setting. policy.gate
+# raises resource_read_error for it, so the resource is still not compliant.
+_unread(errors) := {"resource": {
+	"type": "aws_cloudfront_distribution", "name": "cdn", "tags": {},
+	"viewer_protocol_policy": "", "minimum_protocol_version": "",
+	"read_errors": errors,
+}}
+
+test_unread_settings_raise_only_read_errors if {
+	inp := _unread(["viewer_protocol_policy", "minimum_protocol_version"])
+	count(cloudfront.violations) == 0 with input as inp
+	read := [v | some v in gate.violations; v.id == "resource_read_error"] with input as inp
+	count(read) == 2
+}
+
+test_one_unread_setting_does_not_mask_the_other if {
+	{v.id | some v in cloudfront.violations} == {"weak_tls"} with input as _unread(["viewer_protocol_policy"])
+}
+
+# Empty settings with no declared read failure still fail closed.
+test_empty_settings_without_a_read_error_fail if {
+	{v.id | some v in cloudfront.violations} == {"insecure_protocol", "weak_tls"} with input as _unread([])
 }

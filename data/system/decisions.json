@@ -196,7 +196,7 @@
       "title": "CloudFront WAF not attached",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints, no expensive backend; AWS Shield Standard is the baseline DDoS protection at zero marginal cost.",
+      "justification": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints, no expensive backend; AWS Shield Standard is the baseline DDoS protection at zero marginal cost. Update 2026-12-23 (operator): the decision stands, with a corrected reason. The Silk Reeling app has since added a sign-in and an API, so the statement above that there are no auth endpoints is no longer true. The reason is now cost for a demonstration system with no real users. Partial protection without a WAF: Shield Standard covers common network-layer DDoS attacks; API Gateway limits the request rate for the API; Cognito locks out repeated failed sign-ins, only the operator can create accounts, and every sign-in needs a one-time code. Residual: requests are not inspected at the application layer, and the API's request limits do not cover the Cognito sign-in. Real users, or signs of password guessing, reopen this record.",
       "controls": [
         "sc-7",
         "si-4"

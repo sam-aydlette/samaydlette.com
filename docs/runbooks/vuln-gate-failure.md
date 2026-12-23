@@ -55,7 +55,7 @@ The loader (`scripts/system/_decisions.py`) refuses an in-force record without `
 
 ## 3. Mind the clock
 
-Remediation timeframes come from FedRAMP's machine-readable rules (VDR-TFR-PVR, Class C), read by `scripts/package/_rules.py`, and are summarized in `docs/continuous-monitoring-plan.md`. The clock runs from first detection, which the VDR's first-detected ledger records. A KEV-listed or internet-reachable high-PAIN finding has days, not weeks.
+Remediation timeframes come from FedRAMP's machine-readable rules (VDR-TFR-PVR, Class C), read by `scripts/package/_rules.py`, and are summarized in `docs/continuous-monitoring-plan.md`. The clock runs from the first evaluation, which the VDR's ledger records; only a verified mitigation moves it. A KEV-listed or internet-reachable high-PAIN finding has days, not weeks.
 
 ## 4. Close the loop
 
