@@ -238,6 +238,23 @@
       ]
     },
     {
+      "path": ".well-known/minimum-assessment-scope.json", "generator": "scripts/package/build-mas.py",
+      "purpose": "The Minimum Assessment Scope: the resources that form the offering and why, the security category of each resource and data flow, what each data store and log holds, and the third-party resources. Third-party records and reasons the operator has not decided are labeled as drafts.",
+      "certification_data": true,
+      "cadence": "deploy",
+      "max_age_hours": 336,
+      "timestamp": {
+        "source": "json",
+        "field": "emitted_at"
+      },
+      "signed": true,
+      "signature": ".well-known/minimum-assessment-scope.bundle",
+      "published_by": [
+        "deploy"
+      ],
+      "markdown": true
+    },
+    {
       "path": ".well-known/significant-change-notifications.atom", "generator": "scripts/package/build-scn.py",
       "purpose": "An Atom feed of the Significant Change Notifications, the notification mechanism the package documents.",
       "cadence": "deploy",

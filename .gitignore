@@ -53,6 +53,8 @@ infrastructure/incident-reports.json
 infrastructure/incident-reports.md
 infrastructure/merged-prs.jsonl
 infrastructure/cbom.json
+infrastructure/minimum-assessment-scope.json
+infrastructure/minimum-assessment-scope.md
 infrastructure/certification-package-overview.json
 infrastructure/certification-package-overview.md
 infrastructure/security-decision-record.json

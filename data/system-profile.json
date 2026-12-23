@@ -12,12 +12,12 @@
   "impact_level_canonical": "FIPS 199 Moderate impact; FedRAMP 20x Class C certification requirements",
   "_class_note": "Two separate facts. The impact level is the FIPS 199 categorization (Moderate); the FedRAMP 20x class is an assurance level (Class C), not an impact level. Never present one as the other.",
   "categorization_approved_by": "Sam Aydlette, acting as a simulated Authorizing Official",
-  "categorization_approved_on": null,
+  "categorization_approved_on": "2026-12-23",
   "fips_199": {
-    "confidentiality": "low",
+    "confidentiality": "moderate",
     "integrity": "moderate",
     "availability": "low",
     "high_water_mark": "moderate",
-    "rationale": "Integrity is Moderate (public-facing content; defacement/tamper impact). Confidentiality and Availability are Low (no federal data, single operator, static site). High-water mark is therefore Moderate. This is the authoritative categorization; no component or artifact may assert the system is FIPS-199 Low."
+    "rationale": "Confidentiality is Moderate: the app holds user accounts and movement data, and the system holds the credentials and audit records that protect them. Integrity is Moderate: tampering would change what visitors read and run, and the published evidence. Availability is Low: the system can be down for its declared recovery time without serious harm. No federal data exists here; the app's data stands in for it. The high-water mark is Moderate. This is the authoritative categorization; no component or artifact may assert the system is FIPS-199 Low."
   }
 }

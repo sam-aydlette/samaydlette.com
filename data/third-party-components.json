@@ -1,5 +1,5 @@
 {
-  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/system/collect-inventory.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision.",
+  "_note": "REQ-TPR-1 records for the external services the inventory declares (scripts/system/collect-inventory.py build_external_components). Each names the upstream offering, the upstream component's identifier, and the split between what the upstream runs and what this provider configures. A record is published only once it carries decided_by and decided_on; until then the inventory publishes every field as \"not recorded\". A record for a service the inventory does not declare fails the build. AI-drafted entries (drafted_by) are proposals from the evidence listed; none is in force until the operator records a decision. A null value is unknown and is published as \"not recorded\" even after a decision. The MAS-CSO-TPR fields (usage_and_configuration, justification, mitigations, compensating_controls) and what the repository cannot show (unknown) go to the Minimum Assessment Scope (scripts/package/build-mas.py), which publishes an undecided record as a draft, labeled so. `leveraged` holds the same record for the cloud platform the boundary classification names; it is not an inventory component.",
   "components": {
     "ext::sigstore-fulcio": {
       "upstream_offering": "Sigstore public-good instance: Fulcio certificate authority",
@@ -8,8 +8,15 @@
         "upstream_runs": "The certificate authority that issues short-lived signing certificates bound to the CI run's OIDC identity.",
         "provider_configures": "Keyless signing in CI (cosign sign-blob), and the certificate identity and OIDC issuer every verification pins."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob; --certificate-identity, --certificate-oidc-issuer)", "scripts/trust/verify-published.sh (--certificate-identity, --certificate-oidc-issuer)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "Every deploy and nightly signs each published file with cosign. Fulcio issues a one-time certificate bound to the GitHub workflow's identity. There is no account with Fulcio.",
+      "justification": "No long-lived signing key to store or lose, and anyone can check which workflow signed a file.",
+      "mitigations": "Every check pins the workflow identity and the token issuer (data/package/signers.json), so a certificate issued to anyone else does not verify.",
+      "compensating_controls": "scripts/trust/verify-published.sh checks the served files from outside after each deploy. If Fulcio is down, signing fails and nothing unsigned is published.",
+      "evidence": [
+        ".github/workflows/evidence-nightly.yml (cosign sign-blob; --certificate-identity, --certificate-oidc-issuer)",
+        "scripts/trust/verify-published.sh (--certificate-identity, --certificate-oidc-issuer)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -20,8 +27,15 @@
         "upstream_runs": "The append-only transparency log and its inclusion proofs.",
         "provider_configures": "Signing with transparency-log upload (cosign defaults, not disabled) and verification that checks the inclusion proof in each bundle."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml (cosign sign-blob --new-bundle-format)", "scripts/trust/verify-published.sh (cosign verify-blob)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "cosign records each signature in Rekor. The bundle published beside each file carries the proof that it is in the log.",
+      "justification": "A public log makes every signature visible, including one the pipeline did not make.",
+      "mitigations": "Rekor receives the signature, the certificate and the file's digest, not the file. Verification checks the log proof carried in the bundle.",
+      "compensating_controls": "The pinned workflow identity is checked as well as the log entry, so an entry alone proves nothing. If Rekor is down, signing fails and nothing is published.",
+      "evidence": [
+        ".github/workflows/evidence-nightly.yml (cosign sign-blob --new-bundle-format)",
+        "scripts/trust/verify-published.sh (cosign verify-blob)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -32,8 +46,16 @@
         "upstream_runs": "The token issuer and its signing keys (JWKS).",
         "provider_configures": "Which workflows may request a token (permissions: id-token: write), the AWS IAM OIDC trust conditions, and the issuer pinned in cosign verification."
       },
-      "evidence": [".github/workflows/system-deploy.yml (id-token: write)", "infrastructure/bootstrap/plan-role.tf, evidence-nightly.tf, main.tf (OIDC trust)", ".github/workflows/evidence-nightly.yml:118 (COSIGN_OIDC_ISSUER)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "Workflows with id-token: write get a short-lived identity token. AWS exchanges it for the plan, deploy, publish or nightly role, and Fulcio puts it in signing certificates.",
+      "justification": "It replaces static AWS keys in CI, so there is no key to leak.",
+      "mitigations": "The roles' trust policies pin this repository and the workflow file, and the deploy role also pins the reviewed prod environment.",
+      "compensating_controls": "A deploy waits for a person's approval before its role can be used, each role is limited to its own work, and CloudTrail records what a role does.",
+      "evidence": [
+        ".github/workflows/system-deploy.yml (id-token: write)",
+        "infrastructure/bootstrap/plan-role.tf, evidence-nightly.tf, main.tf (OIDC trust)",
+        ".github/workflows/evidence-nightly.yml:118 (COSIGN_OIDC_ISSUER)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -44,8 +66,15 @@
         "upstream_runs": "Repository hosting, the Actions runners, Dependabot, and secret scanning.",
         "provider_configures": "Branch protection on main, the workflows and their permissions, the OPA gate, the SCN tag validator, and secret scanning with push protection."
       },
-      "evidence": ["scripts/system/collect-inventory.py (ext::github-repo verification text)", ".github/workflows/"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "Holds the source and runs every workflow on GitHub-hosted runners. Branch protection, required checks, the prod reviewer and secret scanning are GitHub settings.",
+      "justification": "One place for the code, its review history and the pipeline that proves what is deployed.",
+      "mitigations": "Main needs passing checks, production needs a reviewer, third-party actions are pinned to a commit, and secret scanning blocks pushes that carry a secret.",
+      "compensating_controls": "Published files are signed and checked from outside, live AWS is compared with the inventory every night, and the GitHub settings are read back on every deploy and nightly. The operator is the only reviewer, so a takeover of that account is not fully contained.",
+      "evidence": [
+        "scripts/system/collect-inventory.py (ext::github-repo verification text)",
+        ".github/workflows/"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -53,8 +82,15 @@
       "upstream_offering": null,
       "upstream_component_id": null,
       "responsibility_split": null,
-      "evidence": ["scripts/system/collect-inventory.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03; updated 2026-12-04 from the operator's statement that it is the free Duo Mobile app with no Duo tenant, used for GitHub only (AWS root uses a hardware MFA device). No upstream offering or responsibility split is drafted",
+      "usage_and_configuration": "The free Duo Mobile app shows the one-time codes for the GitHub account. There is no Duo tenant. AWS root uses a hardware device instead.",
+      "justification": "The GitHub account can change main and approve a deploy, so it needs a second factor.",
+      "mitigations": "It is used for one account only. The app exchanges nothing with this system.",
+      "compensating_controls": "CloudTrail records what a deploy does in AWS, and the nightly compares live AWS with the inventory. One-time codes can be phished; the operator plans to move GitHub to hardware keys (SCN-2026-021).",
+      "unknown": "Whether the app backs its codes up to Duo's cloud. The repository does not say.",
+      "evidence": [
+        "scripts/system/collect-inventory.py (ext::duo-mfa: the free authenticator app, used for the GitHub account only)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03; updated 2026-12-04 from the operator's statement that it is the free Duo Mobile app with no Duo tenant, used for GitHub only (AWS root uses a hardware MFA device). No upstream offering or responsibility split is drafted. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -65,8 +101,15 @@
         "upstream_runs": "The advisory database and the matching of advisories to this repository's dependencies.",
         "provider_configures": "The fetch of open Dependabot alerts in the deploy and nightly workflows, and how a failed fetch is handled."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml:435 (dependabot/alerts)", ".github/workflows/system-deploy.yml (Fetch detection feeds)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "Each deploy and nightly reads this repository's open Dependabot alerts, which GitHub matches from its advisory database.",
+      "justification": "A source of dependency vulnerabilities that is independent of the Grype scan.",
+      "mitigations": "A failed read fails the detection gate; it is never treated as no findings. Only public advisory data comes in.",
+      "compensating_controls": "Grype scans the same dependencies against its own database, and CISA KEV marks exploited ones.",
+      "evidence": [
+        ".github/workflows/evidence-nightly.yml:435 (dependabot/alerts)",
+        ".github/workflows/system-deploy.yml (Fetch detection feeds)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     },
@@ -77,8 +120,114 @@
         "upstream_runs": "The catalog and its JSON feed.",
         "provider_configures": "The fetch in the deploy and nightly workflows, and how a failed fetch is handled."
       },
-      "evidence": [".github/workflows/evidence-nightly.yml:447 (KEV_URL)", ".github/workflows/system-deploy.yml (Fetch detection feeds)"],
-      "drafted_by": "Claude (AI-drafted), 2026-11-03",
+      "usage_and_configuration": "Each deploy and nightly downloads CISA's public list of exploited vulnerabilities and marks any finding on it.",
+      "justification": "It is the U.S. government's list of vulnerabilities known to be exploited, and it sets what gets fixed first.",
+      "mitigations": "A failed download fails the detection gate. Only public data comes in.",
+      "compensating_controls": "EPSS scores, Grype and Dependabot still find and rate vulnerabilities without it.",
+      "evidence": [
+        ".github/workflows/evidence-nightly.yml:447 (KEV_URL)",
+        ".github/workflows/system-deploy.yml (Fetch detection feeds)"
+      ],
+      "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
+      "decided_by": null,
+      "decided_on": null
+    },
+    "ext::first-epss": {
+      "upstream_offering": "FIRST Exploit Prediction Scoring System, daily scores file",
+      "upstream_component_id": "https://epss.cyentia.com/epss_scores-current.csv.gz",
+      "responsibility_split": {
+        "upstream_runs": "The scoring model and the daily scores file.",
+        "provider_configures": "The download in the deploy and nightly workflows, and how a failed one is handled."
+      },
+      "usage_and_configuration": "Each deploy and nightly downloads the day's scores and attaches each finding's likelihood of being exploited.",
+      "justification": "Likelihood of exploitation is an input to how each finding is rated.",
+      "mitigations": "A failed download fails the detection gate. Only public data comes in.",
+      "compensating_controls": "A finding on CISA KEV is marked as exploited whatever its score.",
+      "evidence": [
+        "scripts/system/fetch-detection-feeds.sh (EPSS_URL)"
+      ],
+      "drafted_by": "AI-drafted, 2026-12-23",
+      "decided_by": null,
+      "decided_on": null
+    },
+    "ext::anchore-grype-db": {
+      "upstream_offering": "Grype vulnerability database, published by Anchore",
+      "upstream_component_id": null,
+      "responsibility_split": {
+        "upstream_runs": "Building and publishing the vulnerability database.",
+        "provider_configures": "The pinned Grype version and which dependency trees are scanned."
+      },
+      "usage_and_configuration": "Grype downloads its current database in each deploy and nightly and matches every dependency list (SBOM) against it.",
+      "justification": "It is the main dependency scan behind the vulnerability report.",
+      "mitigations": "The scanner version is pinned. The scan runs on the runner, in jobs that hold no AWS credentials.",
+      "compensating_controls": "Dependabot is a second, independent source for the same dependencies, and a missing scan result fails the detection gate.",
+      "unknown": "The database's own address, and whether its integrity is checked on download. That is Grype's behavior and this repository does not check it.",
+      "evidence": [
+        "scripts/system/scan-sca.sh (GRYPE_VERSION)",
+        ".github/workflows/app-build.yml (Scan application and Lambda dependencies)"
+      ],
+      "drafted_by": "AI-drafted, 2026-12-23",
+      "decided_by": null,
+      "decided_on": null
+    },
+    "ext::jsdelivr": {
+      "upstream_offering": "jsDelivr CDN, npm files",
+      "upstream_component_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
+      "responsibility_split": {
+        "upstream_runs": "Serving the published npm package's files.",
+        "provider_configures": "Which package and versions the app may load: the pin in the app and the paths in the Content-Security-Policy."
+      },
+      "usage_and_configuration": "The Silk Reeling app loads the MediaPipe pose-detection code from jsDelivr into the user's browser.",
+      "justification": "Pose detection runs in the browser, so camera video never leaves the user's device.",
+      "mitigations": "The Content-Security-Policy allows this one package at pinned versions and nothing else from jsDelivr. The app does not check the files against a hash. The operator decided on 2026-12-23 that the app will serve them itself, which removes this service.",
+      "compensating_controls": "The policy also limits where the page can send data: this site, sign-in, jsDelivr and the model bucket. The app needs sign-in with a one-time code, and its API takes body landmarks, not video.",
+      "unknown": null,
+      "evidence": [
+        "infrastructure/bootstrap/cloudfront.tf (silk_reeling_mediapipe; script-src and connect-src)",
+        "docs/privacy-threshold-analysis.md (pose input)"
+      ],
+      "drafted_by": "AI-drafted, 2026-12-23",
+      "decided_by": null,
+      "decided_on": null
+    },
+    "ext::google-cloud-storage": {
+      "upstream_offering": "Google Cloud Storage, public MediaPipe model bucket",
+      "upstream_component_id": "https://storage.googleapis.com/mediapipe-models/",
+      "responsibility_split": {
+        "upstream_runs": "Hosting the published model files.",
+        "provider_configures": "The Content-Security-Policy path the app may load from."
+      },
+      "usage_and_configuration": "The Silk Reeling app downloads one pinned version of the pose model from Google's public bucket into the user's browser.",
+      "justification": "It is the model the pose-detection code needs; running it in the browser keeps camera video on the device.",
+      "mitigations": "The app checks the model against a pinned SHA-256 and refuses one that differs. The Content-Security-Policy allows only the model bucket's path, for data and not for scripts.",
+      "compensating_controls": "The page can send data only to the hosts the policy lists. The app does not work without the model, so a changed or missing one stops practice and does not give wrong scores.",
+      "unknown": null,
+      "evidence": [
+        "infrastructure/bootstrap/cloudfront.tf (connect-src)",
+        "docs/privacy-threshold-analysis.md (pose input)"
+      ],
+      "drafted_by": "AI-drafted, 2026-12-23",
+      "decided_by": null,
+      "decided_on": null
+    }
+  },
+  "leveraged": {
+    "AGENCYAMAZONEW": {
+      "upstream_offering": "AWS East/West",
+      "upstream_component_id": "AGENCYAMAZONEW",
+      "responsibility_split": {
+        "upstream_runs": "The data centers, the network, the hardware and the managed services themselves.",
+        "provider_configures": "Everything in the Terraform of this repository: which services run, who can reach them, encryption, logging and retention."
+      },
+      "usage_and_configuration": "Every part of the site and the app runs on AWS managed services in one account, set up by the Terraform in infrastructure/.",
+      "justification": "Managed services leave one operator no servers to patch.",
+      "mitigations": "Least-privilege roles, private buckets, TLS and encryption at rest, with policy checks before each deploy and checks of live AWS every night. The operator needs MFA to change the bootstrap stack.",
+      "compensating_controls": "Signatures are checked from outside AWS, CloudTrail, GuardDuty and Security Hub watch the account, and the site can be rebuilt from the repository (docs/recovery-plan.md). There is no second cloud provider to fail over to.",
+      "evidence": [
+        "infrastructure/",
+        "docs/boundary/boundary-classification.json (leveraged)"
+      ],
+      "drafted_by": "AI-drafted, 2026-12-23",
       "decided_by": null,
       "decided_on": null
     }

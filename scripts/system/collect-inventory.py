@@ -219,11 +219,11 @@ NOT_COMPONENTS = {
 # below are the system-specific assignments for samaydlette.com; another system
 # would override these with its own categorization.
 #
-# Categorization rationale: this is a public static site with no PII, so
-# confidentiality is LOW everywhere. Integrity is MODERATE because defacement
-# is the highest-impact realistic threat. Availability is LOW because a
-# personal site can tolerate downtime within the declared 21-day RTO.
-# High-water mark across the system: MODERATE (driven by integrity).
+# Categorization rationale (data/system-profile.json holds the system's own):
+# confidentiality is LOW for public content and MODERATE for user accounts, app
+# requests, credentials and audit records. Integrity is MODERATE because
+# tampering is the highest-impact realistic threat. Availability is LOW because
+# the system can tolerate downtime within the declared 21-day RTO.
 # =============================================================================
 
 MAS_DEFAULTS = {
@@ -340,7 +340,7 @@ MAS_DEFAULTS = {
     # The account and its root user hold every permission in it: integrity and
     # confidentiality follow the most sensitive resource the account holds.
     "account": {
-        "security_category": {"confidentiality": "moderate", "integrity": "moderate", "availability": "moderate"},
+        "security_category": {"confidentiality": "moderate", "integrity": "moderate", "availability": "low"},
         "information_flow": [
             {"direction": "inbound", "counterparty": "operator", "channel": "tls-1.2", "data_class": "account-administration"},
         ],
@@ -2204,6 +2204,44 @@ def build_external_components(third_party_path=THIRD_PARTY_PATH):
             "cia_impact": "VDR ingest accuracy",
             "verification": "U.S. federal government source",
             "fedramp_status": "external; U.S. federal government source",
+        },
+        {
+            "id": "ext::first-epss",
+            "native_id": "https://epss.cyentia.com/epss_scores-current.csv.gz",
+            "name": "FIRST Exploit Prediction Scoring System (EPSS)",
+            "purpose": "Daily exploit-likelihood scores the vulnerability report rates findings with",
+            "cia_impact": "VDR ingest accuracy",
+            "verification": "Public file fetched over TLS; the detection gate fails the run when the fetch fails",
+            "fedramp_status": "external; no separate FedRAMP authorization",
+        },
+        {
+            "id": "ext::anchore-grype-db",
+            "native_id": "https://github.com/anchore/grype",
+            "name": "Grype vulnerability database",
+            "purpose": "Vulnerability data the dependency scan matches every SBOM against",
+            "cia_impact": "VDR ingest accuracy",
+            "verification": "Scanner version pinned in scripts/system/scan-sca.sh; corroborated against Dependabot alerts and CISA KEV",
+            "fedramp_status": "external; no separate FedRAMP authorization",
+        },
+        # The two origins the Silk Reeling app loads code and data from in the
+        # user's browser, as its CSP allows (infrastructure/bootstrap/cloudfront.tf).
+        {
+            "id": "ext::jsdelivr",
+            "native_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
+            "name": "jsDelivr CDN (MediaPipe runtime)",
+            "purpose": "Serves the pose-detection JavaScript and WebAssembly the app runs in the browser",
+            "cia_impact": "integrity of code that runs beside the camera feed in the user's browser",
+            "verification": "The app's Content-Security-Policy allows only this package at the pinned versions",
+            "fedramp_status": "external; no separate FedRAMP authorization",
+        },
+        {
+            "id": "ext::google-cloud-storage",
+            "native_id": "https://storage.googleapis.com/mediapipe-models/",
+            "name": "Google Cloud Storage (MediaPipe model bucket)",
+            "purpose": "Serves the pose model file the app loads in the browser",
+            "cia_impact": "integrity of the pose landmarks the app scores",
+            "verification": "The app's Content-Security-Policy allows only the public model bucket's path",
+            "fedramp_status": "external; no separate FedRAMP authorization",
         },
     ]
     tpr = load_third_party_records(third_party_path, {s["id"] for s in services})

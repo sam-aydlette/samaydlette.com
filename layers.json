@@ -320,6 +320,10 @@
       "layer": "system"
     },
     {
+      "glob": "data/minimum-assessment-scope.json",
+      "layer": "package"
+    },
+    {
       "glob": "data/mitigations.json",
       "layer": "system"
     },
@@ -679,6 +683,10 @@
     },
     {
       "glob": "scripts/package/build-ksi-metrics.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/build-mas.py",
       "layer": "package"
     },
     {

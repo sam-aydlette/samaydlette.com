@@ -1477,11 +1477,11 @@
     {
       "frr_id": "FRC-CSX-MAS",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The KSIs are evaluated against the inventory, but nothing states the Minimum Assessment Scope or shows that every KSI applies to all of it. Missing: a published Minimum Assessment Scope that maps each KSI to the parts of the scope it covers, and a build that fails on a part no KSI covers.",
+      "not_demonstrated": "The KSIs are evaluated against the inventory, and the build states the Minimum Assessment Scope, but nothing shows that every KSI applies to all of it. Missing: a map from each KSI to the parts of the scope it covers, and a build that fails on a part no KSI covers.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/minimum-assessment-scope.json"
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_every_ksi_maps_to_the_scope"
         }
       ]
     },
@@ -1804,8 +1804,9 @@
       },
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/minimum-assessment-scope.json"
+          "kind": "run",
+          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with a security category on every resource and flow",
+          "recheck_by": "2027-01-31"
         }
       ],
       "evidence": [
@@ -1836,8 +1837,9 @@
       },
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/minimum-assessment-scope.json"
+          "kind": "run",
+          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json whose information_resources match that deploy's inventory",
+          "recheck_by": "2027-01-31"
         }
       ],
       "evidence": [
@@ -1858,11 +1860,16 @@
     {
       "frr_id": "MAS-CSO-MDI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a published Minimum Assessment Scope that lists the metadata each data store and log holds, and a build that fails on a store with no entry.",
+      "not_demonstrated": "The build lists the metadata each data store and log holds in the Minimum Assessment Scope, and fails on a store with no entry. Missing: a deploy that publishes it, and the operator's decision on the entries, which are drafts.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/minimum-assessment-scope.json"
+          "kind": "run",
+          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with a metadata entry for every data store and log",
+          "recheck_by": "2027-01-31"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_the_metadata_entries_are_decided"
         }
       ]
     },
@@ -1883,11 +1890,16 @@
     {
       "frr_id": "MAS-CSO-TPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The inventory lists the external services, and drafts of their records are in data/third-party-components.json, but none has been decided by the operator and none states mitigations or compensating controls. Missing: a decided record with the rule's four fields for each third-party resource, published in the Minimum Assessment Scope.",
+      "not_demonstrated": "The build publishes the rule's four fields for each external service and for AWS, and fails when one is missing. Every record is a draft, published as one. Missing: the operator's decision on each record, and a deploy that publishes them.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/minimum-assessment-scope.json"
+          "kind": "run",
+          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with the rule's four fields for every third-party resource",
+          "recheck_by": "2027-01-31"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_every_third_party_record_is_decided"
         }
       ]
     },

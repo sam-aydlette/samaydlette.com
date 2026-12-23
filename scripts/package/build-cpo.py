@@ -76,6 +76,9 @@ PACKAGE = [
     ("cbom.json", ["Cryptographic Bill of Materials"],
      "Every cryptographic asset the system holds or relies on (CycloneDX 1.6): keys, the TLS certificate and "
      "protocols, and signing algorithms, each marked for quantum vulnerability. Metadata only. Signed."),
+    ("minimum-assessment-scope.json", ["Minimum Assessment Scope"],
+     "What is in the offering and why, the security category of each resource and data flow, what each data store "
+     "holds, and the third-party resources. Signed."),
     ("policy-index.json", ["Policies and Procedures"], "Policy and procedure index (CDS-CSO-IRP). Signed."),
     ("ocr-issues.json", ["Ongoing Certification Report"],
      "Every issued quarterly report, with the snapshot of this package frozen beside it and each file's "

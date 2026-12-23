@@ -46,6 +46,7 @@ CERTIFICATION_DATA = {
     "incident-reports.json": "scripts/package/build-incident-log.py",
     "ocr-issues.json": "scripts/package/issue-ocr.py",
     "availability.json": "scripts/package/build-availability.py",
+    "minimum-assessment-scope.json": "scripts/package/build-mas.py",
     "policy-index.json": "scripts/package/build-policy-index.py",
     "secure-configuration-guide.json": "scripts/package/build-scg.py",
     "security-decision-record.json": "scripts/package/build-sdr.py",
