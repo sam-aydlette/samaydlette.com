@@ -265,3 +265,26 @@ def test_both_builds_of_the_package_carry_the_rule_list():
         text = path.read_text()
         assert text.count(line) == 1, path.name
         assert text.index(line) < text.index("zip-deterministic.sh lambda opa-compliance.zip"), path.name
+
+
+# The policy input index.js builds for the distribution when CloudFront answers, and when it does not.
+CDN_HARNESS = HARNESS.split("const { buildRuntimeSignal }")[0] + r"""
+const { buildRuntimeSignal } = require(process.argv[1]);
+const seen = [];
+const cf = { send: async () => {
+  if (process.argv[3] === 'fail') throw Object.assign(new Error('x'), { name: 'ServiceUnavailable' });
+  return { DistributionConfig: { DefaultCacheBehavior: { ViewerProtocolPolicy: 'redirect-to-https' }, ViewerCertificate: { MinimumProtocolVersion: 'TLSv1.2_2021' } } };
+} };
+const policy = { evaluate: (i) => { seen.push(i.resource); return [{ result: { compliant: true, violations: [] } }]; } };
+buildRuntimeSignal(JSON.parse(process.argv[2]), null, cf, null, policy, 'v', 'arn:aws:lambda:us-east-2:000000000000:function:f')
+  .then(() => process.stdout.write(JSON.stringify(seen)));
+"""
+
+
+@pytest.mark.parametrize("answer, unread", [("ok", None), ("fail", ["viewer_protocol_policy", "minimum_protocol_version"])])
+def test_a_failed_cloudfront_read_is_declared_unread(answer, unread):
+    dist = {"component_id": "d", "type": "cdn_distribution", "attributes": {"id": "E", "tf_type": "aws_cloudfront_distribution"}}
+    out = subprocess.run(["node", "-e", CDN_HARNESS, str(MODULE.parent / "index.js"),
+                          json.dumps(dict(DEPLOY_SIGNAL, components=[dist])), answer], capture_output=True, text=True, check=True)
+    (resource,) = json.loads(out.stdout)
+    assert resource.get("read_errors") == unread

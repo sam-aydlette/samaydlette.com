@@ -42,6 +42,7 @@ meets_tls_minimum(version) if {
 violations contains violation if {
 	some r in gate.resources
 	r.type == "aws_cloudfront_distribution"
+	gate.attribute_read_ok(r, "viewer_protocol_policy")
 	r.viewer_protocol_policy != "redirect-to-https"
 	violation := gate.make_violation(
 		rego.metadata.rule().custom,
@@ -63,6 +64,7 @@ violations contains violation if {
 violations contains violation if {
 	some r in gate.resources
 	r.type == "aws_cloudfront_distribution"
+	gate.attribute_read_ok(r, "minimum_protocol_version")
 	not meets_tls_minimum(r.minimum_protocol_version)
 
 	# %q is avoided here deliberately: sprintf compiles to a host builtin

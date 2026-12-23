@@ -450,7 +450,7 @@ SUPPRESSION_EVALUATION = {
 # Rationale per suppressed check, mirrored from .checkov.yaml comments and the
 # corresponding decision records. Used to populate VER-RPT-AVI explanation field.
 SUPPRESSION_RATIONALE = {
-    "CKV_AWS_68":  "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints; AWS Shield Standard is the baseline DDoS protection at zero marginal cost.",
+    "CKV_AWS_68":  "Cost trade-off (~$120/year) for a demonstration system with no real users. The site is static, but the Silk Reeling app adds a sign-in and an API. Partial protection without a WAF: AWS Shield Standard covers common network-layer DDoS attacks; API Gateway limits the request rate for the API; Cognito locks out repeated failed sign-ins, only the operator can create accounts, and every sign-in needs a one-time code. Residual: requests are not inspected at the application layer, and the API's request limits do not cover the Cognito sign-in. Real users, or signs of password guessing, reopen this record.",
     "CKV_AWS_117": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway adds cost without commensurate isolation benefit.",
     "CKV_AWS_35":  "CloudTrail log files use SSE-S3, consistent with the DEC-029 decision family: service-written control-plane records about this account's own infrastructure; a CMK adds key sprawl and a decrypt dependency for every consumer without a confidentiality benefit.",
     "CKV2_AWS_10": "CloudWatch Logs integration declined: it duplicates every management event into paid log-group storage to enable metric filters this single-operator system reviews quarterly instead (KSI-MLA-RVL). Log-file validation plus the TLS-only versioned bucket carry the integrity requirement.",

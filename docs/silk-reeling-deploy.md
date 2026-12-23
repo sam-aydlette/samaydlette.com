@@ -71,7 +71,7 @@ new resources, and review the generated VDR.
 
 | Check | Result | Why |
 | ----- | ------ | --- |
-| CKV_AWS_115 (Lambda concurrency) | **pass** | reserved concurrency is set (doesn't lean on POAM-012) |
+| CKV_AWS_115 (Lambda concurrency) | suppressed | reserved concurrency is not set: the account's total limit is too low to reserve from (POAM-012) |
 | CKV_AWS_116/117/173/50/272 (Lambda DLQ/VPC/env-CMK/X-Ray/signing) | suppressed | global skip-check IDs already in `.checkov.yaml` (POAM-010..015) |
 | CKV_AWS_149 (Secrets Manager CMK) | **pass** | CMK set |
 | CKV_AWS_7 (KMS rotation) | **pass** | `enable_key_rotation = true` |

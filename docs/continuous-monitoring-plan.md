@@ -12,7 +12,7 @@ The Silk Reeling Mirror app is **active in production** (`create_silk_reeling = 
 
 ## Monitoring Mechanisms
 
-Five mechanisms operate concurrently:
+Six mechanisms operate concurrently:
 
 **1. Deploy-time policy gate (per pull request).** Every PR triggers the OPA compliance gate (the `infrastructure/policy/` packages evaluated by `scripts/system/terraform-plan.sh`). The gate evaluates the Terraform plan, the website tree, and the IAM policy against in-house Rego rules. PR cannot merge if the gate fails. Frequency: per PR.
 
@@ -59,7 +59,7 @@ The system targets 20x Class C. Per VDR-TFR-PVR Class C (full table reproduced i
 - N3 + LEV + IRV: 16 days
 - ... and so on
 
-The VDR aggregator blocks the build on (a) any KEV-listed CVE without remediation, even when dispositioned; (b) any undispositioned N5 + LEV + IRV finding; and (c) any undispositioned finding past its Class C SLA. The clock runs from first detection: the previous published VDR report serves as the first-detected ledger, so each finding keeps its original `first_detected` across builds.
+The VDR aggregator blocks the build on (a) any KEV-listed CVE without remediation, even when dispositioned; (b) any undispositioned N5 + LEV + IRV finding; and (c) any undispositioned finding past its Class C SLA. The clock runs from the first evaluation, and only a verified mitigation moves it. The previous published VDR report serves as the ledger, so each finding keeps its original `first_detected` and `first_evaluated` across builds.
 
 ## Significant Change Notification (SCN) integration
 
@@ -77,7 +77,7 @@ The compensating controls that stand in for a second human are **automated and n
 
 - **The fail-closed reconciliation gate** is an independent reviewer the operator cannot satisfy by assertion: it re-derives the artifacts from live cloud state and blocks publication if anything drifts — the operator cannot merge a claim the live account contradicts.
 - **The OPA pre-deploy gate + Checkov** evaluate policy against the Terraform plan before any apply; a noncompliant change is rejected regardless of operator intent.
-- **GitOps audit trail.** Every change is a reviewable commit/PR; git history is the immutable record of who changed what and when (the SCN audit record). There is no out-of-band path to production.
+- **GitOps audit trail.** Every change is a reviewable commit/PR; git history is the immutable record of who changed what and when (the SCN audit record). One path to production is outside the pipeline: the operator applies the bootstrap stack (`infrastructure/bootstrap/`) by hand, from merged code.
 - **Sigstore signing + the public Rekor log** make every published artifact tamper-evident to anyone, so the operator cannot quietly substitute a different artifact after the fact.
 - **GitHub OIDC deploy role (no standing key)** means the deploy identity is a short-lived, workflow-scoped token, not a credential the operator holds and could use out-of-band.
 

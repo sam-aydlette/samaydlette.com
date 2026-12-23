@@ -105,7 +105,7 @@ implying an outsider can check them. Everything else here, a stranger can.
 ## Two signature formats (Task 15 note)
 
 The canonical inventory is signed with the legacy `cosign sign-blob` **Sigstore
-bundle** (`ksi-signal.bundle`); the derived OSCAL/VDR artifacts use the newer
+bundle** (`ksi-signal.bundle`); the derived artifacts, such as the VDR, use the newer
 `cosign attest-blob --new-bundle-format` **inline-DSSE in-toto attestation**
 (`*.intoto.jsonl`). Both are Sigstore-signed against the same pinned identity, so
 both verify with `cosign`; the difference is that the DSSE form also carries a
