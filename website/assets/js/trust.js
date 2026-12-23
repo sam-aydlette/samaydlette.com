@@ -41,15 +41,29 @@ function ageHours(iso, now) {
     return Number.isNaN(t) ? null : Math.round(((now - t) / HOUR) * 10) / 10;
 }
 
+// How many KSIs the runtime emitter checked live, or null when the signal does
+// not say. An older signal put its whole KSI count in ksis_compared, so that
+// number alone is never used. Same test as live_checks in build-trust-center.py.
+function liveChecks(div) {
+    const { ksis_compared: checked, ksis_total: total, ksis_without_live_check: without } = div;
+    if (!Number.isInteger(checked) || !Number.isInteger(total) || !Array.isArray(without)
+        || checked + without.length !== total) return null;
+    return { checked, total, without };
+}
+
 export function evaluateRuntime(signal, now, windowHours) {
     const div = signal?.divergence || {};
     const age = ageHours(signal?.emitted_at, now);
     const stale = age === null || age > windowHours;
-    const counts = `${div.ksis_compared ?? 0} KSIs compared, ${(div.regressions || []).length} regressed, ${(div.unassessed || []).length} not assessed`;
+    const known = liveChecks(div);
+    const coverage = known ? `${known.checked} of ${known.total} KSIs checked live by a policy rule`
+        : 'how many KSIs were checked live is unknown (this signal does not say)';
+    const gap = known?.without.length ? ` No live check for ${known.without.length}: ${known.without.join(', ')}.` : '';
+    const counts = `${coverage}, ${(div.regressions || []).length} regressed, ${(div.unassessed || []).length} not assessed (evaluator error)`;
     const ageText = age === null ? 'age unknown' : `${age} h old (window ${windowHours} h)`;
     return {
         status: div.status === 'converged' && !stale ? 'ok' : 'attention',
-        detail: `${div.status || 'unknown'}: ${counts}; ${ageText}${stale ? ', past its freshness window' : ''}.`,
+        detail: `${div.status || 'unknown'}: ${counts}; ${ageText}${stale ? ', past its freshness window' : ''}.${gap}`,
         as_of: signal?.emitted_at || null,
     };
 }
@@ -547,6 +561,10 @@ function render(doc, live) {
         : box('TAP corroboration', 'The outside rebuild of the boundary.', [['n/a', 'No published corroboration.']]));
     checks.append(box('The pipeline’s own gates', `Last deploy, ${day(doc.generated_at)}.`, ['reconciliation', 'conformance', 'trust_root', 'boundary'].filter((id) => pic[id])
         .map((id) => [pic[id].status === 'ok' ? 'pass' : 'attn', String(pic[id].detail).split('.')[0]])));
+    if (pic.runtime) {
+        checks.append(box('Daily re-check of the live system', 'The deployed policy rules, run again on live settings.',
+            [[pic.runtime.status === 'ok' ? 'pass' : 'attn', pic.runtime.detail]]));
+    }
     renderPolicy(doc);
     for (const [file, what] of ARTIFACTS) slot('artifacts').append(el('li', {}, link(`/.well-known/${file}`, file), ` — ${what}`));
     // Ask your own AI: the URL of the package's plain-text map, from this page's

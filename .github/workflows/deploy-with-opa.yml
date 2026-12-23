@@ -392,7 +392,10 @@ jobs:
         # infrastructure/policy/config/data.json) ships alongside the wasm;
         # the Lambda loads it via setData at cold start.
         tar -xzOf /tmp/opa-bundle.tar.gz /data.json > lambda/policy-data.json
-        ls -la lambda/policy.wasm lambda/policy-data.json
+        # The rules' annotations, so the Lambda can say which KSIs it really
+        # checked against a live resource (divergence.js).
+        opa inspect -a policy/ --format json > lambda/policy-rules.json
+        ls -la lambda/policy.wasm lambda/policy-data.json lambda/policy-rules.json
 
         echo "Creating Lambda deployment package..."
         ../scripts/system/zip-deterministic.sh lambda opa-compliance.zip

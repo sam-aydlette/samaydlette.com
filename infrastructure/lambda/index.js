@@ -79,7 +79,7 @@ const { GuardDutyClient, GetDetectorCommand } = require('@aws-sdk/client-guarddu
 const { SecurityHubClient, DescribeHubCommand, GetEnabledStandardsCommand } = require('@aws-sdk/client-securityhub');
 const { canonicalize } = require('./canonical');
 const { readStatuses } = require('./status');
-const { computeDivergence } = require('./divergence');
+const { computeDivergence, rulesFromInspect } = require('./divergence');
 const { accountOf, withAccount } = require('./account');
 const { buildSettingsExport } = require('./settings');
 
@@ -179,6 +179,20 @@ async function getPolicy() {
     // Lambda containers running the same policy produce the same version.
     cachedPolicyVersion = crypto.createHash('sha256').update(wasmBytes).update(dataBytes).digest('hex').slice(0, 12);
     return { policy: cachedPolicy, version: cachedPolicyVersion };
+}
+
+// The rules' annotations (`opa inspect`, packaged beside policy.wasm): which
+// KSIs and resource types each rule covers. They only feed the live-check count,
+// so an unreadable file leaves the count unknown and the run goes on.
+function readPolicyRules() {
+    try {
+        const rules = rulesFromInspect(JSON.parse(fs.readFileSync(path.join(__dirname, 'policy-rules.json'), 'utf8')));
+        if (!rules) console.error('policy-rules.json names no rule; the live-check count is unknown');
+        return rules;
+    } catch (err) {
+        console.error(`policy-rules.json could not be read (${err.name}); the live-check count is unknown`);
+        return null;
+    }
 }
 
 // =============================================================================
@@ -496,7 +510,7 @@ async function buildRuntimeSignal(deploySignal, s3, cf, sm, policy, policyVersio
         validations,
         // Inside the signed payload, so the divergence verdict is as
         // tamper-evident as the validations it is derived from.
-        divergence: computeDivergence(deploySignal, validations),
+        divergence: computeDivergence(deploySignal, validations, readPolicyRules()),
     };
 }
 

@@ -292,6 +292,27 @@ def add_corroboration(add: Any, report: dict[str, Any] | None, now: datetime) ->
         (report or {}).get("checked_at"), "/.well-known/boundary-corroboration.json" if report else None)
 
 
+def live_checks(div: dict[str, Any]) -> tuple[int, int, list[str]] | None:
+    """(KSIs checked live, KSIs in the deploy signal, KSIs with no live check),
+    or None when the runtime signal does not say. An older signal put its whole
+    KSI count in ksis_compared, so that number alone is never used. Same test as
+    liveChecks in website/assets/js/trust.js."""
+    checked, total, without = div.get("ksis_compared"), div.get("ksis_total"), div.get("ksis_without_live_check")
+    if not isinstance(checked, int) or not isinstance(total, int) or not isinstance(without, list) \
+            or checked + len(without) != total:
+        return None
+    return checked, total, [str(k) for k in without]
+
+
+def live_check_text(div: dict[str, Any]) -> tuple[str, str]:
+    known = live_checks(div)
+    if known is None:
+        return "how many KSIs were checked live is unknown (this signal does not say)", ""
+    checked, total, without = known
+    return (f"{checked} of {total} KSIs checked live by a policy rule",
+            f" No live check for {len(without)}: {', '.join(without)}." if without else "")
+
+
 def build_picture(inp: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
     signal, report, bmap = inp["signal"], inp["reconcile"], inp["boundary_map"]
     picture: list[dict[str, Any]] = []
@@ -344,8 +365,9 @@ def build_picture(inp: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
         div = runtime.get("divergence") or {}
         age = _age_hours(runtime.get("emitted_at"), now)
         stale = age is None or age > window("ksi-signal-runtime.json")
-        detail = f"{div.get('status', 'unknown')}: {div.get('ksis_compared', 0)} KSIs compared, {len(div.get('regressions', []))} regressed, {len(div.get('unassessed', []))} not assessed"
-        detail += f"; {age} h old (window {window('ksi-signal-runtime.json'):g} h)." if age is not None else "."
+        coverage, gap = live_check_text(div)
+        detail = f"{div.get('status', 'unknown')}: {coverage}, {len(div.get('regressions', []))} regressed, {len(div.get('unassessed', []))} not assessed (evaluator error)"
+        detail += (f"; {age} h old (window {window('ksi-signal-runtime.json'):g} h)." if age is not None else ".") + gap
         add("runtime", "Runtime evidence (daily emitter)",
             "ok" if div.get("status") == "converged" and not stale else "attention",
             detail, runtime.get("emitted_at"), "/.well-known/ksi-signal-runtime.json")
@@ -706,13 +728,16 @@ def escalation_by_kind(inp: dict[str, Any], pending: list[dict[str, Any]]) -> di
     """REQ-QUE-1: for each kind of queue item the build raises, how many were
     raised (escalated) out of the population that kind is drawn from (the
     denominator). Kinds outside PRECEDENT_KINDS go to a person by design; their
-    rate says how much of their population needs one now."""
+    rate says how much of their population needs one now. A population the
+    evidence does not state has no denominator and no rate."""
     findings = inp["vdr"].get("findings", [])
     open_decisions = [p for p in register_items(inp["decisions"]) if p["status"] == "open"]
     log, _ = build_decision_log(inp)
     reviewable = [e for e in log if e["kind"] == "decision"]
     runtime = inp.get("runtime")
     div = (runtime or {}).get("divergence") or {}
+    checked = live_checks(div)
+    regressed = len(div.get("regressions", []))
     bmap = inp["boundary_map"]
     nodes = bmap.get("nodes", [])
     tap_only = (inp.get("corroboration") or {}).get("tap_only", [])
@@ -720,14 +745,15 @@ def escalation_by_kind(inp: dict[str, Any], pending: list[dict[str, Any]]) -> di
     count: dict[str, int] = {}
     for d in pending:
         count[d["kind"]] = count.get(d["kind"], 0) + 1
-    populations: dict[str, tuple[int, str]] = {
+    populations: dict[str, tuple[int | None, str]] = {
         "vdr_blocking": (len(findings), "vulnerability findings in this build's VDR"),
         "vdr_undispositioned": (len(findings), "vulnerability findings in this build's VDR"),
         "decision_overdue": (len(open_decisions), "in-force decision records"),
         "exception_expiring": (len(inp["exceptions"]), "recorded policy exceptions"),
         "decision_review_due": (len(reviewable), "in-force decision records"),
-        "runtime_diverged": (max(int(div.get("ksis_compared") or 0), len(div.get("regressions", []))),
-                             "KSIs compared between deploy and runtime"),
+        "runtime_diverged": ((None, "KSIs checked live, a count this runtime signal does not give")
+                             if checked is None and runtime is not None
+                             else (max(checked[0] if checked else 0, regressed), "KSIs checked live by a policy rule")),
         "runtime_unassessed": (1 if runtime is not None else 0, "runtime signals read by this build"),
         "runtime_stale": (1 if runtime is not None else 0, "runtime signals read by this build"),
         "trust_root_change": (len(bmap.get("trust_root_changes", [])), "merged trust-root changes not yet applied"),
@@ -746,7 +772,7 @@ def escalation_by_kind(inp: dict[str, Any], pending: list[dict[str, Any]]) -> di
     out: dict[str, dict[str, Any]] = {}
     for kind, (den, population) in populations.items():
         n = count.get(kind, 0)
-        if n > den:
+        if den is not None and n > den:
             sys.exit(f"build-trust-center: {n} {kind} item(s) out of a population of {den}; the denominator is wrong")
         out[kind] = {"escalated": n, "denominator": den, "rate": round(n / den, 3) if den else None,
                      "population": population, "precedent": kind in PRECEDENT_KINDS}

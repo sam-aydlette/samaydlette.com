@@ -69,7 +69,7 @@ def inputs(**overrides):
         "trust_root_plan": {"status": "changes_pending", "planned_at": "2026-09-29T11:00:00Z",
                             "changes": [{"address": "aws_iam_group_policy.ops", "actions": ["create"]}]},
         "runtime": {"emitted_at": "2026-09-29T10:00:00Z", "divergence": {
-            "status": "diverged", "ksis_compared": 2, "regressions": [{"ksi_id": "KSI-A"}], "unassessed": [{"ksi_id": "KSI-B"}]}},
+            "status": "diverged", "ksis_compared": 2, "ksis_total": 2, "ksis_without_live_check": [], "regressions": [{"ksi_id": "KSI-A"}], "unassessed": [{"ksi_id": "KSI-B"}]}},
         "vdr_status": {"result": "success", "finished_at": "2026-09-29T00:00:00Z"},
         "previous": None,
         "exceptions": [{"resource": "page.html", "rule_id": "a11y_error", "justification": "decorative", "expiry": "2026-10-10", "ticket": "DEC-033"},
@@ -444,6 +444,35 @@ def test_escalation_rate_is_published_per_kind_with_its_denominator():
     # The per-kind counts add up to the queue.
     pending = build()["decisions_pending"]
     assert sum(k["escalated"] for k in by.values()) == len(pending)
+
+
+def _runtime(**counts):
+    doc = build(runtime={"emitted_at": "2026-09-29T10:00:00Z", "divergence": {
+        "status": "converged", "regressions": [], "unassessed": [], **counts}})
+    item = next(p for p in doc["picture"] if p["id"] == "runtime")
+    return item, doc["escalation_rate"]["by_kind"]["runtime_diverged"]
+
+
+def test_ksis_with_no_live_check_never_read_as_compared():
+    # Known bad: most KSIs had no live check and the line said 46 compared.
+    without = [f"KSI-X-{i:03d}" for i in range(33)]
+    item, rate = _runtime(ksis_compared=13, ksis_total=46, ksis_without_live_check=without)
+    assert "13 of 46 KSIs checked live" in item["detail"] and "46 KSIs compared" not in item["detail"]
+    assert "No live check for 33: KSI-X-000, " in item["detail"] and "0 regressed" in item["detail"]
+    assert item["status"] == "ok"  # no live check is a gap in reach, not a failure
+    assert (rate["escalated"], rate["denominator"], rate["rate"]) == (0, 13, 0.0)
+
+
+@pytest.mark.parametrize("counts", [
+    {"ksis_compared": 46},                                                          # an older signal
+    {},
+    {"ksis_compared": 46, "ksis_total": 46, "ksis_without_live_check": ["KSI-A"]},  # does not add up
+])
+def test_a_runtime_signal_that_does_not_say_reads_as_unknown(counts):
+    item, rate = _runtime(**counts)
+    assert "checked live is unknown" in item["detail"] and "46" not in item["detail"]
+    assert (rate["denominator"], rate["rate"]) == (None, None)
+
 
 def test_the_output_records_the_governed_freshness_config():
     # REQ-GOV-1: every output records the version of the configuration it used.

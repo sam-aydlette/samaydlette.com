@@ -88,6 +88,21 @@ Free-form `attributes` are permitted and consumers should treat unknown keys as 
 
 These queries are the actual job of an Authorizing Official, an SRE handling a CVE drop, or a portfolio risk function. The schema does not require any particular query layer; it requires only that signals conform.
 
+## Divergence (runtime signal only)
+
+`divergence` compares the daily evaluation of the live account with the deploy signal. It says how far that comparison reaches:
+
+| Field | Meaning |
+|------|---------|
+| `ksis_total` | KSIs in the deploy signal. |
+| `ksis_compared` | KSIs checked live: a policy rule naming the KSI evaluated at least one live resource of the rule's types. `policies/compliance/ksi.rego` counts a rule at the live stage the same way, and a test holds the two together. |
+| `ksis_without_live_check` | The remaining KSIs, by ID. They did not regress or fail; this comparison says nothing about them. |
+| `regressions`, `unassessed` | KSIs that fail live but not at deploy, and KSIs the evaluator could not assess. |
+
+A signal without `ksis_total` does not say how many KSIs were checked live, and its `ksis_compared`, if present, is only the size of the deploy signal's KSI list. Treat the count as unknown.
+
+`ksis_compared` counts policy rules only. The method count in the Security Decision Record also credits the comparison itself as a live method for the KSIs `data/ksi-methods.json` names, so a KSI can have a live method there and still be listed here. A resource with a read error counts as evaluated; the error is in `unassessed`.
+
 ## Provenance and signing
 
 ```json

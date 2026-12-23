@@ -15,6 +15,7 @@ These execute the shipped website/assets/js/trust.js in node.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -42,6 +43,40 @@ def run(tmp_path: Path, fn: str, data: dict, window: int) -> dict:
 def test_fresh_converged_runtime_is_ok(tmp_path):
     r = run(tmp_path, "evaluateRuntime", {"emitted_at": "2026-09-30T10:00:00Z", "divergence": {"status": "converged", "ksis_compared": 46}}, 26)
     assert r["status"] == "ok" and "2 h old" in r["detail"]
+
+
+NO_LIVE_CHECK = [f"KSI-X-{i:03d}" for i in range(33)]
+
+
+def test_ksis_with_no_live_check_never_read_as_compared(tmp_path):
+    # Known bad: 33 of 46 KSIs had no live check and the line said 46 compared.
+    r = run(tmp_path, "evaluateRuntime", {"emitted_at": "2026-09-30T10:00:00Z", "divergence": {
+        "status": "converged", "ksis_compared": 13, "ksis_total": 46, "ksis_without_live_check": NO_LIVE_CHECK}}, 26)
+    assert "13 of 46 KSIs checked live" in r["detail"] and "46 KSIs compared" not in r["detail"]
+    assert "No live check for 33: KSI-X-000, " in r["detail"] and "0 regressed" in r["detail"]
+    assert r["status"] == "ok"  # no live check is a gap in reach, not a failure
+
+
+@pytest.mark.parametrize("counts", [
+    {"ksis_compared": 46},                                                          # an older signal
+    {},
+    {"ksis_compared": 46, "ksis_total": 46, "ksis_without_live_check": ["KSI-A"]},  # does not add up
+    {"ksis_compared": 46, "ksis_total": 46},
+])
+def test_a_signal_that_does_not_say_reads_as_unknown(tmp_path, counts):
+    r = run(tmp_path, "evaluateRuntime", {"emitted_at": "2026-09-30T10:00:00Z", "divergence": {"status": "converged", **counts}}, 26)
+    assert "checked live is unknown" in r["detail"] and "46" not in r["detail"]
+
+
+def test_the_page_and_the_build_word_the_live_check_alike(tmp_path):
+    spec = importlib.util.spec_from_file_location("btc", REPO / "scripts" / "trust" / "build-trust-center.py")
+    btc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(btc)
+    for div in ({"ksis_compared": 46}, {"ksis_compared": 1, "ksis_total": 3, "ksis_without_live_check": ["KSI-A", "KSI-B"]},
+                {"ksis_compared": 1, "ksis_total": 1, "ksis_without_live_check": []}):
+        coverage, gap = btc.live_check_text(div)
+        detail = run(tmp_path, "evaluateRuntime", {"emitted_at": "2026-09-30T10:00:00Z", "divergence": div}, 26)["detail"]
+        assert detail.startswith(f"unknown: {coverage}, 0 regressed") and detail.endswith(f"h).{gap}")
 
 
 def test_stale_runtime_is_attention_even_if_converged(tmp_path):

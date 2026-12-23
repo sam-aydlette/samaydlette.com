@@ -49,6 +49,15 @@ def run(sig, max_age=48.0):
     return divgate.evaluate(sig, max_age, now=NOW)[0]
 
 
+def test_how_many_ksis_were_checked_live_never_changes_the_gate():
+    for status, code in (("diverged", divgate.BLOCK), ("degraded", divgate.PASS), ("converged", divgate.PASS)):
+        s = signal(status, regressions=[entry("KSI-A", ["r"])] if status == "diverged" else [])
+        for counts in ({"ksis_compared": 1, "ksis_total": 46, "ksis_without_live_check": ["KSI-B"] * 45}, {}):
+            s["divergence"].pop("ksis_compared", None)
+            s["divergence"].update(counts)
+            assert run(s) == code
+
+
 # --- the blocking case ------------------------------------------------------
 
 def test_fresh_divergence_blocks():
