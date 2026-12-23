@@ -181,6 +181,29 @@ def test_a_live_read_error_earns_no_credit():
     assert "KSI-RPL-ABO" in out["short"]
 
 
+def _user_signal(fired):
+    sig = _signal([fired])
+    sig["components"][0]["attributes"]["tf_type"] = "aws_iam_user"
+    return sig
+
+
+def test_the_access_key_age_rules_reach_the_key_ksis():
+    """The committed rules' annotations, not a fixture: an overdue machine key fails both
+    KSIs, an overdue key of the operator's fails only the secret-management one."""
+    machine, person = "opa:iam_machine_user_access_key_overdue@live", "opa:iam_user_access_key_overdue@live"
+
+    def failing(fired):
+        ksis = _status(runtime_signal=_user_signal(fired))["ksis"]
+        return ksis["KSI-SVC-ASM"]["failing"], ksis["KSI-IAM-SNU"]["failing"]
+
+    ok = _status(runtime_signal=_user_signal([]))["ksis"]
+    assert {m["method"] + "@" + m["stage"] for m in ok["KSI-SVC-ASM"]["methods"]} >= {machine, person}
+    assert machine in {m["method"] + "@" + m["stage"] for m in ok["KSI-IAM-SNU"]["methods"]}
+    assert failing([]) == ([], [])
+    assert failing(["iam_machine_user_access_key_overdue"]) == ([machine], [machine])
+    assert failing(["iam_user_access_key_overdue"]) == ([person], [])
+
+
 def test_a_stale_runtime_signal_earns_no_live_credit():
     out = _status(runtime_signal=_signal([[]], emitted_hours_ago=30))
     assert out["ksis"]["KSI-RPL-ABO"]["passing"] == 1

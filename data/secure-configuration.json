@@ -1,6 +1,6 @@
 {
-  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). `customer` is the guide proper: what a customer of the offering gets and can configure in its tenant (FRD-TLA: a top-level administrative account is the most privileged account within the offering for a customer organization). `accounts` and `settings` are the provider's own hardening baseline, published for transparency and compared live; they are not customer settings. scripts/package/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Each setting's `expected` is the machine-comparable form of its recommendation: `source` runtime (the runtime emitter exports the named facts of the selected inventory components to /.well-known/security-settings.json), github (the nightly's GitHub settings read) or not-observed (with the reason); `assert` lists fact, op (eq, gte, empty, eq_fact) and value, and `when` limits it to components where a fact holds. scripts/package/compare-scg.py compares. Raise version on every change to a recommended value; the release history comes from this file's git log.",
-  "version": "1.2.0",
+  "$comment": "The Secure Configuration Guide's register (SCG-CSO-RSC). `customer` is the guide proper: what a customer of the offering gets and can configure in its tenant (FRD-TLA: a top-level administrative account is the most privileged account within the offering for a customer organization). `accounts` and `settings` are the provider's own hardening baseline, published for transparency and compared live; they are not customer settings. scripts/package/build-scg.py reads it with the cryptographic modules in data/cds/offering.json and publishes /.well-known/secure-configuration-guide.json and .md on every deploy. Each setting names the account that can change it, its recommended value, what it protects, the Terraform address or console page that sets it, and the live checks that read it (ids from infrastructure/policy/runtime_status*.rego or infrastructure/schemas/gate-modes.json); a setting no check reads lists none and is published as not checked live. Each setting's `expected` is the machine-comparable form of its recommendation: `source` runtime (the runtime emitter exports the named facts of the selected inventory components to /.well-known/security-settings.json), github (the nightly's GitHub settings read) or not-observed (with the reason); `assert` lists fact, op (eq, gte, lte, empty, eq_fact) and value, `when` limits it to components where a fact holds, and `report` names facts published without being compared. scripts/package/compare-scg.py compares. Raise version on every change to a recommended value; the release history comes from this file's git log.",
+  "version": "1.3.0",
   "customer": {
     "offering": "Silk Reeling, the one application in this offering that customers sign in to. The website and its published evidence need no account.",
     "top_level_administrative_accounts": "None. A customer organization gets no account that controls its tenant: there is no tenant administration, no customer-managed users and no customer-adjustable organization setting.",
@@ -107,10 +107,10 @@
       "kind": "privileged",
       "name": "Read-only machine users",
       "named": "readonly and tap-samsite-collector (aws_iam_user.read_only, aws_iam_user.corroboration_collector).",
-      "access": "An access key each, no console password.",
+      "access": "An access key, no console password. tap-samsite-collector's key was recorded deleted on 2026-11-23 (DEC-042, DEC-044). The daily check publishes how many keys each user has now (access-key-age).",
       "configure": "Read-only permissions through groups, never attached to the user.",
       "operate": "Keys are created and rotated by the operator, outside Terraform so no secret enters state.",
-      "decommission": "Delete the access key, then the user, through the bootstrap stack."
+      "decommission": "Delete any access key, then the user, through the bootstrap stack."
     },
     {
       "id": "app-user-pool",
@@ -351,6 +351,40 @@
             "op": "gte",
             "value": 1
           }
+        ]
+      }
+    },
+    {
+      "id": "access-key-age",
+      "account": "operator-user",
+      "operable_by": "privileged",
+      "setting": "IAM users' access key age",
+      "recommended": "Every active access key is replaced within 90 days. An inactive key is deleted once its replacement works.",
+      "implication": "A leaked long-lived key stays usable until someone replaces it.",
+      "set_by": "The operator, by hand, through the operator-admin role (docs/runbooks/operator-elevation.md)",
+      "checked_by": [
+        "iam_user_access_key_overdue",
+        "iam_machine_user_access_key_overdue"
+      ],
+      "expected": {
+        "source": "runtime",
+        "select": {
+          "type": "iam_user"
+        },
+        "when": {
+          "fact": "active_access_keys",
+          "op": "gte",
+          "value": 1
+        },
+        "assert": [
+          {
+            "fact": "oldest_active_key_days",
+            "op": "lte",
+            "value": 90
+          }
+        ],
+        "report": [
+          "inactive_access_keys"
         ]
       }
     },

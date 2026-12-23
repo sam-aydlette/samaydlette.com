@@ -49,6 +49,13 @@ def test_a_setting_citing_an_unknown_check_is_refused():
     assert any("unknown check 'no_such_check'" in e for e in _errors(reg))
 
 
+@pytest.mark.parametrize("report", ["inactive_access_keys", [""], [1]])
+def test_a_setting_reporting_something_other_than_fact_names_is_refused(report):
+    reg = copy.deepcopy(REG)
+    next(s for s in reg["settings"] if s["id"] == "access-key-age")["expected"]["report"] = report
+    assert any("expected.report" in e for e in _errors(reg))
+
+
 def test_a_setting_for_an_unknown_account_is_refused():
     reg = copy.deepcopy(REG)
     reg["settings"][0]["account"] = "nobody"

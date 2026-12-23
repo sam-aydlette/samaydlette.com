@@ -649,7 +649,7 @@ resource "aws_iam_role_policy" "lambda_opa" {
           Effect = "Allow"
           Action = [
             "iam:GetUser", "iam:ListUserPolicies", "iam:ListAttachedUserPolicies",
-            "iam:GetLoginProfile", "iam:ListMFADevices",
+            "iam:GetLoginProfile", "iam:ListMFADevices", "iam:ListAccessKeys",
           ]
           Resource = [for n in local.bootstrap_iam.users : "${local.iam_arn_prefix}:user/${n}"]
         },

@@ -9,7 +9,8 @@
 # operators and read-only groups in main.tf.
 #
 # Access keys are deliberately not managed here: an aws_iam_access_key puts its
-# secret in Terraform state. Keys are created and rotated by the operator.
+# secret in Terraform state. Keys are created and rotated by the operator, and
+# the runtime emitter publishes each user's key count and age daily (never an ID).
 # Managing tags here also replaces the key-description tags the console adds.
 # =============================================================================
 
@@ -37,10 +38,11 @@ resource "aws_iam_user_group_membership" "read_only" {
 # -----------------------------------------------------------------------------
 # Independent corroboration collector
 # -----------------------------------------------------------------------------
-# The machine user the independent corroboration tool (docs/boundary/
-# corroboration.json) collects the live account with: read-only, an access key,
-# no console password. Its permissions used to be attached to the user; they
-# are on this group now.
+# The machine user set up for the independent corroboration tool (docs/boundary/
+# corroboration.json): read-only, no console password. DEC-042 and DEC-044
+# record its unused access key as deleted on 2026-11-23; the daily check shows
+# how many keys it has now. Its permissions used to be attached to the user;
+# they are on this group now.
 resource "aws_iam_user" "corroboration_collector" {
   # checkov:skip=CKV_AWS_273:IAM users rather than Identity Center (no AWS Organizations); risk-accepted, DEC-042
   name = "tap-samsite-collector"

@@ -30,9 +30,9 @@ function selects(select, component) {
 }
 
 // The facts a setting compares: each assert's fact, an eq_fact's other fact,
-// and the `when` fact.
+// the `when` fact, and the facts `report` publishes without comparing them.
 function factNames(expected) {
-    const names = new Set();
+    const names = new Set(expected.report || []);
     for (const a of [...(expected.assert || []), ...(expected.when ? [expected.when] : [])]) {
         names.add(a.fact);
         if (a.op === 'eq_fact') names.add(a.value);

@@ -241,6 +241,9 @@ IDENTITY_RESPONSES = {
     "iam.ListUserPolicies": {"PolicyNames": []},
     "iam.ListAttachedUserPolicies": {"AttachedPolicies": []},
     "iam.ListMFADevices": {"MFADevices": [{}]},
+    "iam.ListAccessKeys": {"AccessKeyMetadata": [
+        {"AccessKeyId": "KEY-ID-ONE", "Status": "Active", "CreateDate": "2026-09-07T12:00:00Z"},
+        {"AccessKeyId": "KEY-ID-TWO", "Status": "Inactive", "CreateDate": "2025-01-01T00:00:00Z"}]},
     "iam.ListGroupPolicies": {"PolicyNames": ["inline-1"]},
     "iam.ListAttachedGroupPolicies": {"AttachedPolicies": [{"PolicyArn": f"arn:aws:iam::{ACCOUNT}:policy/Custom"}]},
     "iam.GetAccountSummary": {"SummaryMap": {"AccountMFAEnabled": 1, "AccountAccessKeysPresent": 0}},
@@ -305,6 +308,42 @@ def test_policy_names_are_compared_without_the_account():
         {"PolicyArn": f"arn:aws:iam::{ACCOUNT}:policy/Custom"}, {"PolicyArn": "arn:aws:iam::aws:policy/IAMFullAccess"}]}
     grp = run_identity(responses)["aws_iam_group"]
     assert (grp["unlisted_managed_policies"], grp["missing_managed_policies"]) == (["IAMFullAccess"], [])
+
+
+KEY_FACTS = ("active_access_keys", "inactive_access_keys", "oldest_active_key_days")
+
+
+@node
+def test_access_keys_are_counted_and_aged_without_their_ids():
+    user = run_identity(IDENTITY_RESPONSES)["aws_iam_user"]
+    assert [user[k] for k in KEY_FACTS] == [1, 1, 90]  # the inactive key's age does not count
+    assert "KEY-ID" not in json.dumps(user)
+
+
+@node
+@pytest.mark.parametrize("keys, facts", [
+    ([], [0, 0, None]),
+    # The oldest of two; then one without a date, which makes the oldest unknown.
+    ([{"Status": "Active", "CreateDate": "2026-12-01T00:00:00Z"},
+      {"Status": "Active", "CreateDate": "2026-08-29T00:00:00Z"}], [2, 0, 100]),
+    ([{"Status": "Active", "CreateDate": "2026-12-01T00:00:00Z"}, {"Status": "Active"}], [2, 0, None]),
+    # A state this reader does not know counts as active.
+    ([{"Status": "SomethingNew", "CreateDate": "2026-08-29T00:00:00Z"}], [1, 0, 100]),
+])
+def test_access_key_counts_and_oldest_age(keys, facts):
+    user = run_identity({**IDENTITY_RESPONSES, "iam.ListAccessKeys": {"AccessKeyMetadata": keys}})["aws_iam_user"]
+    assert [user[k] for k in KEY_FACTS] == facts
+
+
+@node
+@pytest.mark.parametrize("answer", [None, {}])
+def test_unreadable_access_keys_are_unassessed(answer):
+    responses = {k: v for k, v in IDENTITY_RESPONSES.items() if k != "iam.ListAccessKeys"}
+    if answer is not None:
+        responses["iam.ListAccessKeys"] = answer
+    user = run_identity(responses)["aws_iam_user"]
+    assert user["read_errors"] == ["access_keys"]
+    assert not set(KEY_FACTS) & set(user)
 
 
 @node

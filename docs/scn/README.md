@@ -130,6 +130,7 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-077](SCN-2026-077-reconcile-split.md) | Adaptive | The reconciliation gate splits into system, package and trust gates | Closed 2026-12-21, verified |
 | [SCN-2026-078](SCN-2026-078-deploy-split.md) | Adaptive | The deploy splits into system, package and trust workflows, each signing what it builds | Closed 2026-12-22, verified |
 | [SCN-2026-079](SCN-2026-079-records-name-what-they-wait-on.md) | Adaptive | A rule record that says something is missing fails the build once it exists | Open |
+| [SCN-2026-081](SCN-2026-081-iam-access-key-age.md) | Adaptive | A daily live check of IAM access key age | Open |
 | [SCN-2026-082](SCN-2026-082-runtime-says-what-it-checked.md) | Adaptive | The runtime signal says how many KSIs it really checked live | Open |
 | [SCN-2026-083](SCN-2026-083-notice-deadlines.md) | Adaptive | Each adaptive change's notice shows when it was due and given, and an overdue one fails a daily check | Open |
 | [SCN-2026-084](SCN-2026-084-incident-log.md) | Adaptive | Events are evaluated for FedRAMP reportability in a published incident log | Open |

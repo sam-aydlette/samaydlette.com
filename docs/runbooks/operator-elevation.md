@@ -65,7 +65,10 @@ cannot read everything the stack manages (the log delivery and the state
 bucket's and lock table's settings), so a plan run with them fails partway.
 
 Rotating an access key is also a write: run `aws iam create-access-key` and
-`aws iam delete-access-key` under the profile.
+`aws iam delete-access-key` under the profile. An active key older than 90 days
+fails the runtime emitter's daily check, which blocks the next deploy: create
+the new key, move whatever uses it over, and delete the old one. The next daily
+run clears the block; it needs no deploy.
 
 ## Break-glass
 
