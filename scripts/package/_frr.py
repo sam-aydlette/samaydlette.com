@@ -11,7 +11,8 @@ Class C), with one of five statuses (CLAUDE.md, proof-of-concept latitude):
                     customers (SDR-CSO-FRR), the plan to Implemented and its
                     date (or TBD). Not met;
   Not Demonstrated  buildable and not built yet; `not_demonstrated` says what
-                    is missing; `acceptance` records a senior official's
+                    is missing and `waits_on` lists it in checkable form;
+                    `acceptance` records a senior official's
                     acceptance of that gap, which does not make the rule met;
   Impractical       one engineer with cheap AWS cannot meet it; `impractical`
                     names the reasons (one-person, no-budget with its cost,
@@ -32,6 +33,15 @@ Facts here, decision in Rego (the ScubaGoggles pattern):
     step      <workflow>.yml#<step name>          a step in .github/workflows/
     artifact  .well-known/<name>                  a freshness-governed artifact
     decision  DEC-NNN                             an in-force decision record
+- `facts` also adds, for each `waits_on` item, whether it exists by now, so a
+  record cannot go on saying something is missing after it is built. The kinds:
+    artifact, step, test   as above, except that a step counts wherever it runs,
+                           so moving it to another workflow hides nothing
+    rule      <rule ID>    another rule that must be Implemented first
+    run       <text>       what a real run must still show. Nothing here can
+                           check that, so it carries `recheck_by`; `--overdue`
+                           fails once that date passes. The claim check does
+                           not, so a date never stops an unrelated deploy
 - `claims` asks policies/compliance/claims.rego which records claim more than
   their fields support. The deploy gate (`--claims`) fails on any.
 """
@@ -41,6 +51,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import date, datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -61,6 +72,8 @@ POLICY = REPO / "policies" / "compliance" / "claims.rego"
 STATUSES = ("Implemented", "Partially Implemented", "Not Demonstrated", "Impractical", "Not Applicable")
 OPERATOR = "Sam Aydlette"
 EVIDENCE_KINDS = ("test", "step", "artifact", "decision")
+WAIT_KINDS = ("test", "step", "artifact", "rule", "run")
+WAIT_STATUSES = ("Not Demonstrated", "Partially Implemented")
 SIGNOFF_KEYS = {"by", "on"}
 ACCEPTANCE_KEYS = {"by", "on", "review_by"}
 IMPRACTICAL_KEYS = {"reasons", "why", "cost", "built"}
@@ -69,7 +82,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 TOP_KEYS = {"$schema", "$comment", "schema", "basis", "records"}
 RECORD_KEYS = {"frr_id", "status", "implementation", "evidence", "may_rationale", "not_applicable",
-               "not_demonstrated", "impractical", "partial", "proposal", "approval", "acceptance"}
+               "not_demonstrated", "impractical", "partial", "proposal", "approval", "acceptance", "waits_on"}
 # The field each status explains itself with; a field for another status is refused.
 STATUS_FIELD = {"Implemented": "implementation", "Partially Implemented": "partial",
                 "Not Demonstrated": "not_demonstrated",
@@ -210,6 +223,34 @@ def _partial(v, rid):
         _fail(f"{rid}: partial.by must be a date (YYYY-MM-DD) or TBD")
 
 
+def _date(v):
+    try:
+        return date.fromisoformat(v) if isinstance(v, str) and DATE_RE.match(v) else None
+    except ValueError:
+        return None
+
+
+def _waits_on(items, rid, applicable):
+    """Shape of what a record waits on. Whether an item exists by now is a fact, and
+    what follows from it the claim check's decision."""
+    if not isinstance(items, list) or not items:
+        _fail(f"{rid}: waits_on must be a non-empty list")
+    for w in items:
+        kind = w.get("kind") if isinstance(w, dict) else None
+        keys = EVIDENCE_KEYS | ({"recheck_by"} if kind == "run" else set())
+        if kind not in WAIT_KINDS or set(w) != keys:
+            _fail(f"{rid}: waits_on {w!r} must be {{kind: one of {list(WAIT_KINDS)}, ref}}, and a run adds recheck_by")
+        _text(w, "ref", f"{rid} waits_on")
+        if kind == "run" and not _date(w["recheck_by"]):
+            _fail(f"{rid}: waits_on recheck_by must be a date (YYYY-MM-DD)")
+        # A reference that could never resolve would hide the day its item is built.
+        ref = w["ref"]
+        if (kind == "test" and not TEST_RE.match(ref)) or (kind == "step" and not STEP_RE.match(ref)) \
+                or (kind == "artifact" and not ref.startswith(".well-known/")) \
+                or (kind == "rule" and (ref not in applicable or ref == rid)):
+            _fail(f"{rid}: waits_on names a {kind} no build could satisfy: {ref!r}")
+
+
 def validate(doc, applicable, where="data/frr-records.json"):
     """Structural checks. `applicable` is {rule ID: rule} from the corpus."""
     if not isinstance(doc, dict) or doc.get("schema") != "frr-records/2":
@@ -257,6 +298,10 @@ def validate(doc, applicable, where="data/frr-records.json"):
             if not isinstance(ev, dict) or set(ev) != EVIDENCE_KEYS or ev.get("kind") not in EVIDENCE_KINDS \
                     or not isinstance(ev.get("ref"), str) or not ev["ref"]:
                 _fail(f"{rid}: evidence {ev!r} must be {{kind: one of {list(EVIDENCE_KINDS)}, ref}}")
+        if "waits_on" in rec:
+            if status not in WAIT_STATUSES:
+                _fail(f"{rid}: waits_on is for {' and '.join(WAIT_STATUSES)} records only")
+            _waits_on(rec["waits_on"], rid, applicable)
         for k in ("proposal", "approval"):
             if k in rec:
                 _signoff(rec[k], f"{rid} {k}")
@@ -284,15 +329,36 @@ def load(path=None, rules_dir=None):
 
 # --- facts and the claim decision ------------------------------------------------
 
-def facts(doc, resolve, ksi_short=None):
-    """The claim policy's input: each record with its evidence resolved."""
+def _step_anywhere(ref, repo=REPO):
+    step = STEP_RE.match(ref).group(2)
+    return any(step in _step_names(str(p)) for p in sorted((Path(repo) / ".github" / "workflows").glob("*.y*ml")))
+
+
+def _arrived(w, resolve, statuses, today):
+    """Whether what a record waits on exists by now (for a run: its date passed)."""
+    if w["kind"] == "rule":
+        return statuses.get(w["ref"]) == "Implemented"
+    if w["kind"] == "run":
+        return _date(w["recheck_by"]) < today
+    if w["kind"] == "step":
+        return _step_anywhere(w["ref"])
+    return resolve(w) is None
+
+
+def facts(doc, resolve, ksi_short=None, today=None):
+    """The claim policy's input: each record with its evidence resolved, and what
+    it waits on looked up again."""
     records = []
+    today = today or datetime.now(timezone.utc).date()
+    statuses = {r["frr_id"]: r["status"] for r in doc["records"]}
     for r in doc["records"]:
         rec = {k: v for k, v in r.items() if k != "evidence"}
         rec["evidence"] = []
         for ev in r.get("evidence", []):
             why = resolve(ev)
             rec["evidence"].append({**ev, "resolves": why is None, "why": why or ""})
+        if "waits_on" in r:
+            rec["waits_on"] = [{**w, "arrived": _arrived(w, resolve, statuses, today)} for w in r["waits_on"]]
         records.append(rec)
     out = {"operator": OPERATOR, "records": records}
     if ksi_short is not None:
@@ -300,15 +366,23 @@ def facts(doc, resolve, ksi_short=None):
     return out
 
 
-def claims(doc, resolve, ksi_short=None, policy=POLICY):
+def claims(doc, resolve, ksi_short=None, policy=POLICY, today=None):
     """[(rule ID, why)] for every record whose fields do not support its status,
     as decided by policies/compliance/claims.rego. `ksi_short` is the KSIs with
     fewer than two automated methods (the deploy supplies it; without it, an
     Implemented FRC-CSX-VVK is an unsupported claim)."""
-    deny = _triage.evaluate("data.compliance.claims.deny", facts(doc, resolve, ksi_short), policy=policy)
+    deny = _triage.evaluate("data.compliance.claims.deny", facts(doc, resolve, ksi_short, today), policy=policy)
     if not isinstance(deny, list):
         _fail("the claim policy returned no decision")
     return sorted((d["frr_id"], d["why"]) for d in deny)
+
+
+def overdue(doc, today=None):
+    """[(rule ID, why)] for every run a record waits on whose recheck date has passed."""
+    today = today or datetime.now(timezone.utc).date()
+    return [(r["frr_id"], f"was to be rechecked by {w['recheck_by']}: {w['ref']}")
+            for r in doc["records"] for w in r.get("waits_on", [])
+            if w["kind"] == "run" and _date(w["recheck_by"]) < today]
 
 
 def summary(doc, applicable):
@@ -337,6 +411,7 @@ def main(argv=None):
                     help="also fail on any record whose fields do not support its status (the deploy gate)")
     ap.add_argument("--ksi-short", default=None,
                     help="JSON list of KSIs with fewer than two automated methods (from the SDR build)")
+    ap.add_argument("--overdue", action="store_true", help="fail on any record whose recheck date has passed")
     args = ap.parse_args(argv)
     doc = load(args.records)
     print(json.dumps(summary(doc, _rules.applicable_provider_rules()), indent=2))
@@ -350,6 +425,12 @@ def main(argv=None):
                   "support; the deploy does not proceed.", file=sys.stderr)
             return 1
         print("Every record's status is supported by its fields.")
+    if args.overdue:
+        late = overdue(doc)
+        for rid, why in late:
+            print(f"::error::{rid} {why}. Recheck the record and update it.")
+        print(f"Records past their recheck date: {len(late)}")
+        return 1 if late else 0
     return 0
 
 

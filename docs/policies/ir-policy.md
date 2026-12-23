@@ -4,7 +4,7 @@ Incident response procedures are documented in [`incident-response.md`](../incid
 
 External communication paths:
 
-- **Public reporter:** [`/.well-known/security.txt`](../../website/.well-known/security.txt) is the published vulnerability-reporting mailbox.
+- **Public reporter:** [`/.well-known/security.txt`](../../website/.well-known/security.txt) publishes the contact for reporting a vulnerability.
 - **Incident Communications Procedures (ICP, 20x):** the ICP rules apply at the procedure-documented level even though the system has no actual FedRAMP-customer reporting obligation. The runbook describes what would be communicated and to whom for a real FedRAMP-certified service.
 - **FedRAMP Security Inbox (FSI, 20x):** the system is not FedRAMP-certified; no actual FSI obligation applies. Notification path is documented in the runbook for reference.
 

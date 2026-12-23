@@ -2,7 +2,7 @@
   "$schema": "../infrastructure/schemas/frr-records.schema.json",
   "schema": "frr-records/2",
   "$comment": "One record per FedRAMP rule applicable to 20x Program Class C. Shape: scripts/package/_frr.py; claims: policies/compliance/claims.rego.",
-  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06. A record is Implemented only when every piece of evidence it cites resolves here; otherwise it is Not Demonstrated and says what is missing. Partially Implemented, Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records; a Partially Implemented record says what is met, what is missing and the plan to Implemented, and is never met. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
+  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06. A record is Implemented only when every piece of evidence it cites resolves here; otherwise it is Not Demonstrated, says what is missing, and lists it in waits_on, which every build looks up again. Partially Implemented, Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records; a Partially Implemented record says what is met, what is missing and the plan to Implemented, and is never met. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
   "records": [
     {
       "frr_id": "AFC-CSO-ACK",
@@ -567,7 +567,13 @@
     {
       "frr_id": "CDS-CSO-CBF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); step evidence-nightly.yml#Rebuild the human-readable views (format parity); 7 test(s)."
+      "not_demonstrated": "Most artifacts are published as JSON with a Markdown rendering beside it, but nothing checks that the two say the same thing. Missing: a build step that derives a complete human-readable view of every machine-readable artifact and fails when the two differ, and a trust manifest that lists both.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-manifest.json"
+        }
+      ]
     },
     {
       "frr_id": "CDS-CSO-FID",
@@ -830,6 +836,12 @@
         "plan": "Generate a trust manifest, with a test that every published artifact appears in it.",
         "by": "TBD"
       },
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-manifest.json"
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -884,7 +896,13 @@
     {
       "frr_id": "CDS-TRC-HMR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); 6 test(s)."
+      "not_demonstrated": "Most certification data can be viewed and downloaded in both forms, but not every machine-readable artifact has a human-readable one, and nothing lists which do. Missing: a trust manifest that lists both forms of every artifact, with a test that none is left out.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-manifest.json"
+        }
+      ]
     },
     {
       "frr_id": "CDS-TRC-NAA",
@@ -919,7 +937,13 @@
     {
       "frr_id": "CDS-TRC-PAC",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/assessor-guide.json; artifact .well-known/trust-manifest.json; step deploy-with-opa.yml#Build the human-readable views and the trust manifest (format parity); 2 test(s)."
+      "not_demonstrated": "Every artifact can be fetched over HTTPS without signing in, but no published document tells a program where each one is and how to fetch and verify it. Missing: a trust manifest that does, covering the human-readable materials too.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/trust-manifest.json"
+        }
+      ]
     },
     {
       "frr_id": "CDS-TRC-SSM",
@@ -1030,7 +1054,13 @@
     {
       "frr_id": "CMU-CSO-UVM",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/secure-configuration-guide.json; a recorded decision; 2 test(s)."
+      "not_demonstrated": "The secure configuration guide and the Certification Package Overview list every cryptographic module with its CMVP status. Several paths, viewer TLS on CloudFront among them, use modules whose validation is not confirmed. Missing: a recorded decision covering those paths, and a test that fails when a path without a confirmed validation has none.",
+      "waits_on": [
+        {
+          "kind": "test",
+          "ref": "tests/package/test_scg.py::test_a_module_without_a_confirmed_validation_needs_a_decision"
+        }
+      ]
     },
     {
       "frr_id": "CPO-CSO-MTD",
@@ -1104,6 +1134,32 @@
         "plan": "Build the Minimum Assessment Scope and the secure configuration guide, then extend the CPO to cover them.",
         "by": "TBD"
       },
+      "waits_on": [
+        {
+          "kind": "rule",
+          "ref": "CDS-CSO-IRP"
+        },
+        {
+          "kind": "rule",
+          "ref": "CDS-CSO-PUB"
+        },
+        {
+          "kind": "rule",
+          "ref": "IVV-CSO-ICP"
+        },
+        {
+          "kind": "rule",
+          "ref": "MAS-CSO-FLO"
+        },
+        {
+          "kind": "rule",
+          "ref": "MAS-CSO-IIR"
+        },
+        {
+          "kind": "rule",
+          "ref": "MAS-CSO-TPR"
+        }
+      ],
       "evidence": [
         {
           "kind": "step",
@@ -1421,7 +1477,13 @@
     {
       "frr_id": "FRC-CSX-MAS",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/minimum-assessment-scope.json; step deploy-with-opa.yml#Build the Minimum Assessment Scope; 3 test(s)."
+      "not_demonstrated": "The KSIs are evaluated against the inventory, but nothing states the Minimum Assessment Scope or shows that every KSI applies to all of it. Missing: a published Minimum Assessment Scope that maps each KSI to the parts of the scope it covers, and a build that fails on a part no KSI covers.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        }
+      ]
     },
     {
       "frr_id": "FRC-CSX-VVK",
@@ -1431,7 +1493,13 @@
     {
       "frr_id": "FRC-CSX-VVR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/frr-evidence.json; step deploy-with-opa.yml#FedRAMP rule evidence passed (cited tests); 3 test(s)."
+      "not_demonstrated": "Every build checks that the evidence each record cites exists, and that nothing a record waits on has since been built. Missing: a check that the cited tests ran and passed in the build that publishes the record, with the result published per rule.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/frr-evidence.json"
+        }
+      ]
     },
     {
       "frr_id": "IEC-CSO-AIR",
@@ -1454,17 +1522,35 @@
     {
       "frr_id": "IEC-CSO-DPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/incident-reports.json; 2 test(s)."
+      "not_demonstrated": "Missing: an incident register whose reportable incidents are rated N5 until an estimate is recorded, published as an incident log.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        }
+      ]
     },
     {
       "frr_id": "IEC-CSO-EFI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/incident-reports.json; 3 test(s)."
+      "not_demonstrated": "Missing: an incident register that records each Incident Rating estimate with its reason, refuses a rating that does not match the rule's scale, and is published as an incident log.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        }
+      ]
     },
     {
       "frr_id": "IEC-CSO-EFR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/incident-reports.json; 2 test(s)."
+      "not_demonstrated": "The incident response runbook describes how an incident is handled, but no incident has a recorded evaluation of whether it is FedRAMP reportable. Missing: an incident register that requires that evaluation and its reason, published as an incident log.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        }
+      ]
     },
     {
       "frr_id": "IEC-CSO-FIR",
@@ -1660,7 +1746,13 @@
     {
       "frr_id": "IVV-CSO-STE",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/assessor-guide.json; step deploy-with-opa.yml#Build the assessor guide; 3 test(s)."
+      "not_demonstrated": "The Security Decision Record explains each rule and KSI, but nothing tells an assessor how to reproduce the evidence. Missing: a published assessor guide that gives a repeatable check for every applicable rule and KSI.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/assessor-guide.json"
+        }
+      ]
     },
     {
       "frr_id": "IVV-CSO-USR",
@@ -1707,6 +1799,12 @@
         "plan": "Add categories to the boundary classification and publish them in the Minimum Assessment Scope.",
         "by": "TBD"
       },
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -1733,6 +1831,12 @@
         "plan": "Generate the Minimum Assessment Scope from the inventory and the boundary classification.",
         "by": "TBD"
       },
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -1751,7 +1855,13 @@
     {
       "frr_id": "MAS-CSO-MDI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/minimum-assessment-scope.json; step deploy-with-opa.yml#Build the Minimum Assessment Scope; 2 test(s)."
+      "not_demonstrated": "Missing: a published Minimum Assessment Scope that lists the metadata each data store and log holds, and a build that fails on a store with no entry.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        }
+      ]
     },
     {
       "frr_id": "MAS-CSO-SUP",
@@ -1770,7 +1880,13 @@
     {
       "frr_id": "MAS-CSO-TPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/minimum-assessment-scope.json; step deploy-with-opa.yml#Build the Minimum Assessment Scope; 5 test(s)."
+      "not_demonstrated": "The inventory lists the external services, and drafts of their records are in data/third-party-components.json, but none has been decided by the operator and none states mitigations or compensating controls. Missing: a decided record with the rule's four fields for each third-party resource, published in the Minimum Assessment Scope.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        }
+      ]
     },
     {
       "frr_id": "MKT-CSO-MLR",
@@ -1939,6 +2055,12 @@
       "frr_id": "SCG-ENH-API",
       "status": "Not Demonstrated",
       "not_demonstrated": "Customers can view the settings that protect their account through the published, signed JSON (the guide and security-settings.json), but cannot view or adjust their own settings through an API: the app's client grants no aws.cognito.signin.user.admin scope, so a user's token cannot call ChangePassword or the software-token calls, and the password and authenticator are changed only through the hosted sign-in. Missing: that scope on the client and a page that uses it, both buildable by one engineer.",
+      "waits_on": [
+        {
+          "kind": "test",
+          "ref": "tests/system/test_app_client.py::test_the_app_client_lets_a_user_change_their_own_settings"
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-15"
@@ -2038,7 +2160,13 @@
     {
       "frr_id": "SCN-ADP-NTF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/significant-change-notifications.json; step deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log; step scn-deadlines.yml#Check SCN deadlines; 4 test(s)."
+      "not_demonstrated": "Every adaptive change in the register is published as a signed notification with its new-risks summary (package-build.yml). Missing: a check that each notice was given within 10 business days after the change finished, and a published statement of the notices that were late.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SCN-CSO-ARI",
@@ -2059,7 +2187,13 @@
     {
       "frr_id": "SCN-CSO-EMG",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step scn-deadlines.yml#Check SCN deadlines; 3 test(s).",
+      "not_demonstrated": "The incident response runbook has an emergency-change procedure, and the scn-tag check accepts an emergency change with a warning. Missing: a check that the retroactive record follows within the 5 business days the procedure sets.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ],
       "may_rationale": "Kept available for emergencies: a security fix may need to ship before notice can be given. When it is used, the retroactive records the rule requires are produced within its timeframe."
     },
     {
@@ -2251,22 +2385,46 @@
     {
       "frr_id": "SCN-TRF-NAF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step scn-deadlines.yml#Check SCN deadlines; 2 test(s)."
+      "not_demonstrated": "No transformative change has been made. Missing: a check that notice is published within 5 business days after one finishes.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SCN-TRF-NAV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step scn-deadlines.yml#Check SCN deadlines; 3 test(s)."
+      "not_demonstrated": "No transformative change has been made. Missing: a check that notice, with any new risks and the assessment report, is published within 5 business days after one is verified.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SCN-TRF-NFP",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing yet requires or checks notice of final plans at least 10 business days before starting the change. Missing: 3 test(s)."
+      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of final plans at least 10 business days before one starts.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SCN-TRF-NIP",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing yet requires or checks notice of initial plans at least 30 business days before starting the change. Missing: 4 test(s)."
+      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of initial plans at least 30 business days before one starts.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SCN-TRF-TPR",
@@ -2302,7 +2460,13 @@
     {
       "frr_id": "SCN-TRF-UPD",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step scn-deadlines.yml#Check SCN deadlines; 1 test(s)."
+      "not_demonstrated": "No transformative change has been made. Missing: a check that the service documentation is updated within 30 business days after one finishes.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "scn-deadlines.yml#Check SCN deadlines"
+        }
+      ]
     },
     {
       "frr_id": "SDR-CSO-FRR",
@@ -2576,7 +2740,13 @@
     {
       "frr_id": "VDR-CSO-FAV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: step deploy-with-opa.yml#Collect failed pipeline runs (VDR-CSO-FAV); step evidence-nightly.yml#Collect failed pipeline runs (VDR-CSO-FAV); 5 test(s).",
+      "not_demonstrated": "A failed scanner or feed stops the run and opens an issue, but it is not recorded as a vulnerability. Missing: failed detection and response runs collected into the VDR as findings, each with a rating and a deadline.",
+      "waits_on": [
+        {
+          "kind": "step",
+          "ref": "evidence-nightly.yml#Collect failed pipeline runs (VDR-CSO-FAV)"
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -2807,7 +2977,13 @@
     {
       "frr_id": "VDR-TFR-NMV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/vdr-non-machine-vv.json; step deploy-with-opa.yml#Non-machine verification and validation (VDR-TFR-NMV); step evidence-nightly.yml#Non-machine verification and validation status (VDR-TFR-NMV); 4 test(s)."
+      "not_demonstrated": "Policies are reviewed yearly. Missing: a register of every non-machine resource (policies, procedures, roles), each verified by the operator at least every 3 months, and a check that fails when one lapses.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-non-machine-vv.json"
+        }
+      ]
     },
     {
       "frr_id": "VDR-TFR-PCD",
@@ -3239,7 +3415,13 @@
     {
       "frr_id": "VER-RPT-HLO",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/vdr-monthly.json; step deploy-with-opa.yml#Build monthly VDR activity report (VER-TFR-MHR); step evidence-nightly.yml#Build monthly VDR activity report (VER-TFR-MHR); 2 test(s)."
+      "not_demonstrated": "Missing: a monthly report that gives an overview of every vulnerability detection and response activity in the period, stating none where there was none.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        }
+      ]
     },
     {
       "frr_id": "VER-RPT-NID",
@@ -3280,6 +3462,12 @@
         "plan": "A periodic activity report built by the nightly from the VDR history, with a test that a missing period fails.",
         "by": "TBD"
       },
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        }
+      ],
       "evidence": [
         {
           "kind": "step",
@@ -3402,7 +3590,17 @@
     {
       "frr_id": "VER-TFR-IRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/incident-reports.json; 3 test(s)."
+      "not_demonstrated": "Missing: a triage rule that names each internet-reachable, likely exploitable finding above N3 as a FedRAMP Reportable Incident, and an incident log that shows it.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incidents.py::test_an_internet_reachable_exploitable_n4_finding_is_a_reportable_incident"
+        }
+      ]
     },
     {
       "frr_id": "VER-TFR-MAV",
@@ -3446,7 +3644,13 @@
     {
       "frr_id": "VER-TFR-MHR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/vdr-monthly.json; step deploy-with-opa.yml#Build monthly VDR activity report (VER-TFR-MHR); step evidence-nightly.yml#Build monthly VDR activity report (VER-TFR-MHR); 3 test(s)."
+      "not_demonstrated": "VDR reports are published on every deploy and twice a day, but none is a monthly report. Missing: a human-readable activity report in one consistent format for each calendar month.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        }
+      ]
     },
     {
       "frr_id": "VER-TFR-MRH",
@@ -3482,7 +3686,17 @@
     {
       "frr_id": "VER-TFR-NRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not built in this repository yet. Missing: artifact .well-known/incident-reports.json; 2 test(s).",
+      "not_demonstrated": "Missing: a triage rule that names each likely exploitable N5 finding that is not internet-reachable as a FedRAMP Reportable Incident, and an incident log that shows it.",
+      "waits_on": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incidents.py::test_an_n5_finding_that_is_not_internet_reachable_is_a_reportable_incident"
+        }
+      ],
       "may_rationale": "Adopted, as the incident response policy states: treating a likely exploitable, non-internet-reachable N5 vulnerability as reportable is stricter than required and costs little at this scale."
     }
   ]

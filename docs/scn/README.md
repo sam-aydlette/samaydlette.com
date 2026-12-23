@@ -16,14 +16,14 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 
 - **Evaluation (`SCN-CSO-EVA`):** every pull request into `main` carries a security
   impact analysis, answers to [`data/sia-questions.json`](../../data/sia-questions.json),
-  and [`scripts/sia.py`](../../scripts/sia.py) derives the SCN type from it in the
+  and [`scripts/package/sia.py`](../../scripts/package/sia.py) derives the SCN type from it in the
   rule's order. The `scn-tag` check fails when a question the diff touches is
   unanswered or the declared `SCN-Type:` disagrees. See
   [`docs/policies/cm-policy.md`](../policies/cm-policy.md).
 - **Audit records (`SCN-CSO-MAR`):** the pull requests, with their analyses and the
   `scn-tag` check runs, are the audit record of SCN evaluation activity. Every deploy
   publishes that record, signed, at `/.well-known/scn-evaluations.json` with a Markdown
-  rendering ([`scripts/build-scn-evaluations.py`](../../scripts/build-scn-evaluations.py)):
+  rendering ([`scripts/package/build-scn-evaluations.py`](../../scripts/package/build-scn-evaluations.py)):
   each pull request merged since the first SCN, evaluated again with the questions in
   force when it merged, its answers, declared type and derived type.
   Changes merged before the analysis existed (2026-06-03 to 2026-11-10) were reviewed on
@@ -42,7 +42,7 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
   notification in FedRAMP's schema, signed, at
   `/.well-known/significant-change-notifications.json`, with a Markdown rendering and an
   Atom feed (`significant-change-notifications.atom`) beside it
-  ([`scripts/build-scn.py`](../../scripts/build-scn.py)). The certification package
+  ([`scripts/package/build-scn.py`](../../scripts/package/build-scn.py)). The certification package
   overview lists them. There are no agency customers to address, so nothing is emailed.
 - **Emergency changes (`SCN-CSO-EMG`):** handled per the IR runbook
   ([`docs/incident-response.md`](../incident-response.md)); retroactive SCN materials are
@@ -129,4 +129,5 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-076](SCN-2026-076-align-on-20x.md) | Adaptive | The package aligns on FedRAMP 20x: the Rev5 control mapping is removed | Closed 2026-12-21, verified |
 | [SCN-2026-077](SCN-2026-077-reconcile-split.md) | Adaptive | The reconciliation gate splits into system, package and trust gates | Closed 2026-12-21, verified |
 | [SCN-2026-078](SCN-2026-078-deploy-split.md) | Adaptive | The deploy splits into system, package and trust workflows, each signing what it builds | Closed 2026-12-22, verified |
+| [SCN-2026-079](SCN-2026-079-records-name-what-they-wait-on.md) | Adaptive | A rule record that says something is missing fails the build once it exists | Open |
 | [SCN-2026-087](SCN-2026-087-unjudged-earns-no-credit.md) | Adaptive | A rule that could not judge a resource earns no KSI credit | Open |
