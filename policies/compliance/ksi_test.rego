@@ -89,6 +89,12 @@ test_runtime_only_rules_count_at_live_only if {
 	r.ksis["KSI-B"].methods == [{"method": "opa:resource_read_error", "stage": "live", "passed": true}]
 }
 
+test_plan_only_rules_earn_no_live_credit if {
+	rule := object.union(s3_rule, {"plan_only": true})
+	r := run({"rules": [rule], "observations": [obs("plan", "aws_s3_bucket", []), obs("live", "aws_s3_bucket", [])]})
+	r.ksis["KSI-A"].methods == [{"method": "opa:versioning_disabled", "stage": "plan", "passed": true}]
+}
+
 test_checks_that_ran_count_per_stage if {
 	checks := [
 		{"key": "grype", "ksis": ["KSI-C"], "stage": "deploy", "ran": true, "passed": true},

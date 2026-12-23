@@ -105,8 +105,11 @@ def main():
                         or not all(isinstance(t, str) and (t == "*" or t.startswith("aws_")) for t in types)):
             errors.append(f"{where}: declares ksi_ids without custom.resource_types "
                           "(a list of Terraform types, or [\"*\"])")
-        if "runtime_only" in custom and not isinstance(custom["runtime_only"], bool):
-            errors.append(f"{where}: custom.runtime_only must be true or false")
+        for flag in ("runtime_only", "plan_only"):
+            if flag in custom and not isinstance(custom[flag], bool):
+                errors.append(f"{where}: custom.{flag} must be true or false")
+        if custom.get("runtime_only") and custom.get("plan_only"):
+            errors.append(f"{where}: a rule cannot be both runtime_only and plan_only")
 
         unknown = [k for k in ksi_ids if k not in catalog_ksis]
         if unknown:

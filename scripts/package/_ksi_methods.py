@@ -4,7 +4,7 @@ policies/compliance/ksi.rego.
 What this module observes, and nothing more:
 
 - the OPA rules' annotations (custom.ksi_ids, custom.resource_types,
-  custom.runtime_only), read with `opa inspect`;
+  custom.runtime_only, custom.plan_only), read with `opa inspect`;
 - observations: each resource the OPA gate evaluated, by stage and Terraform
   type, with the rule IDs that reported a violation on it. `plan` comes from
   this deploy's KSI signal; `live` from the runtime signal, counted only while
@@ -171,10 +171,12 @@ def rule_annotations(policy_dir=OPA_POLICY_DIR):
         c = ann.get("custom") or {}
         if ann.get("scope") != "rule" or not c.get("ksi_ids"):
             continue
-        r = rules.setdefault(c["id"], {"id": c["id"], "ksi_ids": [], "resource_types": [], "runtime_only": False})
+        r = rules.setdefault(c["id"], {"id": c["id"], "ksi_ids": [], "resource_types": [], "runtime_only": False,
+                                       "plan_only": False})
         r["ksi_ids"] = sorted(set(r["ksi_ids"]) | set(c["ksi_ids"]))
         r["resource_types"] = sorted(set(r["resource_types"]) | set(c.get("resource_types") or []))
         r["runtime_only"] = r["runtime_only"] or bool(c.get("runtime_only"))
+        r["plan_only"] = r["plan_only"] or bool(c.get("plan_only"))
     if not rules:
         _fail(f"no rule in {policy_dir} declares ksi_ids")
     return [rules[k] for k in sorted(rules)]

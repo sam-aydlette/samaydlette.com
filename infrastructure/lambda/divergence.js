@@ -37,13 +37,14 @@ const GATE_POLICY_ID = 'terraform.compliance';
 const COULD_NOT_JUDGE = ['resource_read_error', 'config_error', 'input_error'];
 
 // The KSI-bearing rules in an `opa inspect -a --format json` document, one per
-// rule ID, or null when it holds none. Must match rule_annotations in
+// rule ID, or null when it holds none. A plan_only rule never reads live state,
+// so it is left out. Must match rule_annotations in
 // scripts/package/_ksi_methods.py.
 function rulesFromInspect(doc) {
     const rules = new Map();
     for (const { annotations } of doc?.annotations ?? []) {
         const custom = annotations?.custom ?? {};
-        if (annotations?.scope !== 'rule' || !custom.ksi_ids?.length) continue;
+        if (annotations?.scope !== 'rule' || !custom.ksi_ids?.length || custom.plan_only) continue;
         if (!rules.has(custom.id)) rules.set(custom.id, { id: custom.id, ksis: new Set(), types: new Set() });
         const rule = rules.get(custom.id);
         custom.ksi_ids.forEach((k) => rule.ksis.add(k));
