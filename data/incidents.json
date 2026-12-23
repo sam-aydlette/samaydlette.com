@@ -18,7 +18,9 @@
         "reason": "The operator signed in as the root user to add a hardware MFA device to it, which the operator's CLI user may not do. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
       },
       "estimates": [],
-      "drafted_by": "AI-drafted"
+      "drafted_by": "AI-drafted",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-23"
     },
     {
       "id": "INC-2026-002",
@@ -35,7 +37,9 @@
         "reason": "The operator signed in as the root user to remove the operator's IAM user's lost virtual MFA device, the break-glass path the operator-elevation runbook names. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
       },
       "estimates": [],
-      "drafted_by": "AI-drafted"
+      "drafted_by": "AI-drafted",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-23"
     },
     {
       "id": "INC-2026-003",
@@ -52,7 +56,9 @@
         "reason": "The operator signed in as the root user to delete an orphaned IAM policy attached to nothing, the break-glass path the operator-elevation runbook names. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
       },
       "estimates": [],
-      "drafted_by": "AI-drafted"
+      "drafted_by": "AI-drafted",
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-23"
     }
   ]
 }
