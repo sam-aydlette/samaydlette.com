@@ -140,3 +140,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-088](SCN-2026-088-plan-only-rules.md) | Adaptive | A rule that reads only the plan is not counted as a live check | Open |
 | [SCN-2026-089](SCN-2026-089-app-serves-pose-runtime.md) | Adaptive | The app serves its pose runtime itself; private vulnerability reporting | Open |
 | [SCN-2026-090](SCN-2026-090-unread-cloudfront-settings.md) | Adaptive | A failed CloudFront read is reported as unassessed, and stale statements are corrected | Open |
+| [SCN-2026-091](SCN-2026-091-reasons-from-checks.md) | Adaptive | The Security Decision Record writes its reasons from checks | Open |

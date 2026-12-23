@@ -1,8 +1,8 @@
 {
   "$schema": "../infrastructure/schemas/frr-records.schema.json",
-  "schema": "frr-records/2",
+  "schema": "frr-records/3",
   "$comment": "One record per FedRAMP rule applicable to 20x Program Class C. Shape: scripts/package/_frr.py; claims: policies/compliance/claims.rego.",
-  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06. A record is Implemented only when every piece of evidence it cites resolves here; otherwise it is Not Demonstrated, says what is missing, and lists it in waits_on, which every build looks up again. Partially Implemented, Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records; a Partially Implemented record says what is met, what is missing and the plan to Implemented, and is never met. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
+  "basis": "Recomputed 2026-11-07 against this repository from the rule-by-rule assessment of 2026-11-05/06; reasons recast as gaps on 2026-12-23. A record is Implemented only when every piece of evidence it cites resolves here. A Not Demonstrated or Partially Implemented record lists its gaps, and each gap names the check that closes it, which every build runs again; the published reason is written from the gaps still open. A closed gap raises no status: the operator decides, and until then the record says it is ready for review. Partially Implemented, Impractical and Not Applicable records are AI-drafted proposals, each approved by the operator as its approval field records; a Partially Implemented record is never met. A Not Demonstrated record is a gap to build, not a decision: its reason is not accepted (operator, 2026-11-18). An acceptance field would record a senior official's acceptance of one gap; none is recorded, and acceptance never makes a rule met.",
   "records": [
     {
       "frr_id": "AFC-CSO-ACK",
@@ -543,12 +543,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The availability feed (current status and 45 days of history, machine-readable) is published on every deploy.",
-        "missing": "It is served from the same CloudFront path as the offering, so it is unavailable when the offering is, and incidents are not alerted.",
-        "reason": "The outside probe is not built yet.",
-        "risk": "During an outage the status feed goes down with the offering, so a customer cannot learn its status or history and gets no notice of incidents.",
-        "plan": "A scheduled probe from GitHub Actions that publishes the status feed outside AWS, read back by the deploy.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "The status feed is served from the same CloudFront path as the offering, so it is unavailable when the offering is, and incidents are not alerted.",
+          "until": {
+            "kind": "step",
+            "ref": "availability-probe.yml#Probe the site from outside AWS and publish its status"
+          },
+          "risk": "During an outage the status feed goes down with the offering, so a customer cannot learn its status or history and gets no notice of incidents.",
+          "plan": "A scheduled probe from GitHub Actions that publishes the status feed outside AWS, read back by the deploy."
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -567,11 +574,27 @@
     {
       "frr_id": "CDS-CSO-CBF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Most artifacts are published as JSON with a Markdown rendering beside it, but nothing checks that the two say the same thing. Missing: a build step that derives a complete human-readable view of every machine-readable artifact and fails when the two differ, and a trust manifest that lists both.",
-      "waits_on": [
+      "built": "Most artifacts are published as JSON with a Markdown rendering beside it.",
+      "gaps": [
+        {
+          "missing": "A trust manifest that lists the machine-readable and human-readable form of every artifact.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/trust-manifest.json"
+          }
+        },
+        {
+          "missing": "A build step that fails when an artifact's two forms differ.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_trust_manifest.py::test_a_rendering_that_differs_from_its_json_fails"
+          }
+        }
+      ],
+      "evidence": [
         {
           "kind": "artifact",
-          "ref": ".well-known/trust-manifest.json"
+          "ref": ".well-known/security-decision-record.json"
         }
       ]
     },
@@ -679,17 +702,31 @@
       "frr_id": "CDS-CSO-IRP",
       "status": "Partially Implemented",
       "partial": {
-        "met": "A policy and procedure index with all seven required fields is published as JSON and Markdown and signed on every deploy.",
-        "missing": "No test shows that every policy and procedure is listed, or that a missing field fails the build.",
-        "reason": "The completeness and missing-field tests are not built yet.",
-        "risk": "A policy or procedure could be left out of the index, or a field left blank, without the build noticing, so a customer could rely on an incomplete index.",
-        "plan": "Add those tests and show the index in the trust center.",
+        "met": "A policy and procedure index with all seven required fields is published as JSON and Markdown and signed on every deploy. The build fails when a policy or procedure is left out of it or a field is blank.",
         "by": "TBD"
+      },
+      "gaps": [],
+      "review": {
+        "proposed": "Implemented",
+        "why": "The tests this record named exist and pass: every policy and procedure is indexed, and a missing field fails the build.",
+        "on": "2026-12-23"
       },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/policy-index.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_policy_index.py::test_every_policy_and_procedure_in_the_repository_is_indexed"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_policy_index.py::test_a_missing_or_blank_field_fails_the_build"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_policy_index.py::test_a_new_document_nobody_classified_fails_the_build"
         }
       ],
       "proposal": {
@@ -830,16 +867,17 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The trust center serves all certification data in human-readable and JSON forms.",
-        "missing": "No trust manifest lists every artifact and its formats, which a consumer needs to fetch the data automatically.",
-        "reason": "The trust manifest is not built yet.",
-        "risk": "A customer's tools cannot discover every artifact and format from one place, so automated retrieval can miss data without knowing it.",
-        "plan": "Generate a trust manifest, with a test that every published artifact appears in it.",
         "by": "TBD"
       },
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/trust-manifest.json"
+          "missing": "No trust manifest lists every artifact and its formats, which a consumer needs to fetch the data automatically.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/trust-manifest.json"
+          },
+          "risk": "A customer's tools cannot discover every artifact and format from one place, so automated retrieval can miss data without knowing it.",
+          "plan": "Generate a trust manifest, with a test that every published artifact appears in it."
         }
       ],
       "evidence": [
@@ -896,11 +934,27 @@
     {
       "frr_id": "CDS-TRC-HMR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Most certification data can be viewed and downloaded in both forms, but not every machine-readable artifact has a human-readable one, and nothing lists which do. Missing: a trust manifest that lists both forms of every artifact, with a test that none is left out.",
-      "waits_on": [
+      "built": "Most certification data can be viewed and downloaded in both forms.",
+      "gaps": [
+        {
+          "missing": "A trust manifest that lists the human-readable and machine-readable form of every artifact.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/trust-manifest.json"
+          }
+        },
+        {
+          "missing": "A check that no published artifact lacks either form.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_trust_manifest.py::test_an_artifact_without_both_forms_fails"
+          }
+        }
+      ],
+      "evidence": [
         {
           "kind": "artifact",
-          "ref": ".well-known/trust-manifest.json"
+          "ref": ".well-known/trust-center.json"
         }
       ]
     },
@@ -937,11 +991,20 @@
     {
       "frr_id": "CDS-TRC-PAC",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Every artifact can be fetched over HTTPS without signing in, but no published document tells a program where each one is and how to fetch and verify it. Missing: a trust manifest that does, covering the human-readable materials too.",
-      "waits_on": [
+      "built": "Every artifact can be fetched over HTTPS without signing in.",
+      "gaps": [
+        {
+          "missing": "A published document that tells a program where every artifact is and how to fetch and verify it, the human-readable materials included.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/trust-manifest.json"
+          }
+        }
+      ],
+      "evidence": [
         {
           "kind": "artifact",
-          "ref": ".well-known/trust-manifest.json"
+          "ref": ".well-known/package-manifest.json"
         }
       ]
     },
@@ -968,12 +1031,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The certification data is served from CloudFront under DEC-009 and checked on every deploy.",
-        "missing": "Nothing independent of the offering detects or alerts on an interruption.",
-        "reason": "The outside probe is not built yet.",
-        "risk": "An interruption to the certification data could go undetected, so a customer could find it unavailable with no one alerted.",
-        "plan": "The same probe as CDS-CSO-AVR's plan, with an alert when it fails.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Nothing independent of the offering detects or alerts on an interruption.",
+          "until": {
+            "kind": "step",
+            "ref": "availability-probe.yml#Probe the site from outside AWS and publish its status"
+          },
+          "risk": "An interruption to the certification data could go undetected, so a customer could find it unavailable with no one alerted.",
+          "plan": "The same probe as CDS-CSO-AVR's plan, with an alert when it fails."
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -1054,11 +1124,24 @@
     {
       "frr_id": "CMU-CSO-UVM",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The secure configuration guide and the Certification Package Overview list every cryptographic module with its CMVP status. Several paths, viewer TLS on CloudFront among them, use modules whose validation is not confirmed. Missing: a recorded decision covering those paths, and a test that fails when a path without a confirmed validation has none.",
-      "waits_on": [
+      "built": "The secure configuration guide and the Certification Package Overview list every cryptographic module with its CMVP status.",
+      "gaps": [
+        {
+          "missing": "A recorded decision for each path whose cryptographic module has no confirmed validation, viewer TLS on CloudFront among them, and a check that fails when one has none.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scg.py::test_a_module_without_a_confirmed_validation_needs_a_decision"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
+        },
         {
           "kind": "test",
-          "ref": "tests/package/test_scg.py::test_a_module_without_a_confirmed_validation_needs_a_decision"
+          "ref": "tests/package/test_scg.py::test_a_module_without_a_validation_status_is_refused"
         }
       ]
     },
@@ -1128,36 +1211,62 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The CPO is published in FedRAMP's schema and as Markdown on every deploy.",
-        "missing": "Five of the rules it must cover are not met: CDS-CSO-IRP, MAS-CSO-IIR, MAS-CSO-FLO, MAS-CSO-TPR and CMU-CSO-CMD.",
-        "reason": "The Minimum Assessment Scope and the secure configuration guide that the overview must cover are not built yet.",
-        "risk": "The overview does not cover five rules it must cover, so a customer reading it gets an incomplete picture of the package.",
-        "plan": "Build the Minimum Assessment Scope and the secure configuration guide, then extend the CPO to cover them.",
         "by": "TBD"
       },
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "rule",
-          "ref": "CDS-CSO-IRP"
+          "missing": "What Include Relevant Policies (CDS-CSO-IRP) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "CDS-CSO-IRP"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "Finish Include Relevant Policies (CDS-CSO-IRP)."
         },
         {
-          "kind": "rule",
-          "ref": "CDS-CSO-PUB"
+          "missing": "What Public Information (CDS-CSO-PUB) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "CDS-CSO-PUB"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "No plan: the rule is Impractical for this system, so this gap stays."
         },
         {
-          "kind": "rule",
-          "ref": "IVV-CSO-ICP"
+          "missing": "What Inclusion in Certification Package (IVV-CSO-ICP) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "IVV-CSO-ICP"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "No plan: the rule is Impractical for this system, so this gap stays."
         },
         {
-          "kind": "rule",
-          "ref": "MAS-CSO-FLO"
+          "missing": "What Information Flows and Security Categories (MAS-CSO-FLO) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "MAS-CSO-FLO"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "Finish Information Flows and Security Categories (MAS-CSO-FLO)."
         },
         {
-          "kind": "rule",
-          "ref": "MAS-CSO-IIR"
+          "missing": "What Identify Information Resources (MAS-CSO-IIR) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "MAS-CSO-IIR"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "Finish Identify Information Resources (MAS-CSO-IIR)."
         },
         {
-          "kind": "rule",
-          "ref": "MAS-CSO-TPR"
+          "missing": "What Third-Party Information Resources (MAS-CSO-TPR) requires, which the overview must include.",
+          "until": {
+            "kind": "rule",
+            "ref": "MAS-CSO-TPR"
+          },
+          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
+          "plan": "Finish Third-Party Information Resources (MAS-CSO-TPR)."
         }
       ],
       "evidence": [
@@ -1184,12 +1293,21 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The package is rebuilt on every deploy, and each package file has a 14-day governed window, so the watchdog pages on a lapse.",
-        "missing": "Deploys have not kept every file inside 14 days: the SDR history shows gaps of 28 days (to 2026-09-24) and 15 days (to 2026-10-20).",
-        "reason": "The package is rebuilt only by reviewed deploys, and unattended package rebuilds were declined (operator decision, 2026-11-17), so a gap between deploys becomes a gap in currency.",
-        "risk": "During a gap, a customer reads package files older than 14 days that may not reflect the current system.",
-        "plan": "Keep the deploy cadence under 14 days and show it in the SDR history. Unattended package rebuilds stay declined (operator decision, 2026-11-17).",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Every package file rebuilt at least once every 14 days. Past deploys left gaps of 28 days (to 2026-09-24) and 15 days (to 2026-10-20).",
+          "until": {
+            "kind": "run",
+            "ref": "the SDR history shows no gap over 14 days for three months",
+            "recheck_by": "2027-01-31"
+          },
+          "reason": "The package is rebuilt only by reviewed deploys, and unattended package rebuilds were declined (operator decision, 2026-11-17), so a gap between deploys becomes a gap in currency.",
+          "risk": "During a gap, a customer reads package files older than 14 days that may not reflect the current system.",
+          "plan": "Keep the deploy cadence under 14 days and show it in the SDR history. Unattended package rebuilds stay declined (operator decision, 2026-11-17)."
+        }
+      ],
       "evidence": [
         {
           "kind": "artifact",
@@ -1328,12 +1446,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The target profile is identified: data/system-profile.json names the class, and the applicable rules, timeframes and windows are taken from it, with nothing naming a class in code.",
-        "missing": "Not every relevant practice is applied: the SDR lists the applicable rules that are still Not Demonstrated, Partially Implemented or Impractical.",
-        "reason": "This rule is met only when every applicable rule is; it inherits every gap listed in the SDR.",
-        "risk": "A customer cannot rely on the offering meeting the full Class C profile; the SDR's other non-Implemented rules show where it falls short.",
-        "plan": "Implemented only when every applicable rule is Implemented or Not Applicable. While any rule is Impractical, that may never be reached.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Every other applicable rule Implemented or Not Applicable. This record lists the ones that are not.",
+          "until": {
+            "kind": "rule",
+            "ref": "*"
+          },
+          "risk": "A customer cannot rely on the offering meeting the full Class C profile; the SDR's other non-Implemented rules show where it falls short.",
+          "plan": "Implemented only when every applicable rule is Implemented or Not Applicable. While any rule is Impractical, that may never be reached."
+        }
+      ],
       "evidence": [
         {
           "kind": "test",
@@ -1477,27 +1602,64 @@
     {
       "frr_id": "FRC-CSX-MAS",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The KSIs are evaluated against the inventory, and the build states the Minimum Assessment Scope, but nothing shows that every KSI applies to all of it. Missing: a map from each KSI to the parts of the scope it covers, and a build that fails on a part no KSI covers.",
-      "waits_on": [
+      "built": "The KSIs are evaluated against the inventory, and the build states the Minimum Assessment Scope.",
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_mas.py::test_every_ksi_maps_to_the_scope"
+          "missing": "A map from each KSI to the parts of the Minimum Assessment Scope it covers, and a build that fails on a part no KSI covers.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_mas.py::test_every_ksi_maps_to_the_scope"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/ksi-signal.json"
         }
       ]
     },
     {
       "frr_id": "FRC-CSX-VVK",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Not every applicable KSI has two automated methods that test its measures. Each deploy counts them and the Security Decision Record publishes the count per KSI."
+      "built": "Each deploy counts the automated methods that pass for each KSI, and this record publishes the count.",
+      "gaps": [
+        {
+          "missing": "Two passing automated methods for every applicable KSI.",
+          "until": {
+            "kind": "ksi",
+            "ref": "*"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/security-decision-record.json"
+        }
+      ]
     },
     {
       "frr_id": "FRC-CSX-VVR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Every build checks that the evidence each record cites exists, and that nothing a record waits on has since been built. Missing: a check that the cited tests ran and passed in the build that publishes the record, with the result published per rule.",
-      "waits_on": [
+      "built": "Every build checks that the evidence each record cites exists, and that nothing a record lists as a gap has since been built.",
+      "gaps": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/frr-evidence.json"
+          "missing": "A check that the tests each record cites ran and passed in the build that publishes the record, with the result published per rule.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/frr-evidence.json"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/package/test_frr_records.py::test_every_piece_of_committed_evidence_resolves"
         }
       ]
     },
@@ -1522,36 +1684,77 @@
     {
       "frr_id": "IEC-CSO-DPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident log rates a reportable incident N5 until an estimate is recorded, shown only by tests. Missing: a real reportable incident rated in the published log; none has occurred.",
-      "waits_on": [
+      "built": "The incident log rates a reportable incident N5 until an estimate is recorded. Tests show it.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "the first real reportable incident in the published log, rated N5 by default and then as estimated",
-          "recheck_by": "2027-01-31"
+          "missing": "A real reportable incident, rated N5 in the published log until an estimate is recorded.",
+          "until": {
+            "kind": "published",
+            "ref": ".well-known/incident-reports.json",
+            "path": "summary.reportable",
+            "at_least": 1,
+            "recheck_by": "2027-01-31"
+          },
+          "reason": "No reportable incident has occurred."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incident_log.py::test_a_reportable_incident_with_no_estimate_is_rated_n5"
         }
       ]
     },
     {
       "frr_id": "IEC-CSO-EFI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident log records each Incident Rating estimate with its reason and refuses a rating the rule's scale does not give, shown only by tests. Missing: a real reportable incident estimated in the published log; none has occurred.",
-      "waits_on": [
+      "built": "The incident log records each Incident Rating estimate with its reason and refuses a rating the rule's scale does not give. Tests show it.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "the first real reportable incident in the published log, with its estimate, the reason and the matching rating",
-          "recheck_by": "2027-01-31"
+          "missing": "A real reportable incident in the published log, with its estimate and the reason for it.",
+          "until": {
+            "kind": "published",
+            "ref": ".well-known/incident-reports.json",
+            "path": "summary.reportable",
+            "at_least": 1,
+            "recheck_by": "2027-01-31"
+          },
+          "reason": "No reportable incident has occurred."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incident_log.py::test_only_the_scales_rating_is_accepted"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incident_log.py::test_an_unsound_estimate_is_refused"
         }
       ]
     },
     {
       "frr_id": "IEC-CSO-EFR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident log requires an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. The operator decided the three evaluations on 2026-12-23. Missing: a deploy that publishes the log with those decisions.",
-      "waits_on": [
+      "built": "The incident log is published, signed, with an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. The operator decided the evaluations of the three root sign-ins, and each entry shows how many days after detection it was evaluated.",
+      "gaps": [],
+      "review": {
+        "proposed": "Implemented",
+        "why": "The published log holds the operator's decision on every entry. Weigh one thing: the first evaluations were written weeks after detection, and the rule asks for them promptly.",
+        "on": "2026-12-23"
+      },
+      "evidence": [
         {
-          "kind": "run",
-          "ref": "the first deploy that publishes a signed .well-known/incident-reports.json in which the operator has decided the evaluations of the three root sign-ins",
-          "recheck_by": "2027-01-31"
+          "kind": "artifact",
+          "ref": ".well-known/incident-reports.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incident_log.py::test_a_decided_guardduty_finding_with_no_incident_entry_is_refused"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_incident_log.py::test_an_incident_without_a_sound_evaluation_is_refused"
         }
       ]
     },
@@ -1656,7 +1859,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1700,7 +1903,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1730,7 +1933,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -1749,11 +1952,20 @@
     {
       "frr_id": "IVV-CSO-STE",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The Security Decision Record explains each rule and KSI, but nothing tells an assessor how to reproduce the evidence. Missing: a published assessor guide that gives a repeatable check for every applicable rule and KSI.",
-      "waits_on": [
+      "built": "This record explains each rule and KSI and names its evidence.",
+      "gaps": [
+        {
+          "missing": "A published assessor guide that gives a repeatable check for every applicable rule and KSI.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/assessor-guide.json"
+          }
+        }
+      ],
+      "evidence": [
         {
           "kind": "artifact",
-          "ref": ".well-known/assessor-guide.json"
+          "ref": ".well-known/security-decision-record.json"
         }
       ]
     },
@@ -1795,24 +2007,31 @@
       "frr_id": "MAS-CSO-FLO",
       "status": "Partially Implemented",
       "partial": {
-        "met": "The boundary map publishes the information resources and the flows between them.",
-        "missing": "No security category is given for each resource or flow.",
-        "reason": "The security categories are not recorded in the boundary classification yet.",
-        "risk": "A customer cannot tell from the boundary map how sensitive each resource and flow is, so cannot judge which ones carry their data.",
-        "plan": "Add categories to the boundary classification and publish them in the Minimum Assessment Scope.",
+        "met": "The Minimum Assessment Scope, published and signed on every deploy, gives a security category for every information resource and every flow. The build fails on one without.",
         "by": "TBD"
       },
-      "waits_on": [
-        {
-          "kind": "run",
-          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with a security category on every resource and flow",
-          "recheck_by": "2027-01-31"
-        }
-      ],
+      "gaps": [],
+      "review": {
+        "proposed": "Implemented",
+        "why": "The published scope gives a category for each resource and flow, which is what this record said was missing.",
+        "on": "2026-12-23"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/boundary-map.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_a_resource_with_no_security_category_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_a_flow_with_no_security_category_fails"
         }
       ],
       "proposal": {
@@ -1828,24 +2047,31 @@
       "frr_id": "MAS-CSO-IIR",
       "status": "Partially Implemented",
       "partial": {
-        "met": "The canonical inventory names every information resource and is reconciled against live AWS on every deploy and nightly.",
-        "missing": "No Minimum Assessment Scope states which resources form the offering and why.",
-        "reason": "The Minimum Assessment Scope generator is not built yet.",
-        "risk": "A customer cannot see which resources form the offering and why, so cannot confirm that what protects their data is in scope.",
-        "plan": "Generate the Minimum Assessment Scope from the inventory and the boundary classification.",
+        "met": "The Minimum Assessment Scope, published and signed on every deploy, lists every information resource in the inventory with the reason it is in scope. The build fails on a component with no place in it, and the inventory is reconciled against live AWS on every deploy and nightly.",
         "by": "TBD"
       },
-      "waits_on": [
-        {
-          "kind": "run",
-          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json whose information_resources match that deploy's inventory",
-          "recheck_by": "2027-01-31"
-        }
-      ],
+      "gaps": [],
+      "review": {
+        "proposed": "Implemented",
+        "why": "The published scope lists every inventory component with one of the reasons the operator set, which is what this record said was missing.",
+        "on": "2026-12-23"
+      },
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/ksi-signal.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_a_component_with_no_place_in_the_scope_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_mas.py::test_every_resource_has_one_of_the_operators_reasons"
         }
       ],
       "proposal": {
@@ -1860,16 +2086,28 @@
     {
       "frr_id": "MAS-CSO-MDI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The build lists the metadata each data store and log holds in the Minimum Assessment Scope, and fails on a store with no entry. Missing: a deploy that publishes it, and the operator's decision on the entries, which are drafts.",
-      "waits_on": [
+      "built": "The Minimum Assessment Scope lists the metadata each data store and log holds, and the build fails on a store with no entry.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with a metadata entry for every data store and log",
-          "recheck_by": "2027-01-31"
+          "missing": "The operator's decision on the metadata entries and the exclusions, which are published as drafts.",
+          "until": {
+            "kind": "published",
+            "ref": ".well-known/minimum-assessment-scope.json",
+            "path": "inputs_status.metadata_and_exclusions",
+            "equals": "decided",
+            "recheck_by": "2027-01-31"
+          },
+          "reason": "It waits for the operator's decision."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
         },
         {
           "kind": "test",
-          "ref": "tests/package/test_mas.py::test_the_metadata_entries_are_decided"
+          "ref": "tests/package/test_mas.py::test_a_data_store_or_log_with_no_metadata_entry_fails"
         }
       ]
     },
@@ -1890,23 +2128,32 @@
     {
       "frr_id": "MAS-CSO-TPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The build publishes the rule's four fields for each external service and for AWS, and fails when one is missing. Every record is a draft, published as one. Missing: the operator's decision on each record, and a deploy that publishes them.",
-      "waits_on": [
+      "built": "The Minimum Assessment Scope gives the rule's four fields for each external service and for AWS, and the build fails when one is missing.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "the first deploy publishes a signed /.well-known/minimum-assessment-scope.json with the rule's four fields for every third-party resource",
-          "recheck_by": "2027-01-31"
+          "missing": "The operator's decision on each third-party record. Undecided records are published as drafts.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_mas.py::test_every_third_party_record_is_decided"
+          },
+          "reason": "It waits for the operator's decisions."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/minimum-assessment-scope.json"
         },
         {
           "kind": "test",
-          "ref": "tests/package/test_mas.py::test_every_third_party_record_is_decided"
+          "ref": "tests/package/test_mas.py::test_a_third_party_record_without_one_of_the_rules_fields_fails"
         }
       ]
     },
     {
       "frr_id": "MKT-CSO-MLR",
       "status": "Not Applicable",
-      "not_applicable": "FedRAMP scopes the Marketplace rules to providers seeking a listing in the FedRAMP Marketplace. No listing is sought, by statutory scope: the offering has no agency use case within 44 USC § 3506, which MKT-IIP-AGU requires, so it is outside FedRAMP's scope and no listing request is made (docs/cr26-applicability.md). The rule would apply from the day a listing were sought.",
+      "not_applicable": "FedRAMP scopes the Marketplace rules to providers seeking a listing in the FedRAMP Marketplace. No listing is sought, by statutory scope: the offering has no agency use case within 44 USC \u00a7 3506, which MKT-IIP-AGU requires, so it is outside FedRAMP's scope and no listing request is made (docs/cr26-applicability.md). The rule would apply from the day a listing were sought.",
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-11-07"
@@ -1919,7 +2166,7 @@
     {
       "frr_id": "MKT-CSO-PML",
       "status": "Not Applicable",
-      "not_applicable": "FedRAMP scopes the Marketplace rules to providers seeking a listing in the FedRAMP Marketplace. No listing is sought, by statutory scope: the offering has no agency use case within 44 USC § 3506, which MKT-IIP-AGU requires, so it is outside FedRAMP's scope and no listing request is made (docs/cr26-applicability.md). The rule would apply from the day a listing were sought.",
+      "not_applicable": "FedRAMP scopes the Marketplace rules to providers seeking a listing in the FedRAMP Marketplace. No listing is sought, by statutory scope: the offering has no agency use case within 44 USC \u00a7 3506, which MKT-IIP-AGU requires, so it is outside FedRAMP's scope and no listing request is made (docs/cr26-applicability.md). The rule would apply from the day a listing were sought.",
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-11-07"
@@ -2069,11 +2316,31 @@
     {
       "frr_id": "SCG-ENH-API",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Customers can view the settings that protect their account through the published, signed JSON (the guide and security-settings.json), but cannot view or adjust their own settings through an API: the app's client grants no aws.cognito.signin.user.admin scope, so a user's token cannot call ChangePassword or the software-token calls, and the password and authenticator are changed only through the hosted sign-in. Missing: that scope on the client and a page that uses it, both buildable by one engineer.",
-      "waits_on": [
+      "built": "Customers can read the settings that protect their account from the published, signed JSON.",
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/system/test_app_client.py::test_the_app_client_lets_a_user_change_their_own_settings"
+          "missing": "The aws.cognito.signin.user.admin scope on the app's client, so a user's token can change their own password and authenticator through the API. They are changed only through the hosted sign-in today.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_app_client.py::test_the_app_client_lets_a_user_change_their_own_settings"
+          }
+        },
+        {
+          "missing": "A page in the app that uses it.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_app_client.py::test_the_app_has_a_page_for_a_users_own_settings"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/security-settings.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/secure-configuration-guide.json"
         }
       ],
       "proposal": {
@@ -2099,12 +2366,20 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The daily runtime emitter exports, signed, to /.well-known/security-settings.json the live value of the customer-facing settings it reads: the app's user pool requires MFA and has deletion protection on. It exports the provider baseline's AWS settings the same way.",
-        "missing": "Two customer-facing settings are not exported: the user pool's password policy and its account-recovery setting. A user's own authenticator and password are never readable, by design.",
-        "reason": "The emitter does not read the two settings yet. Users' own authenticators and passwords stay unreadable by design.",
-        "risk": "A customer cannot verify the password policy or account-recovery setting from the export, so a weakened setting would not be visible to them.",
-        "plan": "Add the pool's password policy and recovery setting to the facts the runtime emitter reads from the user pool (the same read it already makes), then name them in the guide.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "The user pool's password policy and account-recovery setting are not exported.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_compare_scg.py::test_the_lambda_exports_the_password_policy_and_recovery_setting"
+          },
+          "reason": "The emitter does not read the two settings. Users' own authenticators and passwords stay unreadable by design.",
+          "risk": "A customer cannot verify the password policy or account-recovery setting from the export, so a weakened setting would not be visible to them.",
+          "plan": "Add the pool's password policy and recovery setting to the facts the runtime emitter reads from the user pool (the same read it already makes), then name them in the guide."
+        }
+      ],
       "evidence": [
         {
           "kind": "test",
@@ -2175,12 +2450,29 @@
     {
       "frr_id": "SCN-ADP-NTF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Every adaptive change in the register is published as a signed notification with its new-risks summary (package-build.yml). The build now states when each notice was due and given and which were late, and a daily check (scn-deadlines.yml) fails when a finished change's notice is overdue. Missing: a deploy that publishes those dates, and a scheduled run of the check against them.",
-      "waits_on": [
+      "built": "Every adaptive change is published as a signed notification with its new-risks summary. The published file gives each notice's due date, given date and result, late ones included, and a daily check fails when a finished change's notice is overdue.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "The first deploy with the check publishes each adaptive notice's due date, given date and result, and the scheduled SCN deadlines run after it passes on the published file.",
-          "recheck_by": "2027-01-31"
+          "missing": "A scheduled run of the daily deadline check that passes on the published dates.",
+          "until": {
+            "kind": "run",
+            "ref": "the daily SCN deadlines run passes on its schedule against the published file",
+            "recheck_by": "2027-01-31"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/significant-change-notifications.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_an_overdue_unpublished_notice_fails"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_scn_deadlines.py::test_a_notice_is_on_time_until_the_tenth_business_day"
         }
       ]
     },
@@ -2203,11 +2495,20 @@
     {
       "frr_id": "SCN-CSO-EMG",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident response runbook has an emergency-change procedure, and the scn-tag check accepts an emergency change with a warning. Missing: a check that the retroactive record follows within the 5 business days the procedure sets.",
-      "waits_on": [
+      "built": "The incident response runbook has an emergency-change procedure, and the change-notice check accepts an emergency change with a warning.",
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_an_emergency_change_without_its_retroactive_record_in_5_business_days_fails"
+          "missing": "A check that the retroactive record of an emergency change follows within the 5 business days the procedure sets.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_an_emergency_change_without_its_retroactive_record_in_5_business_days_fails"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "step",
+          "ref": "scn-tag.yml#Validate the SCN evaluation"
         }
       ],
       "may_rationale": "Kept available for emergencies: a security fix may need to ship before notice can be given. When it is used, the retroactive records the rule requires are produced within its timeframe."
@@ -2401,44 +2702,52 @@
     {
       "frr_id": "SCN-TRF-NAF",
       "status": "Not Demonstrated",
-      "not_demonstrated": "No transformative change has been made. Missing: a check that notice is published within 5 business days after one finishes.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_finishes_fails"
+          "missing": "A check that notice is published within 5 business days after a transformative change finishes.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_finishes_fails"
+          }
         }
       ]
     },
     {
       "frr_id": "SCN-TRF-NAV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "No transformative change has been made. Missing: a check that notice, with any new risks and the assessment report, is published within 5 business days after one is verified.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_is_verified_fails"
+          "missing": "A check that notice, with any new risks and the assessment report, is published within 5 business days after a transformative change is verified.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_notice_5_business_days_after_it_is_verified_fails"
+          }
         }
       ]
     },
     {
       "frr_id": "SCN-TRF-NFP",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of final plans at least 10 business days before one starts.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_final_plans_10_business_days_before_it_starts_fails"
+          "missing": "A check that notice of final plans is given at least 10 business days before a transformative change starts.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_final_plans_10_business_days_before_it_starts_fails"
+          }
         }
       ]
     },
     {
       "frr_id": "SCN-TRF-NIP",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The security impact analysis classifies a change as transformative (SCN-CSO-EVA), but nothing requires or checks notice of initial plans at least 30 business days before one starts.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_initial_plans_30_business_days_before_it_starts_fails"
+          "missing": "A check that notice of initial plans is given at least 30 business days before a transformative change starts.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_initial_plans_30_business_days_before_it_starts_fails"
+          }
         }
       ]
     },
@@ -2476,11 +2785,13 @@
     {
       "frr_id": "SCN-TRF-UPD",
       "status": "Not Demonstrated",
-      "not_demonstrated": "No transformative change has been made. Missing: a check that the service documentation is updated within 30 business days after one finishes.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_updated_documentation_30_business_days_after_it_finishes_fails"
+          "missing": "A check that the service documentation is updated within 30 business days after a transformative change finishes.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_scn_deadlines.py::test_a_transformative_change_without_updated_documentation_30_business_days_after_it_finishes_fails"
+          }
         }
       ]
     },
@@ -2490,7 +2801,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2514,7 +2825,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2572,7 +2883,7 @@
       "evidence": [
         {
           "kind": "step",
-          "ref": "package-build.yml#Build Security Decision Record (SDR — 20x SSP replacement)"
+          "ref": "package-build.yml#Build Security Decision Record (SDR \u2014 20x SSP replacement)"
         },
         {
           "kind": "artifact",
@@ -2663,12 +2974,28 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Every change is scanned before it is applied (Checkov and the OPA pre-apply gates), and the deployed site is scanned by the ZAP baseline.",
-        "missing": "Changed application code gets no static analysis and no authenticated scan.",
-        "reason": "Static analysis and the authenticated scan are not built yet.",
-        "risk": "A flaw introduced in application code could ship without detection, exposing customer data until found another way.",
-        "plan": "The same build as VDR-CSO-DET's plan: CodeQL and an authenticated ZAP API scan.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Static analysis of changed application code.",
+          "until": {
+            "kind": "step",
+            "ref": "code-scan.yml#Static analysis of the code (CodeQL)"
+          },
+          "risk": "A flaw introduced in application code could ship without detection, exposing customer data until found another way.",
+          "plan": "Add CodeQL on the repository."
+        },
+        {
+          "missing": "An authenticated scan of the application after it changes.",
+          "until": {
+            "kind": "step",
+            "ref": "zap-dast.yml#Authenticated scan of the application's API"
+          },
+          "risk": "A flaw behind the sign-in could ship without detection.",
+          "plan": "Add an authenticated ZAP API scan with a least-privilege scanner user."
+        }
+      ],
       "evidence": [
         {
           "kind": "step",
@@ -2697,12 +3024,28 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Detection runs on real inputs every night and every deploy: Grype, the Inspector, Access Analyzer, GuardDuty and Security Hub findings, the ZAP baseline scan, Checkov and the OPA gates on every plan, and the daily runtime checks.",
-        "missing": "No static analysis of the code and no authenticated scan of the application's API.",
-        "reason": "Static analysis and the authenticated scan are not built yet.",
-        "risk": "Flaws in the code and in the authenticated parts of the API go undetected, so a customer is exposed to vulnerabilities no scan looks for.",
-        "plan": "Add CodeQL on the repository and an authenticated ZAP API scan with a least-privilege scanner user.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Static analysis of the code.",
+          "until": {
+            "kind": "step",
+            "ref": "code-scan.yml#Static analysis of the code (CodeQL)"
+          },
+          "risk": "Flaws in the code go undetected, so a customer is exposed to vulnerabilities no scan looks for.",
+          "plan": "Add CodeQL on the repository."
+        },
+        {
+          "missing": "An authenticated scan of the application's API.",
+          "until": {
+            "kind": "step",
+            "ref": "zap-dast.yml#Authenticated scan of the application's API"
+          },
+          "risk": "Flaws in the authenticated parts of the API go undetected.",
+          "plan": "Add an authenticated ZAP API scan with a least-privilege scanner user."
+        }
+      ],
       "evidence": [
         {
           "kind": "step",
@@ -2756,11 +3099,14 @@
     {
       "frr_id": "VDR-CSO-FAV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "A failed scanner or feed stops the run and opens an issue, but it is not recorded as a vulnerability. Missing: failed detection and response runs collected into the VDR as findings, each with a rating and a deadline.",
-      "waits_on": [
+      "built": "A failed scanner or feed stops the run and opens an issue.",
+      "gaps": [
         {
-          "kind": "step",
-          "ref": "evidence-nightly.yml#Collect failed pipeline runs (VDR-CSO-FAV)"
+          "missing": "Failed detection and response runs collected into the VDR as findings, each with a rating and a deadline.",
+          "until": {
+            "kind": "step",
+            "ref": "evidence-nightly.yml#Collect failed pipeline runs (VDR-CSO-FAV)"
+          }
         }
       ],
       "evidence": [
@@ -2775,12 +3121,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "No scanner exception exists without a decision record: the ZAP allowlist fails closed, and the published report shows each entry.",
-        "missing": "The authenticated scan does not exist yet, so nothing shows that its scanner user is granted no more than it needs.",
-        "reason": "The authenticated scan it applies to is not built yet.",
-        "risk": "None today, because there is no scanner user. Once the scan exists, an over-privileged scanner user would be a path to customer data.",
-        "plan": "Build it with VDR-CSO-DET's plan, with a test that the scanner user can only read.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "A test that the scanner user of the authenticated scan is granted no more than it needs. There is no such scan or user today.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_zap_allowlist.py::test_the_scanner_user_can_only_read"
+          },
+          "risk": "None today, because there is no scanner user. Once the scan exists, an over-privileged scanner user would be a path to customer data.",
+          "plan": "Build it with VDR-CSO-DET's plan, with a test that the scanner user can only read."
+        }
+      ],
       "evidence": [
         {
           "kind": "test",
@@ -2897,12 +3250,40 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Every AWS resource type in the inventory, plus the published pages and packages, is checked against live state at least every 3 days: the daily runtime Lambda's checks, the nightly page-hash comparison and the nightly Grype scan. The GitHub settings that GitHub lets a workflow token read (the prod environment's required reviewer, the nightly environment's main-only branch policy, main's required checks enforced for everyone) are checked twice a day by the nightly's github.settings check.",
-        "missing": "The GitHub settings that need repository admin access are not observed: Actions permissions (default workflow token permissions, allowed actions) and the branch-protection fields beyond required checks (required reviews, force-push, deletion).",
-        "reason": "The unobserved settings need repository admin access, which the nightly does not have, and moving branch protection into a readable ruleset is not done yet.",
-        "risk": "A weakened workflow-token default, allowed-actions setting or branch protection could go unseen, letting an unreviewed change reach production.",
-        "plan": "Move main's branch protection into a repository ruleset, which the nightly can read without admin access, and test that every workflow and job declares its own permissions so the repository default never applies; reading the allowed-actions setting needs an admin-scoped credential.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "The branch-protection fields beyond required checks (required reviews, force-push, deletion) are not observed.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_check_manual_settings.py::test_the_gate_fails_a_weakened_branch_ruleset"
+          },
+          "reason": "Reading them needs repository admin access, which the nightly does not have.",
+          "risk": "Weakened branch protection could go unseen, letting an unreviewed change reach production.",
+          "plan": "Move main's branch protection into a repository ruleset, which the nightly can read without admin access."
+        },
+        {
+          "missing": "The default permissions of the workflow token are not observed.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_check_manual_settings.py::test_every_workflow_job_declares_its_own_permissions"
+          },
+          "reason": "Reading the setting needs repository admin access.",
+          "risk": "A weakened default could give a workflow more access than it needs.",
+          "plan": "Test that every workflow and job declares its own permissions, so the repository default never applies."
+        },
+        {
+          "missing": "The allowed-actions setting is not observed.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/system/test_check_manual_settings.py::test_the_gate_reads_the_allowed_actions_setting"
+          },
+          "reason": "Reading it needs a credential with repository admin access.",
+          "risk": "A loosened setting could let an unreviewed third-party action run.",
+          "plan": "Decide whether a credential with admin access is worth it for this one setting."
+        }
+      ],
       "evidence": [
         {
           "kind": "test",
@@ -2993,11 +3374,13 @@
     {
       "frr_id": "VDR-TFR-NMV",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Policies are reviewed yearly. Missing: a register of every non-machine resource (policies, procedures, roles), each verified by the operator at least every 3 months, and a check that fails when one lapses.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-non-machine-vv.json"
+          "missing": "A register of every non-machine resource (policies, procedures, roles), each verified by the operator at least every 3 months, and a check that fails when one lapses.",
+          "until": {
+            "kind": "artifact",
+            "ref": ".well-known/vdr-non-machine-vv.json"
+          }
         }
       ]
     },
@@ -3431,12 +3814,21 @@
     {
       "frr_id": "VER-RPT-HLO",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The pipeline now builds a monthly report (vdr-monthly.md) that gives an overview of every vulnerability detection and response activity in the period, stating none where there was none. Missing: a published one, built by real runs.",
-      "waits_on": [
+      "built": "The monthly report is published and signed. It gives an overview of every type of vulnerability detection and response activity in the period and says none where there was none.",
+      "gaps": [],
+      "review": {
+        "proposed": "Implemented",
+        "why": "The published report, built by real deploys and nightly runs, states every activity type.",
+        "on": "2026-12-23"
+      },
+      "evidence": [
         {
-          "kind": "run",
-          "ref": "a published monthly report that states every activity type, with none where there was none, after the first deploy and a nightly",
-          "recheck_by": "2027-01-31"
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_vdr_monthly.py::test_every_activity_type_is_stated_with_none_where_there_was_none"
         }
       ]
     },
@@ -3472,22 +3864,18 @@
       "frr_id": "VER-RPT-PER",
       "status": "Partially Implemented",
       "partial": {
-        "met": "Every deploy and every nightly publish signed VDR detail and history reports.",
-        "missing": "No report summarizes all activity since the previous report.",
-        "reason": "The periodic activity report is not built yet.",
-        "risk": "A customer must piece activity together from individual VDR reports, and a period with no reporting would not stand out.",
-        "plan": "A periodic activity report built by the nightly from the VDR history, with a test that a missing period fails.",
+        "met": "Every deploy and every nightly publish signed VDR detail and history reports, and add their activity to a signed report for the month. A month with no report is flagged.",
         "by": "TBD"
       },
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "a published monthly report that a later nightly added its runs to, so all activity since the report before is summarized",
-          "recheck_by": "2027-01-31"
-        },
-        {
-          "kind": "test",
-          "ref": "tests/package/test_vdr_monthly.py::test_a_failed_run_is_counted_in_the_report"
+          "missing": "Runs that failed before they could publish are not counted in the report.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_vdr_monthly.py::test_a_failed_run_is_counted_in_the_report"
+          },
+          "risk": "A period with failed runs would not stand out to a customer reading the report.",
+          "plan": "Count each failed run in the next report."
         }
       ],
       "evidence": [
@@ -3502,6 +3890,18 @@
         {
           "kind": "artifact",
           "ref": ".well-known/vdr-detail-report.json"
+        },
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_vdr_monthly.py::test_runs_add_up_over_the_month_and_the_same_run_counts_once"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_vdr_monthly.py::test_a_month_with_no_report_is_flagged"
         }
       ],
       "proposal": {
@@ -3612,11 +4012,13 @@
     {
       "frr_id": "VER-TFR-IRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a triage rule that names each internet-reachable, likely exploitable finding above N3 as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_incidents.py::test_an_internet_reachable_exploitable_n4_finding_is_a_reportable_incident"
+          "missing": "A triage rule that names each internet-reachable, likely exploitable finding above N3 as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_incidents.py::test_an_internet_reachable_exploitable_n4_finding_is_a_reportable_incident"
+          }
         }
       ]
     },
@@ -3662,12 +4064,27 @@
     {
       "frr_id": "VER-TFR-MHR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The pipeline now builds a human-readable activity report in one format for each calendar month (vdr-monthly.md), rebuilt on every deploy and twice a day. Missing: a published report for a finished month.",
-      "waits_on": [
+      "built": "A human-readable activity report in one format is published for each calendar month, and every deploy and nightly rebuilds it.",
+      "gaps": [
         {
-          "kind": "run",
-          "ref": "the first finished month in the published monthly report, closed by the first build of the month after (December 2026, when the first deploy is before January)",
-          "recheck_by": "2027-01-31"
+          "missing": "A published report for a finished month.",
+          "until": {
+            "kind": "published",
+            "ref": ".well-known/vdr-monthly.json",
+            "path": "previous_months",
+            "at_least": 1,
+            "recheck_by": "2027-01-31"
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "ref": ".well-known/vdr-monthly.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_vdr_monthly.py::test_a_finished_month_is_closed_with_its_last_days_and_kept"
         }
       ]
     },
@@ -3705,11 +4122,13 @@
     {
       "frr_id": "VER-TFR-NRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a triage rule that names each likely exploitable N5 finding that is not internet-reachable as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
-      "waits_on": [
+      "gaps": [
         {
-          "kind": "test",
-          "ref": "tests/package/test_incidents.py::test_an_n5_finding_that_is_not_internet_reachable_is_a_reportable_incident"
+          "missing": "A triage rule that names each likely exploitable N5 finding that is not internet-reachable as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
+          "until": {
+            "kind": "test",
+            "ref": "tests/package/test_incidents.py::test_an_n5_finding_that_is_not_internet_reachable_is_a_reportable_incident"
+          }
         }
       ],
       "may_rationale": "Adopted, as the incident response policy states: treating a likely exploitable, non-internet-reachable N5 vulnerability as reportable is stricter than required and costs little at this scale."

@@ -6,12 +6,12 @@ Class C), with one of five statuses (CLAUDE.md, proof-of-concept latitude):
   Implemented       a real mechanism ran on real inputs, and evidence exists;
   Partially Implemented
                     a real mechanism covers part of the rule, with evidence;
-                    `partial` says what is met, what is missing, the reason
-                    it is not fully implemented and the resulting risk to
-                    customers (SDR-CSO-FRR), the plan to Implemented and its
-                    date (or TBD). Not met;
-  Not Demonstrated  buildable and not built yet; `not_demonstrated` says what
-                    is missing and `waits_on` lists it in checkable form;
+                    `partial` says what is met and the target date (or TBD),
+                    and `gaps` what is missing, the reason, the resulting risk
+                    to customers and the plan (SDR-CSO-FRR). Not met;
+  Not Demonstrated  buildable and not built yet; `gaps` lists what is missing,
+                    each with the check that closes it, and `built` says what
+                    is in place, with evidence;
                     `acceptance` records a senior official's
                     acceptance of that gap, which does not make the rule met;
   Impractical       one engineer with cheap AWS cannot meet it; `impractical`
@@ -33,15 +33,26 @@ Facts here, decision in Rego (the ScubaGoggles pattern):
     step      <workflow>.yml#<step name>          a step in .github/workflows/
     artifact  .well-known/<name>                  a freshness-governed artifact
     decision  DEC-NNN                             an in-force decision record
-- `facts` also adds, for each `waits_on` item, whether it exists by now, so a
-  record cannot go on saying something is missing after it is built. The kinds:
+- A record that is not met lists its `gaps`. Each gap says what is missing and
+  names the check that closes it (`until`), so the published text is written from
+  the checks that still fail and never from memory. The kinds:
     artifact, step, test   as above, except that a step counts wherever it runs,
                            so moving it to another workflow hides nothing
-    rule      <rule ID>    another rule that must be Implemented first
-    run       <text>       what a real run must still show. Nothing here can
-                           check that, so it carries `recheck_by`; `--overdue`
-                           fails once that date passes. The claim check does
-                           not, so a date never stops an unrelated deploy
+    rule      <rule ID>    another rule that must be Implemented first; `*` is
+                           every other applicable rule, Implemented or Not Applicable
+    ksi       *            every KSI has two passing automated methods (the deploy
+                           supplies the count)
+    method    <method>     KSIs only: an automated method registered for that KSI
+    published <artifact>   a value in a published artifact (`path`, with `equals`
+                           or `at_least`). Only the build that holds the verified
+                           published manifest can check it; elsewhere it is unknown
+    run       <text>       what a real run must still show and nothing here can check
+  A published or run gap carries `recheck_by`; `--overdue` fails once that date
+  passes. The claim check does not, so a date never stops an unrelated deploy.
+- A closed gap never raises a status. The claim check refuses a record that still
+  lists something the repository now holds. When the published evidence closes the
+  last gap, the record says it is ready for the operator's review. `review` says
+  the same by hand, for a record with no gap left.
 - `claims` asks policies/compliance/claims.rego which records claim more than
   their fields support. The deploy gate (`--claims`) fails on any.
 """
@@ -72,20 +83,30 @@ POLICY = REPO / "policies" / "compliance" / "claims.rego"
 STATUSES = ("Implemented", "Partially Implemented", "Not Demonstrated", "Impractical", "Not Applicable")
 OPERATOR = "Sam Aydlette"
 EVIDENCE_KINDS = ("test", "step", "artifact", "decision")
-WAIT_KINDS = ("test", "step", "artifact", "rule", "run")
-WAIT_STATUSES = ("Not Demonstrated", "Partially Implemented")
+GAP_KINDS = ("test", "step", "artifact", "rule", "ksi", "method", "published", "run")
+GAP_KEYS = {"missing", "until", "reason", "risk", "plan"}
+# Why a gap is still open, by the kind of check that closes it.
+OPEN_BECAUSE = {"test": "Not built yet.", "step": "Not built yet.", "artifact": "Not built yet.",
+                "method": "Not built yet.", "rule": "It depends on another rule that is not met.",
+                "ksi": "Some KSIs are short of two passing methods.",
+                "published": "The published evidence does not show it yet.",
+                "run": "No run has shown it yet."}
+GAP_STATUSES = ("Not Demonstrated", "Partially Implemented")
 SIGNOFF_KEYS = {"by", "on"}
 ACCEPTANCE_KEYS = {"by", "on", "review_by"}
 IMPRACTICAL_KEYS = {"reasons", "why", "cost", "built"}
-PARTIAL_KEYS = {"met", "missing", "reason", "risk", "plan", "by"}
+PARTIAL_KEYS = {"met", "by"}
+REVIEW_KEYS = {"proposed", "why", "on"}
+# Words about what is missing belong in a gap, where a check retires them.
+STALE_RE = re.compile(r"\bmissing:|\bnot (?:yet )?built\b|\bnot yet\b", re.I)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 TOP_KEYS = {"$schema", "$comment", "schema", "basis", "records"}
 RECORD_KEYS = {"frr_id", "status", "implementation", "evidence", "may_rationale", "not_applicable",
-               "not_demonstrated", "impractical", "partial", "proposal", "approval", "acceptance", "waits_on"}
+               "built", "impractical", "partial", "proposal", "approval", "acceptance", "gaps", "review"}
 # The field each status explains itself with; a field for another status is refused.
 STATUS_FIELD = {"Implemented": "implementation", "Partially Implemented": "partial",
-                "Not Demonstrated": "not_demonstrated",
+                "Not Demonstrated": "built",
                 "Impractical": "impractical", "Not Applicable": "not_applicable"}
 EVIDENCE_KEYS = {"kind", "ref"}
 
@@ -211,15 +232,20 @@ def _impractical(v, rid):
         _text(v, k, f"{rid} impractical", required=False)
 
 
+def _present(rec, key, where, required=True):
+    """Text about what exists now. It may not say what is missing: that is a gap's job."""
+    v = _text(rec, key, where, required)
+    if v and STALE_RE.search(v):
+        _fail(f"{where}: {key} says something is missing; record it as a gap, so a check can retire it")
+
+
 def _partial(v, rid):
-    """What is met, what is missing, the reason and the resulting risk to customers
-    (SDR-CSO-FRR: a partial implementation explains both), the plan to Implemented,
-    and its date or TBD."""
+    """What is met, and the date the rest is planned for or TBD. What is missing, its
+    reason, the resulting risk and the plan are in the gaps (SDR-CSO-FRR)."""
     if not isinstance(v, dict) or set(v) != PARTIAL_KEYS:
-        _fail(f"{rid}: partial must be {{met, missing, reason, risk, plan, by}}")
-    for k in ("met", "missing", "reason", "risk", "plan"):
-        _text(v, k, f"{rid} partial")
-    if v["by"] != "TBD" and not (isinstance(v["by"], str) and DATE_RE.match(v["by"])):
+        _fail(f"{rid}: partial must be {{met, by}}")
+    _present(v, "met", f"{rid} partial")
+    if v["by"] != "TBD" and not _date(v["by"]):
         _fail(f"{rid}: partial.by must be a date (YYYY-MM-DD) or TBD")
 
 
@@ -230,31 +256,48 @@ def _date(v):
         return None
 
 
-def _waits_on(items, rid, applicable):
-    """Shape of what a record waits on. Whether an item exists by now is a fact, and
-    what follows from it the claim check's decision."""
-    if not isinstance(items, list) or not items:
-        _fail(f"{rid}: waits_on must be a non-empty list")
-    for w in items:
-        kind = w.get("kind") if isinstance(w, dict) else None
-        keys = EVIDENCE_KEYS | ({"recheck_by"} if kind == "run" else set())
-        if kind not in WAIT_KINDS or set(w) != keys:
-            _fail(f"{rid}: waits_on {w!r} must be {{kind: one of {list(WAIT_KINDS)}, ref}}, and a run adds recheck_by")
-        _text(w, "ref", f"{rid} waits_on")
-        if kind == "run" and not _date(w["recheck_by"]):
-            _fail(f"{rid}: waits_on recheck_by must be a date (YYYY-MM-DD)")
-        # A reference that could never resolve would hide the day its item is built.
-        ref = w["ref"]
-        if (kind == "test" and not TEST_RE.match(ref)) or (kind == "step" and not STEP_RE.match(ref)) \
-                or (kind == "artifact" and not ref.startswith(".well-known/")) \
-                or (kind == "rule" and (ref not in applicable or ref == rid)):
-            _fail(f"{rid}: waits_on names a {kind} no build could satisfy: {ref!r}")
+def _until(u, rid, applicable):
+    kind = u.get("kind") if isinstance(u, dict) else None
+    if kind not in GAP_KINDS:
+        _fail(f"{rid}: a gap's until must name a kind from {list(GAP_KINDS)}")
+    want = set(EVIDENCE_KEYS) | ({"recheck_by"} if kind in ("published", "run") else set())
+    if kind == "published":
+        want |= {"path"} | ({"equals"} if "equals" in u else {"at_least"})
+    if set(u) != want:
+        _fail(f"{rid}: a {kind} check must have exactly {sorted(want)}, not {sorted(u)}")
+    _text(u, "ref", f"{rid} gap")
+    if "recheck_by" in want and not _date(u["recheck_by"]):
+        _fail(f"{rid}: recheck_by must be a date (YYYY-MM-DD)")
+    if kind == "published":
+        _text(u, "path", f"{rid} gap")
+        if "at_least" in u and (type(u["at_least"]) is not int or u["at_least"] < 1):
+            _fail(f"{rid}: at_least must be a whole number of 1 or more")
+    # A reference that could never resolve would hide the day its item is built.
+    ref = u["ref"]
+    if (kind == "test" and not TEST_RE.match(ref)) or (kind == "step" and not STEP_RE.match(ref)) \
+            or (kind in ("artifact", "published") and not re.match(r"^\.well-known/[A-Za-z0-9._-]+$", ref)) \
+            or (kind == "rule" and ref != "*" and (ref not in applicable or ref == rid)) \
+            or (kind == "ksi" and ref != "*") \
+            or (kind == "method" and not re.match(r"^(opa|check):[a-z0-9_-]+$", ref)):
+        _fail(f"{rid}: a gap names a {kind} no build could satisfy: {ref!r}")
+
+
+def validate_gaps(items, rid, applicable, explain):
+    """Shape of a record's gaps. `explain`: each needs its own risk and plan."""
+    if not isinstance(items, list):
+        _fail(f"{rid}: gaps must be a list")
+    for g in items:
+        if not isinstance(g, dict) or not {"missing", "until"} <= set(g) <= GAP_KEYS:
+            _fail(f"{rid}: a gap must have missing and until, and may have reason, risk and plan")
+        for k in ("missing", "reason", "risk", "plan"):
+            _text(g, k, f"{rid} gap", required=k == "missing" or (explain and k in ("risk", "plan")))
+        _until(g["until"], rid, applicable)
 
 
 def validate(doc, applicable, where="data/frr-records.json"):
     """Structural checks. `applicable` is {rule ID: rule} from the corpus."""
-    if not isinstance(doc, dict) or doc.get("schema") != "frr-records/2":
-        _fail(f"{where} is not an frr-records/2 document")
+    if not isinstance(doc, dict) or doc.get("schema") != "frr-records/3":
+        _fail(f"{where} is not an frr-records/3 document")
     if set(doc) - TOP_KEYS:
         _fail(f"{where}: unknown top-level field(s) {sorted(set(doc) - TOP_KEYS)}")
     _text(doc, "basis", "basis")
@@ -281,8 +324,8 @@ def validate(doc, applicable, where="data/frr-records.json"):
                 _fail(f"{rid}: {field} is for {st} records only")
         if status == "Implemented":
             _text(rec, "implementation", rid)
-        for k in ("not_demonstrated", "not_applicable"):
-            _text(rec, k, rid, required=False)
+        _text(rec, "not_applicable", rid, required=False)
+        _present(rec, "built", rid, required=False)
         if "impractical" in rec:
             _impractical(rec["impractical"], rid)
         if status == "Partially Implemented":
@@ -298,10 +341,17 @@ def validate(doc, applicable, where="data/frr-records.json"):
             if not isinstance(ev, dict) or set(ev) != EVIDENCE_KEYS or ev.get("kind") not in EVIDENCE_KINDS \
                     or not isinstance(ev.get("ref"), str) or not ev["ref"]:
                 _fail(f"{rid}: evidence {ev!r} must be {{kind: one of {list(EVIDENCE_KINDS)}, ref}}")
-        if "waits_on" in rec:
-            if status not in WAIT_STATUSES:
-                _fail(f"{rid}: waits_on is for {' and '.join(WAIT_STATUSES)} records only")
-            _waits_on(rec["waits_on"], rid, applicable)
+        if ("gaps" in rec) != (status in GAP_STATUSES):
+            _fail(f"{rid}: {' and '.join(GAP_STATUSES)} records list their gaps, and no other record does")
+        if "gaps" in rec:
+            validate_gaps(rec["gaps"], rid, applicable, status == "Partially Implemented")
+            if any(g["until"]["kind"] == "method" for g in rec["gaps"]):
+                _fail(f"{rid}: a method check is for KSIs only")
+        if "review" in rec:
+            rev = rec["review"]
+            if not isinstance(rev, dict) or set(rev) != REVIEW_KEYS or rev["proposed"] not in STATUSES or not _date(rev["on"]):
+                _fail(f"{rid}: review must be {{proposed: a status, why, on: a date}}")
+            _text(rev, "why", f"{rid} review")
         for k in ("proposal", "approval"):
             if k in rec:
                 _signoff(rec[k], f"{rid} {k}")
@@ -334,55 +384,106 @@ def _step_anywhere(ref, repo=REPO):
     return any(step in _step_names(str(p)) for p in sorted((Path(repo) / ".github" / "workflows").glob("*.y*ml")))
 
 
-def _arrived(w, resolve, statuses, today):
-    """Whether what a record waits on exists by now (for a run: its date passed)."""
-    if w["kind"] == "rule":
-        return statuses.get(w["ref"]) == "Implemented"
-    if w["kind"] == "run":
-        return _date(w["recheck_by"]) < today
-    if w["kind"] == "step":
-        return _step_anywhere(w["ref"])
-    return resolve(w) is None
+MISSING = object()
 
 
-def facts(doc, resolve, ksi_short=None, today=None):
-    """The claim policy's input: each record with its evidence resolved, and what
-    it waits on looked up again."""
-    records = []
-    today = today or datetime.now(timezone.utc).date()
+def _at(doc, path):
+    for key in path.split("."):
+        if not isinstance(doc, dict) or key not in doc:
+            return MISSING
+        doc = doc[key]
+    return doc
+
+
+class Published:
+    """The evidence a published check reads: the verified manifest of what is served now,
+    and this build's copy of each artifact, which this record is published with."""
+
+    def __init__(self, manifest, artifacts):
+        self.served = {a.get("path") for a in (manifest or {}).get("artifacts") or []}
+        self.artifacts = Path(artifacts)
+
+    def shows(self, u):
+        """True or False, or None when it cannot be read."""
+        if not self.served:
+            return None
+        if u["ref"] not in self.served:
+            return False
+        try:
+            value = _at(json.loads((self.artifacts / Path(u["ref"]).name).read_text()), u["path"])
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return None
+        if value is MISSING:
+            return False
+        if "equals" in u:
+            return type(value) is type(u["equals"]) and value == u["equals"]
+        size = len(value) if isinstance(value, (list, dict)) else value
+        return type(size) is int and size >= u["at_least"]
+
+
+def gap_closed(u, resolve, statuses, rid=None, ksi_short=None, published=None, methods=()):
+    """Whether what a gap waits for exists now: True, False, or None when this build cannot tell."""
+    kind, ref = u["kind"], u["ref"]
+    if kind == "rule":
+        if ref == "*":
+            return all(s in ("Implemented", "Not Applicable") for r, s in statuses.items() if r != rid)
+        return statuses.get(ref) == "Implemented"
+    if kind == "ksi":
+        return None if ksi_short is None else not ksi_short
+    if kind == "method":
+        return ref in methods
+    if kind == "published":
+        return published.shows(u) if published else None
+    if kind == "run":
+        return None
+    if kind == "step":
+        return _step_anywhere(ref)
+    return resolve(u) is None
+
+
+def look_up(doc, resolve, ksi_short=None, published=None):
+    """The records with each gap marked closed (True), open (False) or unknown (None)."""
     statuses = {r["frr_id"]: r["status"] for r in doc["records"]}
-    for r in doc["records"]:
+    return {**doc, "records": [
+        {**r, "gaps": [{**g, "closed": gap_closed(g["until"], resolve, statuses, r["frr_id"], ksi_short, published)}
+                       for g in r["gaps"]]} if "gaps" in r else r for r in doc["records"]]}
+
+
+def facts(doc, resolve, ksi_short=None, ksis=None):
+    """The claim policy's input: each record with its evidence resolved and its gaps
+    looked up again, and each KSI's gaps beside the methods registered for it."""
+    records = []
+    for r in look_up(doc, resolve, ksi_short)["records"]:
         rec = {k: v for k, v in r.items() if k != "evidence"}
         rec["evidence"] = []
         for ev in r.get("evidence", []):
             why = resolve(ev)
             rec["evidence"].append({**ev, "resolves": why is None, "why": why or ""})
-        if "waits_on" in r:
-            rec["waits_on"] = [{**w, "arrived": _arrived(w, resolve, statuses, today)} for w in r["waits_on"]]
         records.append(rec)
-    out = {"operator": OPERATOR, "records": records}
+    out = {"operator": OPERATOR, "records": records, "ksis": ksis or []}
     if ksi_short is not None:
         out["ksi_short"] = sorted(ksi_short)
     return out
 
 
-def claims(doc, resolve, ksi_short=None, policy=POLICY, today=None):
-    """[(rule ID, why)] for every record whose fields do not support its status,
+def claims(doc, resolve, ksi_short=None, policy=POLICY, ksis=None):
+    """[(rule or KSI ID, why)] for every record whose fields do not support its status,
     as decided by policies/compliance/claims.rego. `ksi_short` is the KSIs with
     fewer than two automated methods (the deploy supplies it; without it, an
-    Implemented FRC-CSX-VVK is an unsupported claim)."""
-    deny = _triage.evaluate("data.compliance.claims.deny", facts(doc, resolve, ksi_short, today), policy=policy)
+    Implemented FRC-CSX-VVK is an unsupported claim). `ksis` is
+    _ksi_methods.gap_facts(), so a KSI's gaps are held to the same checks."""
+    deny = _triage.evaluate("data.compliance.claims.deny", facts(doc, resolve, ksi_short, ksis), policy=policy)
     if not isinstance(deny, list):
         _fail("the claim policy returned no decision")
     return sorted((d["frr_id"], d["why"]) for d in deny)
 
 
 def overdue(doc, today=None):
-    """[(rule ID, why)] for every run a record waits on whose recheck date has passed."""
+    """[(rule ID, why)] for every gap whose recheck date has passed."""
     today = today or datetime.now(timezone.utc).date()
-    return [(r["frr_id"], f"was to be rechecked by {w['recheck_by']}: {w['ref']}")
-            for r in doc["records"] for w in r.get("waits_on", [])
-            if w["kind"] == "run" and _date(w["recheck_by"]) < today]
+    return [(r["frr_id"], f"was to be rechecked by {g['until']['recheck_by']}: {g['missing']}")
+            for r in doc["records"] for g in r.get("gaps", [])
+            if "recheck_by" in g["until"] and _date(g["until"]["recheck_by"]) < today]
 
 
 def summary(doc, applicable):
@@ -417,11 +518,12 @@ def main(argv=None):
     print(json.dumps(summary(doc, _rules.applicable_provider_rules()), indent=2))
     if args.claims:
         short = json.loads(Path(args.ksi_short).read_text()) if args.ksi_short else None
-        bad = claims(doc, resolver(), short)
+        import _ksi_methods  # it reads this module's gap checks, so it is imported late
+        bad = claims(doc, resolver(), short, ksis=_ksi_methods.gap_facts(resolver()))
         if bad:
             for rid, why in bad:
                 print(f"::error::{rid}: {why}")
-            print(f"{len({rid for rid, _ in bad})} of {len(doc['records'])} record(s) claim more than their fields "
+            print(f"{len({rid for rid, _ in bad})} record(s) claim more than their fields "
                   "support; the deploy does not proceed.", file=sys.stderr)
             return 1
         print("Every record's status is supported by its fields.")

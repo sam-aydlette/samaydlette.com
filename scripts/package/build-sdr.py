@@ -100,22 +100,70 @@ NO_INDEPENDENT_WORK = ("No independent verification or validation was performed 
                        "comments to respond to.")
 
 
-def _partial_text(p):
-    """SDR-CSO-FRR: a partial implementation explains both how the rule is implemented
-    and the reason and resulting risk to customers for what is not."""
-    return (f"Met: {p['met']} Missing: {p['missing']} Reason not fully implemented: {p['reason']} "
-            f"Resulting risk to customers: {p['risk']} {NO_CUSTOMERS} Plan to Implemented: {p['plan']} "
+READY = "Ready for the operator's review"
+
+
+def _why_open(g, statuses):
+    """Why one gap is still open, from the check that closes it."""
+    kind, ref = g["until"]["kind"], g["until"]["ref"]
+    if kind == "published" and g["closed"] is None:
+        return "Not confirmed: this build could not read the published evidence."
+    if g.get("reason"):
+        return g["reason"]
+    if kind == "rule" and ref != "*":
+        return f"It depends on {ref}, which is {statuses.get(ref, 'not recorded')}."
+    return _frr.OPEN_BECAUSE[kind]
+
+
+def open_gaps(rec):
+    return [g for g in rec.get("gaps", []) if g["closed"] is not True]
+
+
+def _seen(rec):
+    """Gaps the published evidence closed since a person last edited the record."""
+    return [g for g in rec.get("gaps", []) if g["closed"] is True]
+
+
+def ready_for_review(rec):
+    """Nothing is left open, and the status is still the operator's to change."""
+    return "gaps" in rec and not open_gaps(rec)
+
+
+def _gaps_text(rec, statuses, partial=False):
+    """What is still missing, written from the gaps whose checks still fail.
+    SDR-CSO-FRR: a partial implementation also explains the reason and the resulting
+    risk to customers, so each of its gaps carries them, with the plan."""
+    left, seen = open_gaps(rec), _seen(rec)
+    parts = [f"Now shown by the evidence: {g['missing']}" for g in seen]
+    if not left:
+        rev = rec.get("review")
+        return " ".join(parts + [f"{READY}: every recorded gap is closed."
+                                 + (f" Proposed: {rev['proposed']}. {rev['why']}" if rev else "")])
+    for n, g in enumerate(left, 1):
+        text = f"Missing{f' ({n} of {len(left)})' if len(left) > 1 else ''}: {g['missing']} "
+        why = _why_open(g, statuses)
+        text += (f"Reason not fully implemented: {why} Resulting risk to customers: {g['risk']} "
+                 f"Plan to Implemented: {g['plan']}" if partial else why)
+        parts.append(text)
+    return " ".join(parts)
+
+
+def _partial_text(rec, statuses):
+    p = rec["partial"]
+    risk = "" if open_gaps(rec) else " Resulting risk to customers: none known, because no gap is recorded."
+    return (f"Met: {p['met']} {_gaps_text(rec, statuses, partial=True)}{risk} {NO_CUSTOMERS} "
             f"Target date: {p['by']}. Not met.")
 
 
-def _frr_item(rec, rule):
+def _frr_item(rec, rule, statuses):
     st = rec["status"]
     if st == "Implemented":
         text = rec["implementation"]
     elif st == "Partially Implemented":
-        text = f"Partially Implemented: {_partial_text(rec['partial'])}"
+        text = f"Partially Implemented: {_partial_text(rec, statuses)}"
     elif st == "Not Demonstrated":
-        text = f"Not Demonstrated: {rec['not_demonstrated']}"
+        text = " ".join(x for x in ("Not Demonstrated:", rec.get("built") and f"In place: {rec['built']}",
+                                    _gaps_text(rec, statuses)) if x)
     elif st == "Impractical":
         imp = rec["impractical"]
         text = (f"Impractical ({', '.join(imp.get('reasons', []))}): {imp.get('why', '')}"
@@ -221,7 +269,7 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
         if part:
             item["ksiImplementation"].append(
                 f"Partially Implemented: {n} automated method{'s pass' if n != 1 else ' passes'} and none fail. "
-                f"{_partial_text(part)}")
+                f"{_partial_text(cut, {})}")
             item["ksiValidation"].append(f"Plan accepted by a senior official: {cut['approval']['by']}, "
                                          f"{cut['approval']['on']}.")
         else:
@@ -236,7 +284,8 @@ def _ksi_item(kid, res, methods_by_key, objective, scope_cut=None):
             + (f"; could not be judged: {', '.join(res['unjudged'])}" if res["unjudged"] else "")
             + (". A measure in place is failing." if res["failing"]
                else ". A measure in place could not judge what it checks." if res["unjudged"]
-               else ". The missing measures are not built yet.")
+               else ".")
+            + (f" {_gaps_text(scope_cut, {})}" if (scope_cut or {}).get("gaps") else "")
             + f" {NOT_FOLLOWED_RISK}")
         item["ksiValidation"].append(f"Verification: {KSI_NOT_ACCEPTED}")
     item["ksiValidation"].append(KSI_AUTOMATION)
@@ -252,12 +301,13 @@ def build_fedramp(frr_doc, applicable, ksi_result, methods, metadata=None, state
     by_key = {m["key"]: m for m in methods}
     statements = ksi_statements() if statements is None else statements
     if scope_cuts is None:
-        scope_cuts = {k["ksi_id"]: k for k in json.loads(_ksi_methods.APPLICABILITY_PATH.read_text())["ksis"]}
+        scope_cuts = _ksi_methods.scope_entries(_frr.resolver())
+    rule_statuses = {r["frr_id"]: r["status"] for r in frr_doc["records"]}
     doc = {
         "$schema": _fedramp_schema.BASES[0] + _fedramp_schema.SCHEMAS["sdr"],
         "certificationPackageOverviewUri": _fedramp_schema.CPO_URI,
         **({"metadata": metadata} if metadata is not None else {}),
-        "fedRampRequirements": [_frr_item(r, applicable[r["frr_id"]]) for r in frr_doc["records"]],
+        "fedRampRequirements": [_frr_item(r, applicable[r["frr_id"]], rule_statuses) for r in frr_doc["records"]],
         "keySecurityIndicators": [_ksi_item(k, v, by_key, statements.get(k), scope_cuts.get(k))
                                   for k, v in sorted(ksi_result["ksis"].items())],
     }
@@ -295,7 +345,9 @@ def status_summary(frr_doc, applicable, ksi_result):
     by = {}
     for v in ksi_result["ksis"].values():
         by[v["status"]] = by.get(v["status"], 0) + 1
-    return {"rules": _frr.summary(frr_doc, applicable),
+    return {"rules": {**_frr.summary(frr_doc, applicable),
+                      # Every recorded gap is closed; the operator decides the status.
+                      "ready_for_review": sorted(r["frr_id"] for r in frr_doc["records"] if ready_for_review(r))},
             "ksis": {"total": len(ksi_result["ksis"]), "by_status": dict(sorted(by.items())),
                      "short_of_two_methods": ksi_result["short"],
                      # Anything not verified is a finding (a check that did not
@@ -355,6 +407,9 @@ def main():
                     help="the published runtime signal (optional: absent or stale earns no live credit)")
     ap.add_argument("--vdr-status", default="vdr-status.json",
                     help="the nightly status beacon (optional: absent or stale earns no nightly credit)")
+    ap.add_argument("--published-manifest", default="published-manifest.json",
+                    help="the verified manifest of what is served now (absent: published gaps stay unconfirmed)")
+    ap.add_argument("--artifacts", default=".", help="directory holding this build's artifacts, for published gaps")
     ap.add_argument("--frr-records", default=str(_frr.DEFAULT_PATH))
     ap.add_argument("--ksi-short-output", default="ksi-short.json",
                     help="KSIs short of two methods, for the claims gate (_frr.py --claims --ksi-short)")
@@ -392,6 +447,9 @@ def main():
     runtime = _ksi_metrics.verified_runtime(a.runtime_signal, now)
     ksi_result, _ = _ksi_metrics.evaluate(deploy_signal=signal, vdr=vdr, beacon=beacon,
                                               runtime_signal=runtime, now=now, methods=methods)
+    # Each gap is looked up again here, so the record's reasons are this build's.
+    frr_doc = _frr.look_up(frr_doc, _frr.resolver(), ksi_result["short"],
+                           _frr.Published(_optional(a.published_manifest), a.artifacts))
     metadata = sdr_metadata(now, commit(), run_url())
     metrics = build_metrics(_ksi_metrics.load(a.ksi_metrics), ksi_result, now)
     fedramp = build_fedramp(frr_doc, applicable, ksi_result, methods, metadata=metadata,
@@ -457,6 +515,8 @@ def _status_lines(sdr):
             f"- FedRAMP rules ({rules['rules']}): "
             + ", ".join(f"{n} {k}" for k, n in rules["by_status"].items())
             + f"; {rules['awaiting_approval']} awaiting the operator's approval",
+            "- Rules with every recorded gap closed, ready for the operator's review: "
+            + (", ".join(f"`{i}`" for i in rules["ready_for_review"]) or "none"),
             f"- Key Security Indicators ({ksis['total']}): "
             + ", ".join(f"{n} {k}" for k, n in ksis["by_status"].items())
             + ". Only Implemented counts as met.",
