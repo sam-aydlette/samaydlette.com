@@ -26,7 +26,7 @@
       "source": {
         "repo": "sam-aydlette/silk-reeling-mirror",
         "branch": "main",
-        "commit": "04e939926b5547bc6f239ed1b298de3bbff0b7dc"
+        "commit": "960609d079746a7b14e54321e36929e5e47ce804"
       },
       "build": {
         "script": "scripts/system/apps/silk-reeling/build.sh",
