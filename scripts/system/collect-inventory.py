@@ -689,7 +689,7 @@ IIW_OVERRIDES = {
         "diagram_label": "IAM — read-only user",
     },
     ("iam_user", "corroboration_collector"): {
-        "function": "Machine user for the independent corroboration collector (corroboration-collector group; access key, no console password)",
+        "function": "Machine user for the independent corroboration collector (corroboration-collector group; no console password)",
         "diagram_label": "IAM — corroboration collector user",
     },
     ("iam_role", "plan"): {

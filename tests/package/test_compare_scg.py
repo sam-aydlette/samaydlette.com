@@ -133,11 +133,31 @@ def test_eq_fact_compares_a_live_value_with_its_deployed_one():
     assert cmp.compare_facts(e, {"trust_policy_sha256": None, "expected_trust_policy_sha256": None}, "r")[0] == "drift"
 
 
+ACCESS_KEYS = next(s for s in REG["settings"] if s["id"] == "access-key-age")["expected"]
+
+
+@pytest.mark.parametrize("active, oldest, result", [
+    (1, 90, "match"), (1, 91, "drift"), (1, None, "drift"), (0, None, "match")])
+def test_an_old_or_undated_access_key_is_drift(active, oldest, result):
+    facts = {"active_access_keys": active, "oldest_active_key_days": oldest, "inactive_access_keys": 1}
+    assert cmp.compare_facts(ACCESS_KEYS, facts, "u")[0] == result
+
+
+def test_access_keys_that_were_not_read_are_not_a_match():
+    assert cmp.compare_facts(ACCESS_KEYS, {}, "u")[0] == "not-read"
+
+
+def test_the_guide_and_the_policy_name_the_same_rotation_window():
+    rego = (REPO / "infrastructure" / "policy" / "runtime_status_iam.rego").read_text()
+    assert f"access_key_max_age_days := {ACCESS_KEYS['assert'][0]['value']}\n" in rego
+
+
 @node
 def test_the_lambda_exports_only_the_named_facts_of_the_selected_components():
     guide = {"version": "9", "settings": [
         {"id": "root-mfa", "expected": next(s for s in REG["settings"] if s["id"] == "root-mfa")["expected"]},
         {"id": "ci-role-trust", "expected": next(s for s in REG["settings"] if s["id"] == "ci-role-trust")["expected"]},
+        {"id": "access-key-age", "expected": ACCESS_KEYS},
         {"id": "github-only", "expected": {"source": "github", "assert": []}},
     ]}
     statuses = [
@@ -150,6 +170,9 @@ def test_the_lambda_exports_only_the_named_facts_of_the_selected_components():
                    "read_errors": ["policies"]}},
         {"component": {"component_id": "iam_role::app", "type": "iam_role", "attributes": {"role_name": "app-role"}},
          "input": {"trust_policy_sha256": "z", "read_errors": []}},
+        {"component": {"component_id": "iam_user::u", "type": "iam_user", "attributes": {}},
+         "input": {"active_access_keys": 1, "inactive_access_keys": 2, "oldest_active_key_days": 7, "mfa_devices": 0,
+                   "read_errors": []}},
     ]
     js = ("const {buildSettingsExport}=require(%s);"
           "process.stdout.write(JSON.stringify(buildSettingsExport(%s,%s,{signal_id:'s',fedramp_id:'F'},"
@@ -158,10 +181,13 @@ def test_the_lambda_exports_only_the_named_facts_of_the_selected_components():
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert out["export_type"] == "security-settings" and out["deploy_signal_id"] == "s" and out["guide_version"] == "9"
     by = {s["id"]: s for s in out["settings"]}
-    assert set(by) == {"root-mfa", "ci-role-trust"}, "only runtime settings are exported"
+    assert set(by) == {"root-mfa", "ci-role-trust", "access-key-age"}, "only runtime settings are exported"
     assert by["root-mfa"]["components"] == [{"component_id": "aws::account::primary",
                                               "facts": {"root_mfa_enabled": True}, "read_errors": []}]
     roles = by["ci-role-trust"]["components"]
     assert [c["component_id"] for c in roles] == ["iam_role::deploy"], "selected by role name"
     assert roles[0]["read_errors"] == ["policies"] and "unlisted_managed_policies" not in roles[0]["facts"]
+    # `report` publishes a fact the comparison does not judge; nothing else is added.
+    assert by["access-key-age"]["components"][0]["facts"] == {
+        "active_access_keys": 1, "inactive_access_keys": 2, "oldest_active_key_days": 7}
     assert "tags" not in json.dumps(out)

@@ -17,6 +17,16 @@ import data.policy.gate
 # Security Best Practices IAM.15; infrastructure/bootstrap/main.tf sets 14).
 password_min_length := 14
 
+# Longest an IAM user's active access key may stay in use before the operator
+# replaces it. IAM cannot rotate a key itself. Operator decision, 2026-12-23.
+# data/secure-configuration.json (access-key-age) publishes the same number.
+access_key_max_age_days := 90
+
+# The IAM users that are a person, by Terraform resource name. Every other user
+# is treated as a machine, so a new one falls under the non-user rule until it
+# is listed here.
+people := {"operator"}
+
 # The only audience the GitHub OIDC provider may accept: AWS STS.
 oidc_audiences := ["sts.amazonaws.com"]
 
@@ -50,6 +60,13 @@ group_policy_drift(r) if nonempty(r, "missing_managed_policies")
 oidc_unexpected(r) if object.get(r, "client_ids", null) != oidc_audiences
 
 oidc_unexpected(r) if object.get(r, "url", null) != oidc_host
+
+# Fails closed: only a known count of zero means there is no key to judge, and an
+# unknown age is overdue.
+access_key_overdue(r) if {
+	object.get(r, "active_access_keys", null) != 0
+	not number_at_most(object.get(r, "oldest_active_key_days", null), access_key_max_age_days)
+}
 
 security_hub_ready(r) if {
 	r.hub_enabled == true
@@ -191,6 +208,62 @@ violations contains violation if {
 		r.name,
 		gate.address_of(r),
 		sprintf("User %s can sign in to the console without MFA", [gate.address_of(r)]),
+	)
+}
+
+# METADATA
+# title: A person's access key is replaced within the rotation window
+# description: >-
+#   A long-lived key that leaks stays usable until someone replaces it. An active key of unknown age fails.
+#   Inactive keys cannot sign a request, so they are counted in the settings export and not judged.
+# custom:
+#   id: iam_user_access_key_overdue
+#   category: infrastructure
+#   severity: MEDIUM
+#   ksi_ids: [KSI-SVC-ASM]
+#   resource_types: [aws_iam_user]
+#   runtime_only: true
+violations contains violation if {
+	r := live("aws_iam_user")
+	gate.attribute_read_ok(r, "access_keys")
+	r.name in people
+	access_key_overdue(r)
+	violation := gate.make_violation(
+		rego.metadata.rule().custom,
+		r.name,
+		gate.address_of(r),
+		sprintf(
+			"User %s has an active access key %s days old; the rotation window is %d days",
+			[gate.address_of(r), json.marshal(object.get(r, "oldest_active_key_days", null)), access_key_max_age_days],
+		),
+	)
+}
+
+# METADATA
+# title: A machine user's access key is replaced within the rotation window
+# description: >-
+#   As iam_user_access_key_overdue, for users that are not a person: the key is how the machine
+#   authenticates, so its age also bears on non-user authentication.
+# custom:
+#   id: iam_machine_user_access_key_overdue
+#   category: infrastructure
+#   severity: MEDIUM
+#   ksi_ids: [KSI-IAM-SNU, KSI-SVC-ASM]
+#   resource_types: [aws_iam_user]
+#   runtime_only: true
+violations contains violation if {
+	r := live("aws_iam_user")
+	gate.attribute_read_ok(r, "access_keys")
+	not r.name in people
+	access_key_overdue(r)
+	violation := gate.make_violation(
+		rego.metadata.rule().custom,
+		r.name,
+		gate.address_of(r),
+		sprintf(
+			"Machine user %s has an active access key %s days old; the rotation window is %d days",
+			[gate.address_of(r), json.marshal(object.get(r, "oldest_active_key_days", null)), access_key_max_age_days],
+		),
 	)
 }
 

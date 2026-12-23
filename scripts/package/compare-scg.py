@@ -51,8 +51,10 @@ def holds(a, facts):
     op = a["op"]
     if op == "eq":
         return v == a["value"]
-    if op == "gte":
-        return isinstance(v, (int, float)) and not isinstance(v, bool) and v >= a["value"]
+    if op in ("gte", "lte"):
+        if not isinstance(v, (int, float)) or isinstance(v, bool):
+            return False
+        return v >= a["value"] if op == "gte" else v <= a["value"]
     if op == "empty":
         return v == []
     if op == "eq_fact":

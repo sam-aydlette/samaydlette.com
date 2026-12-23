@@ -70,8 +70,8 @@ const { CloudTrailClient, GetTrailCommand, GetTrailStatusCommand, ListTagsComman
 const {
     IAMClient, GetRoleCommand, ListRolePoliciesCommand, ListAttachedRolePoliciesCommand, GetRolePolicyCommand,
     GetPolicyCommand, GetPolicyVersionCommand, GetUserCommand, ListUserPoliciesCommand,
-    ListAttachedUserPoliciesCommand, GetLoginProfileCommand, ListMFADevicesCommand, ListGroupPoliciesCommand,
-    ListAttachedGroupPoliciesCommand, GetOpenIDConnectProviderCommand, GetAccountSummaryCommand,
+    ListAttachedUserPoliciesCommand, GetLoginProfileCommand, ListMFADevicesCommand, ListAccessKeysCommand,
+    ListGroupPoliciesCommand, ListAttachedGroupPoliciesCommand, GetOpenIDConnectProviderCommand, GetAccountSummaryCommand,
     GetAccountPasswordPolicyCommand,
 } = require('@aws-sdk/client-iam');
 const { AccessAnalyzerClient, GetAnalyzerCommand } = require('@aws-sdk/client-accessanalyzer');
@@ -115,6 +115,7 @@ const STATUS_OPERATIONS = {
         GetPolicy: GetPolicyCommand, GetPolicyVersion: GetPolicyVersionCommand, GetUser: GetUserCommand,
         ListUserPolicies: ListUserPoliciesCommand, ListAttachedUserPolicies: ListAttachedUserPoliciesCommand,
         GetLoginProfile: GetLoginProfileCommand, ListMFADevices: ListMFADevicesCommand,
+        ListAccessKeys: ListAccessKeysCommand,
         ListGroupPolicies: ListGroupPoliciesCommand, ListAttachedGroupPolicies: ListAttachedGroupPoliciesCommand,
         GetOpenIDConnectProvider: GetOpenIDConnectProviderCommand, GetAccountSummary: GetAccountSummaryCommand,
         GetAccountPasswordPolicy: GetAccountPasswordPolicyCommand,

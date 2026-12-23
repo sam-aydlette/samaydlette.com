@@ -119,6 +119,9 @@ function policySha256(encoded) {
     return crypto.createHash('sha256').update(redact(canonicalize(normalizePolicy(doc))), 'utf8').digest('hex');
 }
 
+// Access key states that cannot sign a request. Any other state counts as active.
+const UNUSABLE_KEY = ['Inactive', 'Expired'];
+
 // The last path segment of an ARN or name, for messages that must not carry ARNs.
 const shortName = (v) => String(v).split('/').pop();
 
@@ -395,6 +398,17 @@ const READERS = {
                 facts.console_access = false;
             }
             facts.mfa_devices = ((await call('iam', 'ListMFADevices', { UserName: name })).MFADevices || []).length;
+        });
+        await attempt(facts, ['access_keys'], 'ListAccessKeys', async () => {
+            // Counts and an age only: a key ID never leaves this block. An answer
+            // without the list throws, so it is a failed read and not "no keys".
+            const keys = (await call('iam', 'ListAccessKeys', { UserName: name })).AccessKeyMetadata;
+            const active = keys.filter((k) => !UNUSABLE_KEY.includes(k.Status));
+            const ages = active.map((k) => daysBetween(k.CreateDate, ctx.now));
+            facts.active_access_keys = active.length;
+            facts.inactive_access_keys = keys.length - active.length;
+            // One undated active key makes the oldest age unknown.
+            facts.oldest_active_key_days = ages.length && !ages.includes(null) ? Math.max(...ages) : null;
         });
     },
 

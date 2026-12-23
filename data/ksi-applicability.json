@@ -115,20 +115,20 @@
       "ksi_id": "KSI-IAM-SNU",
       "status": "Partially Implemented",
       "partial": {
-        "met": "The GitHub OIDC provider is checked daily: CI authenticates with short-lived tokens for the expected audience only.",
-        "missing": "A check on the remaining long-lived machine key.",
-        "reason": "The key-age check is not built yet, and the remaining long-lived machine key is still in use.",
-        "risk": "A leaked long-lived key would stay valid with nothing flagging its age, giving an attacker lasting access.",
-        "plan": "Add a daily live check of access-key age on machine users that fails past a rotation window the operator sets.",
+        "met": "CI authenticates with short-lived GitHub OIDC tokens for the expected audience only, and the age of the remaining machine key is checked. Both are checked daily.",
+        "missing": "Short-lived credentials for the one machine user that still signs in with a long-lived key.",
+        "reason": "The remaining machine key is still in use.",
+        "risk": "A leaked long-lived key could stay valid for up to 90 days, or longer if a replacement is missed.",
+        "plan": "Replace the machine user's key with short-lived role credentials.",
         "by": "TBD"
       },
       "proposal": {
         "by": "AI-drafted",
-        "on": "2026-12-16"
+        "on": "2026-12-23"
       },
       "approval": {
         "by": "Sam Aydlette",
-        "on": "2026-12-16"
+        "on": "2026-12-23"
       }
     },
     {
@@ -195,11 +195,11 @@
       "ksi_id": "KSI-SVC-ASM",
       "status": "Partially Implemented",
       "partial": {
-        "met": "KMS keys and the TLS certificate are checked daily against live AWS. Symmetric KMS keys and the certificate rotate automatically.",
-        "missing": "Automated rotation of IAM access keys and of the asymmetric signing keys, and a check of access-key age.",
-        "reason": "Both kinds of key are replaced by hand, and nothing reports an access key that is overdue.",
-        "risk": "A leaked access key would stay usable until someone replaced it, and an overdue replacement could go unnoticed.",
-        "plan": "Check access-key age daily against a 90-day window, replace the machine user's key with short-lived role credentials, then automate signing-key replacement.",
+        "met": "KMS keys, the TLS certificate and the age of IAM access keys are checked daily against live AWS. Symmetric KMS keys and the certificate rotate automatically.",
+        "missing": "Automated rotation of IAM access keys and of the asymmetric signing keys.",
+        "reason": "Both kinds of key are replaced by hand.",
+        "risk": "A leaked access key could stay usable for up to 90 days, or longer if a replacement is missed.",
+        "plan": "Replace the machine user's key with short-lived role credentials, then automate signing-key replacement.",
         "by": "TBD"
       },
       "proposal": {

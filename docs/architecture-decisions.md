@@ -100,6 +100,7 @@ Secrets in scope:
 
 - **Deployer credentials:** none stored. CI deploys via GitHub OIDC role assumption ([DEC-001](../data/system/decisions.json) (formerly POAM-001), closed 2026-06-15); the ephemeral token exists only for the workflow run. The legacy long-lived access keys and their 90-day rotation procedure were retired with the migration.
 - **Silk Reeling app:** holds no secrets. Its Anthropic API key was removed with the interconnection (SCN-2026-006). The runtime emitter's SC-12 rotation check still covers any Secrets Manager secret the inventory carries; today there are none.
+- **IAM users' access keys:** long-lived, for the operator and the read-only machine users ([DEC-042](../data/system/decisions.json)). The operator replaces them by hand within 90 days; the runtime emitter checks their age daily.
 - **TLS certificate:** ACM-managed, auto-rotated by AWS.
 - **GitHub PATs:** none in use. All GitHub access uses the workflow's `GITHUB_TOKEN` with workflow-scoped permissions, plus the OIDC token for cosign keyless signing (which is ephemeral).
 - **Sigstore signing identity:** ephemeral, generated per-run by Fulcio, never stored anywhere.

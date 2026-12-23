@@ -13,7 +13,10 @@ good := {
 	},
 	"aws_iam_role_policy": {"policy_sha256": "b", "expected_policy_sha256": "b"},
 	"aws_iam_policy": {"policy_sha256": "c", "expected_policy_sha256": "c"},
-	"aws_iam_user": {"direct_policies": [], "console_access": true, "mfa_devices": 1},
+	"aws_iam_user": {
+		"direct_policies": [], "console_access": true, "mfa_devices": 1,
+		"active_access_keys": 1, "inactive_access_keys": 1, "oldest_active_key_days": 90,
+	},
 	"aws_iam_group": {
 		"inline_policy_count": 2, "expected_inline_policy_count": 2,
 		"unlisted_managed_policies": [], "missing_managed_policies": [],
@@ -74,6 +77,33 @@ test_api_only_user_needs_no_mfa if count(ids("aws_iam_user", {"console_access": 
 
 test_unknown_console_access_fails_closed if {
 	"iam_user_console_without_mfa" in ids("aws_iam_user", {"console_access": null, "mfa_devices": 0})
+}
+
+machine_key := "iam_machine_user_access_key_overdue"
+
+person_key := "iam_user_access_key_overdue"
+
+test_machine_key_past_the_window if ids("aws_iam_user", {"oldest_active_key_days": 91}) == {machine_key}
+
+test_operator_key_past_the_window_is_not_a_machine_finding if {
+	ids("aws_iam_user", {"name": "operator", "oldest_active_key_days": 91}) == {person_key}
+}
+
+test_active_key_of_unknown_age_fails_closed if {
+	ids("aws_iam_user", {"oldest_active_key_days": null}) == {machine_key}
+	ids("aws_iam_user", {"name": "operator", "oldest_active_key_days": null}) == {person_key}
+}
+
+test_unknown_key_count_fails_closed if {
+	ids("aws_iam_user", {"active_access_keys": null, "oldest_active_key_days": null}) == {machine_key}
+}
+
+test_no_active_key_is_not_judged if {
+	count(ids("aws_iam_user", {"active_access_keys": 0, "oldest_active_key_days": null})) == 0
+}
+
+test_unread_keys_are_unassessed if {
+	count(ids("aws_iam_user", {"active_access_keys": null, "read_errors": ["access_keys"]})) == 0
 }
 
 test_root_without_mfa if "root_mfa_disabled" in ids("aws_account", {"root_mfa_enabled": false})

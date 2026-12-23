@@ -46,7 +46,7 @@ SETTING_FIELDS = ("id", "account", "operable_by", "setting", "recommended", "imp
 KINDS = ("top-level", "privileged")
 CMVP_STATUSES = ("validated", "not-validated", "not-confirmed")
 SOURCES = ("runtime", "github", "not-observed")
-OPS = ("eq", "gte", "empty", "eq_fact")
+OPS = ("eq", "gte", "lte", "empty", "eq_fact")
 # The facts the nightly's GitHub read reports (scripts/system/check-manual-settings.py evaluate_github).
 GITHUB_FACTS = ("prod_required_reviewers", "evidence_nightly_branches", "main_required_checks",
                 "main_checks_enforced_for")
@@ -65,12 +65,16 @@ def _expected_errors(sid, e):
         errors.append(f"setting {sid!r} has no expected.assert")
     if e["source"] == "runtime" and not (e.get("select") or {}).get("type"):
         errors.append(f"setting {sid!r} selects no inventory type")
+    report = e.get("report", [])
+    if not isinstance(report, list) or not all(isinstance(n, str) and n for n in report) \
+            or (report and e["source"] != "runtime"):
+        errors.append(f"setting {sid!r} expected.report must list runtime fact names")
     for a in asserts + ([e["when"]] if e.get("when") else []):
         if a.get("op") not in OPS:
             errors.append(f"setting {sid!r} op {a.get('op')!r} is not one of {OPS}")
         if not a.get("fact"):
             errors.append(f"setting {sid!r} asserts no fact")
-        if a.get("op") in ("eq", "gte", "eq_fact") and "value" not in a:
+        if a.get("op") in ("eq", "gte", "lte", "eq_fact") and "value" not in a:
             errors.append(f"setting {sid!r} {a.get('op')} has no value")
         if e["source"] == "github" and a.get("fact") not in GITHUB_FACTS:
             errors.append(f"setting {sid!r} names GitHub fact {a.get('fact')!r}, which the nightly does not read")
@@ -235,7 +239,9 @@ def _expected_text(e):
     when = e.get("when")
     lead = f"{e['source']}" + (f" ({e['select']['type']})" if e.get("select") else "")
     return lead + ": " + "; ".join(parts) + (f" where `{when['fact']}` {when['op']} `{json.dumps(when['value'])}`"
-                                              if when else "") + (f". {e['partial']}" if e.get("partial") else "")
+                                              if when else "") + (
+        "; reported, not compared: " + ", ".join(f"`{n}`" for n in e["report"]) if e.get("report") else "") + (
+        f". {e['partial']}" if e.get("partial") else "")
 
 
 def markdown(g):
