@@ -65,6 +65,7 @@ _names_one_signer(r) if {
 #   severity: HIGH
 #   ksi_ids: [KSI-SVC-ASM, KSI-IAM-ELP]
 #   resource_types: [aws_kms_key]
+#   plan_only: true
 violations contains violation if {
 	gate.is_plan_input
 	some r in gate.resources

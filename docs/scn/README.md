@@ -133,3 +133,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-082](SCN-2026-082-runtime-says-what-it-checked.md) | Adaptive | The runtime signal says how many KSIs it really checked live | Open |
 | [SCN-2026-083](SCN-2026-083-notice-deadlines.md) | Adaptive | Each adaptive change's notice shows when it was due and given, and an overdue one fails a daily check | Open |
 | [SCN-2026-087](SCN-2026-087-unjudged-earns-no-credit.md) | Adaptive | A rule that could not judge a resource earns no KSI credit | Open |
+| [SCN-2026-088](SCN-2026-088-plan-only-rules.md) | Adaptive | A rule that reads only the plan is not counted as a live check | Open |

@@ -1,6 +1,7 @@
 """KSI method count: facts (scripts/package/_ksi_methods.py), decision (policies/compliance/ksi.rego)."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -235,6 +236,26 @@ def test_tagging_rules_declare_the_types_the_config_tags():
     rules = {r["id"]: r for r in km.rule_annotations()}
     assert rules["missing_classification_tag"]["resource_types"] == sorted(gate["taggable_types"])
     assert rules["missing_required_tags"]["resource_types"] == sorted(gate["governance_tag_types"])
+
+
+def test_a_rule_that_reads_only_the_plan_says_so():
+    """Without plan_only it would be credited as a live check it can never fail."""
+    found = {}
+    for p in km.OPA_POLICY_DIR.glob("*.rego"):
+        for block in p.read_text().split("# METADATA")[1:]:
+            body = block.split("\n}\n")[0]
+            if "ksi_ids:" in body and re.search(r"^\tgate\.is_plan_input$", body, re.M):
+                found[re.search(r"#   id: (\S+)", body).group(1)] = True
+    assert found
+    assert {r["id"] for r in km.rule_annotations() if r["plan_only"]} == set(found)
+
+
+def test_a_rule_that_reads_only_the_plan_earns_no_live_credit():
+    sig = _signal([[]])
+    sig["components"][0]["attributes"]["tf_type"] = "aws_kms_key"
+    methods = _status(runtime_signal=sig)["ksis"]["KSI-SVC-ASM"]["methods"]
+    names = {m["method"] for m in methods if m["stage"] == "live"}
+    assert "opa:kms_rotation_disabled" in names and "opa:signing_key_signer_not_pinned" not in names
 
 
 def test_a_rule_with_ksis_but_no_resource_types_fails_the_annotation_check(tmp_path):

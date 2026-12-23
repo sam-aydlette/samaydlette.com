@@ -15,7 +15,8 @@
 #              such resource and could judge every one. A resource whose
 #              settings could not be read, or an input the policy could not
 #              use, leaves the rule unjudged there: no credit, no failure, and
-#              a finding. runtime_only rules count at live only.
+#              a finding. runtime_only rules count at live only,
+#              and plan_only rules at plan only.
 #   check      every other mechanism (data/ksi-methods.json), at the stages
 #              the collector observed it: ran, and passed or not.
 #
@@ -48,7 +49,17 @@ types_match(rule, tf_type) if tf_type in rule.resource_types
 
 rule_stages(rule) := {"live"} if rule.runtime_only
 
-rule_stages(rule) := {"plan", "live"} if not rule.runtime_only
+rule_stages(rule) := {"plan"} if {
+	not rule.runtime_only
+	plan_only(rule)
+}
+
+rule_stages(rule) := {"plan", "live"} if {
+	not rule.runtime_only
+	not plan_only(rule)
+}
+
+plan_only(rule) if rule.plan_only
 
 # One OPA-rule method per (rule, stage) that evaluated a matching resource.
 opa_methods contains m if {
