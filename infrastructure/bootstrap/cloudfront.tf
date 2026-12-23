@@ -253,9 +253,8 @@ resource "aws_cloudfront_response_headers_policy" "public_json" {
 
 # Security headers for the Silk Reeling app (/silk-reeling/*). The same
 # transport and framing headers as the site, with a CSP fitted to what the app
-# loads: the MediaPipe runtime and its WebAssembly from jsDelivr (pinned to the
-# tasks-vision version the app bundle pins; move both together), the pose model
-# from Google's model bucket, and the Cognito token endpoint. 'wasm-unsafe-eval'
+# loads: its own files, which include the MediaPipe runtime and its WebAssembly,
+# the pose model from Google's model bucket, and the Cognito token endpoint. 'wasm-unsafe-eval'
 # permits compiling WebAssembly; it does not permit JavaScript eval. The OAuth
 # authorize step is a top-level navigation, so it needs no form-action source.
 # The camera is the one browser feature the app uses.
@@ -284,8 +283,8 @@ resource "aws_cloudfront_response_headers_policy" "silk_reeling" {
     content_security_policy {
       content_security_policy = join("; ", [
         "default-src 'self'",
-        "script-src 'self' 'wasm-unsafe-eval' ${local.silk_reeling_mediapipe}",
-        "connect-src 'self' ${local.silk_reeling_mediapipe} https://storage.googleapis.com/mediapipe-models/ https://${local.silk_reeling_cognito_domain}",
+        "script-src 'self' 'wasm-unsafe-eval'",
+        "connect-src 'self' https://storage.googleapis.com/mediapipe-models/ https://${local.silk_reeling_cognito_domain}",
         "style-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
@@ -320,7 +319,7 @@ resource "aws_cloudfront_response_headers_policy" "silk_reeling" {
       override = true
     }
     # COEP, as on the static site (ZAP 90004-2). credentialless, not require-corp:
-    # the app's cross-origin loads (MediaPipe from jsDelivr, models from
+    # the app's cross-origin loads (the pose model from
     # storage.googleapis.com, Cognito) are either no-cors script loads, which
     # credentialless allows without credentials, or CORS fetches, which COEP
     # does not affect. require-corp would need a CORP header the CDNs do not send.
@@ -532,14 +531,6 @@ locals {
   # The app's Cognito Hosted UI domain, named by the per-deploy stack
   # (local.silk_name in ../silk-reeling.tf).
   silk_reeling_cognito_domain = "${local.domain_dashed}-silk-reeling.auth.${var.aws_region}.amazoncognito.com"
-  # The MediaPipe runtime the app bundle loads, at the version the bundle pins.
-  # During a version bump both the current and the next version are allowed, so
-  # the policy can be applied before the app ships; drop the old one after.
-  silk_reeling_mediapipe_versions = ["0.10.34", "1.1.1"]
-  silk_reeling_mediapipe = join(" ", [
-    for v in local.silk_reeling_mediapipe_versions :
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${v}/"
-  ])
 }
 
 # CloudFront access logs (CKV_AWS_86), through CloudFront's standard logging v2:

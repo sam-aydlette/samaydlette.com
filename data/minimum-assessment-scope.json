@@ -97,7 +97,7 @@
     },
     "app-origins": {
       "reason": "could-change",
-      "why": "Code and data that run in an app user's browser beside the camera."
+      "why": "The pose model the app loads in the user's browser. A changed model would give wrong landmarks; the app checks its hash."
     },
     "software": {
       "reason": "could-change",
@@ -343,13 +343,6 @@
     "ext::anchore-grype-db": {
       "holds": "Its own request logs of the pipeline's download",
       "personal_data": [],
-      "retention": "Set by the third party. Not controlled here."
-    },
-    "ext::jsdelivr": {
-      "holds": "Its own request logs when an app user's browser loads the code",
-      "personal_data": [
-        "User IP address and user agent"
-      ],
       "retention": "Set by the third party. Not controlled here."
     },
     "ext::google-cloud-storage": {
