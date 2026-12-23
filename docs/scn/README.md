@@ -129,3 +129,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-076](SCN-2026-076-align-on-20x.md) | Adaptive | The package aligns on FedRAMP 20x: the Rev5 control mapping is removed | Closed 2026-12-21, verified |
 | [SCN-2026-077](SCN-2026-077-reconcile-split.md) | Adaptive | The reconciliation gate splits into system, package and trust gates | Closed 2026-12-21, verified |
 | [SCN-2026-078](SCN-2026-078-deploy-split.md) | Adaptive | The deploy splits into system, package and trust workflows, each signing what it builds | Closed 2026-12-22, verified |
+| [SCN-2026-087](SCN-2026-087-unjudged-earns-no-credit.md) | Adaptive | A rule that could not judge a resource earns no KSI credit | Open |

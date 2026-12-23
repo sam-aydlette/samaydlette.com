@@ -40,6 +40,50 @@ test_another_rules_violation_does_not_fail_this_one if {
 	r.ksis["KSI-A"].status == "Implemented"
 }
 
+test_an_unread_resource_leaves_its_rules_unjudged if {
+	r := run({"rules": [s3_rule], "observations": [
+		obs("plan", "aws_s3_bucket", []),
+		obs("live", "aws_s3_bucket", []),
+		obs("live", "aws_s3_bucket", ["resource_read_error"]),
+	]})
+	k := r.ksis["KSI-A"]
+	k.passing == 1
+	k.failing == []
+	k.unjudged == ["opa:versioning_disabled@live"]
+	k.status == "Partially Implemented"
+	["unjudged", "opa:versioning_disabled", "live"] in kinds(r)
+	not ["failed", "opa:versioning_disabled", "live"] in kinds(r)
+}
+
+test_each_way_of_not_judging_earns_no_credit if {
+	every id in ["resource_read_error", "config_error", "input_error"] {
+		r := run({"rules": [s3_rule], "observations": [obs("live", "aws_s3_bucket", [id])]})
+		r.ksis["KSI-A"].passing == 0
+		r.ksis["KSI-A"].status == "Not Demonstrated"
+	}
+}
+
+test_a_violation_outranks_an_unread_resource if {
+	r := run({"rules": [s3_rule], "observations": [
+		obs("live", "aws_s3_bucket", ["versioning_disabled"]),
+		obs("live", "aws_s3_bucket", ["resource_read_error"]),
+	]})
+	r.ksis["KSI-A"].failing == ["opa:versioning_disabled@live"]
+	r.ksis["KSI-A"].unjudged == []
+}
+
+test_an_unread_resource_of_another_type_changes_nothing if {
+	r := run({"rules": [s3_rule], "observations": [obs("live", "aws_s3_bucket", []), obs("live", "aws_kms_key", ["resource_read_error"])]})
+	r.ksis["KSI-A"].passing == 1
+	r.ksis["KSI-A"].unjudged == []
+}
+
+test_the_read_error_rule_itself_fails if {
+	r := run({"rules": [read_rule], "observations": [obs("live", "aws_kms_key", ["resource_read_error"])]})
+	r.ksis["KSI-B"].failing == ["opa:resource_read_error@live"]
+	r.ksis["KSI-B"].unjudged == []
+}
+
 test_runtime_only_rules_count_at_live_only if {
 	r := run({"rules": [read_rule], "observations": [obs("plan", "aws_s3_bucket", []), obs("live", "aws_kms_key", [])]})
 	r.ksis["KSI-B"].methods == [{"method": "opa:resource_read_error", "stage": "live", "passed": true}]

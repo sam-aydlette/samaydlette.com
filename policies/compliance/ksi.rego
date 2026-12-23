@@ -12,7 +12,10 @@
 #   OPA rule   counts for each KSI in its custom.ksi_ids, at a stage, when that
 #              stage evaluated a resource of a type in custom.resource_types
 #              (`*` any). It passes there when it reported no violation on any
-#              such resource. runtime_only rules count at live only.
+#              such resource and could judge every one. A resource whose
+#              settings could not be read, or an input the policy could not
+#              use, leaves the rule unjudged there: no credit, no failure, and
+#              a finding. runtime_only rules count at live only.
 #   check      every other mechanism (data/ksi-methods.json), at the stages
 #              the collector observed it: ran, and passed or not.
 #
@@ -62,13 +65,32 @@ opa_methods contains m if {
 	}
 }
 
-default opa_passed(_, _) := true
+default opa_passed(_, _) := false
 
-opa_passed(rule, stage) := false if {
+opa_passed(rule, stage) if {
+	not opa_fired(rule, stage)
+	not opa_unjudged(rule, stage)
+}
+
+opa_fired(rule, stage) if {
 	some o in input.observations
 	o.stage == stage
 	types_match(rule, o.tf_type)
 	rule.id in o.violation_ids
+}
+
+# What the gate reports when it could not judge a resource
+# (infrastructure/policy/gate.rego). The report names the resource, not the
+# rules it silenced, so every rule on that resource's type is unjudged.
+could_not_judge := {"resource_read_error", "config_error", "input_error"}
+
+opa_unjudged(rule, stage) if {
+	not opa_fired(rule, stage)
+	some o in input.observations
+	o.stage == stage
+	types_match(rule, o.tf_type)
+	some id in o.violation_ids
+	id in could_not_judge
 }
 
 check_methods contains m if {
@@ -104,7 +126,19 @@ methods_for(id) := sort([{"method": m.method, "stage": m.stage, "passed": m.pass
 
 passing(id) := count([m | some m in methods_for(id); m.passed])
 
-failing(id) := [sprintf("%s@%s", [m.method, m.stage]) | some m in methods_for(id); not m.passed]
+unjudged(id) := sort([sprintf("opa:%s@%s", [rule.id, stage]) |
+	some rule in input.rules
+	id in rule.ksi_ids
+	some stage in rule_stages(rule)
+	opa_unjudged(rule, stage)
+])
+
+failing(id) := [name |
+	some m in methods_for(id)
+	not m.passed
+	name := sprintf("%s@%s", [m.method, m.stage])
+	not name in unjudged(id)
+]
 
 status(id) := "Not Applicable" if approved_na(id)
 
@@ -168,6 +202,7 @@ ksis := {id: {
 	"methods": methods_for(id),
 	"passing": passing(id),
 	"failing": failing(id),
+	"unjudged": unjudged(id),
 } |
 	some id in input.ksis
 }
@@ -182,7 +217,8 @@ short := sort([id |
 
 # Anything that could not be verified is a finding, never a quiet loss of
 # credit: a check that did not run, a rule with nothing to evaluate at a stage
-# (an inventory gap), and a method that ran and failed.
+# (an inventory gap), a rule that could not judge a resource, and a method that
+# ran and failed.
 findings contains {
 	"kind": "not-run",
 	"method": sprintf("check:%s", [c.key]),
@@ -216,6 +252,25 @@ findings contains {
 } if {
 	some m in methods
 	not m.passed
+	not sprintf("%s@%s", [m.method, m.stage]) in unjudged_methods
+}
+
+unjudged_methods := {sprintf("opa:%s@%s", [rule.id, stage]) |
+	some rule in input.rules
+	some stage in rule_stages(rule)
+	opa_unjudged(rule, stage)
+}
+
+findings contains {
+	"kind": "unjudged",
+	"method": sprintf("opa:%s", [rule.id]),
+	"stage": stage,
+	"ksis": rule.ksi_ids,
+	"why": "a resource of its types could not be read or judged",
+} if {
+	some rule in input.rules
+	some stage in rule_stages(rule)
+	opa_unjudged(rule, stage)
 }
 
 findings contains {
