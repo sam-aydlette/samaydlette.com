@@ -4,6 +4,7 @@ import copy
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -110,6 +111,19 @@ BAD_SHAPES = {
     "partial with a blank risk": {"status": "Partially Implemented", "implementation": None,
                                   "partial": {"met": "m", "missing": "x", "reason": "r", "risk": " ", "plan": "p",
                                               "by": "TBD"}},
+    "waiting on an implemented record": {"waits_on": [{"kind": "artifact", "ref": ".well-known/x.json"}]},
+    **{f"waiting on {name}": {"status": "Not Demonstrated", "implementation": None, "not_demonstrated": "m",
+                              "waits_on": waits}
+       for name, waits in {
+           "nothing": [],
+           "an unknown kind": [{"kind": "hunch", "ref": "x"}],
+           "a count of tests": [{"kind": "test", "ref": "4 test(s)"}],
+           "an artifact outside the published set's folder": [{"kind": "artifact", "ref": "trust-manifest.json"}],
+           "a rule that does not exist": [{"kind": "rule", "ref": "X-NONE"}],
+           "itself": [{"kind": "rule", "ref": "X-ONE"}],
+           "a run with no date": [{"kind": "run", "ref": "a published report"}],
+           "a run with an impossible date": [{"kind": "run", "ref": "a report", "recheck_by": "2027-02-30"}],
+       }.items()},
     "partial on an implemented record": {"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "TBD"}},
 }
 
@@ -219,3 +233,52 @@ def test_every_decision_the_register_cites_is_a_decision_record():
     records = doc if isinstance(doc, list) else doc.get("decisions") or doc["records"]
     cited = set(re.findall(r"DEC-\d+", (REPO / "data" / "frr-records.json").read_text()))
     assert cited <= {r["id"] for r in records}
+
+
+# --- what a record waits on: it cannot stay on the list once it is built ----------------
+
+def _waiting(kind, ref, **extra):
+    return _doc({"frr_id": "X-ONE", "status": "Not Demonstrated", "not_demonstrated": "m",
+                 "waits_on": [{"kind": kind, "ref": ref, **extra}]})
+
+
+@pytest.mark.parametrize("kind,ref", [
+    ("artifact", ".well-known/ksi-signal.json"),
+    ("test", GOOD_TEST),
+    # The case that went unnoticed: the step was built, then moved to another workflow.
+    ("step", "deploy-with-opa.yml#Build Significant Change Notifications and the evaluation log"),
+])
+def test_a_missing_item_that_exists_now_fails_the_claim_check(kind, ref, resolve):
+    assert _frr.claims(_waiting(kind, ref), resolve) == [
+        ("X-ONE", f'waits on {kind} "{ref}", which exists now: recheck this record')]
+
+
+@pytest.mark.parametrize("kind,ref", [
+    ("artifact", ".well-known/made-up.json"),
+    ("test", "tests/package/test_frr_records.py::test_that_nobody_wrote"),
+    ("step", "deploy-with-opa.yml#No such step"),
+])
+def test_an_item_still_missing_passes(kind, ref, resolve):
+    assert _frr.claims(_waiting(kind, ref), resolve) == []
+
+
+def test_a_rule_it_waits_on_counts_once_implemented(resolve):
+    doc = _waiting("rule", "X-TWO")
+    doc["records"].append({**_ok("X-TWO"), "status": "Impractical"})
+    assert "X-ONE" not in dict(_frr.claims(doc, resolve))
+    doc["records"][1]["status"] = "Implemented"
+    assert "X-TWO" in dict(_frr.claims(doc, resolve))["X-ONE"]
+
+
+def test_a_run_nobody_rechecked_is_overdue_after_its_date_and_blocks_no_deploy(resolve):
+    doc = _waiting("run", "the first published report", recheck_by="2027-01-31")
+    assert _frr.overdue(doc, today=date(2027, 1, 31)) == []
+    assert _frr.overdue(doc, today=date(2027, 2, 1)) == [
+        ("X-ONE", "was to be rechecked by 2027-01-31: the first published report")]
+    assert _frr.claims(doc, resolve, today=date(2027, 2, 1)) == []
+
+
+def test_a_not_demonstrated_record_must_name_what_it_waits_on(resolve):
+    doc = _waiting("artifact", ".well-known/made-up.json")
+    del doc["records"][0]["waits_on"]
+    assert _frr.claims(doc, resolve) == [("X-ONE", "Not Demonstrated without a checkable item it waits on")]

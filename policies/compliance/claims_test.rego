@@ -12,6 +12,8 @@ ok_ev := {"kind": "test", "ref": "tests/test_x.py::test_y", "resolves": true, "w
 
 bad_ev := {"kind": "step", "ref": "deploy-with-opa.yml#Gone", "resolves": false, "why": "no step named 'Gone'"}
 
+waiting := {"kind": "artifact", "ref": ".well-known/x.json", "arrived": false}
+
 denies(rec) := {d.why | some d in claims.deny with input as {"operator": op, "records": [rec]}}
 
 denies_ksi(rec, short) := {d.why | some d in claims.deny with input as {"operator": op, "records": [rec], "ksi_short": short}}
@@ -23,7 +25,7 @@ test_implemented_with_resolving_evidence if {
 }
 
 test_not_demonstrated_saying_what_is_missing if {
-	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "no inbox yet"})) == 0
+	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "no inbox yet", "waits_on": [waiting]})) == 0
 }
 
 partial_rec := {
@@ -83,7 +85,7 @@ test_implemented_with_a_scope_cut_block if {
 }
 
 test_unresolved_evidence_on_any_status if {
-	denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "evidence": [bad_ev]}) == {"step evidence \"deploy-with-opa.yml#Gone\" does not resolve: no step named 'Gone'"}
+	denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "evidence": [bad_ev]}) == {"step evidence \"deploy-with-opa.yml#Gone\" does not resolve: no step named 'Gone'"}
 }
 
 test_two_methods_rule_without_a_count if {
@@ -146,13 +148,42 @@ test_approval_on_an_implemented_record if {
 acc := {"by": op, "on": "2026-11-09", "review_by": "2027-11-09"}
 
 test_an_accepted_gap_is_supported if {
-	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "acceptance": acc})) == 0
+	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "acceptance": acc})) == 0
 }
 
 test_only_the_operator_accepts_a_gap if {
-	"accepted by \"An Agent\": only the operator accepts a gap" in denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "acceptance": object.union(acc, {"by": "An Agent"})})
+	"accepted by \"An Agent\": only the operator accepts a gap" in denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "acceptance": object.union(acc, {"by": "An Agent"})})
 }
 
 test_acceptance_is_for_not_demonstrated_only if {
 	"an acceptance on a record whose status is Implemented" in denies({"frr_id": "A", "status": "Implemented", "evidence": [ok_ev], "acceptance": acc})
+}
+
+# --- what a record waits on ---------------------------------------------------
+
+nd(waits) := {"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": waits}
+
+test_not_demonstrated_needs_a_checkable_item if {
+	denies(object.remove(nd([waiting]), ["waits_on"])) == {"Not Demonstrated without a checkable item it waits on"}
+}
+
+test_a_missing_item_that_now_exists_is_denied if {
+	denies(nd([object.union(waiting, {"arrived": true})])) == {"waits on artifact \".well-known/x.json\", which exists now: recheck this record"}
+}
+
+test_a_partial_record_waiting_on_a_built_item_is_denied if {
+	rec := object.union(partial_rec, {"waits_on": [{"kind": "rule", "ref": "B", "arrived": true}]})
+	denies(rec) == {"waits on rule \"B\", which exists now: recheck this record"}
+}
+
+test_a_run_past_its_recheck_date_is_not_denied if {
+	run := {"kind": "run", "ref": "a published report", "recheck_by": "2027-01-31", "arrived": true}
+	count(denies(nd([run]))) == 0
+}
+
+test_two_methods_rule_is_rechecked_when_no_ksi_is_short if {
+	rec := {"frr_id": "FRC-CSX-VVK", "status": "Not Demonstrated", "not_demonstrated": "x"}
+	denies_ksi(rec, []) == {"every KSI now has two automated methods: recheck this record"}
+	count(denies_ksi(rec, ["KSI-CNA-RNT"])) == 0
+	count(denies(rec)) == 0
 }

@@ -14,7 +14,8 @@
 #                     a real mechanism covers part of the rule, with evidence;
 #                     the record says what is met, what is missing, the plan to
 #                     Implemented and its date (or TBD). Not met
-#   Not Demonstrated  buildable, not built yet; the record says what is missing
+#   Not Demonstrated  buildable, not built yet; the record says what is missing,
+#                     in words and as items every build looks up again
 #   Impractical       one engineer with cheap AWS cannot meet it; the record
 #                     names the reason (one-person, no-budget with its cost,
 #                     no-outside-party) and what was built anyway
@@ -102,6 +103,35 @@ deny contains {"frr_id": r.frr_id, "why": "Not Demonstrated without saying what 
 	r.status == "Not Demonstrated"
 	not r.not_demonstrated
 }
+
+# FRC-CSX-VVK waits on a count the deploy supplies, not on something to build.
+deny contains {"frr_id": r.frr_id, "why": "Not Demonstrated without a checkable item it waits on"} if {
+	some r in input.records
+	r.status == "Not Demonstrated"
+	r.frr_id != two_methods_rule
+	count(object.get(r, "waits_on", [])) == 0
+}
+
+deny contains {"frr_id": r.frr_id, "why": msg} if {
+	some r in input.records
+	r.frr_id == two_methods_rule
+	r.status != "Implemented"
+	input.ksi_short == []
+	msg := "every KSI now has two automated methods: recheck this record"
+}
+
+# --- a record may not say something is missing after it is built -------------
+
+deny contains {"frr_id": r.frr_id, "why": msg} if {
+	some r in input.records
+	some w in object.get(r, "waits_on", [])
+	w.arrived
+	w.kind != "run"
+	msg := sprintf("waits on %s %q, which exists now: recheck this record", [w.kind, w.ref])
+}
+
+# A run's passed recheck date is not a false claim: nothing in the record became
+# untrue. `_frr.py --overdue` reports it, so a date cannot stop a deploy.
 
 # --- Impractical -------------------------------------------------------------
 

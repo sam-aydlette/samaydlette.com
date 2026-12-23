@@ -84,7 +84,7 @@ See README "Conscious Trade-offs for Budget Reality." Excluded controls (WAF, mu
 
 - Continue current control set
 - Verify runtime emitter has produced at least one drift signal event in a controlled test (deliberately misconfigure a non-production resource and confirm the daily Lambda flags it)
-- Close [DEC-001](../data/decisions.json) (formerly POAM-001) by completing the GitHub OIDC migration: done 2026-06-15 (#102, #106; SCN-2026-051), so the key-rotation cadence below no longer applies
+- Close [DEC-001](../data/system/decisions.json) (formerly POAM-001) by completing the GitHub OIDC migration: done 2026-06-15 (#102, #106; SCN-2026-051), so the key-rotation cadence below no longer applies
 - Consider whether OSCAL artifact should be signed independently or covered by the same Sigstore bundle as the KSI signal
 - Cost target: maintain recurring overhead on the order of $30/year (KMS key, Secrets Manager, Route 53; serverless compute within the free tier)
 
@@ -104,7 +104,7 @@ Per CR26 `CCM-QTR-MTG`, the operator records a quarterly review of the runtime K
 
 ## AWS access key rotation log
 
-Retired 2026-06-15. The 90-day rotation was the compensating control while [DEC-001](../data/decisions.json) (formerly POAM-001) was open; the deployer's access keys were deleted when CI moved to GitHub OIDC (#102, #106; SCN-2026-051), before the first rotation fell due. The log is kept as history.
+Retired 2026-06-15. The 90-day rotation was the compensating control while [DEC-001](../data/system/decisions.json) (formerly POAM-001) was open; the deployer's access keys were deleted when CI moved to GitHub OIDC (#102, #106; SCN-2026-051), before the first rotation fell due. The log is kept as history.
 
 | Rotation date | Trigger | Outcome | Notes |
 | --- | --- | --- | --- |

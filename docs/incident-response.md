@@ -26,14 +26,14 @@ Active detection sources:
 - **AWS:** root-account email for billing anomalies, AWS Health Dashboard, CloudTrail (account-wide)
 - **The runtime KSI emitter:** publishes `/.well-known/ksi-signal-runtime.json` daily; drift against the deploy-time signal is the strongest single drift indicator the system produces
 - **The evidence SLA watchdog:** CloudWatch alarms email the operator through SNS when the published VDR passes 24 hours old, the runtime signal passes 26 hours, or the evidence nightly fails or stops reporting. Response steps: [`docs/runbooks/evidence-sla-alarm.md`](runbooks/evidence-sla-alarm.md)
-- **External report:** the mailbox listed in [`/.well-known/security.txt`](../website/.well-known/security.txt)
+- **External report:** a message to the contact listed in [`/.well-known/security.txt`](../website/.well-known/security.txt)
 - **Personal vigilance:** reading the actual site
 
 ## Triage and response procedures
 
 1. **Confirm.** Compare the runtime KSI signal at `/.well-known/ksi-signal-runtime.json` against the deploy-time signal. Any unexplained `result: "fail"` validation, or any component drift, is high-confidence signal of a real change.
 2. **Contain.**
-   - **Credential compromise (AWS):** rotate the IAM access keys via the IAM console; revoke any active sessions; rotate the GitHub Actions secret holding the credentials.
+   - **Credential compromise (AWS):** for an IAM user, rotate its access keys in the IAM console and revoke any active sessions. GitHub Actions stores no AWS key: each workflow assumes a role through GitHub OIDC, so for a workflow, revoke the role's active sessions and correct its trust policy.
    - **Credential compromise (GitHub):** revoke any compromised PATs; rotate the workflow's `GITHUB_TOKEN` is automatic per-run; reset OAuth grants if external apps are involved.
    - **Content compromise:** revert via `git`, push to `main`, and approve the `prod` deploy. S3 versioning preserves the prior state; CloudFront invalidation refreshes the edge.
    - **Supply-chain compromise:** pin the offending dependency to a known-good version, redeploy, and file a Dependabot suppression if the alert source is the GitHub Advisory Database.
@@ -115,7 +115,7 @@ Single-tier. Author → author. External escalations:
 
 - **AWS Support** — if the issue is AWS-side (account, billing, service-level)
 - **GitHub Support** — if the issue is GitHub-side (account, repo, workflow infrastructure)
-- The mailbox in `security.txt` for acknowledging external reporters
+- The contact in `security.txt` for acknowledging external reporters
 
 There is no actual FedRAMP authorization in scope, so the FedRAMP Security Inbox (FSI) and Incident Communications Procedures (ICP) do not apply.
 
