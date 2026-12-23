@@ -14,7 +14,15 @@
 # around them carries this build's inventory signal_id. Fail-closed: a row with
 # a missing field, a bad date or an unknown change type stops the build.
 #
-#   build-scn.py --scn-register ../docs/scn/scn-register.csv --ksi-signal ksi-signal.json
+# Each finished adaptive change also states when its notice was due and when it
+# was given (SCN-ADP-NTF). The given date is carried from the previous published
+# file. A notice published as late keeps that result and its dates, whatever the
+# register says later. If the published file cannot be read, the build stops
+# unless the published manifest shows there never was one. Because this file is
+# the notice, it can never list one as overdue; check-scn-deadlines.py finds those.
+#
+#   build-scn.py --scn-register ../docs/scn/scn-register.csv --ksi-signal ksi-signal.json \
+#     --previous previous-scn.json --published-manifest published-manifest.json     # both signature verified
 # =============================================================================
 
 import argparse
@@ -22,14 +30,17 @@ import csv
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import date, datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import _fedramp_schema as fs  # noqa: E402
+import _rules  # noqa: E402
 from _common import commit as _commit, fedramp_id  # noqa: E402
+from _ocr_calendar import add_business_days  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 SCN_DIR = REPO / "docs" / "scn"
@@ -50,9 +61,22 @@ RETENTION = ("Every notification since the first is kept; register rows are neve
              "12 months).")
 
 
+ON_TIME, LATE, NOT_DUE = "on time", "late", "not yet due"
+NOTICE_METHOD = (
+    "SCN-ADP-NTF: notice is due {n} business days after an adaptive change finishes. A notice counts as given on "
+    "the UTC date of the first build published here that shows the change as finished. Where that build is not "
+    "known, the date is a day by which the notice is known to have been published, so it may have been given "
+    "earlier. Business days are Monday to Friday; federal holidays are not skipped, so a due date can be "
+    "earlier than FedRAMP's count but never later. Notifications were first published on 2026-12-18. Before that, "
+    "changes were recorded only in the public repository, which is not counted as notice here. A notice "
+    "published as late stays late, on the dates it was judged by, if the change's finish date is edited later. A change that "
+    "finished but is not recorded as finished cannot be seen by this check.")
+
+
 # The registers this script reads. The shared library (scripts/lib/) names no
 # repository path, so the caller passes them in.
 SYSTEM_PROFILE = REPO / "data" / "system-profile.json"
+FIRST_NOTICES = REPO / "data" / "package" / "scn-first-notices.json"
 
 
 def _fail(msg):
@@ -99,6 +123,8 @@ def notification(row, fid, scn_dir=SCN_DIR):
     for name, d in (("date_initiated", start), ("date_finished", finish)):
         if d and not DATE.match(d):
             _fail(f"{sid}: {name} {d!r} is not a date")
+    if row["status"].strip().lower().startswith("closed") and not finish:
+        _fail(f"{sid} is closed with no date_finished, so its notice has no due date (SCN-ADP-NTF)")
     record = RECORD_BASE + record_file(sid, scn_dir)
     plan = {"summary": row["plan_and_timeline"].strip(), "plannedStart": start}
     if finish:
@@ -131,12 +157,116 @@ def notification(row, fid, scn_dir=SCN_DIR):
     return n
 
 
+def _day(value, where):
+    try:
+        return date.fromisoformat(value[:10])
+    except (TypeError, ValueError):
+        _fail(f"{where}: {value!r} is not a date")
+
+
+def load_first_notices(path=FIRST_NOTICES):
+    """{scn id: (date given, evidence)} for the notices given before this file carried the dates."""
+    try:
+        doc = json.loads(Path(path).read_text())
+        if doc["schema"] != "scn-first-notices/1":
+            raise ValueError("not scn-first-notices/1")
+        return {i: (_day(d["given"], path), f"published by the deploy of commit {d['commit'][:7]}")
+                for d in doc["deploys"] for i in d["scn_ids"]}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        _fail(f"{path}: {e}")
+
+
+def load_published(path):
+    """The published file, which the caller has already verified."""
+    try:
+        doc = json.loads(Path(path).read_text())
+        notes = {n["providerExtensions"]["scnId"]: n for n in doc["notifications"]}
+        if not notes:
+            raise ValueError("no notifications")
+        return {"commit": doc["commit"], "emitted": _day(doc["emitted_at"], path), "notes": notes}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        _fail(f"{path} is not a published notifications file: {type(e).__name__} {e}")
+
+
+def _none_published(manifest):
+    """Stop unless the published manifest shows no notifications were ever published. The site answers 404 for a
+    refused read too, so a missing file alone would date every notice again."""
+    try:
+        listed = {e["path"] for e in json.loads(Path(manifest).read_text())["artifacts"]}
+        if not listed:
+            raise ValueError("it lists nothing")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        _fail(f"the published notifications could not be fetched, and no manifest shows there are none ({e})")
+    if f".well-known/{JSON_NAME}" in listed:
+        _fail(f"the published manifest lists {JSON_NAME}, but it could not be fetched; refusing to date notices again")
+
+
+def given_in(published, sid, finish):
+    """(date, evidence) of the notice in the published file, or None when it holds none. A notification that does
+    not show the change as finished, or that was given before this finish date, is not notice of it."""
+    n = (published or {"notes": {}})["notes"].get(sid)
+    if not n or not n["planAndTimeline"].get("plannedCompletion"):
+        return None
+    notice = n["providerExtensions"].get("notice")
+    if notice:
+        got = (_day(notice.get("given"), f"published {sid}"), notice.get("evidence"))
+    else:  # published before the file carried notice dates
+        got = (published["emitted"], f"published by the deploy of commit {str(published['commit'])[:7]}")
+    return got if got[0] >= finish else None
+
+
+def notice(n, given):
+    """What a finished change's notification says of its own timing. `given` is (date, evidence)."""
+    finish = date.fromisoformat(n["planAndTimeline"]["plannedCompletion"])
+    due = add_business_days(finish, _rules.adaptive_notice_business_days())
+    return {"rule": "SCN-ADP-NTF", "finished": finish.isoformat(), "due": due.isoformat(), "given": given[0].isoformat(),
+            "result": ON_TIME if given[0] <= due else LATE, "evidence": given[1]}
+
+
+def published_late(published, sid, first):
+    """The notice the published file holds for this change, when it was late; judged on the published finish date
+    if the file is from before it carried notices."""
+    n = (published or {"notes": {}})["notes"].get(sid)
+    if not n:
+        return None
+    t = n["providerExtensions"].get("notice")
+    finish = n["planAndTimeline"].get("plannedCompletion")
+    if not t and finish and n["changeType"] == "Adaptive":
+        known = (first or {}).get(sid)
+        if not known or known[0] < date.fromisoformat(finish):
+            known = given_in(published, sid, date.fromisoformat(finish))
+        t = notice(n, known) if known else None
+    return t if t and t.get("result") == LATE else None
+
+
+def _add_notices(notes, now, commit, published, first):
+    gone = sorted(set((published or {"notes": {}})["notes"]) - {n["providerExtensions"]["scnId"] for n in notes})
+    if gone:
+        _fail(f"published notifications are missing from the register: {gone}; rows are never deleted (SCN-CSO-HIS)")
+    today = (now.astimezone(timezone.utc).date(), f"published by the deploy of commit {str(commit)[:7]}")
+    for n in notes:
+        x, finish = n["providerExtensions"], n["planAndTimeline"].get("plannedCompletion")
+        late = published_late(published, x["scnId"], first)
+        if late:
+            x["notice"] = late
+            continue
+        if n["changeType"] != "Adaptive":
+            continue
+        if not finish:
+            x["notice"] = {"rule": "SCN-ADP-NTF", "result": NOT_DUE}
+            continue
+        known = (first or {}).get(x["scnId"])
+        if not known or known[0] < date.fromisoformat(finish):
+            known = given_in(published, x["scnId"], date.fromisoformat(finish))
+        x["notice"] = notice(n, known or today)
+
+
 def _sort_key(n):
     p = n["planAndTimeline"]
     return (p.get("plannedCompletion") or p["plannedStart"], n["providerExtensions"]["scnId"])
 
 
-def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
+def build(rows, signal_id, now, commit, scn_dir=SCN_DIR, published=None, first=None):
     fid = fedramp_id(SYSTEM_PROFILE)
     notes = [n for n in (notification(r, fid, scn_dir) for r in rows) if n]
     notes.sort(key=_sort_key, reverse=True)
@@ -144,6 +274,8 @@ def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
         _fail(f"duplicate SCN ids: {dupes}")
+    _add_notices(notes, now, commit, published, first)
+    results = Counter(n["providerExtensions"]["notice"]["result"] for n in notes if "notice" in n["providerExtensions"])
     return {
         "fedramp_id": fedramp_id(SYSTEM_PROFILE),
         "signal_id": signal_id,
@@ -151,21 +283,34 @@ def build(rows, signal_id, now, commit, scn_dir=SCN_DIR):
         "commit": commit,
         "notification_mechanism": MECHANISM,  # SCN-CSO-NOM
         "retention": RETENTION,  # SCN-CSO-HIS
+        "adaptive_notices": {"method": NOTICE_METHOD.format(n=_rules.adaptive_notice_business_days()),
+                             "counts": {k: results[k] for k in (ON_TIME, LATE, NOT_DUE)}},  # SCN-ADP-NTF
         "notifications": notes,
     }
 
 
+def _notice_line(x):
+    t = x["notice"]
+    if "due" not in t:
+        return f"- **Notice (SCN-ADP-NTF):** {t['result']}: the change is not finished"
+    return f"- **Notice (SCN-ADP-NTF):** {t['result']}. Finished {t['finished']}, due {t['due']}, given {t['given']} ({t['evidence']})"
+
+
 def render_markdown(doc):
+    a = doc["adaptive_notices"]
     out = ["# Significant Change Notifications", "",
            f"_{len(doc['notifications'])} notifications. Built {doc['emitted_at']} from commit "
            f"`{doc['commit']}`, inventory `{doc['signal_id']}`._", "",
-           doc["notification_mechanism"], "", doc["retention"], ""]
+           doc["notification_mechanism"], "", doc["retention"], "",
+           "**Notices of adaptive changes:** " + ", ".join(f"{v} {k}" for k, v in a["counts"].items())
+           + f". {a['method']}", ""]
     for n in doc["notifications"]:
         x, p = n["providerExtensions"], n["planAndTimeline"]
         out += [f"## {x['scnId']}: {n['changeDescription']}", "",
                 f"- **Type:** {n['changeType']}. {n['changeTypeExplanation']}",
                 f"- **Status:** {x['status']}",
                 f"- **Started / finished:** {p['plannedStart']} / {p.get('plannedCompletion', 'not yet')}",
+                *([_notice_line(x)] if "notice" in x else []),
                 f"- **Reason:** {n['reason']}",
                 f"- **Customer impact:** {n['customerImpact']}",
                 f"- **Plan and timeline:** {p['summary']}",
@@ -214,6 +359,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scn-register", default=str(SCN_DIR / "scn-register.csv"))
     ap.add_argument("--ksi-signal", default="ksi-signal.json")
+    ap.add_argument("--previous", help="the published file, already verified")
+    ap.add_argument("--published-manifest", help="the published package manifest, already verified")
     ap.add_argument("--output", default=JSON_NAME)
     ap.add_argument("--md-output", default="significant-change-notifications.md")
     ap.add_argument("--atom-output", default=FEED_NAME)
@@ -222,11 +369,18 @@ def main(argv=None):
         signal_id = json.loads(Path(a.ksi_signal).read_text())["signal_id"]
     except (OSError, ValueError, KeyError) as e:
         _fail(f"no signal_id from {a.ksi_signal} ({e})")
-    doc = build(read_register(a.scn_register), signal_id, datetime.now(timezone.utc), _commit())
+    published = None
+    if a.previous and Path(a.previous).exists():
+        published = load_published(a.previous)
+    elif a.previous:
+        _none_published(a.published_manifest)
+    doc = build(read_register(a.scn_register), signal_id, datetime.now(timezone.utc), _commit(),
+                published=published, first=load_first_notices())
     Path(a.output).write_text(json.dumps(doc, indent=2) + "\n")
     Path(a.md_output).write_text(render_markdown(doc) + "\n")
     Path(a.atom_output).write_text(render_atom(doc))
-    print(f"significant-change-notifications: {len(doc['notifications'])} notifications")
+    print(f"significant-change-notifications: {len(doc['notifications'])} notifications; "
+          f"adaptive notices {doc['adaptive_notices']['counts']}")
     return 0
 
 

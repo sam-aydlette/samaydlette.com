@@ -309,6 +309,10 @@ jobs:
     # Every Adaptive and Transformative change in the SCN register, as a
     # notification in FedRAMP's schema (SCN-CSO-INF), in JSON, Markdown and an
     # Atom feed (SCN-CSO-HRM, SCN-CSO-NOM). Fails on a malformed register row.
+    # The published copy, kept only when its signature verifies, says when each
+    # notice was first given (SCN-ADP-NTF). A 404 can be a refused read, so
+    # without that copy the build stops unless the verified published manifest
+    # shows there never was one.
     # Then the evaluation log (SCN-CSO-MAR): every pull request merged into
     # main since the first SCN, evaluated again with the rules in force when it
     # merged. The descriptions are read through the job's existing
@@ -319,7 +323,10 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
+        bash ../scripts/package/fetch-verified.sh significant-change-notifications previous-scn.json "${PACKAGE_SIGNER_IDENTITY}"
+        bash ../scripts/package/fetch-verified.sh package-manifest published-manifest.json "${PACKAGE_SIGNER_IDENTITY}"
         python3 ../scripts/package/build-scn.py \
+          --previous previous-scn.json --published-manifest published-manifest.json \
           --scn-register ../docs/scn/scn-register.csv \
           --ksi-signal ksi-signal.json \
           --output significant-change-notifications.json \

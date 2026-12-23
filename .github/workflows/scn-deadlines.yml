@@ -1,0 +1,54 @@
+# =============================================================================
+# SCN DEADLINES: is notice of every finished adaptive change published in time?
+# =============================================================================
+# SCN-ADP-NTF gives 10 business days after an adaptive change finishes. Notices
+# are published by a deploy, which a person starts, so the lapse to catch is a
+# deploy that did not happen. No deploy can catch that, and the evidence nightly
+# holds an AWS role and publishes evidence, which a missed notice should not
+# stop. So this runs on its own, every day, with read access to the repository
+# only. A failed run is the alert.
+# =============================================================================
+name: SCN deadlines
+
+on:
+  schedule:
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scn-deadlines
+
+jobs:
+  scn-deadlines:
+    name: SCN deadlines
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Install cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+    # Kept only when its signature verifies against the package build. If nothing
+    # is published, no file is left and the check fails.
+    - name: Fetch and verify the published notifications
+      run: |
+        set -euo pipefail
+        identity=$(python3 scripts/lib/_signers.py data/package/signers.json identity package)
+        bash scripts/package/fetch-verified.sh significant-change-notifications published-scn.json "$identity"
+
+    - name: Check SCN deadlines
+      run: python3 scripts/package/check-scn-deadlines.py --published published-scn.json
+
+    # A rule record that waits on a real run names a date to look again
+    # (data/frr-records.json, waits_on). A passed date is reported here, not in
+    # the claim gate, so it cannot stop an unrelated deploy.
+    - name: Check rule records past their recheck date
+      if: always()
+      run: python3 scripts/package/_frr.py --overdue

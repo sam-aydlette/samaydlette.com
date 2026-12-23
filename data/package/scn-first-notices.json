@@ -1,0 +1,18 @@
+{
+  "$comment": "When the notices that predate the published notice dates were given. Notifications were first published on 2026-12-18 (SCN-2026-048). Each entry is a deploy: its commit, the later commit whose records confirm that deploy, the UTC date by which both existed, and the changes the register at the deployed commit first showed as finished. tests/package/test_scn_deadlines.py checks this against git. Later notices carry their date in the published file, so nothing is added here.",
+  "schema": "scn-first-notices/1",
+  "deploys": [
+    {
+      "commit": "99294f38d4886fa029861baf4a5626b60009121e",
+      "confirmed_in": "895c1d6412ef036c25ca431d800ab1743493664b",
+      "given": "2026-12-18",
+      "scn_ids": ["SCN-2026-001", "SCN-2026-002", "SCN-2026-003", "SCN-2026-004", "SCN-2026-005", "SCN-2026-006", "SCN-2026-008", "SCN-2026-009", "SCN-2026-010", "SCN-2026-011", "SCN-2026-012", "SCN-2026-013", "SCN-2026-014", "SCN-2026-015", "SCN-2026-016", "SCN-2026-017", "SCN-2026-018", "SCN-2026-019", "SCN-2026-020", "SCN-2026-021", "SCN-2026-022", "SCN-2026-023", "SCN-2026-024", "SCN-2026-025", "SCN-2026-026", "SCN-2026-027", "SCN-2026-028", "SCN-2026-029", "SCN-2026-030", "SCN-2026-031", "SCN-2026-032", "SCN-2026-033", "SCN-2026-034", "SCN-2026-035", "SCN-2026-036", "SCN-2026-037", "SCN-2026-038", "SCN-2026-039", "SCN-2026-040", "SCN-2026-041", "SCN-2026-042", "SCN-2026-043", "SCN-2026-044", "SCN-2026-045", "SCN-2026-046", "SCN-2026-051"]
+    },
+    {
+      "commit": "f1d3df650df1e81106fb5a532ba6927b86f4044c",
+      "confirmed_in": "aa552aaac75b6f8b31d7313ebbfc327ac37023c2",
+      "given": "2026-12-18",
+      "scn_ids": ["SCN-2026-047", "SCN-2026-048", "SCN-2026-049", "SCN-2026-050", "SCN-2026-052", "SCN-2026-053", "SCN-2026-054", "SCN-2026-055", "SCN-2026-056", "SCN-2026-057", "SCN-2026-058", "SCN-2026-059", "SCN-2026-060", "SCN-2026-061", "SCN-2026-062", "SCN-2026-063", "SCN-2026-064", "SCN-2026-065"]
+    }
+  ]
+}
