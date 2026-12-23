@@ -239,6 +239,14 @@
       },
       {
         "authenticationRequired": false,
+        "repositoryDescription": "The incident log (IEC-CSO-EFR): each event evaluated for FedRAMP reportability, with the reason and the Incident Rating. Drafts are labeled. Signed.",
+        "repositoryType": [
+          "Incident Log"
+        ],
+        "url": "https://samaydlette.com/.well-known/incident-reports.json"
+      },
+      {
+        "authenticationRequired": false,
         "repositoryDescription": "Every cryptographic asset the system holds or relies on (CycloneDX 1.6): keys, the TLS certificate and protocols, and signing algorithms, each marked for quantum vulnerability. Metadata only. Signed.",
         "repositoryType": [
           "Cryptographic Bill of Materials"

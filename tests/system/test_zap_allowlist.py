@@ -56,6 +56,13 @@ def test_tracking_ids_are_unchanged():
     assert {f["tracking_id"] for f in _by_ref({"entries": []}).values()} == {"zap-10038", "zap-10021", "zap-90004"}
 
 
+def test_the_scan_itself_is_recorded_even_when_it_found_nothing(tmp_path):
+    clean = tmp_path / "zap.json"
+    clean.write_text(json.dumps({"@generated": "Mon, 21 Dec 2026 07:25:00", "site": [{"alerts": []}]}))
+    assert collector.zap_scan(clean) == {"generated_at": "2026-12-21T07:25:00+00:00", "alerts": 0}
+    assert collector.zap_scan(tmp_path / "absent.json") is None
+
+
 def test_malformed_allowlist_fails_closed():
     with pytest.raises(SystemExit):
         collector.load_zap_allowlist(FIX / "allowlist-malformed.json")

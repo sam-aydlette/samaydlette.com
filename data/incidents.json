@@ -1,0 +1,58 @@
+{
+  "$comment": "The incident register (IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-DPR). One entry per event evaluated for FedRAMP reportability. drafted_by marks a draft; the operator makes it a decision by adding decided_by and decided_on. Every decision record about a GuardDuty finding needs an entry here. scripts/package/build-incident-log.py checks this file and publishes all of it as /.well-known/incident-reports.json. How to add an entry: docs/incident-response.md.",
+  "schema": "incidents/1",
+  "notice": "This system holds no federal customer data and has no agency customers. Nothing in this log has been sent to FedRAMP or to any agency. An entry marked as a draft is not a determination: whether the event was an incident, and whether it is reportable, are the operator's to decide.",
+  "incidents": [
+    {
+      "id": "INC-2026-001",
+      "title": "Root user console sign-in on 2026-11-23",
+      "occurred_on": "2026-11-23",
+      "detected_on": "2026-11-23",
+      "detection_source": "GuardDuty finding type Policy:IAMUser/RootCredentialUsage",
+      "decision_records": [
+        "DEC-050"
+      ],
+      "evaluation": {
+        "evaluated_at": "2026-12-23T01:57:31Z",
+        "reportable": false,
+        "reason": "The operator signed in as the root user to add a hardware MFA device to it, which the operator's CLI user may not do. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
+      },
+      "estimates": [],
+      "drafted_by": "AI-drafted"
+    },
+    {
+      "id": "INC-2026-002",
+      "title": "Root user console sign-in on 2026-12-10",
+      "occurred_on": "2026-12-10",
+      "detected_on": "2026-12-10",
+      "detection_source": "GuardDuty finding type Policy:IAMUser/RootCredentialUsage",
+      "decision_records": [
+        "DEC-052"
+      ],
+      "evaluation": {
+        "evaluated_at": "2026-12-23T01:57:31Z",
+        "reportable": false,
+        "reason": "The operator signed in as the root user to remove the operator's IAM user's lost virtual MFA device, the break-glass path the operator-elevation runbook names. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
+      },
+      "estimates": [],
+      "drafted_by": "AI-drafted"
+    },
+    {
+      "id": "INC-2026-003",
+      "title": "Root user console sign-in on 2026-12-15",
+      "occurred_on": "2026-12-15",
+      "detected_on": "2026-12-15",
+      "detection_source": "GuardDuty finding type Policy:IAMUser/RootCredentialUsage",
+      "decision_records": [
+        "DEC-053"
+      ],
+      "evaluation": {
+        "evaluated_at": "2026-12-23T01:57:31Z",
+        "reportable": false,
+        "reason": "The operator signed in as the root user to delete an orphaned IAM policy attached to nothing, the break-glass path the operator-elevation runbook names. The system holds no federal customer data, so the sign-in did not affect its confidentiality or integrity and was not likely to. This evaluation was first written on 2026-12-23, after the finding had been accepted, so it was not prompt."
+      },
+      "estimates": [],
+      "drafted_by": "AI-drafted"
+    }
+  ]
+}

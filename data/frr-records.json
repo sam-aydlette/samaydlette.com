@@ -1522,33 +1522,36 @@
     {
       "frr_id": "IEC-CSO-DPR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: an incident register whose reportable incidents are rated N5 until an estimate is recorded, published as an incident log.",
+      "not_demonstrated": "The incident log rates a reportable incident N5 until an estimate is recorded, shown only by tests. Missing: a real reportable incident rated in the published log; none has occurred.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/incident-reports.json"
+          "kind": "run",
+          "ref": "the first real reportable incident in the published log, rated N5 by default and then as estimated",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
     {
       "frr_id": "IEC-CSO-EFI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: an incident register that records each Incident Rating estimate with its reason, refuses a rating that does not match the rule's scale, and is published as an incident log.",
+      "not_demonstrated": "The incident log records each Incident Rating estimate with its reason and refuses a rating the rule's scale does not give, shown only by tests. Missing: a real reportable incident estimated in the published log; none has occurred.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/incident-reports.json"
+          "kind": "run",
+          "ref": "the first real reportable incident in the published log, with its estimate, the reason and the matching rating",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
     {
       "frr_id": "IEC-CSO-EFR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "The incident response runbook describes how an incident is handled, but no incident has a recorded evaluation of whether it is FedRAMP reportable. Missing: an incident register that requires that evaluation and its reason, published as an incident log.",
+      "not_demonstrated": "The incident log requires an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. Missing: the operator's decision on the drafted evaluations, and a deploy that publishes the log.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/incident-reports.json"
+          "kind": "run",
+          "ref": "the first deploy that publishes a signed .well-known/incident-reports.json in which the operator has decided the evaluations of the three root sign-ins",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
@@ -3416,11 +3419,12 @@
     {
       "frr_id": "VER-RPT-HLO",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a monthly report that gives an overview of every vulnerability detection and response activity in the period, stating none where there was none.",
+      "not_demonstrated": "The pipeline now builds a monthly report (vdr-monthly.md) that gives an overview of every vulnerability detection and response activity in the period, stating none where there was none. Missing: a published one, built by real runs.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-monthly.json"
+          "kind": "run",
+          "ref": "a published monthly report that states every activity type, with none where there was none, after the first deploy and a nightly",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
@@ -3465,8 +3469,13 @@
       },
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-monthly.json"
+          "kind": "run",
+          "ref": "a published monthly report that a later nightly added its runs to, so all activity since the report before is summarized",
+          "recheck_by": "2027-01-31"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_vdr_monthly.py::test_a_failed_run_is_counted_in_the_report"
         }
       ],
       "evidence": [
@@ -3591,12 +3600,8 @@
     {
       "frr_id": "VER-TFR-IRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a triage rule that names each internet-reachable, likely exploitable finding above N3 as a FedRAMP Reportable Incident, and an incident log that shows it.",
+      "not_demonstrated": "Missing: a triage rule that names each internet-reachable, likely exploitable finding above N3 as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
       "waits_on": [
-        {
-          "kind": "artifact",
-          "ref": ".well-known/incident-reports.json"
-        },
         {
           "kind": "test",
           "ref": "tests/package/test_incidents.py::test_an_internet_reachable_exploitable_n4_finding_is_a_reportable_incident"
@@ -3645,11 +3650,12 @@
     {
       "frr_id": "VER-TFR-MHR",
       "status": "Not Demonstrated",
-      "not_demonstrated": "VDR reports are published on every deploy and twice a day, but none is a monthly report. Missing: a human-readable activity report in one consistent format for each calendar month.",
+      "not_demonstrated": "The pipeline now builds a human-readable activity report in one format for each calendar month (vdr-monthly.md), rebuilt on every deploy and twice a day. Missing: a published report for a finished month.",
       "waits_on": [
         {
-          "kind": "artifact",
-          "ref": ".well-known/vdr-monthly.json"
+          "kind": "run",
+          "ref": "the first finished month in the published monthly report, closed by the first build of the month after (December 2026, when the first deploy is before January)",
+          "recheck_by": "2027-01-31"
         }
       ]
     },
@@ -3687,12 +3693,8 @@
     {
       "frr_id": "VER-TFR-NRI",
       "status": "Not Demonstrated",
-      "not_demonstrated": "Missing: a triage rule that names each likely exploitable N5 finding that is not internet-reachable as a FedRAMP Reportable Incident, and an incident log that shows it.",
+      "not_demonstrated": "Missing: a triage rule that names each likely exploitable N5 finding that is not internet-reachable as a FedRAMP Reportable Incident, and an entry for it in the incident log.",
       "waits_on": [
-        {
-          "kind": "artifact",
-          "ref": ".well-known/incident-reports.json"
-        },
         {
           "kind": "test",
           "ref": "tests/package/test_incidents.py::test_an_n5_finding_that_is_not_internet_reachable_is_a_reportable_incident"

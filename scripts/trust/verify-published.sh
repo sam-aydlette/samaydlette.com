@@ -257,6 +257,12 @@ for art in vdr-detail-report vdr-accepted-vulnerabilities; do
     bad "$art.json names a different VDR report than vdr-report.json"
   fi
 done
+# So must the monthly activity report (VER-TFR-MHR), which every VDR build extends.
+if [ "$(jq -r .vdr_report_id "$work/vdr-monthly.json")" = "$vdr_id" ]; then
+  ok "vdr-monthly.json was built from the published vdr-report.json"
+else
+  bad "vdr-monthly.json names a different VDR report than vdr-report.json"
+fi
 
 echo ""
 echo "== 5. No AWS account ID in anything published =="

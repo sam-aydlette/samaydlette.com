@@ -348,6 +348,10 @@
       "layer": "package"
     },
     {
+      "glob": "data/incidents.json",
+      "layer": "package"
+    },
+    {
       "glob": "data/ksi-applicability.json",
       "layer": "package"
     },
@@ -670,6 +674,10 @@
       "layer": "package"
     },
     {
+      "glob": "scripts/package/build-incident-log.py",
+      "layer": "package"
+    },
+    {
       "glob": "scripts/package/build-ksi-metrics.py",
       "layer": "package"
     },
@@ -699,6 +707,10 @@
     },
     {
       "glob": "scripts/package/build-sdr.py",
+      "layer": "package"
+    },
+    {
+      "glob": "scripts/package/build-vdr-monthly.py",
       "layer": "package"
     },
     {
@@ -950,6 +962,10 @@
     },
     {
       "glob": ".github/workflows/scn-deadlines.yml",
+      "layer": "package"
+    },
+    {
+      "glob": "data/package/vdr-activities.json",
       "layer": "package"
     },
     {

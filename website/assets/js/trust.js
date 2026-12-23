@@ -23,6 +23,7 @@ const ARTIFACTS = [
     ['vdr-detail-report.json', 'Vulnerability Detail Report (VER-RPT-VDT): findings not accepted'],
     ['vdr-accepted-vulnerabilities.json', 'Accepted Vulnerability Info (VER-RPT-AVI): accepted findings and why'],
     ['vdr-history.json', 'Historical vulnerability activity (VER-TFR-MRH)'],
+    ['vdr-monthly.json', 'Monthly vulnerability activity report (VER-TFR-MHR); vdr-monthly.md is the readable copy'],
     ['ksi-signal-runtime.json', 'The daily runtime re-validation (KMS-signed; key in runtime-signing-pubkey.pem)'],
 ];
 

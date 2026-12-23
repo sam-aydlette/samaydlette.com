@@ -266,6 +266,23 @@ jobs:
           cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
         done
 
+    # The monthly activity report (VER-TFR-MHR, VER-RPT-HLO, VER-RPT-PER): this
+    # build added to the calendar month, from the reports just built. The month
+    # so far comes from the published report, read only if its signature
+    # verifies. The published manifest says whether there is one: the site
+    # answers 404 for a refused read too, so a 404 alone never starts the
+    # history again.
+    - name: Build and sign the monthly vulnerability activity report
+      working-directory: infrastructure
+      env:
+        SITE_ORIGIN: https://${{ vars.DOMAIN_NAME || 'samaydlette.com' }}
+      run: |
+        set -euo pipefail
+        bash ../scripts/package/fetch-verified.sh vdr-monthly vdr-monthly-previous.json "${PACKAGE_SIGNER_IDENTITY}"
+        bash ../scripts/package/fetch-verified.sh package-manifest published-manifest.json "${PACKAGE_SIGNER_IDENTITY}"
+        python3 ../scripts/package/build-vdr-monthly.py --source deploy
+        cosign sign-blob --yes --new-bundle-format --bundle vdr-monthly.bundle vdr-monthly.json
+
     # The quarterly issue (CCM-OCR-AVL, CDS-CSO-HAD). The published index of
     # issued reports is fetched and its signature verified against this
     # workflow's pinned identity: a published index that does not verify fails
@@ -341,6 +358,18 @@ jobs:
           --ksi-signal ksi-signal.json \
           --output scn-evaluations.json \
           --md-output scn-evaluations.md
+
+    # The incident log: every entry in data/incidents.json with its
+    # reportability evaluation, reason and Incident Rating (IEC-CSO-EFR, EFI,
+    # DPR). Fails on an incomplete entry, and on a decision about a GuardDuty
+    # finding that has no entry. It sends nothing to anyone.
+    - name: Build the incident log
+      working-directory: infrastructure
+      run: |
+        python3 ../scripts/package/build-incident-log.py \
+          --incidents ../data/incidents.json \
+          --decisions ../data/system/decisions.json \
+          --ksi-signal ksi-signal.json
 
     # The Cryptographic Bill of Materials (CycloneDX 1.6): the keys, certificate,
     # TLS protocols and signing algorithms the system holds or relies on, from
@@ -459,6 +488,10 @@ jobs:
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications.bundle significant-change-notifications.json
         cosign sign-blob --yes --new-bundle-format --bundle significant-change-notifications-atom.bundle significant-change-notifications.atom
         cosign sign-blob --yes --new-bundle-format --bundle scn-evaluations.bundle scn-evaluations.json
+
+    - name: Sign the incident log
+      working-directory: infrastructure
+      run: cosign sign-blob --yes --new-bundle-format --bundle incident-reports.bundle incident-reports.json
 
     - name: Sign the Cryptographic Bill of Materials
       working-directory: infrastructure
@@ -819,6 +852,17 @@ jobs:
           cosign sign-blob --yes --new-bundle-format --bundle "$a.bundle" "$a.json"
         done
 
+    # The monthly activity report (VER-TFR-MHR, VER-RPT-HLO, VER-RPT-PER). Same
+    # step as the deploy's, plus the results of the system's live checks.
+    - name: Build and sign the monthly vulnerability activity report
+      working-directory: infrastructure
+      run: |
+        set -euo pipefail
+        bash ../scripts/package/fetch-verified.sh vdr-monthly vdr-monthly-previous.json "${PACKAGE_SIGNER_IDENTITY}"
+        bash ../scripts/package/fetch-verified.sh package-manifest published-manifest.json "${PACKAGE_SIGNER_IDENTITY}"
+        python3 ../scripts/package/build-vdr-monthly.py --source nightly
+        cosign sign-blob --yes --new-bundle-format --bundle vdr-monthly.bundle vdr-monthly.json
+
     # The published VDR carries a SLSA/in-toto provenance attestation, and that
     # attestation binds to the artifact's sha256. Republishing vdr-report.json
     # without re-attesting it would leave the served
@@ -907,7 +951,7 @@ jobs:
           "${PACKAGE_SIGNER_IDENTITY}"
         refreshed=(ksi-metrics.json)
         if [ "$REPORTS" = true ]; then
-          refreshed+=(vdr-report.json vdr-report.json.intoto.jsonl vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json)
+          refreshed+=(vdr-report.json vdr-report.json.intoto.jsonl vdr-trend.json vdr-detail-report.json vdr-accepted-vulnerabilities.json vdr-history.json vdr-monthly.json)
         fi
         python3 ../scripts/package/build-package-manifest.py --by nightly \
           --previous package-manifest-previous.json --refreshed "${refreshed[@]}" --output package-manifest.json
