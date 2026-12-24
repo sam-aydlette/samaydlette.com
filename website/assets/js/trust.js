@@ -341,7 +341,7 @@ function render(doc, live) {
     }
     if (!vdr.summary?.kev && live.vdrReport) {
         const dec = accepted.filter((f) => f.decision_id).length;
-        attention.push({ seats: ['ao'], t: `0 known exploited vulnerabilities. ${accepted.length} risks accepted (${(vdr.risk_accepted || []).length} of them suppressed scanner checks), ${dec === accepted.length ? 'each' : `${dec} of them`} with a decision record.` });
+        attention.push({ seats: ['ao'], t: `0 known exploited vulnerabilities. ${accepted.length} risks accepted (${(vdr.risk_accepted || []).length} of them suppressed scanner checks), ${dec === accepted.length ? 'each' : `${dec} of them`} with a decision record.${doc.decision_log_note ? ` ${doc.decision_log_note}` : ''}` });
     }
     if (unresolved.length) attention.push({ seats: ['pr'], t: `${plural(unresolved.length, 'finding')} aren’t tied to any component, so no agency can trace them.` });
     for (const a of ownerless) attention.push({ seats: ['pr', 'ao'], t: `The ${appName(a).toLowerCase()} has no owner role recorded.` });

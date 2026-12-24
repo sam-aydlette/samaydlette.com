@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 FP_CKVS = {"CKV_AWS_86", "CKV_AWS_287", "CKV_AWS_355", "CKV_AWS_356"}
-RECLASSIFIED_CKVS = {"CKV_AWS_144", "CKV_AWS_23", "CKV_AWS_174", "CKV_AWS_50", "CKV_AWS_115", "CKV_AWS_272"}
+RECLASSIFIED_CKVS = {"CKV_AWS_144", "CKV_AWS_50", "CKV_AWS_115", "CKV_AWS_272"}
 
 
 def _vdr():

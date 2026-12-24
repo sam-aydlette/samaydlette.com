@@ -962,6 +962,7 @@ def build(inp: dict[str, Any], commit: str, now: datetime) -> dict[str, Any]:
         "policy_catalog": build_policy_catalog(inp),
         "escalation_rate": build_escalation_rate(inp, pending, now),
         "decision_log": log,
+        "decision_log_note": inp.get("decisions_note"),
         "decision_log_gaps": gaps,
         "posture": build_posture(inp),
         # The per-app view: which boundary groups each app uses.
@@ -1029,6 +1030,7 @@ def main() -> None:
 
     use_freshness(a.manifest)
     tc_inputs = load(a.inputs)
+    decision_log = load(a.decision_log)
     inp = {
         "signal": load(a.ksi_signal), "vdr": load(a.vdr),
         "reconcile": load(a.reconcile_report), "boundary_map": load(a.boundary_map),
@@ -1037,7 +1039,7 @@ def main() -> None:
         "previous": load(a.previous, required=False),
         "manual_settings": load(a.manual_settings, required=False),
         "corroboration": load(a.corroboration, required=False),
-        "decisions": load(a.decision_log)["decisions"],
+        "decisions": decision_log["decisions"], "decisions_note": decision_log.get("note"),
         "sources": tc_inputs["sources"],
         "gate_checks": tc_inputs["gate_checks"],
         "exceptions": tc_inputs["exceptions"] or [],

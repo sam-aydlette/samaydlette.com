@@ -91,7 +91,8 @@ def load_json(path: Path, default: Any) -> Any:
 def build(root: Path = REPO) -> tuple[dict[str, Any], dict[str, Any]]:
     """(decision log, Trust Center inputs) from the registers under root."""
     apps_doc = _apps.load(root / APPS)
-    decision_log = {"source": DECISIONS, "decisions": _decisions.load(root / DECISIONS)["decisions"]}
+    register = _decisions.load(root / DECISIONS)
+    decision_log = {"source": DECISIONS, "note": register.get("acceptance_note"), "decisions": register["decisions"]}
     inputs = {
         "sources": SOURCES,
         "exceptions": load_json(root / EXCEPTIONS, []),

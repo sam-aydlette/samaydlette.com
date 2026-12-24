@@ -25,7 +25,7 @@ The system has three logical paths: viewer→CloudFront→S3 (read-only, all vie
 
 ## DDoS and unwanted-activity protection (KSI-CNA-RVP)
 
-CloudFront includes AWS Shield Standard at no cost; this is the baseline protection. AWS WAF was evaluated and consciously excluded as a cost trade-off (~$120/year) documented in the README and POAM-007. Since the Silk Reeling app was added, the system does have an authentication endpoint and an API — those are protected by API Gateway stage throttling (20 req/s, burst 10), Cognito account lockout, and Shield Standard, which together cover the SC-5 cases at this scale. POAM-023's closure keeps a standing trigger: credential-guessing evidence in the app's logs forces the WAF rate-rule immediately.
+CloudFront includes AWS Shield Standard at no cost; this is the baseline protection. AWS WAF is not used. DEC-007 records it as Impractical (`no-budget`, `one-person`): about $120 a year, and one person to tune it and follow up on what it blocks. The risk is open, and nobody has accepted it. Since the Silk Reeling app was added, the system does have an authentication endpoint and an API — those are protected by API Gateway stage throttling (20 req/s, burst 10), Cognito account lockout, and Shield Standard, which together cover the SC-5 cases at this scale. POAM-023's closure keeps a standing trigger: credential-guessing evidence in the app's logs forces the WAF rate-rule immediately.
 
 **Effectiveness review:** annually (see [`security-review.md`](security-review.md)). If traffic patterns change or the threat profile shifts (e.g., the site starts serving forms or APIs), the WAF decision is revisited.
 
@@ -134,7 +134,7 @@ Token threat model, sized to the system's actual blast radius. Methodology: STRI
 
 **Threats accepted as out-of-scope:**
 
-- DDoS at scales beyond AWS Shield Standard (consciously skipped WAF; no high-value target on the site)
+- DDoS at scales beyond AWS Shield Standard (no WAF, DEC-007)
 - Side-channel attacks on the underlying AWS infrastructure (inherited from AWS authorization)
 - Insider threat on the operator's personal endpoints (operator's laptop is outside system boundary)
 
