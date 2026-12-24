@@ -66,17 +66,17 @@
         "upstream_runs": "Repository hosting, the Actions runners, Dependabot, and secret scanning.",
         "provider_configures": "Branch protection on main, the workflows and their permissions, the OPA gate, the SCN tag validator, and secret scanning with push protection."
       },
-      "usage_and_configuration": "Holds the source and runs every workflow on GitHub-hosted runners. Branch protection, required checks, the prod reviewer and secret scanning are GitHub settings.",
+      "usage_and_configuration": "Holds the source and runs every workflow on GitHub-hosted runners. Branch protection, required checks, the prod reviewer and secret scanning are GitHub settings. It is a public repository on a personal account, not GitHub Enterprise Cloud, which is the GitHub offering FedRAMP lists.",
       "justification": "One place for the code, its review history and the pipeline that proves what is deployed.",
-      "mitigations": "Main needs passing checks, production needs a reviewer, third-party actions are pinned to a commit, and secret scanning blocks pushes that carry a secret.",
-      "compensating_controls": "Published files are signed and checked from outside, live AWS is compared with the inventory every night, and the GitHub settings are read back on every deploy and nightly. The operator is the only reviewer, so a takeover of that account is not fully contained.",
+      "mitigations": "Main needs passing checks, for administrators too, and refuses force-pushes and deletion. Production needs a reviewer. Third-party actions are pinned to a commit. Secret scanning blocks pushes that carry a secret it recognizes.",
+      "compensating_controls": "Published files are signed and checked from outside. Live AWS is compared with the inventory every night. The nightly checks the GitHub settings it can read: the prod reviewer, the nightly branch rule and the required checks. It can't read the others, such as which actions are allowed. The operator is the only reviewer, so a takeover of that account is not fully contained. A merge to main needs no second person's approval.",
       "evidence": [
         "scripts/system/collect-inventory.py (ext::github-repo verification text)",
         ".github/workflows/"
       ],
       "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
-      "decided_by": null,
-      "decided_on": null
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-24"
     },
     "ext::duo-mfa": {
       "upstream_offering": null,
