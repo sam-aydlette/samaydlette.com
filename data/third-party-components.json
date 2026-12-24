@@ -222,14 +222,15 @@
       "usage_and_configuration": "Every part of the site and the app runs on AWS managed services in one account, set up by the Terraform in infrastructure/.",
       "justification": "Managed services leave one operator no servers to patch.",
       "mitigations": "Least-privilege roles, private buckets, TLS and encryption at rest, with policy checks before each deploy and checks of live AWS every night. The operator needs MFA to change the bootstrap stack.",
-      "compensating_controls": "Signatures are checked from outside AWS, CloudTrail, GuardDuty and Security Hub watch the account, and the site can be rebuilt from the repository (docs/recovery-plan.md). There is no second cloud provider to fail over to.",
+      "compensating_controls": "Signatures are checked from outside AWS. CloudTrail, GuardDuty and Security Hub watch the account. The site can be rebuilt from the repository (docs/recovery-plan.md). There is no second cloud provider to fail over to. The app's user accounts are not backed up: if the user pool were lost, users would have to register again. Deletion protection is on.",
       "evidence": [
         "infrastructure/",
-        "docs/boundary/boundary-classification.json (leveraged)"
+        "docs/boundary/boundary-classification.json (leveraged)",
+        "infrastructure/cognito.tf (deletion_protection)"
       ],
       "drafted_by": "AI-drafted, 2026-12-23",
-      "decided_by": null,
-      "decided_on": null
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-23"
     }
   }
 }
