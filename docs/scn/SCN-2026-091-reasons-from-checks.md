@@ -33,8 +33,10 @@ It is not Transformative:
 
 ## 3. Security impact analysis
 
-- **Statuses:** none changes. A closed gap never raises a status; the operator
-  decides.
+- **Statuses:** a closed gap never raises a status; the operator decides. On
+  2026-12-23 the operator decided that five rules whose gaps are all closed are
+  Implemented: CDS-CSO-IRP, IEC-CSO-EFR, MAS-CSO-FLO, MAS-CSO-IIR and VER-RPT-HLO.
+  The record for IEC-CSO-EFR states that the first evaluations were late.
 - **Verification strength:** higher. The claim check now also refuses a KSI that
   does not name the methods it lacks, a gap that has been closed in the
   repository, and a statement of what is in place with no evidence.
@@ -45,5 +47,5 @@ It is not Transformative:
 ### Verification plan (post-implementation)
 
 1. Compare every published reason with the live evidence it names.
-2. The rule and KSI status counts match the counts before the deploy.
+2. Rule statuses change for those five rules only: Implemented goes from 56 to 61.
 3. `verify-published` passes.

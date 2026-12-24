@@ -700,17 +700,8 @@
     },
     {
       "frr_id": "CDS-CSO-IRP",
-      "status": "Partially Implemented",
-      "partial": {
-        "met": "A policy and procedure index with all seven required fields is published as JSON and Markdown and signed on every deploy. The build fails when a policy or procedure is left out of it or a field is blank.",
-        "by": "TBD"
-      },
-      "gaps": [],
-      "review": {
-        "proposed": "Implemented",
-        "why": "The tests this record named exist and pass: every policy and procedure is indexed, and a missing field fails the build.",
-        "on": "2026-12-23"
-      },
+      "status": "Implemented",
+      "implementation": "A policy and procedure index with all seven required fields is published as JSON and Markdown and signed on every deploy. The build fails when a policy or procedure is left out of it or a field is blank.",
       "evidence": [
         {
           "kind": "artifact",
@@ -728,15 +719,7 @@
           "kind": "test",
           "ref": "tests/package/test_policy_index.py::test_a_new_document_nobody_classified_fails_the_build"
         }
-      ],
-      "proposal": {
-        "by": "AI-drafted",
-        "on": "2026-12-16"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
-        "on": "2026-12-16"
-      }
+      ]
     },
     {
       "frr_id": "CDS-CSO-PSM",
@@ -1215,15 +1198,6 @@
       },
       "gaps": [
         {
-          "missing": "What Include Relevant Policies (CDS-CSO-IRP) requires, which the overview must include.",
-          "until": {
-            "kind": "rule",
-            "ref": "CDS-CSO-IRP"
-          },
-          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
-          "plan": "Finish Include Relevant Policies (CDS-CSO-IRP)."
-        },
-        {
           "missing": "What Public Information (CDS-CSO-PUB) requires, which the overview must include.",
           "until": {
             "kind": "rule",
@@ -1240,24 +1214,6 @@
           },
           "risk": "A customer reading the overview gets less than the rule asks for on this point.",
           "plan": "No plan: the rule is Impractical for this system, so this gap stays."
-        },
-        {
-          "missing": "What Information Flows and Security Categories (MAS-CSO-FLO) requires, which the overview must include.",
-          "until": {
-            "kind": "rule",
-            "ref": "MAS-CSO-FLO"
-          },
-          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
-          "plan": "Finish Information Flows and Security Categories (MAS-CSO-FLO)."
-        },
-        {
-          "missing": "What Identify Information Resources (MAS-CSO-IIR) requires, which the overview must include.",
-          "until": {
-            "kind": "rule",
-            "ref": "MAS-CSO-IIR"
-          },
-          "risk": "A customer reading the overview gets less than the rule asks for on this point.",
-          "plan": "Finish Identify Information Resources (MAS-CSO-IIR)."
         },
         {
           "missing": "What Third-Party Information Resources (MAS-CSO-TPR) requires, which the overview must include.",
@@ -1735,14 +1691,8 @@
     },
     {
       "frr_id": "IEC-CSO-EFR",
-      "status": "Not Demonstrated",
-      "built": "The incident log is published, signed, with an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. The operator decided the evaluations of the three root sign-ins, and each entry shows how many days after detection it was evaluated.",
-      "gaps": [],
-      "review": {
-        "proposed": "Implemented",
-        "why": "The published log holds the operator's decision on every entry. Weigh one thing: the first evaluations were written weeks after detection, and the rule asks for them promptly.",
-        "on": "2026-12-23"
-      },
+      "status": "Implemented",
+      "implementation": "The incident log is published, signed, with an evaluation and its reason for each entry, and the build fails while a decided GuardDuty finding has no entry. The operator decided the evaluations of the three root sign-ins, and each entry shows how many days after detection it was evaluated. The first evaluation of these three sign-ins was written on 2026-12-23, so it was not prompt for the earlier ones; the log shows the delay for each.",
       "evidence": [
         {
           "kind": "artifact",
@@ -2005,17 +1955,8 @@
     },
     {
       "frr_id": "MAS-CSO-FLO",
-      "status": "Partially Implemented",
-      "partial": {
-        "met": "The Minimum Assessment Scope, published and signed on every deploy, gives a security category for every information resource and every flow. The build fails on one without.",
-        "by": "TBD"
-      },
-      "gaps": [],
-      "review": {
-        "proposed": "Implemented",
-        "why": "The published scope gives a category for each resource and flow, which is what this record said was missing.",
-        "on": "2026-12-23"
-      },
+      "status": "Implemented",
+      "implementation": "The Minimum Assessment Scope, published and signed on every deploy, gives a security category for every information resource and every flow. The build fails on one without.",
       "evidence": [
         {
           "kind": "artifact",
@@ -2033,29 +1974,12 @@
           "kind": "test",
           "ref": "tests/package/test_mas.py::test_a_flow_with_no_security_category_fails"
         }
-      ],
-      "proposal": {
-        "by": "AI-drafted",
-        "on": "2026-12-16"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
-        "on": "2026-12-16"
-      }
+      ]
     },
     {
       "frr_id": "MAS-CSO-IIR",
-      "status": "Partially Implemented",
-      "partial": {
-        "met": "The Minimum Assessment Scope, published and signed on every deploy, lists every information resource in the inventory with the reason it is in scope. The build fails on a component with no place in it, and the inventory is reconciled against live AWS on every deploy and nightly.",
-        "by": "TBD"
-      },
-      "gaps": [],
-      "review": {
-        "proposed": "Implemented",
-        "why": "The published scope lists every inventory component with one of the reasons the operator set, which is what this record said was missing.",
-        "on": "2026-12-23"
-      },
+      "status": "Implemented",
+      "implementation": "The Minimum Assessment Scope, published and signed on every deploy, lists every information resource in the inventory with the reason it is in scope. The build fails on a component with no place in it, and the inventory is reconciled against live AWS on every deploy and nightly.",
       "evidence": [
         {
           "kind": "artifact",
@@ -2073,15 +1997,7 @@
           "kind": "test",
           "ref": "tests/package/test_mas.py::test_every_resource_has_one_of_the_operators_reasons"
         }
-      ],
-      "proposal": {
-        "by": "AI-drafted",
-        "on": "2026-12-16"
-      },
-      "approval": {
-        "by": "Sam Aydlette",
-        "on": "2026-12-16"
-      }
+      ]
     },
     {
       "frr_id": "MAS-CSO-MDI",
@@ -3813,14 +3729,8 @@
     },
     {
       "frr_id": "VER-RPT-HLO",
-      "status": "Not Demonstrated",
-      "built": "The monthly report is published and signed. It gives an overview of every type of vulnerability detection and response activity in the period and says none where there was none.",
-      "gaps": [],
-      "review": {
-        "proposed": "Implemented",
-        "why": "The published report, built by real deploys and nightly runs, states every activity type.",
-        "on": "2026-12-23"
-      },
+      "status": "Implemented",
+      "implementation": "The monthly report is published and signed. It gives an overview of every type of vulnerability detection and response activity in the period and says none where there was none.",
       "evidence": [
         {
           "kind": "artifact",

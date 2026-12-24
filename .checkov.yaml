@@ -38,7 +38,7 @@ skip-check:
   # POAM-008 — Log4j-specific WAF rules not configured (SI-3). No Java runtime in scope.
   - CKV_AWS_174
 
-  # POAM-010 — Lambda VPC configuration absent (SC-7). Lambda has no internet egress, no sensitive data.
+  # POAM-010 — Lambda VPC configuration absent (SC-7). Risk-accepted: no private endpoints to protect; open outbound traffic is the residual (DEC-010).
   - CKV_AWS_117
 
   # POAM-011 CLOSED (Task 6) — every Lambda environment block is now encrypted

@@ -46,8 +46,8 @@ jobs:
     - name: Check SCN deadlines
       run: python3 scripts/package/check-scn-deadlines.py --published published-scn.json
 
-    # A rule record that waits on a real run names a date to look again
-    # (data/frr-records.json, waits_on). A passed date is reported here, not in
+    # A gap that waits on a real run or on published evidence names a date to
+    # look again (data/frr-records.json, gaps). A passed date is reported here, not in
     # the claim gate, so it cannot stop an unrelated deploy.
     - name: Check rule records past their recheck date
       if: always()

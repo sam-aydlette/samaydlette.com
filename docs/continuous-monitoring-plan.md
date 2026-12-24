@@ -81,7 +81,7 @@ The compensating controls that stand in for a second human are **automated and n
 - **Sigstore signing + the public Rekor log** make every published artifact tamper-evident to anyone, so the operator cannot quietly substitute a different artifact after the fact.
 - **GitHub OIDC deploy role (no standing key)** means the deploy identity is a short-lived, workflow-scoped token, not a credential the operator holds and could use out-of-band.
 
-Together these provide *machine* independence in place of *human* independence: the operator can author changes but cannot unilaterally push an unreviewed, noncompliant, or tampered state to production without the automation refusing. This bounds the sole-operator risk; it does not eliminate the structural single-person constraint, which is recorded here as a residual.
+Together these provide *machine* independence in place of *human* independence: the automation refuses changes that fail its checks. It does not stop an operator who changes the checks themselves, and a compromised pipeline could sign false evidence. This reduces the sole-operator risk; it does not eliminate the structural single-person constraint, which is recorded here as a residual.
 
 ## Effectiveness review
 

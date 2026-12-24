@@ -461,7 +461,7 @@ over the served bytes. Anyone can run it.
 | Feature | Security Benefit | Annual Cost | Decision | Record |
 |---------|------------------|-------------|----------|-------|
 | CloudFront WAF | DDoS/attack protection | +$120 | **Risk-accepted** — no real users; Shield Standard, API request limits and Cognito lockout protect in part. No application-layer filtering is the documented residual | [DEC-007](data/system/decisions.json) |
-| Lambda in VPC | Network isolation | +$540 | **Risk-accepted** — no sensitive data processing | [DEC-010](data/system/decisions.json) |
+| Lambda in VPC | Network isolation | +$540 | **Risk-accepted** — no private endpoints to protect and no real users; unrestricted outbound traffic is the documented residual | [DEC-010](data/system/decisions.json) |
 | S3 access logging | Detailed audit trail | ~$0 at current traffic | **Implemented** (2026-06-18) — S3 server-access + CloudFront logs delivered to a dedicated locked-down log bucket | [DEC-005](data/system/decisions.json) (closed) |
 | Multi-region active-passive | Regional failover | +$300 | **Risk-accepted** — declared 21-day RTO accommodates regional failure ([recovery plan](docs/recovery-plan.md)) | POAM-016 (retired) |
 
