@@ -1581,23 +1581,45 @@
     },
     {
       "frr_id": "FRC-CSX-VVK",
-      "status": "Not Demonstrated",
-      "built": "Each deploy counts the automated methods that pass for each KSI, and this record publishes the count.",
+      "status": "Partially Implemented",
+      "partial": {
+        "met": "Every deploy and nightly runs the automated methods and counts the ones that pass for each KSI. A KSI is Implemented only when at least two pass and none fail. This record publishes the count for each KSI.",
+        "by": "TBD"
+      },
       "gaps": [
         {
           "missing": "Two passing automated methods for every applicable KSI.",
           "until": {
             "kind": "ksi",
             "ref": "*"
-          }
+          },
+          "reason": "The KSIs that are short are listed in this record with the methods they lack. The Impractical ones will stay short.",
+          "risk": "For a KSI that is short, a customer has less than two independent automated checks that the stated security is real.",
+          "plan": "Build the methods each KSI lists as missing. While any KSI is Impractical, this rule cannot be fully met."
         }
       ],
       "evidence": [
         {
           "kind": "artifact",
           "ref": ".well-known/security-decision-record.json"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_ksi_methods.py::test_plan_and_live_of_the_same_rule_make_two_methods"
+        },
+        {
+          "kind": "test",
+          "ref": "tests/package/test_ksi_methods.py::test_a_live_violation_fails_the_ksi"
         }
-      ]
+      ],
+      "proposal": {
+        "by": "AI-drafted",
+        "on": "2026-12-23"
+      },
+      "approval": {
+        "by": "Sam Aydlette",
+        "on": "2026-12-23"
+      }
     },
     {
       "frr_id": "FRC-CSX-VVR",
