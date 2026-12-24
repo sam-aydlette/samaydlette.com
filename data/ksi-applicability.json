@@ -1,6 +1,6 @@
 {
-  "schema": "ksi-applicability/3",
-  "$comment": "Key Security Indicators whose status is a decision, not a count: Not Applicable (the missing trigger), Impractical (reasons, why, and the cost when no-budget), or Partially Implemented (what is met, what is missing, the reason and the resulting risk to customers, the plan to Implemented and its date or TBD; it is not met, and it holds the KSI short of Implemented however many methods pass until a person removes it), with who proposed it and the operator's approval. Read by scripts/package/_ksi_methods.py; policies/compliance/ksi.rego honours only an approved entry. An Impractical KSI is not met and stays short of two methods (FRC-CSX-VVK). Every other KSI's status is computed from its methods, never written here; a KSI with one passing method is Partially Implemented, and its entry here supplies the plan.",
+  "schema": "ksi-applicability/4",
+  "$comment": "Two kinds of entry. A status that is a decision, not a count: Not Applicable (the missing trigger), Impractical (reasons, why, and the cost when no-budget), or Partially Implemented (what is met, its date or TBD, and its gaps; it is not met, and it holds the KSI short of Implemented however many methods pass until a person removes it), with who proposed it and the operator's approval. And a Not Demonstrated entry, which decides nothing: it lists the gaps of a KSI whose methods are still to be built. Each gap names the method that closes it, and the claim check fails once that method is registered (data/ksi-methods.json, or an OPA rule's annotation) until the gap is retired. The method names are plans, not commitments. Read by scripts/package/_ksi_methods.py; policies/compliance/ksi.rego honours only an approved entry. An Impractical KSI is not met and stays short of two methods (FRC-CSX-VVK). Every other KSI's status is computed from its methods, never written here.",
   "ksis": [
     {
       "ksi_id": "KSI-SVC-RUD",
@@ -56,12 +56,20 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "MFA is required for every human sign-in to the operator console and to the application, and checked daily against live AWS.",
-        "missing": "Phishing-resistant MFA: the operator and the application's users sign in with TOTP codes, which a phishing page can relay.",
-        "reason": "The FIDO key and passkeys are not set up yet. Command-line role assumption accepts only TOTP, an AWS STS limit.",
-        "risk": "A phishing page could relay a TOTP code and take over an operator or application session, putting customer data at risk.",
-        "plan": "Register the operator's FIDO security key for console sign-in and retire TOTP there; turn on passkey sign-in for the application's user pool; add daily live checks that every human MFA factor is phishing-resistant. Command-line role assumption accepts only TOTP (an AWS STS limit) and stays a stated residual.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Phishing-resistant MFA: the operator and the application's users sign in with TOTP codes, which a phishing page can relay.",
+          "until": {
+            "kind": "method",
+            "ref": "check:phishing-resistant-mfa"
+          },
+          "reason": "The FIDO key and passkeys are not set up. Command-line role assumption accepts only TOTP, an AWS STS limit.",
+          "risk": "A phishing page could relay a TOTP code and take over an operator or application session, putting customer data at risk.",
+          "plan": "Register the operator's FIDO security key for console sign-in and retire TOTP there; turn on passkey sign-in for the application's user pool; add daily live checks that every human MFA factor is phishing-resistant. Command-line role assumption accepts only TOTP (an AWS STS limit) and stays a stated residual."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -76,12 +84,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Live state is compared daily with the reviewed deploy, and any divergence fails the nightly (runtime divergence).",
-        "missing": "A second method: detecting changes made outside the deploy path.",
-        "reason": "The CloudTrail scan for writes outside the deploy path is not built yet.",
-        "risk": "A change made outside the deploy path is caught only if it diverges from what the daily comparison checks, so some unreviewed changes could go unseen.",
-        "plan": "Scan CloudTrail daily for write events by any principal other than the deploy role and the MFA-gated operator role, and report each as a finding.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "A second method: detecting changes made outside the deploy path.",
+          "until": {
+            "kind": "method",
+            "ref": "check:changes-outside-deploy"
+          },
+          "risk": "A change made outside the deploy path is caught only if it diverges from what the daily comparison checks, so some unreviewed changes could go unseen.",
+          "plan": "Scan CloudTrail daily for write events by any principal other than the deploy role and the MFA-gated operator role, and report each as a finding."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -96,12 +111,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Every deploy runs the plan-stage OPA gate and stops on a violation.",
-        "missing": "A second method showing the validation cannot be skipped.",
-        "reason": "The branch-protection check is not built yet.",
-        "risk": "If the required checks were removed, changes could merge without validation and the system would not report it.",
-        "plan": "Check through the GitHub API that main's branch protection requires make check and the OPA gate before a merge.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "A second method showing the validation cannot be skipped.",
+          "until": {
+            "kind": "method",
+            "ref": "check:branch-protection"
+          },
+          "risk": "If the required checks were removed, changes could merge without validation and the system would not report it.",
+          "plan": "Check through the GitHub API that main's branch protection requires make check and the OPA gate before a merge."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -116,12 +138,20 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "CI authenticates with short-lived GitHub OIDC tokens for the expected audience only, and the age of the remaining machine key is checked. Both are checked daily.",
-        "missing": "Short-lived credentials for the one machine user that still signs in with a long-lived key.",
-        "reason": "The remaining machine key is still in use.",
-        "risk": "A leaked long-lived key could stay valid for up to 90 days, or longer if a replacement is missed.",
-        "plan": "Replace the machine user's key with short-lived role credentials.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Short-lived credentials for the one machine user that still signs in with a long-lived key.",
+          "until": {
+            "kind": "method",
+            "ref": "check:no-long-lived-machine-keys"
+          },
+          "reason": "The remaining machine key is still in use.",
+          "risk": "A leaked long-lived key could stay valid for up to 90 days, or longer if a replacement is missed.",
+          "plan": "Replace the machine user's key with short-lived role credentials."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-23"
@@ -136,12 +166,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "API stages are checked daily for access logging.",
-        "missing": "A maintained list of resources and event types to log, checked against live configuration.",
-        "reason": "The logging register and its daily check are not built yet.",
-        "risk": "A resource or event type could stop being logged without notice, leaving a gap in the record of activity on customer data.",
-        "plan": "Record a logging register (resources and event types) and check it daily against the live CloudTrail, CloudFront, API Gateway and Lambda logging settings.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "A maintained list of resources and event types to log, checked against live configuration.",
+          "until": {
+            "kind": "method",
+            "ref": "check:logging-register"
+          },
+          "risk": "A resource or event type could stop being logged without notice, leaving a gap in the record of activity on customer data.",
+          "plan": "Record a logging register (resources and event types) and check it daily against the live CloudTrail, CloudFront, API Gateway and Lambda logging settings."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -156,12 +193,29 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "The audit trail's log-file validation is checked daily.",
-        "missing": "Tamper-resistant central log storage, and a review of it.",
-        "reason": "Digest validation and Object Lock are not set up yet; Object Lock's cost has not been checked.",
-        "risk": "Someone with write access to the log bucket could alter or delete logs, so tampering with the record of activity might go undetected.",
-        "plan": "Validate CloudTrail digest files on a schedule and turn on S3 Object Lock for the log bucket, after checking its cost.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Scheduled validation of the CloudTrail digest files.",
+          "until": {
+            "kind": "method",
+            "ref": "check:trail-digest-validation"
+          },
+          "risk": "Tampering with the record of activity might go undetected.",
+          "plan": "Validate CloudTrail digest files on a schedule."
+        },
+        {
+          "missing": "Tamper-resistant storage for the logs.",
+          "until": {
+            "kind": "method",
+            "ref": "opa:log_bucket_without_object_lock"
+          },
+          "reason": "Object Lock's cost has not been checked.",
+          "risk": "Someone with write access to the log bucket could alter or delete logs.",
+          "plan": "Turn on S3 Object Lock for the log bucket, after checking its cost."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -176,12 +230,19 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "Reconciliation compares the inventory with live AWS twice a day and fails on anything unaccounted for.",
-        "missing": "A second method that reviews state after each change.",
-        "reason": "The post-deploy Terraform plan check is not built yet.",
-        "risk": "Drift that reconciliation does not cover could persist after a change, leaving the system different from its reviewed configuration.",
-        "plan": "After every deploy, run a Terraform plan and fail when it shows changes, so residual drift is caught.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "A second method that reviews state after each change.",
+          "until": {
+            "kind": "method",
+            "ref": "check:post-deploy-plan"
+          },
+          "risk": "Drift that reconciliation does not cover could persist after a change, leaving the system different from its reviewed configuration.",
+          "plan": "After every deploy, run a Terraform plan and fail when it shows changes, so residual drift is caught."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-16"
@@ -196,12 +257,30 @@
       "status": "Partially Implemented",
       "partial": {
         "met": "KMS keys, the TLS certificate and the age of IAM access keys are checked daily against live AWS. Symmetric KMS keys and the certificate rotate automatically.",
-        "missing": "Automated rotation of IAM access keys and of the asymmetric signing keys.",
-        "reason": "Both kinds of key are replaced by hand.",
-        "risk": "A leaked access key could stay usable for up to 90 days, or longer if a replacement is missed.",
-        "plan": "Replace the machine user's key with short-lived role credentials, then automate signing-key replacement.",
         "by": "TBD"
       },
+      "gaps": [
+        {
+          "missing": "Automated rotation of IAM access keys.",
+          "until": {
+            "kind": "method",
+            "ref": "check:no-long-lived-machine-keys"
+          },
+          "reason": "Access keys are replaced by hand.",
+          "risk": "A leaked access key could stay usable for up to 90 days, or longer if a replacement is missed.",
+          "plan": "Replace the machine user's key with short-lived role credentials."
+        },
+        {
+          "missing": "Automated replacement of the asymmetric signing keys.",
+          "until": {
+            "kind": "method",
+            "ref": "check:signing-key-rotation"
+          },
+          "reason": "Signing keys are replaced by hand.",
+          "risk": "A leaked signing key could stay in use until someone replaces it.",
+          "plan": "Automate signing-key replacement."
+        }
+      ],
       "proposal": {
         "by": "AI-drafted",
         "on": "2026-12-23"
@@ -210,6 +289,466 @@
         "by": "Sam Aydlette",
         "on": "2026-12-23"
       }
+    },
+    {
+      "ksi_id": "KSI-CMT-LMC",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check that every write to the account appears in the audit trail with the identity that made it.",
+          "until": {
+            "kind": "method",
+            "ref": "check:change-log-complete"
+          }
+        },
+        {
+          "missing": "An alert on changes made outside the deploy path.",
+          "until": {
+            "kind": "method",
+            "ref": "check:changes-outside-deploy"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-CMT-RVP",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A dated review of the change procedure against the changes made since the last review.",
+          "until": {
+            "kind": "method",
+            "ref": "check:change-procedure-review"
+          }
+        },
+        {
+          "missing": "A check that every deployed change went through the procedure: pull request, passing checks and approval.",
+          "until": {
+            "kind": "method",
+            "ref": "check:change-procedure-followed"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-CNA-DFP",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A register of what each service is for and the privileges it needs, compared daily with live roles.",
+          "until": {
+            "kind": "method",
+            "ref": "check:privilege-register"
+          }
+        },
+        {
+          "missing": "A rule that refuses a role or policy the register does not define.",
+          "until": {
+            "kind": "method",
+            "ref": "opa:undefined_privilege"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-CNA-OFA",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check of the recovery settings: versioning, backups and point-in-time recovery.",
+          "until": {
+            "kind": "method",
+            "ref": "check:recovery-settings"
+          }
+        },
+        {
+          "missing": "A check of availability from outside AWS against the stated target.",
+          "until": {
+            "kind": "method",
+            "ref": "check:availability-probe"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-CNA-RNT",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check of what each internet-facing resource accepts.",
+          "until": {
+            "kind": "method",
+            "ref": "check:inbound-exposure"
+          }
+        },
+        {
+          "missing": "A daily check of what each function may reach. Outbound traffic from the functions is unrestricted (DEC-010).",
+          "until": {
+            "kind": "method",
+            "ref": "check:outbound-limits"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-CNA-RVP",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check that the throttling and rate limits that stand in for a firewall are in place (DEC-007).",
+          "until": {
+            "kind": "method",
+            "ref": "check:throttling-limits"
+          }
+        },
+        {
+          "missing": "A scheduled test that a burst of requests is refused.",
+          "until": {
+            "kind": "method",
+            "ref": "check:throttling-test"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-IAM-AAM",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily comparison of every account, role and group with the ones the code defines.",
+          "until": {
+            "kind": "method",
+            "ref": "check:account-inventory"
+          }
+        },
+        {
+          "missing": "A check for accounts and roles nobody has used within the allowed time.",
+          "until": {
+            "kind": "method",
+            "ref": "check:unused-access"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-IAM-JIT",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check that administrator access exists only through a time-limited role that requires MFA.",
+          "until": {
+            "kind": "method",
+            "ref": "check:elevation-time-limited"
+          }
+        },
+        {
+          "missing": "A review of each use of that role.",
+          "until": {
+            "kind": "method",
+            "ref": "check:elevation-review"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-IAM-SUS",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "An automatic response that secures a privileged account after suspicious activity, designed so that it cannot lock out the operator.",
+          "until": {
+            "kind": "method",
+            "ref": "check:suspicious-activity-response"
+          }
+        },
+        {
+          "missing": "A scheduled drill that shows the response works.",
+          "until": {
+            "kind": "method",
+            "ref": "check:suspicious-activity-drill"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-INR-AAR",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "An after-action report for every incident in the log, with a check that none lacks one.",
+          "until": {
+            "kind": "method",
+            "ref": "check:after-action-reports"
+          }
+        },
+        {
+          "missing": "A check that each lesson has a tracked change or a recorded decision.",
+          "until": {
+            "kind": "method",
+            "ref": "check:lessons-tracked"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-INR-RIR",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A dated review of the incident response procedure, with a check that fails when it lapses.",
+          "until": {
+            "kind": "method",
+            "ref": "check:incident-procedure-review"
+          }
+        },
+        {
+          "missing": "A scheduled exercise of the procedure.",
+          "until": {
+            "kind": "method",
+            "ref": "check:incident-exercise"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-INR-RPI",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled review of past incidents for patterns, built from the incident log.",
+          "until": {
+            "kind": "method",
+            "ref": "check:incident-patterns"
+          }
+        },
+        {
+          "missing": "A check that a repeated cause has a finding or a decision.",
+          "until": {
+            "kind": "method",
+            "ref": "check:repeat-causes"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-MLA-ALA",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A register of who may read each log, compared daily with live permissions.",
+          "until": {
+            "kind": "method",
+            "ref": "check:log-read-allowlist"
+          }
+        },
+        {
+          "missing": "A review of who did read the logs.",
+          "until": {
+            "kind": "method",
+            "ref": "check:log-read-review"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-MLA-RVL",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled review of the audit trail that records what it looked for and found.",
+          "until": {
+            "kind": "method",
+            "ref": "check:log-review"
+          }
+        },
+        {
+          "missing": "A check that the review ran on time and each result was followed up.",
+          "until": {
+            "kind": "method",
+            "ref": "check:log-review-followed-up"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-PIY-RIS",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled review of what was spent on security against what it achieved, built from the published metrics.",
+          "until": {
+            "kind": "method",
+            "ref": "check:investment-review"
+          }
+        },
+        {
+          "missing": "A check that the review is current.",
+          "until": {
+            "kind": "method",
+            "ref": "check:investment-review-current"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-PIY-RSD",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled review of the development checks against CISA's Secure By Design principles.",
+          "until": {
+            "kind": "method",
+            "ref": "check:secure-by-design-review"
+          }
+        },
+        {
+          "missing": "A measure of what the development checks caught before release.",
+          "until": {
+            "kind": "method",
+            "ref": "check:pre-release-catches"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-PIY-RVD",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check that the published reporting channel is reachable and private reporting is on.",
+          "until": {
+            "kind": "method",
+            "ref": "check:disclosure-channel"
+          }
+        },
+        {
+          "missing": "A review of reports received and how fast each was answered.",
+          "until": {
+            "kind": "method",
+            "ref": "check:disclosure-review"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-RPL-ARP",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A check that the recovery plan covers every data store and meets its recovery objectives.",
+          "until": {
+            "kind": "method",
+            "ref": "check:recovery-plan-coverage"
+          }
+        },
+        {
+          "missing": "A dated review of the plan, with a check that fails when it lapses.",
+          "until": {
+            "kind": "method",
+            "ref": "check:recovery-plan-review"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-RPL-RRO",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "Recovery time and recovery point objectives recorded as data for each data store.",
+          "until": {
+            "kind": "method",
+            "ref": "check:recovery-objectives"
+          }
+        },
+        {
+          "missing": "A check of live backup settings and the last recovery test against those objectives.",
+          "until": {
+            "kind": "method",
+            "ref": "check:objectives-met"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-RPL-TRC",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled restore of each data store, timed against its objective.",
+          "until": {
+            "kind": "method",
+            "ref": "check:restore-test"
+          }
+        },
+        {
+          "missing": "A scheduled rebuild of the site from code.",
+          "until": {
+            "kind": "method",
+            "ref": "check:rebuild-test"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-SVC-EIS",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A scheduled evaluation that turns findings and AWS recommendations into a list of improvements.",
+          "until": {
+            "kind": "method",
+            "ref": "check:improvement-list"
+          }
+        },
+        {
+          "missing": "A check that each improvement was made or declined with a decision.",
+          "until": {
+            "kind": "method",
+            "ref": "check:improvements-closed"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-SVC-VCM",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check that each connection between services requires TLS and authenticates the caller.",
+          "until": {
+            "kind": "method",
+            "ref": "check:service-connections"
+          }
+        },
+        {
+          "missing": "A scheduled test that an unsigned or altered request is refused.",
+          "until": {
+            "kind": "method",
+            "ref": "check:altered-request-refused"
+          }
+        }
+      ]
+    },
+    {
+      "ksi_id": "KSI-SVC-VRI",
+      "status": "Not Demonstrated",
+      "gaps": [
+        {
+          "missing": "A daily check of deployed function code against the hash of the reviewed build.",
+          "until": {
+            "kind": "method",
+            "ref": "check:function-code-hash"
+          }
+        },
+        {
+          "missing": "A daily check of the published files against their signatures and the inventory's hashes.",
+          "until": {
+            "kind": "method",
+            "ref": "check:published-file-integrity"
+          }
+        }
+      ]
     }
   ]
 }

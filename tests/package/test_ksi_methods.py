@@ -14,6 +14,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "system"))
 sys.path.insert(0, str(REPO / "scripts" / "package"))
 sys.path.insert(0, str(REPO / "scripts" / "trust"))
+import _frr  # noqa: E402
 import _ksi_methods as km  # noqa: E402
 
 NOW = datetime(2026, 11, 7, 12, tzinfo=timezone.utc)
@@ -60,7 +61,9 @@ def test_the_committed_registers_load():
         "grype", "dependabot", "checkov", "inspector", "access-analyzer", "runtime-divergence", "reconcile",
         "plan-gate"}
     scope = {e["ksi_id"]: e for e in km.load_applicability(known=known)}
-    assert {k: (e["status"], e["approved"]) for k, e in scope.items()} == {
+    gaps_only = {k for k, e in scope.items() if e["status"] == "Not Demonstrated"}
+    assert not any(scope[k]["approved"] for k in gaps_only)
+    assert {k: (e["status"], e["approved"]) for k, e in scope.items() if k not in gaps_only} == {
         "KSI-SVC-RUD": ("Not Applicable", True),
         "KSI-CED-RAT": ("Impractical", True),
         "KSI-PIY-RES": ("Impractical", True),
@@ -90,7 +93,7 @@ def test_known_bad_methods_fail(tmp_path, bad):
 
 def test_an_unsigned_scope_cut_is_not_approved(tmp_path):
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [
         {"ksi_id": "KSI-SVC-RUD", "status": "Not Applicable", "not_applicable": "t",
          "approval": {"by": "AI-drafted", "on": "2026-11-07"}}]}))
     assert km.load_applicability(p)[0]["approved"] is False
@@ -108,14 +111,14 @@ def test_a_bad_impractical_entry_fails(tmp_path, bad):
     e = {"ksi_id": "KSI-PIY-RES", "status": "Impractical", "impractical": {"reasons": ["one-person"], "why": "w"}}
     e.update(bad)
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [e]}))
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [e]}))
     with pytest.raises(SystemExit):
         km.load_applicability(p)
 
 
 def test_an_unsigned_impractical_entry_is_not_approved_and_reaches_the_policy_as_impractical(tmp_path):
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [
         {"ksi_id": "KSI-PIY-RES", "status": "Impractical", "impractical": {"reasons": ["one-person"], "why": "w"},
          "approval": {"by": "AI-drafted", "on": "2026-12-04"}}]}))
     entries = km.load_applicability(p)
@@ -123,14 +126,15 @@ def test_an_unsigned_impractical_entry_is_not_approved_and_reaches_the_policy_as
     assert km._scope(entries) == {"not_applicable": [], "impractical": entries, "partial": []}
 
 
-_PARTIAL = {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "2027-01-31"}
+_PARTIAL = {"met": "m", "by": "2027-01-31"}
+_GAP = {"missing": "x", "until": {"kind": "method", "ref": "check:planned"}, "risk": "k", "plan": "p"}
 
 
 @pytest.mark.parametrize("by", ["2027-01-31", "TBD"])
 def test_a_partial_entry_reaches_the_policy_as_partial(tmp_path, by):
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [
-        {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL | {"by": by},
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [
+        {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL | {"by": by}, "gaps": [_GAP],
          "approval": {"by": "Sam Aydlette", "on": "2026-12-11"}}]}))
     entries = km.load_applicability(p)
     assert entries[0]["approved"] is True
@@ -139,12 +143,14 @@ def test_a_partial_entry_reaches_the_policy_as_partial(tmp_path, by):
 
 @pytest.mark.parametrize("bad", [
     {"partial": None},
-    {"partial": {k: v for k, v in _PARTIAL.items() if k != "plan"}},
+    {"gaps": None},
+    {"gaps": [{k: v for k, v in _GAP.items() if k != "plan"}]},
     {"partial": {k: v for k, v in _PARTIAL.items() if k != "by"}},
-    {"partial": _PARTIAL | {"missing": " "}},
-    {"partial": {k: v for k, v in _PARTIAL.items() if k != "reason"}},
-    {"partial": {k: v for k, v in _PARTIAL.items() if k != "risk"}},
-    {"partial": _PARTIAL | {"risk": " "}},
+    {"partial": _PARTIAL | {"met": " "}},
+    {"partial": _PARTIAL | {"met": "Missing: x"}},
+    {"gaps": [_GAP | {"missing": " "}]},
+    {"gaps": [{k: v for k, v in _GAP.items() if k != "risk"}]},
+    {"gaps": [{k: v for k, v in _GAP.items() if k != "until"}]},
     {"partial": _PARTIAL | {"by": "end of January"}},
     {"partial": _PARTIAL | {"by": "tbd"}},
     {"status": "Not Demonstrated"},
@@ -153,12 +159,44 @@ def test_a_partial_entry_reaches_the_policy_as_partial(tmp_path, by):
     {"not_applicable": "also a trigger"},
 ])
 def test_a_bad_partial_entry_fails(tmp_path, bad):
-    e = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL}
+    e = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented", "partial": _PARTIAL, "gaps": [_GAP]}
     e.update(bad)
     p = tmp_path / "a.json"
-    p.write_text(json.dumps({"schema": "ksi-applicability/3", "ksis": [e]}))
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [e]}))
     with pytest.raises(SystemExit):
         km.load_applicability(p)
+
+
+# --- gaps: a method on the list of what is missing leaves it once it is registered -----
+
+def _ksi_gaps(tmp_path, *refs):
+    p = tmp_path / "a.json"
+    p.write_text(json.dumps({"schema": "ksi-applicability/4", "ksis": [
+        {"ksi_id": "KSI-RPL-TRC", "status": "Not Demonstrated",
+         "gaps": [{"missing": "m", "until": {"kind": "method", "ref": r}} for r in refs]}]}))
+    return p
+
+
+def _denied(path, methods):
+    none = {k: {"check:x": ["deploy", "live"]} for k in km.catalog_ksis()}
+    facts = km.gap_facts(_frr.resolver(), path, {**none, "KSI-RPL-TRC": methods})
+    return _frr.claims({"records": []}, _frr.resolver(), ksis=facts)
+
+
+def test_a_planned_method_that_is_now_registered_must_leave_the_list(tmp_path):
+    p = _ksi_gaps(tmp_path, "check:restore-test", "check:rebuild-test")
+    assert _denied(p, {}) == []
+    assert _denied(p, {"check:restore-test": ["nightly"]}) == [
+        ("KSI-RPL-TRC", 'says method "check:restore-test" is missing, and it exists now: retire that gap')]
+
+
+def test_a_ksi_short_of_methods_names_each_one_it_lacks(tmp_path):
+    assert _denied(_ksi_gaps(tmp_path, "check:restore-test"), {}) == [
+        ("KSI-RPL-TRC", "has 0 automated method(s) and names 1 more to build; Class C needs two")]
+
+
+def test_the_committed_ksi_gaps_are_supported():
+    assert _frr.claims({"records": []}, _frr.resolver(), ksis=km.gap_facts(_frr.resolver())) == []
 
 
 # --- the count: a bad input changes the result --------------------------------------

@@ -12,7 +12,9 @@ ok_ev := {"kind": "test", "ref": "tests/test_x.py::test_y", "resolves": true, "w
 
 bad_ev := {"kind": "step", "ref": "deploy-with-opa.yml#Gone", "resolves": false, "why": "no step named 'Gone'"}
 
-waiting := {"kind": "artifact", "ref": ".well-known/x.json", "arrived": false}
+open_gap := {"missing": "m", "risk": "k", "plan": "p", "until": {"kind": "artifact", "ref": ".well-known/x.json"}, "closed": false}
+
+closed_gap := object.union(open_gap, {"closed": true})
 
 denies(rec) := {d.why | some d in claims.deny with input as {"operator": op, "records": [rec]}}
 
@@ -25,12 +27,12 @@ test_implemented_with_resolving_evidence if {
 }
 
 test_not_demonstrated_saying_what_is_missing if {
-	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "no inbox yet", "waits_on": [waiting]})) == 0
+	count(denies({"frr_id": "A", "status": "Not Demonstrated", "gaps": [open_gap]})) == 0
 }
 
 partial_rec := {
 	"frr_id": "A", "status": "Partially Implemented", "evidence": [ok_ev],
-	"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "plan": "p", "by": "TBD"},
+	"partial": {"met": "m", "by": "TBD"}, "gaps": [open_gap],
 	"proposal": signoff, "approval": signoff,
 }
 
@@ -42,14 +44,9 @@ test_partially_implemented_without_evidence if {
 	denies(object.remove(partial_rec, ["evidence"])) == {"Partially Implemented without evidence"}
 }
 
-test_partially_implemented_without_a_plan if {
-	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "reason": "r", "risk": "k", "by": "TBD"}})
-	denies(rec) == {"Partially Implemented without plan"}
-}
-
-test_partially_implemented_without_its_reason_and_risk if {
-	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"met": "m", "missing": "x", "plan": "p", "by": "TBD"}})
-	denies(rec) == {"Partially Implemented without reason", "Partially Implemented without risk"}
+test_partially_implemented_without_saying_what_is_met if {
+	rec := object.union(object.remove(partial_rec, ["partial"]), {"partial": {"by": "TBD"}})
+	denies(rec) == {"Partially Implemented without met"}
 }
 
 test_partially_implemented_waits_on_the_operator if {
@@ -85,7 +82,7 @@ test_implemented_with_a_scope_cut_block if {
 }
 
 test_unresolved_evidence_on_any_status if {
-	denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "evidence": [bad_ev]}) == {"step evidence \"deploy-with-opa.yml#Gone\" does not resolve: no step named 'Gone'"}
+	denies({"frr_id": "A", "status": "Not Demonstrated", "gaps": [open_gap], "evidence": [bad_ev]}) == {"step evidence \"deploy-with-opa.yml#Gone\" does not resolve: no step named 'Gone'"}
 }
 
 test_two_methods_rule_without_a_count if {
@@ -97,7 +94,7 @@ test_two_methods_rule_with_short_ksis if {
 }
 
 test_not_demonstrated_silent if {
-	"Not Demonstrated without saying what is missing" in denies({"frr_id": "A", "status": "Not Demonstrated"})
+	"Not Demonstrated without a gap, and not put up for review" in denies({"frr_id": "A", "status": "Not Demonstrated"})
 }
 
 test_impractical_without_block if {
@@ -148,42 +145,71 @@ test_approval_on_an_implemented_record if {
 acc := {"by": op, "on": "2026-11-09", "review_by": "2027-11-09"}
 
 test_an_accepted_gap_is_supported if {
-	count(denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "acceptance": acc})) == 0
+	count(denies({"frr_id": "A", "status": "Not Demonstrated", "gaps": [open_gap], "acceptance": acc})) == 0
 }
 
 test_only_the_operator_accepts_a_gap if {
-	"accepted by \"An Agent\": only the operator accepts a gap" in denies({"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": [waiting], "acceptance": object.union(acc, {"by": "An Agent"})})
+	"accepted by \"An Agent\": only the operator accepts a gap" in denies({"frr_id": "A", "status": "Not Demonstrated", "gaps": [open_gap], "acceptance": object.union(acc, {"by": "An Agent"})})
 }
 
 test_acceptance_is_for_not_demonstrated_only if {
 	"an acceptance on a record whose status is Implemented" in denies({"frr_id": "A", "status": "Implemented", "evidence": [ok_ev], "acceptance": acc})
 }
 
-# --- what a record waits on ---------------------------------------------------
+# --- gaps ---------------------------------------------------------------------
 
-nd(waits) := {"frr_id": "A", "status": "Not Demonstrated", "not_demonstrated": "x", "waits_on": waits}
+nd(gaps) := {"frr_id": "A", "status": "Not Demonstrated", "gaps": gaps}
 
-test_not_demonstrated_needs_a_checkable_item if {
-	denies(object.remove(nd([waiting]), ["waits_on"])) == {"Not Demonstrated without a checkable item it waits on"}
+retire := "says artifact \".well-known/x.json\" is missing, and it exists now: retire that gap"
+
+test_a_gap_that_is_closed_is_denied if {
+	denies(nd([closed_gap])) == {retire}
+	denies(object.union(partial_rec, {"gaps": [open_gap, closed_gap]})) == {retire}
 }
 
-test_a_missing_item_that_now_exists_is_denied if {
-	denies(nd([object.union(waiting, {"arrived": true})])) == {"waits on artifact \".well-known/x.json\", which exists now: recheck this record"}
+test_published_evidence_closes_a_gap_without_stopping_a_deploy if {
+	count(denies(nd([object.union(closed_gap, {"until": {"kind": "published"}})]))) == 0
 }
 
-test_a_partial_record_waiting_on_a_built_item_is_denied if {
-	rec := object.union(partial_rec, {"waits_on": [{"kind": "rule", "ref": "B", "arrived": true}]})
-	denies(rec) == {"waits on rule \"B\", which exists now: recheck this record"}
+test_no_gap_left_needs_a_review if {
+	denies(nd([])) == {"Not Demonstrated without a gap, and not put up for review"}
+	count(denies(object.union(nd([]), {"review": {"proposed": "Implemented"}}))) == 0
+	denies(object.union(nd([open_gap]), {"review": {"proposed": "Implemented"}})) == {"put up for review with a gap still listed"}
 }
 
-test_a_run_past_its_recheck_date_is_not_denied if {
-	run := {"kind": "run", "ref": "a published report", "recheck_by": "2027-01-31", "arrived": true}
-	count(denies(nd([run]))) == 0
+test_what_is_built_needs_evidence if {
+	rec := object.union(nd([open_gap]), {"built": "b"})
+	denies(rec) == {"says what is built without evidence"}
+	count(denies(object.union(rec, {"evidence": [ok_ev]}))) == 0
 }
 
 test_two_methods_rule_is_rechecked_when_no_ksi_is_short if {
-	rec := {"frr_id": "FRC-CSX-VVK", "status": "Not Demonstrated", "not_demonstrated": "x"}
+	rec := object.union(nd([open_gap]), {"frr_id": "FRC-CSX-VVK"})
 	denies_ksi(rec, []) == {"every KSI now has two automated methods: recheck this record"}
 	count(denies_ksi(rec, ["KSI-CNA-RNT"])) == 0
 	count(denies(rec)) == 0
+}
+
+# --- a KSI's gaps -------------------------------------------------------------
+
+ksi(status, registered, gaps) := {d.why |
+	some d in claims.deny with input as {"operator": op, "records": [], "ksis": [{"ksi_id": "K", "status": status, "registered": registered, "gaps": gaps}]}
+}
+
+method(ref, done) := {"missing": "m", "until": {"kind": "method", "ref": ref}, "closed": done}
+
+test_a_ksi_names_every_method_it_lacks if {
+	count(ksi("Not Demonstrated", 0, [method("check:a", false), method("check:b", false)])) == 0
+	ksi("Not Demonstrated", 0, [method("check:a", false)]) == {"has 0 automated method(s) and names 1 more to build; Class C needs two"}
+	ksi("", 1, []) == {"has 1 automated method(s) and names 0 more to build; Class C needs two"}
+	count(ksi("", 2, [])) == 0
+	count(ksi("Impractical", 0, [])) == 0
+}
+
+test_a_ksi_method_that_is_built_is_denied if {
+	"says method \"check:a\" is missing, and it exists now: retire that gap" in ksi("Not Demonstrated", 1, [method("check:a", true), method("check:b", false)])
+}
+
+test_a_partial_ksi_without_a_gap_is_denied if {
+	ksi("Partially Implemented", 2, []) == {"Partially Implemented without a gap"}
 }
