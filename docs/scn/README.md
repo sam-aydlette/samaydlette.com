@@ -141,3 +141,4 @@ per the SCN rules in the CR26 corpus (`providers/20x/rules/significant-change-no
 | [SCN-2026-089](SCN-2026-089-app-serves-pose-runtime.md) | Adaptive | The app serves its pose runtime itself; private vulnerability reporting | Open |
 | [SCN-2026-090](SCN-2026-090-unread-cloudfront-settings.md) | Adaptive | A failed CloudFront read is reported as unassessed, and stale statements are corrected | Open |
 | [SCN-2026-091](SCN-2026-091-reasons-from-checks.md) | Adaptive | The Security Decision Record writes its reasons from checks | Open |
+| [SCN-2026-092](SCN-2026-092-deploy-role-keys-and-audit-log.md) | Adaptive | The deploy role loses control of the audit log and the encryption keys | Open |

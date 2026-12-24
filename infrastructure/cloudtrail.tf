@@ -11,6 +11,9 @@
 # Glacier Deep Archive to 30 months, then expire.
 # =============================================================================
 
+# The deploy role cannot change the trail, or this bucket's policy, expiry or lock:
+# see cloudtrail_management in infrastructure/bootstrap/main.tf, which also holds
+# the Object Lock setting.
 resource "aws_s3_bucket" "cloudtrail" {
   # checkov:skip=CKV_AWS_145:SSE-S3 (AES256) is deliberate, consistent with POAM-029: control-plane audit records about this account's own public-resource infrastructure, written by the CloudTrail service. A customer CMK adds key-sprawl without a confidentiality benefit here.
   # checkov:skip=CKV_AWS_144:Cross-region replication declined — single-account PoC; durability is S3's 11 nines plus versioning, and the trail is multi-region so a regional console outage does not lose capture.

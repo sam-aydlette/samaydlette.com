@@ -499,21 +499,20 @@ resource "aws_iam_role_policy" "log_bucket_management" {
   policy = data.aws_iam_policy_document.log_bucket_management.json
 }
 
-# Audit-trail remediation (AU-2/AU-11): permissions to create and manage the
-# CloudTrail management-events trail and its delivery bucket. The trail
-# statement is ARN-scoped and DELIBERATELY omits cloudtrail:DeleteTrail and
-# cloudtrail:StopLogging — the automated deploy identity must never be able to
-# silence the account's audit record; disabling the trail is an operator
-# break-glass action performed with the operator's own credentials.
+# The audit trail and its bucket (AU-2/AU-9/AU-11): the deploy role can read and
+# tag them, and turn logging on. It cannot change what the trail records, where it
+# delivers, or the bucket's policy, expiry, versioning or lock: any of those could
+# silence the audit record or get it deleted (SCN-2026-092). To change one, or to
+# create the trail in a new account, grant the action here first, apply this stack,
+# deploy, then take it away again.
 data "aws_iam_policy_document" "cloudtrail_management" {
   # checkov:skip=CKV_AWS_356:cloudtrail:DescribeTrails/ListTrails are account-level enumeration actions that do not support resource-level scoping; the management statement is ARN-scoped and excludes delete/stop. Documented exception.
   statement {
     sid    = "ManageManagementTrail"
     effect = "Allow"
     actions = [
-      "cloudtrail:CreateTrail", "cloudtrail:UpdateTrail", "cloudtrail:StartLogging",
-      "cloudtrail:GetTrailStatus", "cloudtrail:GetTrail",
-      "cloudtrail:PutEventSelectors", "cloudtrail:GetEventSelectors",
+      "cloudtrail:StartLogging", "cloudtrail:GetTrailStatus", "cloudtrail:GetTrail",
+      "cloudtrail:GetEventSelectors",
       "cloudtrail:AddTags", "cloudtrail:RemoveTags", "cloudtrail:ListTags",
     ]
     resources = ["arn:aws:cloudtrail:${var.aws_region}:${data.aws_caller_identity.current.account_id}:trail/${local.domain_dashed}-management"]
@@ -525,18 +524,10 @@ data "aws_iam_policy_document" "cloudtrail_management" {
     resources = ["*"]
   }
   statement {
-    # Create + configure the trail's delivery bucket; same shape and rationale
-    # as ManageLogBucket above.
-    sid    = "ManageCloudTrailBucket"
-    effect = "Allow"
-    actions = [
-      "s3:CreateBucket", "s3:Get*", "s3:ListBucket",
-      "s3:PutBucketPublicAccessBlock", "s3:PutBucketOwnershipControls",
-      "s3:PutEncryptionConfiguration", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration",
-      "s3:PutBucketPolicy", "s3:PutBucketTagging",
-      # Server access logging to the log bucket (infrastructure/cloudtrail.tf).
-      "s3:PutBucketLogging",
-    ]
+    # Terraform reads the bucket's settings on every plan.
+    sid       = "ReadCloudTrailBucket"
+    effect    = "Allow"
+    actions   = ["s3:Get*", "s3:ListBucket", "s3:PutBucketTagging"]
     resources = ["arn:aws:s3:::${local.domain_dashed}-cloudtrail"]
   }
 }
@@ -546,6 +537,29 @@ resource "aws_iam_role_policy" "cloudtrail_management" {
   name   = "cloudtrail-management"
   role   = aws_iam_role.deploy.id
   policy = data.aws_iam_policy_document.cloudtrail_management.json
+}
+
+# What the deploy role may never do, whatever its other policies allow. The legacy
+# policy GitHubActions-SilkReeling, which this stack attaches but does not manage,
+# allows these on every key (DEC-049). A key's policy decides who may sign the
+# runtime evidence and the DNS zone. An alias is denied too, because one grant above
+# is scoped by alias. To change a key policy, lift the action here first.
+resource "aws_iam_role_policy" "deploy_key_guardrails" {
+  # checkov:skip=CKV_AWS_355:A Deny on Resource "*" is intended: it must cover every key in the account.
+  name = "key-guardrails"
+  role = aws_iam_role.deploy.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid    = "NeverChangeWhoControlsAKeyOrDecrypt"
+      Effect = "Deny"
+      Action = [
+        "kms:PutKeyPolicy", "kms:ScheduleKeyDeletion", "kms:DisableKey", "kms:DisableKeyRotation",
+        "kms:DeleteAlias", "kms:UpdateAlias", "kms:Decrypt", "kms:ReEncrypt*",
+      ]
+      Resource = "*"
+    }]
+  })
 }
 
 # Evidence SLA watchdog (infrastructure/watchdog.tf; CA-7, SI-4, IR-6): what the
@@ -1075,6 +1089,37 @@ resource "aws_iam_role_policy" "operator_admin_write" {
   policy = data.aws_iam_policy_document.operator_admin_write.json
 }
 
+# Locking the audit log. Deliberately without s3:BypassGovernanceRetention: only
+# the root user can delete a locked log early.
+resource "aws_iam_role_policy" "operator_admin_audit_log_lock" {
+  name = "audit-log-lock"
+  role = aws_iam_role.operator_admin.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "SetAuditLogLock"
+      Effect   = "Allow"
+      Action   = ["s3:GetBucketObjectLockConfiguration", "s3:PutBucketObjectLockConfiguration"]
+      Resource = "arn:aws:s3:::${local.domain_dashed}-cloudtrail"
+    }]
+  })
+}
+
+# Each CloudTrail log file is locked against deletion as it arrives (DEC-048). It
+# is here and not in infrastructure/cloudtrail.tf because the deploy role must not
+# be able to shorten it. The lock covers files delivered after it is turned on.
+resource "aws_s3_bucket_object_lock_configuration" "cloudtrail" {
+  bucket = "${local.domain_dashed}-cloudtrail"
+  rule {
+    default_retention {
+      mode = "GOVERNANCE"
+      days = 365
+    }
+  }
+
+  depends_on = [aws_iam_role_policy.operator_admin_audit_log_lock]
+}
+
 # The two former user-inline policies, relocated to the group (same documents).
 resource "aws_iam_group_policy" "operators_assessment_readonly" {
   # checkov:skip=CKV_AWS_355:Read-only assessment policy — account-level List/Describe/Get
@@ -1339,6 +1384,12 @@ resource "aws_iam_group_policy" "read_only_deny_sensitive" {
       Effect   = "Deny"
       Action   = ["secretsmanager:GetSecretValue", "kms:Decrypt"]
       Resource = "*"
+      }, {
+      # Terraform state can hold secret values (DEC-029, DEC-044).
+      Sid      = "DenyTerraformState"
+      Effect   = "Deny"
+      Action   = ["s3:GetObject", "s3:GetObjectVersion"]
+      Resource = "${aws_s3_bucket.tfstate.arn}/*"
     }]
   })
 }
