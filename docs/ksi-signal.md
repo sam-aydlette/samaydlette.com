@@ -39,7 +39,7 @@ The shape is intended to be CSP-agnostic. This repository implements one CSP (AW
 | `signal_version` | Semantic version of the signal contract. Breaking changes increment major. |
 | `signal_id` | Unique per emission. Two signals with the same `signal_id` are the same observation. |
 | `emitted_at` | RFC 3339 timestamp. |
-| `emitter` | `deploy` (CI emitter, signed) or `runtime` (Lambda re-validator, currently unsigned). |
+| `emitter` | `deploy` (CI emitter, signed) or `runtime` (Lambda re-validator, signed with a KMS key). |
 | `csp` | Free-form. Recommended values: `aws`, `azure`, `gcp`, `oracle`, `ibm`, `alibaba`. |
 | `system_id` | Stable identifier for the system this signal describes. URN form recommended. |
 | `provenance` | Builder, source, attestation. |
@@ -133,7 +133,7 @@ The deploy-time signal is signed via Sigstore keyless using the GitHub Actions O
 
 The `provenance.attestation` block is populated by the emitter *before* signing, so the cosign signature covers it. A consumer reads the URL and verification parameters from inside the signed signal and uses them to fetch and verify the bundle.
 
-The runtime signal (Lambda emitter) is currently not signed; it is implicitly trusted via S3 + IAM. See "Limitations" below.
+The runtime signal (Lambda emitter) is signed with a KMS ECC P-256 key, and the public key is published beside it. See "Limitations" below.
 
 ## Verification
 

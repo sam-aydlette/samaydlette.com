@@ -2435,7 +2435,7 @@
         "evaluated_late": false,
         "evaluation_days": 0,
         "evaluation_explanation": null,
-        "explanation": "Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway adds cost without commensurate isolation benefit.",
+        "explanation": "The functions run outside a VPC, so they can reach the internet, and nothing restricts or watches that traffic. The Silk Reeling function handles customer data (body landmarks) in memory and does not store it. A VPC protects private endpoints, and there are none. Restricting outbound traffic would take a VPC with endpoints or a NAT gateway, which costs more than a demonstration system with no real users justifies. Residual: compromised function code could send landmarks out. Real users, a private database or stored customer data reopen this record.",
         "first_detected": "2026-11-05T12:00:00+00:00",
         "first_evaluated": "2026-11-05T12:00:00+00:00",
         "internet_reachable": true,

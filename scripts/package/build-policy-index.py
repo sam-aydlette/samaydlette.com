@@ -58,6 +58,7 @@ SCANNED = ("docs/**/*.md", "infrastructure/bootstrap/*.md")
 NOT_POLICIES = {
     "docs/policies/README.md": "the contents page of the policies, each indexed itself",
     "docs/architecture-decisions.md": "a record of decisions",
+    "docs/architecture/*.md": "explanations of design choices, not policies",
     "docs/cr26-applicability.md": "a determination of which rule families apply",
     "docs/ksi-signal.md": "a data format reference",
     "docs/training-log.md": "a record of training completed",
