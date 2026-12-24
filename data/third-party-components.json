@@ -46,18 +46,18 @@
         "upstream_runs": "The token issuer and its signing keys (JWKS).",
         "provider_configures": "Which workflows may request a token (permissions: id-token: write), the AWS IAM OIDC trust conditions, and the issuer pinned in cosign verification."
       },
-      "usage_and_configuration": "Workflows with id-token: write get a short-lived identity token. AWS exchanges it for the plan, deploy, publish or nightly role, and Fulcio puts it in signing certificates.",
+      "usage_and_configuration": "Workflows with id-token: write get a short-lived identity token. AWS exchanges it for one of five roles: plan, deploy, publish and two for the nightly. Each session lasts at most an hour. Fulcio puts the token's identity in signing certificates.",
       "justification": "It replaces static AWS keys in CI, so there is no key to leak.",
-      "mitigations": "The roles' trust policies pin this repository and the workflow file, and the deploy role also pins the reviewed prod environment.",
-      "compensating_controls": "A deploy waits for a person's approval before its role can be used, each role is limited to its own work, and CloudTrail records what a role does.",
+      "mitigations": "The roles' trust policies pin this repository and the workflow file. All but the plan role accept only the version of that file on main. The deploy role also pins the reviewed prod environment.",
+      "compensating_controls": "The deploy role can't be used until a person approves. The nightly roles write evidence with no approval, so they are limited to the files they refresh. The plan role can only read, and a pull request from this repository can use it without approval. CloudTrail records what a role does. If GitHub issued a false token, AWS and Sigstore would both accept it, and nothing here would stop that.",
       "evidence": [
         ".github/workflows/system-deploy.yml (id-token: write)",
         "infrastructure/bootstrap/plan-role.tf, evidence-nightly.tf, main.tf (OIDC trust)",
         ".github/workflows/evidence-nightly.yml:118 (COSIGN_OIDC_ISSUER)"
       ],
       "drafted_by": "Claude (AI-drafted), 2026-11-03. Use, justification, mitigations and compensating controls AI-drafted, 2026-12-23",
-      "decided_by": null,
-      "decided_on": null
+      "decided_by": "Sam Aydlette",
+      "decided_on": "2026-12-24"
     },
     "ext::github-repo": {
       "upstream_offering": "GitHub repository and GitHub Actions",
