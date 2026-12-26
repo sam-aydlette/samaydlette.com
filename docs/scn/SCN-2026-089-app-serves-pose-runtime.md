@@ -36,8 +36,9 @@ It is not Transformative:
 - **Third-party exposure:** lower. The runtime comes from the npm package the
   lockfile pins by hash. The pose model still comes from Google's bucket and is
   still checked against a SHA-256.
-- **Left over:** the app's Content-Security-Policy still allows jsDelivr until the
-  operator applies a follow-up to the bootstrap stack.
+- **Follow-up:** the app's Content-Security-Policy stops allowing jsDelivr when the
+  operator applies the bootstrap stack, and jsDelivr leaves the inventory and the
+  Minimum Assessment Scope on the next deploy.
 - **Vulnerability reports:** a report on GitHub is private until published. It
   needs a GitHub account. There is no other way to report.
 

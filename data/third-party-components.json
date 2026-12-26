@@ -170,26 +170,6 @@
       "decided_by": null,
       "decided_on": null
     },
-    "ext::jsdelivr": {
-      "upstream_offering": "jsDelivr CDN, npm files",
-      "upstream_component_id": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision",
-      "responsibility_split": {
-        "upstream_runs": "Serving the published npm package's files.",
-        "provider_configures": "Which package and versions the app may load: the pin in the app and the paths in the Content-Security-Policy."
-      },
-      "usage_and_configuration": "The Silk Reeling app loaded the MediaPipe pose-detection code from jsDelivr into the user's browser. Since SCN-2026-089 the app serves that code itself. jsDelivr stays listed until the app's Content-Security-Policy stops allowing it.",
-      "justification": "Pose detection runs in the browser, so camera video never leaves the user's device.",
-      "mitigations": "The Content-Security-Policy allows this one package at pinned versions and nothing else from jsDelivr.",
-      "compensating_controls": "The policy also limits where the page can send data: this site, sign-in, jsDelivr and the model bucket. The app needs sign-in with a one-time code, and its API takes body landmarks, not video.",
-      "unknown": null,
-      "evidence": [
-        "infrastructure/bootstrap/cloudfront.tf (silk_reeling_mediapipe; script-src and connect-src)",
-        "docs/privacy-threshold-analysis.md (pose input)"
-      ],
-      "drafted_by": "AI-drafted, 2026-12-23",
-      "decided_by": null,
-      "decided_on": null
-    },
     "ext::google-cloud-storage": {
       "upstream_offering": "Google Cloud Storage, public MediaPipe model bucket",
       "upstream_component_id": "https://storage.googleapis.com/mediapipe-models/",
