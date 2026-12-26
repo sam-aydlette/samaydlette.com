@@ -548,7 +548,6 @@ resource "aws_iam_role_policy" "cloudtrail_management" {
 # administrator and undone all of this. To change a key policy, or a function's role,
 # lift the action here first, apply this stack, deploy, then put it back.
 resource "aws_iam_role_policy" "deploy_guardrails" {
-  # checkov:skip=CKV_AWS_355:A Deny on Resource "*" is intended: it must cover every key and role in the account.
   name = "deploy-guardrails"
   role = aws_iam_role.deploy.id
   policy = jsonencode({
