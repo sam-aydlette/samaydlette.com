@@ -7,7 +7,7 @@ This document satisfies KSI-SCR-MIT and KSI-SCR-MON.
 The system depends on a small, named set of third-party components:
 
 - **npm packages** in the runtime KSI Lambda — listed in `infrastructure/lambda/package-lock.json`. Currently the AWS SDK v3 clients for S3 and CloudFront, transitively about 108 packages.
-- **GitHub Actions** in the deploy workflow — pinned to specific SHAs for the load-bearing actions (`actions/checkout`, `setup-terraform`, `setup-node`, `configure-aws-credentials`, `upload-artifact`, `download-artifact`, `checkov-action`, `codeql-action`, `github-script`). The cosign installer is currently tag-pinned with a TODO to SHA-pin.
+- **GitHub Actions** in the deploy workflow — pinned to specific SHAs for the load-bearing actions (`actions/checkout`, `setup-terraform`, `setup-node`, `configure-aws-credentials`, `upload-artifact`, `download-artifact`, `checkov-action`, `codeql-action`, `github-script`, `cosign-installer`).
 - **Terraform providers** — `hashicorp/aws` and `hashicorp/archive`, version-constrained in `infrastructure/main.tf`.
 - **OPA binary** — pinned to a specific version with a SHA-256 check in the workflow.
 - **Cosign binary** — installed via the Sigstore action; the binary version is pinned by the action's release.

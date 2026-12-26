@@ -17,7 +17,7 @@ The system has two ingress paths:
 1. **CloudFront → S3** for the static site: the bucket's public access is fully blocked and CloudFront's origin access is restricted via a service-principal policy with a `SourceArn` condition; no other principal can read the bucket directly.
 2. **API Gateway → Silk Reeling Lambda** for the gated app: the HTTP API's data routes (`ANY /api/{proxy+}`) require a Cognito JWT authorizer, the stage is throttled (20 req/s, burst 10), and access-logged. This is the only public ingress to compute, added with SCN-2026-001.
 
-Egress: the compliance Lambda calls AWS APIs only, within the AWS network — no internet egress, no NAT gateway. The Silk Reeling Lambda calls no third-party service: it writes feedback text from the scores itself, and its only outbound call is to the Cognito user pool's public signing-key (JWKS) endpoint over TLS. It runs outside a VPC, so that limit is set by its code and configuration, not a network control. The app's optional LLM-written feedback is customer-configurable and disabled in this deployment; the Anthropic interconnection it used was removed under [SCN-2026-006](scn/SCN-2026-006-remove-anthropic-interconnection.md) (formerly POAM-020).
+Egress: the compliance Lambda calls AWS APIs only. No NAT gateway or network control enforces this: it runs outside a VPC and could reach the internet ([DEC-010](../data/system/decisions.json)). The Silk Reeling Lambda calls no third-party service: it writes feedback text from the scores itself, and its only outbound call is to the Cognito user pool's public signing-key (JWKS) endpoint over TLS. It runs outside a VPC, so that limit is set by its code and configuration, not a network control. The app's optional LLM-written feedback is customer-configurable and disabled in this deployment; the Anthropic interconnection it used was removed under [SCN-2026-006](scn/SCN-2026-006-remove-anthropic-interconnection.md) (formerly POAM-020).
 
 ## Traffic flow controls (KSI-CNA-ULN)
 
@@ -25,7 +25,7 @@ The system has three logical paths: viewer→CloudFront→S3 (read-only, all vie
 
 ## DDoS and unwanted-activity protection (KSI-CNA-RVP)
 
-CloudFront includes AWS Shield Standard at no cost; this is the baseline protection. AWS WAF was evaluated and consciously excluded as a cost trade-off (~$120/year) documented in the README and POAM-007. Since the Silk Reeling app was added, the system does have an authentication endpoint and an API — those are protected by API Gateway stage throttling (20 req/s, burst 10), Cognito account lockout, and Shield Standard, which together cover the SC-5 cases at this scale. POAM-023's closure keeps a standing trigger: credential-guessing evidence in the app's logs forces the WAF rate-rule immediately.
+CloudFront includes AWS Shield Standard at no cost; this is the baseline protection. AWS WAF is not used. DEC-007 records it as Impractical (`no-budget`, `one-person`): about $120 a year, and one person to tune it and follow up on what it blocks. The risk is open, and nobody has accepted it. Since the Silk Reeling app was added, the system does have an authentication endpoint and an API — those are protected by API Gateway stage throttling (20 req/s, burst 10), Cognito account lockout, and Shield Standard, which together cover the SC-5 cases at this scale. POAM-023's closure keeps a standing trigger: credential-guessing evidence in the app's logs forces the WAF rate-rule immediately.
 
 **Effectiveness review:** annually (see [`security-review.md`](security-review.md)). If traffic patterns change or the threat profile shifts (e.g., the site starts serving forms or APIs), the WAF decision is revisited.
 
@@ -121,12 +121,12 @@ Token threat model, sized to the system's actual blast radius. Methodology: STRI
 
 - The deploy chain: GitHub repository, GitHub Actions runners, the deployer credentials, the cosign signing flow.
 - The runtime emitter: the Lambda execution role, the S3 write surface, the CloudFront read path.
-- The published artifacts: `/.well-known/ksi-signal.json`, `/.well-known/ksi-signal.bundle`, `/.well-known/oscal-ssp.json`, `/.well-known/ksi-signal-runtime.json`, the static site content under `s3://samaydlette.com/`.
+- The published artifacts: `/.well-known/ksi-signal.json`, `/.well-known/ksi-signal.bundle`, `/.well-known/security-decision-record.json`, `/.well-known/ksi-signal-runtime.json`, the static site content under `s3://samaydlette.com/`.
 - The verification chain: Sigstore Fulcio, Rekor, the GitHub OIDC issuer.
 
 **Top threats considered:**
 
-1. **GitHub repository compromise → arbitrary deploy.** An attacker with write access to `main` can push code that the OPA gate would have to flag. *Mitigations:* GitHub branch protection on `main`, OPA gate evaluating Terraform plan + content + IAM policy on every PR, Sigstore signing chain that records every produced artifact in the public Rekor log so a falsified deploy is externally detectable.
+1. **GitHub repository compromise → arbitrary deploy.** An attacker with write access to `main` can push code that the OPA gate would have to flag. *Mitigations:* GitHub branch protection on `main`, OPA gate evaluating Terraform plan + content + IAM policy on every PR, Sigstore signing chain that records every produced artifact in the public Rekor log, so a signature made outside a known run can be found. Nothing here monitors that log, and a compromised pipeline could sign false evidence.
 2. **Deploy-identity compromise → AWS account access.** CI assumes a scoped IAM role via GitHub OIDC ([DEC-001](../data/system/decisions.json) (formerly POAM-001), closed): there are no long-lived deployer keys to leak, and the token is valid only for the workflow run. *Mitigations:* OIDC trust policy scoped to this repository, scoped IAM permissions on the deploy role, GitHub secret scanning with push protection for the few remaining repository secrets (which carry no AWS credentials).
 3. **Runtime Lambda compromise → falsified runtime signal.** An attacker with Lambda code-modification access could publish misleading runtime KSI signals. *Mitigations:* tight Lambda IAM (write only to two S3 keys, read-only configuration-metadata access on the inventory's buckets and one CloudFront distribution), drift between deploy-time and runtime signals is detectable from outside, and the runtime signal is signed with a KMS ECC P-256 key (POAM-002, closed) whose public key is published for independent verification.
 4. **Sigstore-chain compromise.** A compromise of Fulcio, Rekor, or the GitHub OIDC issuer would invalidate the signing chain. *Mitigations:* none operator-side — these are public infrastructure components with thousands of independent observers; compromise of any one is detectable by anyone running independent verification.
@@ -134,7 +134,7 @@ Token threat model, sized to the system's actual blast radius. Methodology: STRI
 
 **Threats accepted as out-of-scope:**
 
-- DDoS at scales beyond AWS Shield Standard (consciously skipped WAF; no high-value target on the site)
+- DDoS at scales beyond AWS Shield Standard (no WAF, DEC-007)
 - Side-channel attacks on the underlying AWS infrastructure (inherited from AWS authorization)
 - Insider threat on the operator's personal endpoints (operator's laptop is outside system boundary)
 

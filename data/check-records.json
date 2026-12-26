@@ -98,25 +98,9 @@
       "decided_on": "2026-12-15",
       "review_by": "2027-12-15"
     },
-    "CKV_AWS_174": {
-      "precondition": "network",
-      "justification": "No Log4j WAF rule: an attacker needs only to send a request to the distribution.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
     "CKV_AWS_18": {
       "precondition": "credential",
       "justification": "The log bucket does not log itself: a detection gap for whoever already has access to it.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-15",
-      "review_by": "2027-12-15"
-    },
-    "CKV_AWS_23": {
-      "precondition": "credential",
-      "justification": "No S3 event notifications: a detection gap for whoever already has access to the bucket.",
       "drafted_by": "AI-drafted for operator review",
       "decided_by": "Sam Aydlette",
       "decided_on": "2026-12-15",

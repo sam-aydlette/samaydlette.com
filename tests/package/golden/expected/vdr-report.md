@@ -37,9 +37,9 @@
 |---|---|---|---|
 | CKV_AWS_144 | N1 | DEC-003 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
 | CKV_AWS_23 | N1 | DEC-004 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
-| CKV_AWS_68 | N2 | DEC-007 | Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints; AWS Shield Standard is the baseline DDoS protection at zero marginal cost. |
+| CKV_AWS_68 | N2 | DEC-007 | Impractical (no-budget, one-person): about $120 a year, and one person would have to tune it and follow up on what it blocks. Nobody has accepted this risk. The |
 | CKV_AWS_174 | N1 | DEC-008 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
-| CKV_AWS_117 | N1 | DEC-010 | Lambda has no internet egress, no sensitive data, no private endpoint targets. NAT Gateway adds cost without commensurate isolation benefit. |
+| CKV_AWS_117 | N1 | DEC-010 | The functions run outside a VPC, so they can reach the internet, and nothing restricts or watches that traffic. The Silk Reeling function handles customer data  |
 | CKV_AWS_115 | N2 | DEC-012 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
 | CKV_AWS_50 | N1 | DEC-014 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
 | CKV_AWS_272 | N2 | DEC-015 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |

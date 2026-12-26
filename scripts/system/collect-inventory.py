@@ -195,6 +195,7 @@ NOT_COMPONENTS = {
     "aws_cloudwatch_log_resource_policy": "an account-level policy letting a service write to log groups",
     "aws_s3_bucket_lifecycle_configuration": "a bucket setting",
     "aws_s3_bucket_logging": "a bucket setting",
+    "aws_s3_bucket_object_lock_configuration": "a bucket setting",
     "aws_s3_bucket_ownership_controls": "a bucket setting",
     "aws_kms_alias": "a name for the KMS key, a component",
     "aws_route53_record": "a DNS record in the zone, a component",

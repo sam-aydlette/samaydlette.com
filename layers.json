@@ -396,6 +396,10 @@
       "layer": "system"
     },
     {
+      "glob": "docs/architecture/**",
+      "layer": "system"
+    },
+    {
       "glob": "docs/continuous-monitoring-plan.md",
       "layer": "system"
     },

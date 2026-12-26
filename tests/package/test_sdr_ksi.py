@@ -66,7 +66,7 @@ def test_a_record_without_a_commit_fails_the_build():
 
 def test_the_metadata_is_validated_against_fedramps_schema():
     ksis = {k: NONE for k in _ksi_methods.catalog_ksis()}
-    args = (_frr.load(), _rules.applicable_provider_rules(), {"ksis": ksis, "short": [], "findings": []}, METHODS)
+    args = (_frr.look_up(_frr.load(), _frr.resolver()), _rules.applicable_provider_rules(), {"ksis": ksis, "short": [], "findings": []}, METHODS)
     doc = sdr.build_fedramp(*args, metadata=sdr.sdr_metadata(NOW, "abc123", RUN))
     assert doc["metadata"]["version"] == "abc123"
     assert _fedramp_schema.validate(doc, "sdr") == []
@@ -119,8 +119,10 @@ def test_an_unjudged_method_is_not_called_passed_or_failed():
 
 
 def test_a_ksi_not_met_gives_the_reason_the_risk_and_that_the_reason_is_not_accepted():
-    i = item(NONE)
-    assert "The missing measures are not built yet." in text(i)
+    gap = {"missing": "A daily comparison.", "until": {"kind": "method", "ref": "check:x"}, "closed": False}
+    i = item(NONE, cut={"status": "Not Demonstrated", "gaps": [gap]})
+    assert "0 of the two automated methods Class C needs (FRC-CSX-VVK) pass." in text(i)
+    assert "Missing: A daily comparison. Not built yet." in text(i)
     assert sdr.NOT_FOLLOWED_RISK in text(i)
     assert f"Verification: {sdr.KSI_NOT_ACCEPTED}" in i["ksiValidation"]
     assert "Validation: none; no measure is in place." in i["ksiValidation"]
@@ -165,7 +167,7 @@ def test_the_markdown_shows_each_ksis_status_and_summary():
         "metrics": {"current": {"ksi_in_scope": 0, "signal_validations": 0,
                                 "signal_failing": 0, "vdr_total": 0, "vdr_blocking": 0,
                                 "vdr_accepted": 0, "vdr_kev": 0}, "daily_metric_data": []},
-        "status_summary": {"rules": {"rules": 0, "by_status": {}, "awaiting_approval": 0},
+        "status_summary": {"rules": {"rules": 0, "by_status": {}, "awaiting_approval": 0, "ready_for_review": []},
                            "ksis": {"total": 1, "by_status": {}}},
         "keySecurityIndicators": [item(NONE)],
         "rule_records": [], "assessor_records": {"status": "no assessor record", "records": []}})

@@ -296,6 +296,7 @@ async function buildCloudFrontResourceInput(cf, distributionId, tfName) {
     let viewerProtocolPolicy = '';
     let minimumProtocolVersion = '';
     const tags = {};
+    const readErrors = [];
 
     try {
         const out = await cf.send(new GetDistributionConfigCommand({ Id: distributionId }));
@@ -303,6 +304,8 @@ async function buildCloudFrontResourceInput(cf, distributionId, tfName) {
         viewerProtocolPolicy = cfg?.DefaultCacheBehavior?.ViewerProtocolPolicy ?? '';
         minimumProtocolVersion = cfg?.ViewerCertificate?.MinimumProtocolVersion ?? '';
     } catch (err) {
+        // No answer is not a failing answer: report both settings as unread.
+        readErrors.push('viewer_protocol_policy', 'minimum_protocol_version');
         console.warn(`GetDistributionConfig failed for ${distributionId}: ${err.name}`);
     }
 
@@ -312,13 +315,15 @@ async function buildCloudFrontResourceInput(cf, distributionId, tfName) {
     // is acceptable. If the policy expands to require CloudFront tags, the
     // role and this transformer both need to grow.
 
-    return {
+    const resource = {
         type: 'aws_cloudfront_distribution',
         name: tfName || distributionId,
         tags,
         viewer_protocol_policy: viewerProtocolPolicy,
         minimum_protocol_version: minimumProtocolVersion,
     };
+    if (readErrors.length > 0) resource.read_errors = readErrors;
+    return resource;
 }
 
 // =============================================================================

@@ -17,15 +17,15 @@ What it creates (assessment POAM-001, Task 2):
 - An IAM OIDC identity provider for `token.actions.githubusercontent.com`.
 - An IAM role (`github-actions-deploy-oidc`) the workflow assumes via
   `aws-actions/configure-aws-credentials` with `role-to-assume` — **no
-  long-lived access key**. Its trust policy restricts `sub` to **this repo's
-  `main` pushes and pull requests only** (not `:*`).
+  long-lived access key**. Its trust policy admits only this repo's
+  `system-deploy.yml` on `main`, running in the `prod` environment.
 - The same permission scope the legacy `github-actions-deploy` IAM user had
   (its managed policies, reattached to the role) plus the reconciliation-gate
   read permissions, so the deploy keeps working unchanged.
 
-After a green OIDC deploy proves the role works, the legacy IAM user and its
-access key are deleted and the `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
-repo secrets are removed (the POAM-001 closure). Until then both paths coexist.
+The legacy IAM user, its access key and the `AWS_ACCESS_KEY_ID` /
+`AWS_SECRET_ACCESS_KEY` repo secrets were removed on 2026-06-15 (the POAM-001
+closure).
 
 ## CloudFront (cloudfront.tf)
 

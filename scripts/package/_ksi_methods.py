@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import _freshness  # noqa: E402
+import _frr  # noqa: E402
 import _triage  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -112,14 +113,17 @@ def load_applicability(path=APPLICABILITY_PATH, known=None):
     (its reasons and why, plus the cost when no-budget), or Partially Implemented
     (what is met, what is missing, the reason and the resulting risk to customers,
     the plan to Implemented and its date or TBD).
-    Approved only when the operator signed them."""
+    Approved only when the operator signed them. A Not Demonstrated entry decides
+    nothing: it records the gaps of a KSI whose methods are still to be built."""
     doc = _json(path, "KSI applicability")
-    if doc.get("schema") != "ksi-applicability/3" or not isinstance(doc.get("ksis"), list):
-        _fail(f"{path} is not a ksi-applicability/3 document")
+    if doc.get("schema") != "ksi-applicability/4" or not isinstance(doc.get("ksis"), list):
+        _fail(f"{path} is not a ksi-applicability/4 document")
     known = set(known if known is not None else catalog_ksis())
     out = []
     for k in doc["ksis"]:
         kid = k.get("ksi_id")
+        if ("gaps" in k) != (k.get("status") in _frr.GAP_STATUSES):
+            _fail(f"{path}: {kid}: {' and '.join(_frr.GAP_STATUSES)} entries list their gaps, and no other entry does")
         if kid not in known or kid in {o["ksi_id"] for o in out}:
             _fail(f"{path}: {kid!r} must be a catalog KSI, listed once")
         status = k.get("status")
@@ -139,19 +143,19 @@ def load_applicability(path=APPLICABILITY_PATH, known=None):
                       "why, and the cost when no-budget")
             entry = {"ksi_id": kid, "status": status, "reasons": reasons}
         elif status == "Partially Implemented":
-            part = k.get("partial")
-            if "not_applicable" in k or "impractical" in k or not isinstance(part, dict) \
-                    or set(part) != {"met", "missing", "reason", "risk", "plan", "by"} \
-                    or not all(isinstance(part[f], str) and part[f].strip()
-                               for f in ("met", "missing", "reason", "risk", "plan")) \
-                    or not (part["by"] == "TBD" or _is_date(part["by"])):
-                _fail(f"{path}: {kid} is Partially Implemented and must give what is met, what is missing, the reason, "
-                      "the resulting risk to customers, the plan to Implemented and its date (YYYY-MM-DD or TBD), "
-                      "and nothing else")
+            if "not_applicable" in k or "impractical" in k:
+                _fail(f"{path}: {kid} is Partially Implemented and must say what is met and its gaps, and nothing else")
+            _frr._partial(k.get("partial"), kid)
+            _frr.validate_gaps(k["gaps"], kid, {}, explain=True)
+            entry = {"ksi_id": kid, "status": status}
+        elif status == "Not Demonstrated":
+            if set(k) != {"ksi_id", "status", "gaps"}:
+                _fail(f"{path}: {kid} is Not Demonstrated and lists its gaps, and nothing else")
+            _frr.validate_gaps(k["gaps"], kid, {}, explain=False)
             entry = {"ksi_id": kid, "status": status}
         else:
-            _fail(f"{path}: {kid} status must be Not Applicable, Impractical or Partially Implemented; "
-                  "every other status is computed")
+            _fail(f"{path}: {kid} status must be Not Applicable, Impractical, Partially Implemented or Not Demonstrated; "
+                  "Implemented is computed")
         entry["approved"] = (k.get("approval") or {}).get("by") == OPERATOR
         out.append(entry)
     return out
@@ -180,6 +184,38 @@ def rule_annotations(policy_dir=OPA_POLICY_DIR):
     if not rules:
         _fail(f"no rule in {policy_dir} declares ksi_ids")
     return [rules[k] for k in sorted(rules)]
+
+
+def registered(rules=None, methods=None):
+    """{KSI id: {method: [stages]}}: every automated method that is set up to test it.
+    A rule tied to no resource type is never evaluated, so it is not one."""
+    out = {}
+    for r in rule_annotations() if rules is None else rules:
+        stages = ["live"] if r["runtime_only"] else ["plan"] if r["plan_only"] else ["plan", "live"]
+        for kid in r["ksi_ids"] if r["resource_types"] else []:
+            out.setdefault(kid, {})[f"opa:{r['id']}"] = stages
+    for m in load_methods() if methods is None else methods:
+        for kid in m["ksis"]:
+            out.setdefault(kid, {})[f"check:{m['key']}"] = m["stages"]
+    return out
+
+
+def scope_entries(resolve, path=APPLICABILITY_PATH, methods=None):
+    """{KSI id: its entry}, with each gap marked closed, open or unknown."""
+    load_applicability(path)
+    methods = registered() if methods is None else methods
+    return {k["ksi_id"]: {**k, "gaps": [
+        {**g, "closed": _frr.gap_closed(g["until"], resolve, {}, methods=methods.get(k["ksi_id"], {}))}
+        for g in k["gaps"]]} if "gaps" in k else k for k in _json(path, "KSI applicability")["ksis"]}
+
+
+def gap_facts(resolve, path=APPLICABILITY_PATH, methods=None):
+    """The claim policy's view of each KSI: its entry's status and gaps, and how many
+    methods (one per stage) are registered for it."""
+    methods = registered() if methods is None else methods
+    entries = scope_entries(resolve, path, methods)
+    return [{"ksi_id": kid, "status": entries.get(kid, {}).get("status", ""), "gaps": entries.get(kid, {}).get("gaps", []),
+             "registered": sum(len(s) for s in methods.get(kid, {}).values())} for kid in catalog_ksis()]
 
 
 # --- observations -----------------------------------------------------------------

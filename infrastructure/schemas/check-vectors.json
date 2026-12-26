@@ -75,25 +75,9 @@
       "decided_on": "2026-12-11",
       "review_by": "2027-11-03"
     },
-    "CKV_AWS_174": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "No Log4j-specific WAF rule: no Log4j in the stack, so the absent rule protects nothing exploitable.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
     "CKV_AWS_18": {
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
       "rationale": "S3 access logging off on a log-target bucket: reduces detection; gives an attacker no capability.",
-      "drafted_by": "AI-drafted for operator review",
-      "decided_by": "Sam Aydlette",
-      "decided_on": "2026-12-11",
-      "review_by": "2027-11-03"
-    },
-    "CKV_AWS_23": {
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
-      "rationale": "S3 event notifications off: reduces detection only.",
       "drafted_by": "AI-drafted for operator review",
       "decided_by": "Sam Aydlette",
       "decided_on": "2026-12-11",

@@ -5,99 +5,278 @@
   "description": "One record per FedRAMP rule applicable to 20x Program Class C, with one of five statuses. scripts/package/_frr.py enforces this shape and what a schema cannot (the record set equals the applicable rules in the pinned corpus; a status's field appears only on that status). policies/compliance/claims.rego decides which records claim more than their fields support (evidence that resolves, the reasons and cost of an Impractical record, the operator's approval of every stand-in and scope cut), which this schema leaves optional so that an unapproved proposal can be recorded and reviewed.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "basis", "records"],
+  "required": [
+    "schema",
+    "basis",
+    "records"
+  ],
   "$defs": {
-    "text": {"type": "string", "minLength": 1},
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
     "signoff": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["by", "on"],
+      "required": [
+        "by",
+        "on"
+      ],
       "properties": {
-        "by": {"$ref": "#/$defs/text"},
-        "on": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+        "by": {
+          "$ref": "#/$defs/text"
+        },
+        "on": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
       }
     }
   },
   "properties": {
-    "$schema": {"type": "string"},
-    "$comment": {"type": "string"},
-    "schema": {"const": "frr-records/2"},
-    "basis": {"$ref": "#/$defs/text"},
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "frr-records/3"
+    },
+    "basis": {
+      "$ref": "#/$defs/text"
+    },
     "records": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["frr_id", "status"],
+        "required": [
+          "frr_id",
+          "status"
+        ],
         "properties": {
-          "frr_id": {"type": "string", "pattern": "^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$"},
-          "status": {"enum": ["Implemented", "Partially Implemented", "Not Demonstrated", "Impractical", "Not Applicable"]},
-          "implementation": {"$ref": "#/$defs/text", "description": "Implemented: what runs, on what, and where its evidence is."},
-          "not_demonstrated": {"$ref": "#/$defs/text", "description": "What is missing, in words."},
-          "waits_on": {
+          "frr_id": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$"
+          },
+          "status": {
+            "enum": [
+              "Implemented",
+              "Partially Implemented",
+              "Not Demonstrated",
+              "Impractical",
+              "Not Applicable"
+            ]
+          },
+          "implementation": {
+            "$ref": "#/$defs/text",
+            "description": "Implemented: what runs, on what, and where its evidence is."
+          },
+          "built": {
+            "$ref": "#/$defs/text",
+            "description": "Not Demonstrated: what is in place, never what is missing. Needs evidence."
+          },
+          "gaps": {
             "type": "array",
-            "minItems": 1,
-            "description": "Not Demonstrated or Partially Implemented: what is missing, in a form every build looks up again. Once an item exists, the claim check fails until a person rechecks the record. Once a run's recheck_by passes, _frr.py --overdue fails.",
+            "description": "Not Demonstrated or Partially Implemented: what is missing. Each gap names the check that closes it, which every build runs again. Empty only beside a review.",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["kind", "ref"],
+              "required": [
+                "missing",
+                "until"
+              ],
               "properties": {
-                "kind": {"enum": ["test", "step", "artifact", "rule", "run"]},
-                "ref": {"$ref": "#/$defs/text"},
-                "recheck_by": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "For a run only: when to look again."}
+                "missing": {
+                  "$ref": "#/$defs/text"
+                },
+                "reason": {
+                  "$ref": "#/$defs/text",
+                  "description": "Why it is missing, when the kind of check does not say it."
+                },
+                "risk": {
+                  "$ref": "#/$defs/text",
+                  "description": "The resulting risk to customers. Partially Implemented records need one per gap (SDR-CSO-FRR)."
+                },
+                "plan": {
+                  "$ref": "#/$defs/text"
+                },
+                "until": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "ref"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "test",
+                        "step",
+                        "artifact",
+                        "rule",
+                        "ksi",
+                        "published",
+                        "run"
+                      ]
+                    },
+                    "ref": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "path": {
+                      "$ref": "#/$defs/text",
+                      "description": "published: where in the artifact to look, keys joined by dots."
+                    },
+                    "equals": {
+                      "description": "published: the value that closes the gap."
+                    },
+                    "at_least": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "published: the number, or list length, that closes the gap."
+                    },
+                    "recheck_by": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "description": "published and run: when to look again. _frr.py --overdue fails once it passes."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "proposed",
+              "why",
+              "on"
+            ],
+            "description": "No gap is left, and the operator has yet to decide the status.",
+            "properties": {
+              "proposed": {
+                "enum": [
+                  "Implemented",
+                  "Partially Implemented",
+                  "Not Demonstrated",
+                  "Impractical",
+                  "Not Applicable"
+                ]
+              },
+              "why": {
+                "$ref": "#/$defs/text"
+              },
+              "on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               }
             }
           },
           "partial": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["met", "missing", "reason", "risk", "plan", "by"],
-            "description": "Partially Implemented: what is met, what is missing, the reason it is not fully implemented and the resulting risk to customers (SDR-CSO-FRR), the plan to Implemented and its date or TBD. Not met.",
+            "required": [
+              "met",
+              "by"
+            ],
+            "description": "Partially Implemented: what is met, and the date the rest is planned for or TBD. What is missing, the reason, the risk and the plan are in gaps. Not met.",
             "properties": {
-              "met": {"$ref": "#/$defs/text"},
-              "missing": {"$ref": "#/$defs/text"},
-              "reason": {"$ref": "#/$defs/text"},
-              "risk": {"$ref": "#/$defs/text"},
-              "plan": {"$ref": "#/$defs/text"},
-              "by": {"type": "string", "pattern": "^(\\d{4}-\\d{2}-\\d{2}|TBD)$"}
+              "met": {
+                "$ref": "#/$defs/text"
+              },
+              "by": {
+                "type": "string",
+                "pattern": "^(\\d{4}-\\d{2}-\\d{2}|TBD)$"
+              }
             }
           },
-          "not_applicable": {"$ref": "#/$defs/text", "description": "The trigger that cannot happen in this system."},
+          "not_applicable": {
+            "$ref": "#/$defs/text",
+            "description": "The trigger that cannot happen in this system."
+          },
           "impractical": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "reasons": {"type": "array", "items": {"enum": ["one-person", "no-budget", "no-outside-party"]}},
-              "why": {"$ref": "#/$defs/text"},
-              "cost": {"$ref": "#/$defs/text", "description": "Required with no-budget: what meeting the rule would cost."},
-              "built": {"$ref": "#/$defs/text", "description": "What was built anyway."}
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "one-person",
+                    "no-budget",
+                    "no-outside-party"
+                  ]
+                }
+              },
+              "why": {
+                "$ref": "#/$defs/text"
+              },
+              "cost": {
+                "$ref": "#/$defs/text",
+                "description": "Required with no-budget: what meeting the rule would cost."
+              },
+              "built": {
+                "$ref": "#/$defs/text",
+                "description": "What was built anyway."
+              }
             }
           },
-          "may_rationale": {"$ref": "#/$defs/text"},
+          "may_rationale": {
+            "$ref": "#/$defs/text"
+          },
           "evidence": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["kind", "ref"],
+              "required": [
+                "kind",
+                "ref"
+              ],
               "properties": {
-                "kind": {"enum": ["test", "step", "artifact", "decision"]},
-                "ref": {"$ref": "#/$defs/text"}
+                "kind": {
+                  "enum": [
+                    "test",
+                    "step",
+                    "artifact",
+                    "decision"
+                  ]
+                },
+                "ref": {
+                  "$ref": "#/$defs/text"
+                }
               }
             }
           },
-          "proposal": {"$ref": "#/$defs/signoff"},
-          "approval": {"$ref": "#/$defs/signoff"},
+          "proposal": {
+            "$ref": "#/$defs/signoff"
+          },
+          "approval": {
+            "$ref": "#/$defs/signoff"
+          },
           "acceptance": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["by", "on", "review_by"],
+            "required": [
+              "by",
+              "on",
+              "review_by"
+            ],
             "description": "Not Demonstrated or Partially Implemented: a senior official accepts the gap until it is built. It does not make the rule met.",
             "properties": {
-              "by": {"$ref": "#/$defs/text"},
-              "on": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-              "review_by": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+              "by": {
+                "$ref": "#/$defs/text"
+              },
+              "on": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "review_by": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
             }
           }
         }

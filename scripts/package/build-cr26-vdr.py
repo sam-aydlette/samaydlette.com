@@ -267,14 +267,16 @@ def build(vdr, register, previous_vdt, previous_avi, previous_mrh, now):
     # conformance results of the VDR report it came from.
     ext = {"source": "vdr-report.json", "vdrReportId": vdr.get("report_id"),
            "ksiSignalId": vdr.get("ksi_signal_id"), "profile": (vdr.get("methodology") or {}).get("profile")}
+    # Says that the acceptances are mock ones, wherever they are published.
+    mock = {"acceptanceNote": register["acceptance_note"]} if register.get("acceptance_note") else {}
     vdt = {"$schema": fs.stamp("vdt"), **cpo,
            "reportPeriod": {"from": _period_start(previous_vdt, earliest), "to": to},
            "vulnerabilities": active, "providerExtensions": dict(ext)}
     avi = {"$schema": fs.stamp("avi"), **cpo,
            "reportPeriod": {"from": _period_start(previous_avi, earliest), "to": to},
-           "acceptedVulnerabilities": accepted, "providerExtensions": dict(ext)}
+           "acceptedVulnerabilities": accepted, "providerExtensions": {**ext, **mock}}
     mrh = build_history(active, accepted, previous_mrh, now)
-    mrh["providerExtensions"] = {**ext, **mrh["providerExtensions"]}
+    mrh["providerExtensions"] = {**ext, **mock, **mrh["providerExtensions"]}
     mrh["fedramp_id"] = cpo["fedramp_id"]  # CDS-CSO-FID
     for doc, period in ((vdt, "VDT"), (avi, "AVI")):
         if doc["reportPeriod"]["from"] > doc["reportPeriod"]["to"]:
@@ -314,8 +316,10 @@ def build_history(active, accepted, previous, now):
                              "with the time they stopped being reported (noLongerReportedAt)."}}
 
 
-def render_markdown(title, rule, records, accepted=False):
+def render_markdown(title, rule, records, accepted=False, note=None):
     out = [f"# {title}", "", f"_FedRAMP {rule}. Source of truth: the signed JSON beside this file._", ""]
+    if note:
+        out += [note, ""]
     if not records:
         return "\n".join(out + ["_None._"])
     out += ["| Tracking ID | Detected | Internet-reachable | Likely exploitable | Rating | Overdue | "
@@ -366,7 +370,7 @@ def main():
         render_markdown("Vulnerability Detail Report", "VER-RPT-VDT", vdt["vulnerabilities"]) + "\n")
     (out / AVI_OUT.replace(".json", ".md")).write_text(
         render_markdown("Accepted Vulnerability Info", "VER-RPT-AVI", avi["acceptedVulnerabilities"],
-                        accepted=True) + "\n")
+                        accepted=True, note=register.get("acceptance_note")) + "\n")
     print(f"CR26 vulnerability reports: VDT {len(vdt['vulnerabilities'])}, "
           f"AVI {len(avi['acceptedVulnerabilities'])}, history {len(mrh['activeVulnerabilities'])} active + "
           f"{len(mrh['acceptedVulnerabilities'])} accepted")

@@ -40,7 +40,7 @@ def inputs():
     ksis["KSI-CNA-ULN"] = _ksi("Partially Implemented", 1)
     ksis["KSI-SVC-SIN"] = _ksi("Not Demonstrated", 1, ["opa:weak_tls@live"])
     ksis["KSI-SVC-RUD"] = _ksi("Not Applicable", 0)
-    return _frr.load(), _rules.applicable_provider_rules(), {"ksis": ksis, "short": [], "findings": []}, \
+    return _frr.look_up(_frr.load(), _frr.resolver()), _rules.applicable_provider_rules(), {"ksis": ksis, "short": [], "findings": []}, \
         _ksi_methods.load_methods()
 
 
@@ -75,8 +75,10 @@ def test_rule_statuses_map_to_fedramps_enum_and_keep_ours(inputs):
             assert item["frrImplementationStatus"] == "Partially Implemented"
             text = item["frrImplementation"][0]  # SDR-CSO-FRR: both explanations, the risk specific to the rule
             assert f"Met: {rec['partial']['met']}" in text
-            assert f"Reason not fully implemented: {rec['partial']['reason']}" in text
-            assert f"Resulting risk to customers: {rec['partial']['risk']}" in text and sdr.NOT_FOLLOWED_RISK not in text
+            assert "Resulting risk to customers: " in text and sdr.NOT_FOLLOWED_RISK not in text
+            assert text.count("Reason not fully implemented: ") == len(sdr.open_gaps(rec))
+            for g in sdr.open_gaps(rec):
+                assert g["missing"] in text and f"Resulting risk to customers: {g['risk']}" in text
         else:
             assert item["frrImplementationStatus"] == "Not Implemented"
 
@@ -94,9 +96,9 @@ def test_ksi_statuses_map_to_fedramps_enum(inputs):
 
 
 _APM_CUT = {"ksi_id": "KSI-IAM-APM", "status": "Partially Implemented",
-            "partial": {"met": "MFA everywhere.", "missing": "Phishing resistance.",
-                        "reason": "No keys yet.", "risk": "Relayed codes.", "plan": "FIDO keys.",
-                        "by": "2027-01-31"},
+            "partial": {"met": "MFA everywhere.", "by": "2027-01-31"},
+            "gaps": [{"missing": "Phishing resistance.", "reason": "No keys yet.", "risk": "Relayed codes.",
+                      "plan": "FIDO keys.", "until": {"kind": "method", "ref": "check:x"}, "closed": False}],
             "approval": {"by": "Sam Aydlette", "on": "2026-12-11"}}
 
 
@@ -200,3 +202,53 @@ def test_the_readable_record_has_a_row_per_rule(inputs):
     doc = sdr.build_fedramp(*inputs)
     lines = sdr._rule_lines(doc)
     assert sum(1 for x in lines if x.startswith("| `")) == 161
+
+
+# --- the reasons are written from the gaps still open ---------------------------------
+
+GAPS = [{"missing": "A probe.", "until": {"kind": "test", "ref": "tests/x.py::test_y"}},
+        {"missing": "A finished month.", "until": {"kind": "published", "ref": ".well-known/x.json", "path": "n",
+                                                   "at_least": 1, "recheck_by": "2027-01-31"}}]
+
+
+def _text(closed, **rec):
+    r = {"frr_id": "X", "status": "Not Demonstrated", **rec,
+         "gaps": [{**g, "closed": c} for g, c in zip(GAPS, closed, strict=True)]}
+    return sdr._frr_item(r, {"force": "MUST"}, {})["frrImplementation"][0], sdr.ready_for_review(r)
+
+
+def test_a_closed_gap_is_no_longer_called_missing():
+    text, ready = _text([False, False])
+    assert "Missing (1 of 2): A probe. Not built yet." in text and "Missing (2 of 2): A finished month." in text
+    assert not ready
+    text, ready = _text([False, True])
+    assert "Missing: A probe." in text and "Now shown by the evidence: A finished month." in text and not ready
+
+
+def test_evidence_that_could_not_be_read_leaves_the_gap_open_and_says_so():
+    text, ready = _text([True, None])
+    assert "Missing: A finished month. Not confirmed: this build could not read the published evidence." in text
+    assert not ready
+    # A recorded reason describes what the evidence showed, so it cannot stand in for reading it.
+    assert sdr._why_open({**GAPS[1], "reason": "No incident has occurred.", "closed": None}, {}).startswith("Not confirmed")
+
+
+def test_a_record_with_every_gap_closed_is_ready_for_review_and_keeps_its_status(inputs):
+    text, ready = _text([True, True])
+    assert ready and text.startswith("Not Demonstrated:") and sdr.READY in text and "Missing" not in text
+    frr, applicable, ksi, _ = inputs
+    s = sdr.status_summary(frr, applicable, ksi)["rules"]
+    assert s["ready_for_review"] == sorted(r["frr_id"] for r in frr["records"] if r.get("review"))
+    assert s["by_status"] == _frr.summary(_frr.load(), applicable)["by_status"]
+
+
+def test_a_rule_gap_gives_the_other_rules_status_as_it_is_now():
+    g = {"missing": "m", "until": {"kind": "rule", "ref": "Y"}, "closed": False}
+    assert sdr._why_open(g, {"Y": "Impractical"}) == "It depends on Y, which is Impractical."
+
+
+def test_every_ksi_still_to_be_built_says_which_measures_are_missing(inputs):
+    items = {i["ksiId"]: " ".join(i["ksiImplementation"]) for i in sdr.build_fedramp(*inputs)["keySecurityIndicators"]}
+    for kid, e in _ksi_methods.scope_entries(_frr.resolver()).items():
+        if e["status"] == "Not Demonstrated":
+            assert all(g["missing"] in items[kid] for g in e["gaps"]), kid

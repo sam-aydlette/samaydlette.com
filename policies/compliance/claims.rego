@@ -12,10 +12,10 @@
 #   Implemented       a real mechanism ran on real inputs, and evidence exists
 #   Partially Implemented
 #                     a real mechanism covers part of the rule, with evidence;
-#                     the record says what is met, what is missing, the plan to
-#                     Implemented and its date (or TBD). Not met
-#   Not Demonstrated  buildable, not built yet; the record says what is missing,
-#                     in words and as items every build looks up again
+#                     the record says what is met and lists its gaps, each with
+#                     its risk and plan. Not met
+#   Not Demonstrated  buildable, not built yet; the record lists its gaps, each
+#                     with a check every build runs again
 #   Impractical       one engineer with cheap AWS cannot meet it; the record
 #                     names the reason (one-person, no-budget with its cost,
 #                     no-outside-party) and what was built anyway
@@ -49,7 +49,7 @@ deny contains {"frr_id": r.frr_id, "why": "Implemented without evidence"} if {
 deny contains {"frr_id": r.frr_id, "why": sprintf("Implemented with a %s block", [k])} if {
 	some r in input.records
 	r.status == "Implemented"
-	some k in ["impractical", "not_applicable", "not_demonstrated", "partial"]
+	some k in ["impractical", "not_applicable", "built", "partial"]
 	r[k]
 }
 
@@ -92,24 +92,33 @@ deny contains {"frr_id": r.frr_id, "why": "Partially Implemented without evidenc
 deny contains {"frr_id": r.frr_id, "why": sprintf("Partially Implemented without %s", [k])} if {
 	some r in input.records
 	r.status == "Partially Implemented"
-	some k in ["met", "missing", "reason", "risk", "plan", "by"]
+	some k in ["met", "by"]
 	not object.get(object.get(r, "partial", {}), k, false)
 }
 
-# --- Not Demonstrated --------------------------------------------------------
+# --- gaps: what a record that is not met still lacks --------------------------
 
-deny contains {"frr_id": r.frr_id, "why": "Not Demonstrated without saying what is missing"} if {
+has_gaps := {"Not Demonstrated", "Partially Implemented"}
+
+# A record with no gap left is waiting for the operator, and says so.
+deny contains {"frr_id": r.frr_id, "why": sprintf("%s without a gap, and not put up for review", [r.status])} if {
 	some r in input.records
-	r.status == "Not Demonstrated"
-	not r.not_demonstrated
+	r.status in has_gaps
+	count(object.get(r, "gaps", [])) == 0
+	not r.review
 }
 
-# FRC-CSX-VVK waits on a count the deploy supplies, not on something to build.
-deny contains {"frr_id": r.frr_id, "why": "Not Demonstrated without a checkable item it waits on"} if {
+deny contains {"frr_id": r.frr_id, "why": "put up for review with a gap still listed"} if {
 	some r in input.records
-	r.status == "Not Demonstrated"
-	r.frr_id != two_methods_rule
-	count(object.get(r, "waits_on", [])) == 0
+	r.review
+	count(object.get(r, "gaps", [])) > 0
+}
+
+# What is in place on a Not Demonstrated record is a claim like any other.
+deny contains {"frr_id": r.frr_id, "why": "says what is built without evidence"} if {
+	some r in input.records
+	r.built
+	count(object.get(r, "evidence", [])) == 0
 }
 
 deny contains {"frr_id": r.frr_id, "why": msg} if {
@@ -122,16 +131,40 @@ deny contains {"frr_id": r.frr_id, "why": msg} if {
 
 # --- a record may not say something is missing after it is built -------------
 
-deny contains {"frr_id": r.frr_id, "why": msg} if {
-	some r in input.records
-	some w in object.get(r, "waits_on", [])
-	w.arrived
-	w.kind != "run"
-	msg := sprintf("waits on %s %q, which exists now: recheck this record", [w.kind, w.ref])
+# Kinds the repository itself decides, so the change that builds the item can
+# retire the gap. What the published evidence shows arrives after a merge: it
+# closes the gap in the published text and never stops a deploy.
+repository_kinds := {"artifact", "step", "test", "rule", "method"}
+
+gapped := [{"id": r.frr_id, "gaps": object.get(r, "gaps", [])} | some r in input.records]
+
+ksi_gapped := [{"id": k.ksi_id, "gaps": k.gaps} | some k in object.get(input, "ksis", [])]
+
+deny contains {"frr_id": r.id, "why": msg} if {
+	some r in array.concat(gapped, ksi_gapped)
+	some g in r.gaps
+	g.closed
+	g.until.kind in repository_kinds
+	msg := sprintf("says %s %q is missing, and it exists now: retire that gap", [g.until.kind, g.until.ref])
 }
 
-# A run's passed recheck date is not a false claim: nothing in the record became
-# untrue. `_frr.py --overdue` reports it, so a date cannot stop a deploy.
+# --- KSIs: a gap for every method still to be built ---------------------------
+
+# The count of passing methods is the deploy's. This is about the register: a
+# KSI with fewer than two methods set up must name the ones it lacks.
+deny contains {"frr_id": k.ksi_id, "why": msg} if {
+	some k in object.get(input, "ksis", [])
+	not k.status in {"Not Applicable", "Impractical"}
+	named := count([g | some g in k.gaps; g.until.kind == "method"])
+	k.registered + named < 2
+	msg := sprintf("has %d automated method(s) and names %d more to build; Class C needs two", [k.registered, named])
+}
+
+deny contains {"frr_id": k.ksi_id, "why": sprintf("%s without a gap", [k.status])} if {
+	some k in object.get(input, "ksis", [])
+	k.status in has_gaps
+	count(k.gaps) == 0
+}
 
 # --- Impractical -------------------------------------------------------------
 

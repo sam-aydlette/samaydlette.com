@@ -360,3 +360,14 @@ def test_a_missing_vdt_value_stops_the_build(key):
     vdr["findings"][0].pop(key)
     with pytest.raises(SystemExit, match="historical rating" if key == "historical_pain" else "will_be_overdue"):
         _build(vdr)
+
+
+def test_the_accepted_report_and_history_say_acceptance_is_mock():
+    register = _decisions.load()  # the committed register, which carries the note
+    note = register["acceptance_note"]
+    _, avi, mrh = mod.build(VDR, {**REGISTER, "acceptance_note": note}, None, None, None, NOW)
+    assert avi["providerExtensions"]["acceptanceNote"] == mrh["providerExtensions"]["acceptanceNote"] == note
+    md = mod.render_markdown("Accepted Vulnerability Info", "VER-RPT-AVI", avi["acceptedVulnerabilities"], accepted=True, note=note)
+    assert note in md
+    registry = fs.load_registry()
+    assert not fs.validate(avi, "avi", registry) and not fs.validate(mrh, "mrh", registry)

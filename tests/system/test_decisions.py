@@ -140,7 +140,10 @@ MIGRATED_ON = "2026-11-04"  # the date in poam-items-2026-11-04.json
 # (2026-12-04): its justification said "Single S3 origin", untrue since the API
 # origin was added, and it also covered CKV_AWS_86, which is CloudFront access
 # logging, not origin failover (now DEC-051).
-CORRECTED = {"DEC-009": {"justification": True, "check_ids": {"CKV_AWS_86"}}}
+# DEC-004 and DEC-008 (2026-12-24): each also covered a check about something else
+# (security group descriptions; the minimum TLS version), which is back on.
+CORRECTED = {"DEC-009": {"justification": True, "check_ids": {"CKV_AWS_86"}},
+             "DEC-004": {"check_ids": {"CKV_AWS_23"}}, "DEC-008": {"check_ids": {"CKV_AWS_174"}}}
 # Reclassified false-positive -> risk-accepted on 2026-12-15 (operator decision: a false
 # positive is a finding whose statement is wrong; a true finding declined for design or
 # cost is an accepted risk). Each record keeps its justification and appends the update.
@@ -258,3 +261,18 @@ def test_a_reclassified_record_keeps_its_history_and_states_its_residual():
         assert r["disposition"] == "risk-accepted" and r["accepted_by"] == "role:senior-official", i
         assert "Update 2026-12-15: reclassified from false-positive to risk-accepted" in r["justification"], i
         assert "Residual:" in r["justification"], i
+
+
+def test_an_impractical_record_is_not_called_accepted_and_the_register_says_acceptance_is_mock():
+    reg = _decisions.load()
+    by_id = {r["id"]: r for r in reg["decisions"]}
+    for i in ("DEC-007", "DEC-026"):
+        assert "Impractical (" in by_id[i]["justification"] and "accepted_by" not in by_id[i], i
+    assert "mock" in reg["acceptance_note"] and "No authorizing official has accepted any risk" in reg["acceptance_note"]
+
+
+def test_no_decision_switches_off_the_tls_or_security_group_checks():
+    accepted, false_pos = _decisions.check_maps(_decisions.load())
+    skips = (REPO / ".checkov.yaml").read_text()
+    for check in ("CKV_AWS_174", "CKV_AWS_23"):
+        assert check not in accepted and check not in false_pos and f"- {check}" not in skips, check
