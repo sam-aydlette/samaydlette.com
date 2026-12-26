@@ -24,11 +24,17 @@ def test_the_deploy_role_cannot_silence_or_expire_the_audit_log():
 
 
 def test_the_deploy_role_is_denied_control_of_every_key():
-    deny = _block('resource "aws_iam_role_policy" "deploy_key_guardrails"')
-    assert 'Effect = "Deny"' in deny and 'Resource = "*"' in deny and "aws_iam_role.deploy.id" in deny
+    deny = _block('resource "aws_iam_role_policy" "deploy_guardrails"')
+    assert deny.count('Effect = "Deny"') == deny.count('Resource = "*"') == 2 and "Allow" not in deny and "aws_iam_role.deploy.id" in deny
     assert "Condition" not in deny
     assert {"kms:PutKeyPolicy", "kms:ScheduleKeyDeletion", "kms:DisableKey", "kms:DeleteAlias", "kms:UpdateAlias",
             "kms:Decrypt", "kms:ReEncrypt*"} <= _actions(deny)
+
+
+def test_the_deploy_role_cannot_grant_permissions():
+    deny = _block('resource "aws_iam_role_policy" "deploy_guardrails"').split('"NeverGrantPermissions"')[1]
+    assert {"iam:CreateRole", "iam:UpdateAssumeRolePolicy", "iam:PutRolePolicy", "iam:AttachRolePolicy",
+            "iam:DeleteRolePolicy", "iam:CreatePolicyVersion", "iam:SetDefaultPolicyVersion"} <= _actions(deny)
 
 
 def test_the_audit_log_is_locked_and_nothing_may_bypass_the_lock():

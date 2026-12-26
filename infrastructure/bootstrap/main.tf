@@ -543,10 +543,13 @@ resource "aws_iam_role_policy" "cloudtrail_management" {
 # policy GitHubActions-SilkReeling, which this stack attaches but does not manage,
 # allows these on every key (DEC-049). A key's policy decides who may sign the
 # runtime evidence and the DNS zone. An alias is denied too, because one grant above
-# is scoped by alias. To change a key policy, lift the action here first.
-resource "aws_iam_role_policy" "deploy_key_guardrails" {
-  # checkov:skip=CKV_AWS_355:A Deny on Resource "*" is intended: it must cover every key in the account.
-  name = "key-guardrails"
+# is scoped by alias. The legacy policies and the watchdog's grant below also let it
+# write any permission into the functions' roles, so it could have made itself an
+# administrator and undone all of this. To change a key policy, or a function's role,
+# lift the action here first, apply this stack, deploy, then put it back.
+resource "aws_iam_role_policy" "deploy_guardrails" {
+  # checkov:skip=CKV_AWS_355:A Deny on Resource "*" is intended: it must cover every key and role in the account.
+  name = "deploy-guardrails"
   role = aws_iam_role.deploy.id
   policy = jsonencode({
     Version = "2012-10-17"
@@ -556,6 +559,16 @@ resource "aws_iam_role_policy" "deploy_key_guardrails" {
       Action = [
         "kms:PutKeyPolicy", "kms:ScheduleKeyDeletion", "kms:DisableKey", "kms:DisableKeyRotation",
         "kms:DeleteAlias", "kms:UpdateAlias", "kms:Decrypt", "kms:ReEncrypt*",
+      ]
+      Resource = "*"
+      }, {
+      Sid    = "NeverGrantPermissions"
+      Effect = "Deny"
+      Action = [
+        "iam:CreateRole", "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy",
+        "iam:PutRolePermissionsBoundary", "iam:DeleteRolePermissionsBoundary",
+        "iam:CreatePolicyVersion", "iam:SetDefaultPolicyVersion",
       ]
       Resource = "*"
     }]
@@ -1089,8 +1102,9 @@ resource "aws_iam_role_policy" "operator_admin_write" {
   policy = data.aws_iam_policy_document.operator_admin_write.json
 }
 
-# Locking the audit log. Deliberately without s3:BypassGovernanceRetention: only
-# the root user can delete a locked log early.
+# Locking the audit log. Deliberately without s3:BypassGovernanceRetention. The root
+# user can still delete a locked log early, and so can this role if it first grants
+# itself that action, which it can because it manages its own policies (DEC-026).
 resource "aws_iam_role_policy" "operator_admin_audit_log_lock" {
   name = "audit-log-lock"
   role = aws_iam_role.operator_admin.id
