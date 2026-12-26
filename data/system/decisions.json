@@ -1,5 +1,6 @@
 {
   "$comment": "CR26 decision register: every human decision about a finding, once. Replaces the POA&M (data/poam-items.json, docs/poam.md), retired 2026-11-04; records carried over keep their POA&M ID in former_id. Read through scripts/system/_decisions.py by the VDR builder, the vulnerability gate, reconciliation and the trust center. An in-force record needs decided_by, decided_on and review_by; a record past review_by is lapsed and confers nothing. One check or vulnerability ID resolves to at most one in-force record.",
+  "acceptance_note": "Every risk acceptance here is a mock one. This is a proof of concept with no agency customer, no federal data and no independent official. The operator records each one in the role of a simulated senior official. No authorizing official has accepted any risk in this system.",
   "schema": "decisions/1",
   "decisions": [
     {
@@ -109,14 +110,13 @@
       "title": "S3 event notifications not configured",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.11, reported on all four buckets: no event-driven workflow consumes any of them. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: an object change in these buckets raises no event, so nothing reacts to it as it happens. Low.",
+      "justification": "Lambda writes to S3 but does not subscribe to S3 events. No event-driven workflow in scope. Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub control S3.11, reported on all four buckets: no event-driven workflow consumes any of them. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: an object change in these buckets raises no event, so nothing reacts to it as it happens. Low. Update 2026-12-24 (operator): the reason stands: it covers S3 event notifications (CKV2_AWS_62, S3.11). CKV_AWS_23 is removed from this record. That check asks for descriptions on security groups, so it was switched off here by mistake. It is back on and passes.",
       "controls": [
         "au-2"
       ],
       "applies_to": {
         "check_ids": [
           "CKV2_AWS_62",
-          "CKV_AWS_23",
           "S3.11"
         ],
         "vuln_ids": [],
@@ -134,7 +134,7 @@
       "review_by": "2027-06-15",
       "source": {
         "detector": "Checkov",
-        "identifier": "CKV_AWS_23",
+        "identifier": "CKV2_AWS_62",
         "original_risk_rating": "low",
         "risk_adjustment": false
       }
@@ -196,7 +196,7 @@
       "title": "CloudFront WAF not attached",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints, no expensive backend; AWS Shield Standard is the baseline DDoS protection at zero marginal cost. Update 2026-12-23 (operator): the decision stands, with a corrected reason. The Silk Reeling app has since added a sign-in and an API, so the statement above that there are no auth endpoints is no longer true. The reason is now cost for a demonstration system with no real users. Partial protection without a WAF: Shield Standard covers common network-layer DDoS attacks; API Gateway limits the request rate for the API; Cognito locks out repeated failed sign-ins, only the operator can create accounts, and every sign-in needs a one-time code. Residual: requests are not inspected at the application layer, and the API's request limits do not cover the Cognito sign-in. Real users, or signs of password guessing, reopen this record.",
+      "justification": "Cost trade-off (~$120/year). Static personal site has no forms, no auth endpoints, no expensive backend; AWS Shield Standard is the baseline DDoS protection at zero marginal cost. Update 2026-12-23 (operator): the decision stands, with a corrected reason. The Silk Reeling app has since added a sign-in and an API, so the statement above that there are no auth endpoints is no longer true. The reason is now cost for a demonstration system with no real users. Partial protection without a WAF: Shield Standard covers common network-layer DDoS attacks; API Gateway limits the request rate for the API; Cognito locks out repeated failed sign-ins, only the operator can create accounts, and every sign-in needs a one-time code. Residual: requests are not inspected at the application layer, and the API's request limits do not cover the Cognito sign-in. Real users, or signs of password guessing, reopen this record. Update 2026-12-24 (operator): Impractical (no-budget, one-person). A web application firewall costs about $120 a year here, and one person would have to tune its rules and follow up on what it blocks. Having no real users is not a reason, and no longer counts as one. Nobody has accepted this risk. It stays open and published, under the risk-accepted disposition because FedRAMP reports anything not fixed within 192 days as an accepted vulnerability (VER-TFR-MAV). A real provider would run a managed firewall in front of the sign-in and the API. The partial protection and the residual above are unchanged.",
       "controls": [
         "sc-7",
         "si-4"
@@ -211,7 +211,6 @@
         ]
       },
       "decided_by": "Sam Aydlette",
-      "accepted_by": "role:senior-official",
       "decided_on": "2026-05-08",
       "review_by": "2027-05-08",
       "source": {
@@ -228,14 +227,13 @@
       "title": "Log4j-specific WAF rules not configured",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "No Java runtime in scope (Lambda runs Node.js; site is static HTML/CSS/JS). Log4j-class vulnerabilities cannot exist in this stack. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: none while no Java runtime is in scope; adding one reopens this record.",
+      "justification": "No Java runtime in scope (Lambda runs Node.js; site is static HTML/CSS/JS). Log4j-class vulnerabilities cannot exist in this stack. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: none while no Java runtime is in scope; adding one reopens this record. Update 2026-12-24 (operator): the reason stands: it covers the Log4j firewall rule (CKV2_AWS_47). CKV_AWS_174 is removed from this record. That check asks for TLS 1.2 or later at CloudFront, so it was switched off here by mistake. It is back on and passes: the distribution requires TLS 1.2.",
       "controls": [
         "si-3"
       ],
       "applies_to": {
         "check_ids": [
-          "CKV2_AWS_47",
-          "CKV_AWS_174"
+          "CKV2_AWS_47"
         ],
         "vuln_ids": [],
         "resources": [
@@ -248,7 +246,7 @@
       "review_by": "2027-06-15",
       "source": {
         "detector": "Checkov",
-        "identifier": "CKV_AWS_174; CKV2_AWS_47",
+        "identifier": "CKV2_AWS_47",
         "original_risk_rating": "low",
         "risk_adjustment": false
       }
@@ -259,7 +257,7 @@
       "title": "CloudFront origin failover not configured",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "The two origins serve different paths (the static site and the Silk Reeling API), not a redundant pair. Failover would need a second region's copy of the site bucket. Reworded 2026-12-04 (operator approved): the earlier text said there was a single S3 origin, and the record also covered CKV_AWS_86, which is CloudFront access logging (now DEC-051).",
+      "justification": "The two origins serve different paths (the static site and the Silk Reeling API), not a redundant pair. Failover would need a second region's copy of the site bucket. Reworded 2026-12-04 (operator approved): the earlier text said there was a single S3 origin, and the record also covered CKV_AWS_86, which is CloudFront access logging (now DEC-051). Update 2026-12-24 (operator): the remaining risk was not stated. Residual: if the site bucket or its region fails, the site is down until it is recovered or rebuilt, within the 21-day recovery time. Low.",
       "controls": [
         "cp-2",
         "cp-7"
@@ -439,7 +437,7 @@
       "title": "Lambda zip not signed via AWS Signer",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Reclassified false positive (Task 8b): CKV_AWS_272 flags the absence of one specific signing tool (AWS Signer); no control mandates that tool. SI-7/SA-12 software and supply-chain integrity is established via the Sigstore source-signing chain (deploy-time KSI signal Sigstore-signed and anchored in the public Rekor log; Wasm policy bytes verify against the canonical inventory hash) plus the GitHub OIDC / GitOps chain of custody with no out-of-band code path. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: Lambda does not verify a code signature when code is deployed; integrity rests on the signed, reviewed pipeline, so a compromised deploy role could deploy code that was never signed. Low.",
+      "justification": "Reclassified false positive (Task 8b): CKV_AWS_272 flags the absence of one specific signing tool (AWS Signer); no control mandates that tool. SI-7/SA-12 software and supply-chain integrity is established via the Sigstore source-signing chain (deploy-time KSI signal Sigstore-signed and anchored in the public Rekor log; Wasm policy bytes verify against the canonical inventory hash) plus the GitHub OIDC / GitOps chain of custody with no out-of-band code path. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). The statement above that calls this a false positive is superseded. Residual: Lambda does not verify a code signature when code is deployed; integrity rests on the signed, reviewed pipeline, so a compromised deploy role could deploy code that was never signed. Low. Update 2026-12-24 (operator): the reason claimed too much. The signatures it names cover the published evidence and the policy file, not the functions' code. What protects the code is the reviewed deploy: only the deploy role updates it, from main, after a person approves. The residual above is unchanged.",
       "controls": [
         "si-7",
         "sa-12"
@@ -735,7 +733,7 @@
       "title": "Operator IAM group holds broad IAM administration privileges",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "The operators IAM group (the sole human-principal group) carries IAM administration privileges (it manages users, groups, and policies). Surfaced by Checkov CKV2_AWS_56 against infrastructure/bootstrap/main.tf. At this system's Moderate categorization a single principal holding IAM admin is a real least-privilege/separation-of-duties weakness (AC-5/AC-6), accepted on the operating model rather than the categorization: the system is a single-operator PoC with no second human to separate duties against, so IAM administration cannot be delegated to a distinct role. Compensating controls: the operator authenticates with MFA (see POAM-025), all IAM changes flow through version-controlled Terraform reviewed in GitHub, and CloudTrail records every IAM action. Update 2026-12-08 (SCN-2026-026): the operators group's standing access is now read-only and the IAM administration moved to the operator-admin role, which only the operator's user can assume, only with MFA used within the hour, for at most an hour; its IAM writes are limited to the principals and policy the bootstrap stack manages, and it may attach only the managed policies the stack attaches. The residual stands on the role: an inline policy it writes on one of those principals can grant anything. CKV2_AWS_56 no longer fires on the group; this record stays in force for the role. Update 2026-12-10 (SCN-2026-026): Checkov CKV_AWS_290 (write access without constraints) fires on the role's write policy because iam:UpdateAccountPasswordPolicy has no resource ARN and must be granted on Resource \"*\"; it is the same residual, so this record covers it too.",
+      "justification": "The operators IAM group (the sole human-principal group) carries IAM administration privileges (it manages users, groups, and policies). Surfaced by Checkov CKV2_AWS_56 against infrastructure/bootstrap/main.tf. At this system's Moderate categorization a single principal holding IAM admin is a real least-privilege/separation-of-duties weakness (AC-5/AC-6), accepted on the operating model rather than the categorization: the system is a single-operator PoC with no second human to separate duties against, so IAM administration cannot be delegated to a distinct role. Compensating controls: the operator authenticates with MFA (see POAM-025), all IAM changes flow through version-controlled Terraform reviewed in GitHub, and CloudTrail records every IAM action. Update 2026-12-08 (SCN-2026-026): the operators group's standing access is now read-only and the IAM administration moved to the operator-admin role, which only the operator's user can assume, only with MFA used within the hour, for at most an hour; its IAM writes are limited to the principals and policy the bootstrap stack manages, and it may attach only the managed policies the stack attaches. The residual stands on the role: an inline policy it writes on one of those principals can grant anything. CKV2_AWS_56 no longer fires on the group; this record stays in force for the role. Update 2026-12-10 (SCN-2026-026): Checkov CKV_AWS_290 (write access without constraints) fires on the role's write policy because iam:UpdateAccountPasswordPolicy has no resource ARN and must be granted on Resource \"*\"; it is the same residual, so this record covers it too. Update 2026-12-24 (operator): Impractical (one-person). Separating these duties needs a second person, and there is none. What one engineer can build is built: standing access is read-only, and administration needs a role taken with MFA for at most an hour. Nobody has accepted the remaining risk. It stays open and published, under the risk-accepted disposition because FedRAMP reports anything not fixed within 192 days as an accepted vulnerability (VER-TFR-MAV). A real provider would have a second administrator approve each use of the role.",
       "controls": [
         "ac-5",
         "ac-6",
@@ -753,7 +751,6 @@
         ]
       },
       "decided_by": "Sam Aydlette",
-      "accepted_by": "role:senior-official",
       "decided_on": "2026-06-29",
       "review_by": "2027-06-29",
       "original_detection_date": "2026-06-08",
@@ -837,7 +834,7 @@
       "title": "Selected internal storage uses AWS-managed at-rest encryption (AES256) rather than a customer CMK",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption \u2014 a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and \u2014 extended 2026-07-09 \u2014 the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative). Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub controls S3.17 (the log, state, CloudTrail delivery and website buckets) and CloudTrail.2 (the management trail), the same conditions under their Security Hub names; the website bucket holds only public site content, so a CMK adds no confidentiality there. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: AWS holds the keys, so no key policy separates who may decrypt these objects from who may read them. Low.",
+      "justification": "Scanners flag internal resources for encrypting at rest with AWS-managed/AES256 rather than a customer-managed CMK: the access-log bucket samaydlette-logs (Checkov CKV_AWS_145, tfsec AVD-AWS-0132, Prowler s3_bucket_default_encryption \u2014 a check Prowler marks deprecated), the Terraform-state bucket samaydlette-com-tfstate (CKV_AWS_145), the Terraform-state lock table samaydlette-com-tflock (CKV_AWS_119), and \u2014 extended 2026-07-09 \u2014 the CloudTrail management trail's log files (CKV_AWS_35, tfsec AVD-AWS-0015) and delivery bucket samaydlette-com-cloudtrail (CKV_AWS_145), all inline-skipped. SC-28 at-rest encryption is met by SSE-S3/AES256 in every case; a customer CMK is declined deliberately, for a different reason per resource: the log bucket holds only low-sensitivity public-resource access logs (a CMK would need to grant the AWS log-delivery services key access for no confidentiality benefit); the lock table holds only lock metadata, no secrets; and the state bucket, though it can contain secret material, is private (public-access-blocked), TLS-only, versioned, and reachable only by the deploy role and operator, so a CMK is defense-in-depth rather than required and is declined to avoid adding another key to manage. Accepted as a low residual (SSP SC-28 narrative). Extended 2026-12-01 (operator approved 2026-11-24) to AWS Security Hub controls S3.17 (the log, state, CloudTrail delivery and website buckets) and CloudTrail.2 (the management trail), the same conditions under their Security Hub names; the website bucket holds only public site content, so a CMK adds no confidentiality there. Update 2026-12-15: reclassified from false-positive to risk-accepted (operator decision: a false positive is a finding whose statement is wrong; a true finding declined for design or cost is an accepted risk). Residual: AWS holds the keys, so no key policy separates who may decrypt these objects from who may read them. Low. Update 2026-12-24 (operator, SCN-2026-092): the statement above that only the deploy role and the operator can read the Terraform state was wrong. The plan role reads it, and the read-only user could too. That user is now denied it.",
       "controls": [
         "sc-28"
       ],
@@ -1239,7 +1236,7 @@
       "title": "IAM users rather than SSO (IAM Identity Center) for access to the account",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Access to the account is through three IAM users (infrastructure/bootstrap/iam-users.tf): the operator (operators group) and two read-only machine users (their own groups). None has a console password; each signs in with an access key, except the corroboration collector, whose unused key was deleted on 2026-11-23, and no policy is attached to any user. Checkov CKV_AWS_273 asks for SSO through IAM Identity Center instead; it is inline-skipped on the three users. Identity Center grants access to an account only through AWS Organizations, which this single-account system does not use. Residual risk: long-lived access keys on the three users, rotated by hand, and no central sign-in. Compensating: an MFA device on the operator, permissions only through groups, read-only groups for the machine users, CI uses short-lived OIDC roles with no stored keys, and the read-only user's key is the operator's TAP tool's key to call the Control Tower API (deactivated on 2026-11-20 while its use was unexplained, reactivated on 2026-11-21 once accounted for). Reviewed within 90 days: adopt Organizations and Identity Center, or narrow the keys further.",
+      "justification": "Access to the account is through three IAM users (infrastructure/bootstrap/iam-users.tf): the operator (operators group) and two read-only machine users (their own groups). None has a console password; each signs in with an access key, except the corroboration collector, whose unused key was deleted on 2026-11-23, and no policy is attached to any user. Checkov CKV_AWS_273 asks for SSO through IAM Identity Center instead; it is inline-skipped on the three users. Identity Center grants access to an account only through AWS Organizations, which this single-account system does not use. Residual risk: long-lived access keys on the three users, rotated by hand, and no central sign-in. Compensating: an MFA device on the operator, permissions only through groups, read-only groups for the machine users, CI uses short-lived OIDC roles with no stored keys, and the read-only user's key is the operator's TAP tool's key to call the Control Tower API (deactivated on 2026-11-20 while its use was unexplained, reactivated on 2026-11-21 once accounted for). Reviewed within 90 days: adopt Organizations and Identity Center, or narrow the keys further. Update 2026-12-24 (operator): the residual above counts keys on three users, but two users have one: the operator and the read-only user. Both keys were replaced on 2026-12-23. The collector has none.",
       "controls": [
         "ac-2",
         "ia-2",
@@ -1302,7 +1299,7 @@
       "title": "Read-only machine users have no MFA device",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Security Hub IAM.19 flags the two machine users (infrastructure/bootstrap/iam-users.tf: readonly and tap-samsite-collector) because neither has an MFA device. Neither has a console password; they exist only to call AWS APIs, and an MFA device does not protect a call made with an access key unless every policy also demands an MFA session, which an unattended tool cannot supply. Residual risk: a leaked key on the readonly user can read whatever AWS's ReadOnlyAccess allows until the key is rotated or deleted, which includes S3 object contents (the Terraform state among them) and log events. Compensating: both users hold read-only permissions through groups only, with no write; the readonly group denies secret values and KMS decryption; tap-samsite-collector has had no access key since 2026-11-23, when its unused key was deleted; the readonly key is the operator's TAP tool's key (DEC-042). The operator user is not covered here: it has an MFA device (DEC-025).",
+      "justification": "Security Hub IAM.19 flags the two machine users (infrastructure/bootstrap/iam-users.tf: readonly and tap-samsite-collector) because neither has an MFA device. Neither has a console password; they exist only to call AWS APIs, and an MFA device does not protect a call made with an access key unless every policy also demands an MFA session, which an unattended tool cannot supply. Residual risk: a leaked key on the readonly user can read whatever AWS's ReadOnlyAccess allows until the key is rotated or deleted, which includes S3 object contents (the Terraform state among them) and log events. Compensating: both users hold read-only permissions through groups only, with no write; the readonly group denies secret values and KMS decryption; tap-samsite-collector has had no access key since 2026-11-23, when its unused key was deleted; the readonly key is the operator's TAP tool's key (DEC-042). The operator user is not covered here: it has an MFA device (DEC-025). Update 2026-12-24 (operator, SCN-2026-092): the read-only user is now denied the Terraform state. Residual: a leaked key can still read other object contents and log events.",
       "controls": [
         "ia-2.1",
         "ia-2.2",
@@ -1428,7 +1425,7 @@
       "title": "S3 Object Lock is not enabled on the buckets",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Security Hub S3.15 flags the four buckets (the website, CloudTrail, access-log and Terraform state buckets) because S3 Object Lock is not enabled. Object Lock makes objects undeletable for a retention period. The website and state buckets must be overwritten by design. For the CloudTrail bucket, tamper-evidence comes from CloudTrail log file validation (signed digest files) instead of immutability. Residual risk: an identity able to delete objects in the CloudTrail or log bucket could remove records; validation would show they are missing but could not restore them. Compensating: versioning, write access limited to the AWS log-delivery services, and no human or CI role granted object deletion there.",
+      "justification": "Security Hub S3.15 flags the four buckets (the website, CloudTrail, access-log and Terraform state buckets) because S3 Object Lock is not enabled. Object Lock makes objects undeletable for a retention period. The website and state buckets must be overwritten by design. For the CloudTrail bucket, tamper-evidence comes from CloudTrail log file validation (signed digest files) instead of immutability. Residual risk: an identity able to delete objects in the CloudTrail or log bucket could remove records; validation would show they are missing but could not restore them. Compensating: versioning, write access limited to the AWS log-delivery services, and no human or CI role granted object deletion there. Update 2026-12-24 (operator, SCN-2026-092): the reason missed an indirect way to delete audit records. The deploy role could not delete an object in the CloudTrail bucket, but it could change that bucket's policy and expiry rules, and what the trail records. Those permissions are removed. Object Lock now keeps each CloudTrail log file for 365 days from delivery. Governance mode is used, and no role has the permission to bypass it. The root user can still delete a file sooner, and so can the operator role if it first gives itself that permission. Residual: files delivered before the lock are not covered, and the website, access-log and state buckets have no lock. The deploy role can still change the access-log bucket's settings.",
       "controls": [
         "cp-6.2",
         "au-9"
@@ -1462,7 +1459,7 @@
       "title": "Legacy deploy policy allows KMS decryption with any key",
       "disposition": "risk-accepted",
       "status": "in-force",
-      "justification": "Security Hub KMS.1 flags the customer-managed policy GitHubActions-SilkReeling because it allows kms:Decrypt and kms:ReEncryptFrom (with Encrypt and GenerateDataKey) on every KMS key. It is one of the legacy deploy policies reattached to the deploy role at the OIDC cutover (infrastructure/bootstrap/main.tf, legacy_deploy_policy_names), and it is not managed by Terraform. Residual risk: during an approved deploy, the deploy role could decrypt data under any key whose key policy defers to IAM. Compensating: the role exists only inside a reviewer-approved deploy of this repository's main branch (OIDC trust on the prod environment and the deploy workflow).",
+      "justification": "Security Hub KMS.1 flags the customer-managed policy GitHubActions-SilkReeling because it allows kms:Decrypt and kms:ReEncryptFrom (with Encrypt and GenerateDataKey) on every KMS key. It is one of the legacy deploy policies reattached to the deploy role at the OIDC cutover (infrastructure/bootstrap/main.tf, legacy_deploy_policy_names), and it is not managed by Terraform. Residual risk: during an approved deploy, the deploy role could decrypt data under any key whose key policy defers to IAM. Compensating: the role exists only inside a reviewer-approved deploy of this repository's main branch (OIDC trust on the prod environment and the deploy workflow). Update 2026-12-24 (operator, SCN-2026-092): the reason was wrong in two ways. The policy allows decryption only through Secrets Manager, where this system keeps no secret. It also let the deploy role rewrite the access policy of any key, or schedule its deletion, which was not stated. The same policy, with others, let the deploy role create roles for the functions and give them any permission, so a compromised deploy could have made itself an administrator. That was not stated either. A deny on the role now blocks decryption, key policy changes, disabling and deletion for every key, and creating a role or changing its permissions or trust, whatever the other policies allow. Residual: the deploy role can still change the functions' code and so use the permissions their roles already have, and it can let others use the two app keys and the DNS signing key through KMS grants. The policy's own text is unchanged, so Security Hub still reports it until the plan below replaces it.",
       "controls": [
         "ac-6",
         "ac-3"
@@ -1587,7 +1584,7 @@
       "title": "GuardDuty: root user console sign-in on 2026-12-15",
       "disposition": "accepted",
       "status": "in-force",
-      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-15 (the last root call GuardDuty saw was at 14:22 UTC) to delete an orphaned customer-managed IAM policy left from 2025, outside Terraform and attached to nothing. Neither the operator's CLI user nor the operator-admin role may delete it: operator-admin's policy delete is scoped to policies the bootstrap stack names, and widening it for one cleanup was declined. This is the break-glass path the operator-elevation runbook names. GuardDuty recorded the sign-in on one of the findings DEC-052 had tracked, which re-keyed it to this day; DEC-052 still covers the other. Root sign-in is accepted one sign-in at a time, as in DEC-050 and DEC-052. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty.",
+      "justification": "GuardDuty Policy:IAMUser/RootCredentialUsage: the operator signed in to the AWS console as the root user on 2026-12-15 (the last root call GuardDuty saw was at 14:22 UTC) to delete an orphaned customer-managed IAM policy left from 2025, outside Terraform and attached to nothing. Neither the operator's CLI user nor the operator-admin role may delete it: operator-admin's policy delete is scoped to policies the bootstrap stack names, and widening it for one cleanup was declined. This is the break-glass path the operator-elevation runbook names. GuardDuty recorded the sign-in on one of the findings DEC-052 had tracked, which re-keyed it to this day; DEC-052 still covers the other. Root sign-in is accepted one sign-in at a time, as in DEC-050 and DEC-052. Residual risk: the root user can do anything in the account. Compensating: the root user has hardware MFA (Security Hub IAM.6 passes) and no access keys (IAM.4 passes), and every root sign-in reaches the VDR through GuardDuty. Update 2026-12-24 (operator): the reason called this break-glass, and it was not an emergency. It was routine cleanup that no other identity here was allowed to do. The sign-in and its residual are unchanged.",
       "controls": [
         "ac-2",
         "ac-6",

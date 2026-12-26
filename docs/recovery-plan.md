@@ -1,6 +1,6 @@
 # Recovery Plan
 
-This document satisfies KSI-RPL-ARP and KSI-RPL-TRC, given the recovery objectives declared per KSI-RPL-RRO:
+This document is the recovery plan that KSI-RPL-ARP, KSI-RPL-RRO and KSI-RPL-TRC ask about. It does not by itself show that any of them is met: the Security Decision Record gives their current status and what is missing. The recovery objectives are:
 
 - **Recovery Time Objective (RTO):** 21 days. The world will be fine without my opinions for three weeks.
 - **Recovery Point Objective (RPO):** 24 hours. Backups are the frequent git commits and S3 object versioning, both of which exceed this granularity by orders of magnitude.

@@ -10,7 +10,8 @@ bootstrap stack, goes through the `operator-admin` role:
 - it can change only what the bootstrap stack manages: its roles, groups, users,
   managed policy, OIDC provider, Config's service-linked role, the password
   policy, the distribution and its function and policies, the state bucket and
-  lock table, the log delivery, the evidence alerts and the account guardrails.
+  lock table, the log delivery, the evidence alerts, the account guardrails and
+  the lock on the audit log.
 
 It cannot attach a managed policy the stack does not attach, create a user the
 stack does not declare, or give a user a console password. It can still write

@@ -37,7 +37,7 @@
 |---|---|---|---|
 | CKV_AWS_144 | N1 | DEC-003 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
 | CKV_AWS_23 | N1 | DEC-004 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
-| CKV_AWS_68 | N2 | DEC-007 | Cost trade-off (~$120/year) for a demonstration system with no real users. The site is static, but the Silk Reeling app adds a sign-in and an API. Partial prote |
+| CKV_AWS_68 | N2 | DEC-007 | Impractical (no-budget, one-person): about $120 a year, and one person would have to tune it and follow up on what it blocks. Nobody has accepted this risk. The |
 | CKV_AWS_174 | N1 | DEC-008 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
 | CKV_AWS_117 | N1 | DEC-010 | The functions run outside a VPC, so they can reach the internet, and nothing restricts or watches that traffic. The Silk Reeling function handles customer data  |
 | CKV_AWS_115 | N2 | DEC-012 | Suppressed in .checkov.yaml; see the corresponding decision record for rationale. |
